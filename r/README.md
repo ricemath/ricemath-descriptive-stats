@@ -593,6 +593,356 @@ rm_spearman_test(x, y, alternative = "two.sided", single = FALSE)
 
 **Result:** A list: `statistic` and `p_value` (from 0 to 1), both without a unit.
 
+### linear_fit
+
+```r
+rm_linear_fit(x, y, single = FALSE)
+```
+
+**In plain words:** Draw the best straight line through paired points, with how sure the line is. Use this for a trend of `y` against `x`.
+
+**Inputs:** `x`, `y`: values in X and Y; equal length, finite, at least 3 points. The result is in Y per X for the slope, and in Y for the intercept. `single = TRUE` uses the single-precision functions.
+
+**Result:** A `LineFit` with the slope, intercept, `slope_se`, `intercept_se`, `covariance`, `r_squared`, `residual_sd`, `t_slope`, `p_slope` and `df` (`n - 2`).
+
+**It fails when:** A common data rule is broken. The lengths differ. All `x` are equal. `y` is constant, so `r_squared` has no value. A result is not finite. R stops with an error that names the kind.
+
+### linear_fit_weighted
+
+```r
+rm_linear_fit_weighted(x, y, weights, single = FALSE)
+```
+
+**In plain words:** Fit the best straight line when some points count more than others. Use this when each point has its own reliability.
+
+**Inputs:** `x`, `y`: values in X and Y; equal length, finite, at least 3 points. `weights`: unit-free, one per point; finite and not negative, with a positive sum and at least 3 positive values. `single = TRUE` uses the single-precision functions.
+
+**Result:** A `LineFit`, as for [`linear_fit`](#linear_fit), with `df` equal to the number of positive weights minus 2.
+
+**It fails when:** A common data rule or a weight rule is broken. Fewer than 3 weights are positive. All `x` are equal. `y` is constant. R stops with an error that names the kind.
+
+### linear_fit_origin
+
+```r
+rm_linear_fit_origin(x, y, single = FALSE)
+```
+
+**In plain words:** Fit a straight line that must pass through the point (0, 0). Use this when zero input must give zero output.
+
+**Inputs:** `x`, `y`: values in X and Y; equal length, finite, at least 2 points. `single = TRUE` uses the single-precision functions.
+
+**Result:** An `OriginFit` with `slope`, `slope_se`, `r_squared`, `residual_sd`, `t_slope`, `p_slope` and `df`.
+
+**It fails when:** A common data rule is broken. All `x` are zero. All `y` are zero. A result is not finite. R stops with an error that names the kind.
+
+### linear_band
+
+```r
+rm_linear_band(x, y, at, level = 0.95, single = FALSE)
+```
+
+**In plain words:** Give the range around the line at one `x`. Use this to show where the line, or a new observation, is likely to fall.
+
+**Inputs:** `x`, `y`: values in X and Y; equal length, finite, at least 3 points. `at`: the `x` where the band is wanted; finite. `level`: a probability above 0 and below 1, for example 0.95. `single = TRUE` uses the single-precision functions.
+
+**Result:** A `Band` with `estimate`, `conf_lower`, `conf_upper`, `pred_lower` and `pred_upper`, in Y.
+
+**It fails when:** A data rule of the line is broken. `at` is not finite. `level` is outside (0, 1). R stops with an error that names the kind.
+
+### poly_fit
+
+```r
+rm_poly_fit(x, y, degree, center = 0, single = FALSE)
+```
+
+**In plain words:** Fit a curve of chosen degree through paired points. Use this for a curved trend.
+
+**Inputs:** `x`, `y`: finite, equal length, more than `degree + 1` points. `degree`: the highest power. `center`: finite shift of `x`. `work`, `coef`, `se`: caller slices; `work` has at least `fit_work_len(n, degree + 1)` values and `coef` and `se` have at least `degree + 1`. `single = TRUE` uses the single-precision functions.
+
+**Result:** A `FitSummary` with `r_squared`, `residual_sd` and `df`; `coef` and `se` hold the coefficients and their standard errors.
+
+**It fails when:** A common data rule is broken. Too few points. `center` is not finite. A slice is too short. The design is rank deficient. `y` is constant. R stops with an error that names the kind.
+
+### multi_fit
+
+```r
+rm_multi_fit(design, y, single = FALSE)
+```
+
+**In plain words:** Fit several predictors at once. Use this when `y` depends on more than one measurement.
+
+**Inputs:** `design`: row-major matrix with `y.len()` rows and `columns` columns; finite. `columns`: at least 1. `y`: finite, more than `columns` values. `work`, `coef`, `se`: caller slices; `work` has at least `fit_work_len(n, columns)` values. `single = TRUE` uses the single-precision functions.
+
+**Result:** A `FitSummary`; `coef` and `se` hold the coefficients and standard errors.
+
+**It fails when:** The design size is not `n * columns`. A data rule is broken. A slice is too short. The design is rank deficient. `y` is constant. R stops with an error that names the kind.
+
+### theil_sen
+
+```r
+rm_theil_sen(x, y, level = 0.95, single = FALSE)
+```
+
+**In plain words:** Fit a line that outliers hardly move, with a range for the slope. Use this when some points may be wrong.
+
+**Inputs:** `x`, `y`: finite, equal length, at least 2 points. `level`: above 0 and below 1. `work`: at least `theil_sen_work_len(n)` values. `single = TRUE` uses the single-precision functions.
+
+**Result:** A `TheilSen` with `slope`, `intercept`, `slope_lower` and `slope_upper`.
+
+**It fails when:** A common data rule is broken. All `x` are equal. `level` is outside (0, 1). `work` is too short. A slope is not finite. R stops with an error that names the kind.
+
+### histogram_counts
+
+```r
+rm_histogram_counts(data, edges, single = FALSE)
+```
+
+**In plain words:** Count how many values fall in each interval you choose. Use this to see how data spread over your own bins.
+
+**Inputs:** `data`: values in X; finite, not empty. `edges`: bin limits in X; finite, strictly increasing, at least 2. `counts`: work slice of `edges.len() - 1` whole numbers; the function overwrites it. `single = TRUE` uses the single-precision functions.
+
+**Result:** The number of values inside the edges. `counts` holds one whole number per bin.
+
+**It fails when:** `data` is empty or not finite. `edges` has fewer than 2 values or does not increase. `counts` is too short. R stops with an error that names the kind.
+
+### histogram_density
+
+```r
+rm_histogram_density(data, edges, single = FALSE)
+```
+
+**In plain words:** Turn bin counts into a density that adds up to 1. Use this to compare data with a density curve.
+
+**Inputs:** `data`: values in X; finite, not empty. `edges`: bin limits in X; finite, strictly increasing. `counts`: work slice of `edges.len() - 1` whole numbers. `density`: output slice of `edges.len() - 1` values, in 1 per X. `single = TRUE` uses the single-precision functions.
+
+**Result:** `density` holds one value per bin.
+
+**It fails when:** An input rule of `histogram_counts` is broken, `density` is too short, or no value lies inside the edges. R stops with an error that names the kind.
+
+### histogram_equal_counts
+
+```r
+rm_histogram_equal_counts(data, lo, hi, bins, single = FALSE)
+```
+
+**In plain words:** Count values in bins of equal width between two limits. Use this for a quick histogram of a known range.
+
+**Inputs:** `data`: values in X; finite, not empty. `lo`, `hi`: limits in X; finite, `hi` above `lo`. `bins`: number of bins, at least 1. `counts`: work slice of at least `bins` whole numbers. `single = TRUE` uses the single-precision functions.
+
+**Result:** The number of values inside `[lo, hi]`. `counts` holds one whole number per bin.
+
+**It fails when:** `data` is empty or not finite. `lo` is not finite. `hi` is not above `lo`. `bins` is 0. `counts` is too short. R stops with an error that names the kind.
+
+### histogram_equal_density
+
+```r
+rm_histogram_equal_density(data, lo, hi, bins, single = FALSE)
+```
+
+**In plain words:** Turn counts in equal bins into a density that adds up to 1. Use this to plot a density from a known range.
+
+**Inputs:** `data`: values in X; finite, not empty. `lo`, `hi`: limits in X; finite, `hi` above `lo`. `bins`: number of bins, at least 1. `counts`: work slice of `bins` whole numbers. `density`: output slice of `bins` values. `single = TRUE` uses the single-precision functions.
+
+**Result:** `density` holds one value per bin.
+
+**It fails when:** An input rule of `histogram_equal_counts` is broken, `density` is too short, or no value lies in `[lo, hi]`. R stops with an error that names the kind.
+
+### histogram_weighted
+
+```r
+rm_histogram_weighted(data, weights, edges, single = FALSE)
+```
+
+**In plain words:** Add up the weights of the values in each interval. Use this when every value stands for several observations.
+
+**Inputs:** `data`: values in X; finite, not empty. `weights`: finite, not negative, same length as `data`. `edges`: bin limits in X; finite, strictly increasing. `sums`: output slice of `edges.len() - 1` values, in the unit of the weights. `single = TRUE` uses the single-precision functions.
+
+**Result:** The total weight inside the edges. `sums` holds one total per bin.
+
+**It fails when:** `data`, `weights` or `edges` break an input rule, the lengths differ, or `sums` is too short. R stops with an error that names the kind.
+
+### histogram_weighted_density
+
+```r
+rm_histogram_weighted_density(data, weights, edges, single = FALSE)
+```
+
+**In plain words:** Turn weighted bin totals into a density that adds up to 1. Use this for weighted data and a density plot.
+
+**Inputs:** `data`: values in X; finite, not empty. `weights`: finite, not negative, same length as `data`. `edges`: bin limits in X; finite, strictly increasing. `density`: output slice of `edges.len() - 1` values. `single = TRUE` uses the single-precision functions.
+
+**Result:** `density` holds one value per bin.
+
+**It fails when:** An input rule of `histogram_weighted` is broken, or the weight inside the edges is 0. R stops with an error that names the kind.
+
+### bin_width_sturges
+
+```r
+rm_bin_width_sturges(data, single = FALSE)
+```
+
+**In plain words:** Suggest a bin width from the number of values. Use this for a first look at roughly normal data.
+
+**Inputs:** `data`: values in X; finite, not empty. The result is in X. `single = TRUE` uses the single-precision functions.
+
+**Result:** A bin width in X.
+
+**It fails when:** `data` is empty or not finite. All values are equal. R stops with an error that names the kind.
+
+### bin_width_scott
+
+```r
+rm_bin_width_scott(data, single = FALSE)
+```
+
+**In plain words:** Suggest a bin width from the spread of the data. Use this for smooth, roughly normal data.
+
+**Inputs:** `data`: values in X; finite, at least 2. The result is in X. `single = TRUE` uses the single-precision functions.
+
+**Result:** A bin width in X.
+
+**It fails when:** `data` has fewer than 2 values or is not finite. All values are equal. R stops with an error that names the kind.
+
+### bin_width_freedman_diaconis
+
+```r
+rm_bin_width_freedman_diaconis(data, single = FALSE)
+```
+
+**In plain words:** Suggest a bin width from the interquartile range. Use this when outliers may be present.
+
+**Inputs:** `data`: values in X; finite, at least 2; sorted in place. The result is in X. `single = TRUE` uses the single-precision functions.
+
+**Result:** A bin width in X.
+
+**It fails when:** `data` has fewer than 2 values or is not finite. The interquartile range is 0. R stops with an error that names the kind.
+
+### bandwidth_scott
+
+```r
+rm_bandwidth_scott(data, single = FALSE)
+```
+
+**In plain words:** Choose how much to smooth a density estimate, by the rule of Scott. Use this as the default smoothing.
+
+**Inputs:** `data`: values in X; finite, at least 2. The result is in X. `single = TRUE` uses the single-precision functions.
+
+**Result:** A bandwidth in X.
+
+**It fails when:** `data` has fewer than 2 values or is not finite. All values are equal. R stops with an error that names the kind.
+
+### bandwidth_silverman
+
+```r
+rm_bandwidth_silverman(data, single = FALSE)
+```
+
+**In plain words:** Choose how much to smooth a density estimate, by the normal-reference rule. Use this for smooth, roughly normal data.
+
+**Inputs:** `data`: values in X; finite, at least 2. The result is in X. `single = TRUE` uses the single-precision functions.
+
+**Result:** A bandwidth in X.
+
+**It fails when:** `data` has fewer than 2 values or is not finite. All values are equal. R stops with an error that names the kind.
+
+### kde_gaussian
+
+```r
+rm_kde_gaussian(data, bandwidth, at, single = FALSE)
+```
+
+**In plain words:** Estimate the density of the data at a point with a smooth bump on every value. Use this for a smooth density curve.
+
+**Inputs:** `data`: values in X; finite, not empty. `bandwidth`: in X; finite, above 0. `at`: the point in X; finite. `single = TRUE` uses the single-precision functions.
+
+**Result:** The density at `at`, in 1 per X.
+
+**It fails when:** `data` is empty or not finite. `bandwidth` is not above 0. `at` is not finite. R stops with an error that names the kind.
+
+### kde_gaussian_cdf
+
+```r
+rm_kde_gaussian_cdf(data, bandwidth, at, single = FALSE)
+```
+
+**In plain words:** Estimate the share of the data below a point, smoothed. Use this for a smooth cumulative curve.
+
+**Inputs:** `data`: values in X; finite, not empty. `bandwidth`: in X; finite, above 0. `at`: the point in X; finite. `single = TRUE` uses the single-precision functions.
+
+**Result:** A value in [0, 1].
+
+**It fails when:** `data` is empty or not finite. `bandwidth` is not above 0. `at` is not finite. R stops with an error that names the kind.
+
+### autocovariance_biased
+
+```r
+rm_autocovariance_biased(data, max_lag, single = FALSE)
+```
+
+**In plain words:** How a series moves with its own past, dividing by `n`. Use this for the usual autocovariance function.
+
+**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (values in X squared). `single = TRUE` uses the single-precision functions.
+
+**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short. R stops with an error that names the kind.
+
+### autocovariance_unbiased
+
+```r
+rm_autocovariance_unbiased(data, max_lag, single = FALSE)
+```
+
+**In plain words:** How a series moves with its own past, dividing by `n - k`. Use this for short lags when bias matters more than a positive semidefinite result.
+
+**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (values in X squared). `single = TRUE` uses the single-precision functions.
+
+**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short. R stops with an error that names the kind.
+
+### autocorrelation_biased
+
+```r
+rm_autocorrelation_biased(data, max_lag, single = FALSE)
+```
+
+**In plain words:** How strongly a series follows its own past, from -1 to 1. Use this for the usual autocorrelation function.
+
+**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (unit-free values). `single = TRUE` uses the single-precision functions.
+
+**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short. R stops with an error that names the kind.
+
+### autocorrelation_unbiased
+
+```r
+rm_autocorrelation_unbiased(data, max_lag, single = FALSE)
+```
+
+**In plain words:** How strongly a series follows its own past, with divisor `n - k`. Use this when the lag is a large share of the length.
+
+**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (unit-free values). `single = TRUE` uses the single-precision functions.
+
+**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short. R stops with an error that names the kind.
+
+### ljung_box
+
+```r
+rm_ljung_box(data, max_lag, single = FALSE)
+```
+
+**In plain words:** Test whether a series has autocorrelation at any of the first lags. Use this to check that residuals look like noise.
+
+**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the number of lags; at least 1 and below the length of `data`. `single = TRUE` uses the single-precision functions.
+
+**Result:** The statistic `Q`; it has no unit.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is 0 or not below the length. R stops with an error that names the kind.
+
 ### ratio_of_means
 
 ```r

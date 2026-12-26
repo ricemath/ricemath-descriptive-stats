@@ -170,10 +170,13 @@ def main() -> None:
             else:
                 text = insert(text, order, norm, sec)
         if absent:
-            line = "Not in this language: " + ", ".join(absent)
-            m = re.search(r"^Not in this language: (.+)$", text, re.M)
-            text = text[: m.end()] + ", " + ", ".join(absent) if False else text
-            text = re.sub(r"^(Not in this language: .+)$", lambda k: k[1] + ", " + ", ".join(absent), text, count=1, flags=re.M) if m else text + "\n" + line + "\n"
+            extra = ", ".join(absent)
+            if re.search(r"^Not in this language: .+$", text, re.M):
+                text = re.sub(
+                    r"^(Not in this language: .+)$", lambda k: f"{k[1]}, {extra}", text, 1, re.M
+                )
+            else:
+                text += f"\nNot in this language: {extra}\n"
         path.write_text(text, encoding="utf-8")
         print(rel, "absent:", absent)
 

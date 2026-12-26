@@ -203,6 +203,138 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 **It fails when:** A common data rule is broken, the lengths differ, fewer than three pairs are given, no order is known in one variable, or the variance is zero.
 
+### kolmogorov_sf
+
+**In plain words:** Find the tail probability of the Kolmogorov limit law.
+
+**Call:** `CALL STATIC "rm_stats_kolmogorov_sf" USING ... RETURNING RC`; arguments: x, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `x`: a unit-free finite number, 0 or more.
+
+**Result:** A unit-free probability in [0, 1]; accuracy near the type epsilon.
+
+**It fails when:** `x` is negative, NaN or infinite. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### kuiper_sf
+
+**In plain words:** Find the tail probability of the Kuiper limit law.
+
+**Call:** `CALL STATIC "rm_stats_kuiper_sf" USING ... RETURNING RC`; arguments: x, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `x`: a unit-free finite number, 0 or more.
+
+**Result:** A unit-free probability in [0, 1]; accuracy near the type epsilon.
+
+**It fails when:** `x` is negative, NaN or infinite. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### kolmogorov_exact_sf
+
+**In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
+
+**Call:** `CALL STATIC "rm_stats_kolmogorov_exact_sf" USING ... RETURNING RC`; arguments: n, d, scratch, scratch_len, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `n`: the number of values, 1 or more. `d`: a unit-free statistic from 0 up; 1 or more gives 0. `scratch`: writable work space; 3 (2k - 1)^2 elements with k = floor(n d) + 1, at most `ks_one_sample_work_len(n)`.
+
+**Result:** A unit-free probability in [0, 1].
+
+**It fails when:** `n` is 0, `d` is not finite or is negative, or scratch is too short. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### ks_one_sample
+
+**In plain words:** Test one sample against a fixed model with the Kolmogorov-Smirnov test.
+
+**Call:** `CALL STATIC "rm_stats_ks_one_sample" USING ... RETURNING RC`; arguments: cdf_values, cdf_values_len, method, scratch, scratch_len, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `cdf_values`: model distribution function values from 0 to 1 (unit-free), any order; sorted in place. `method`: `Exact` or `Asymptotic`. `scratch`: writable work space, used by `Exact` only; see `ks_one_sample_work_len`.
+
+**Result:** A `TestResult`: unit-free D and a p-value in [0, 1].
+
+**It fails when:** A value is outside 0 to 1 or not finite, the slice is empty, or scratch is too short. The exact p-value has a small absolute error. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### ks_two_sample
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
+
+**Call:** `CALL STATIC "rm_stats_ks_two_sample" USING ... RETURNING RC`; arguments: x, x_len, y, y_len, method, scratch, scratch_len, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `x`, `y`: nonempty finite samples in the same unit. `method`: `Exact` or `Asymptotic`. `scratch`: m + n elements; `Exact` also n + 1.
+
+**Result:** A `TestResult`: unit-free D and a p-value in [0, 1]. Inputs stay unchanged.
+
+**It fails when:** A data rule is broken or scratch is too short. `Exact` rejects pooled ties and C(m + n, m) above 2^(precision bits - 2). `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### kuiper_one_sample
+
+**In plain words:** Test one sample against a fixed model with the Kuiper test.
+
+**Call:** `CALL STATIC "rm_stats_kuiper_one_sample" USING ... RETURNING RC`; arguments: cdf_values, cdf_values_len, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `cdf_values`: model distribution function values from 0 to 1 (unit-free); sorted in place.
+
+**Result:** A `TestResult`: unit-free V and a p-value in [0, 1].
+
+**It fails when:** The slice is empty or has a value outside 0 to 1. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### kuiper_two_sample
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
+
+**Call:** `CALL STATIC "rm_stats_kuiper_two_sample" USING ... RETURNING RC`; arguments: x, x_len, y, y_len, scratch, scratch_len, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `x`, `y`: nonempty finite samples in the same unit. `scratch`: m + n elements.
+
+**Result:** A `TestResult`: unit-free V and a p-value in [0, 1]. Inputs stay unchanged.
+
+**It fails when:** A data rule is broken or scratch is too short. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### anderson_darling_sf
+
+**In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
+
+**Call:** `CALL STATIC "rm_stats_anderson_darling_sf" USING ... RETURNING RC`; arguments: x, copies, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `x`: a unit-free finite number; 0 or less gives 1, above 700 gives 0. `copies`: a whole number from 1 to 1000.
+
+**Result:** A unit-free probability in [0, 1]; the checks in `tests/ecdf_tests.rs` agree with an independent mpmath integral to 1e-8.
+
+**It fails when:** `x` is NaN or infinite, or `copies` is outside 1 to 1000. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### anderson_darling_sf_at
+
+**In plain words:** Find the Anderson-Darling tail probability with a chosen contour position.
+
+**Call:** `CALL STATIC "rm_stats_anderson_darling_sf_at" USING ... RETURNING RC`; arguments: x, copies, c, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `x`: above 0 and at most 700. `copies`: from 1 to 1000. `c`: above 0 and below 1.
+
+**Result:** A unit-free number near a probability (not clamped).
+
+**It fails when:** An argument is outside its range. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### anderson_darling_one_sample
+
+**In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
+
+**Call:** `CALL STATIC "rm_stats_anderson_darling_one_sample" USING ... RETURNING RC`; arguments: cdf_values, cdf_values_len, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `cdf_values`: model distribution function values above 0 and below 1 (unit-free); sorted in place.
+
+**Result:** A `TestResult`: unit-free A2 and a limit-law p-value in [0, 1].
+
+**It fails when:** The slice is empty or has a value that is not above 0 and below 1. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### anderson_darling_k_sample
+
+**In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
+
+**Call:** `CALL STATIC "rm_stats_anderson_darling_k_sample" USING ... RETURNING RC`; arguments: data, data_len, sizes, sizes_len, scratch, scratch_len, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: the samples one after the other, finite, in the same unit. `sizes`: the length of each sample, k of 2 or more, each 1 or more, adding up to the length of `data`, at least 4. `scratch`: 2 N elements.
+
+**Result:** An `AdKSampleResult` with unit-free `statistic`, `mean`, `variance` and `p_value`. Inputs stay unchanged.
+
+**It fails when:** A data rule is broken, `sizes` is wrong or scratch is too short. `NoValue` means all values are equal. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
 ### g_test_gof
 
 **In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
@@ -722,6 +854,222 @@ Every function has a single-precision twin with the suffix `_f32`.
 **Result:** `RM-THEIL-SEN`: slope, intercept and the slope range. Call `rm_stats_theil_sen_work_len` for the work length; the work array is overwritten.
 
 **It fails when:** A common data rule is broken, the arguments do not fit (for example unequal lengths or a level outside 0 to 1), or the fit has no value (for example all x equal). `RM-DETAIL-FIELD` names the argument.
+
+### histogram_counts
+
+**In plain words:** Count how many values fall in each interval you choose. Use this to see how data spread over your own bins.
+
+**Call:** `CALL STATIC "rm_stats_histogram_counts" USING ... RETURNING RC`; arguments: data, data_len, edges, edges_len, counts, counts_len, inside, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: values in X; finite, not empty. `edges`: bin limits in X; finite, strictly increasing, at least 2. `counts`: work slice of `edges.len() - 1` whole numbers; the function overwrites it.
+
+**Result:** The number of values inside the edges. `counts` holds one whole number per bin.
+
+**It fails when:** `data` is empty or not finite. `edges` has fewer than 2 values or does not increase. `counts` is too short. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### histogram_density
+
+**In plain words:** Turn bin counts into a density that adds up to 1. Use this to compare data with a density curve.
+
+**Call:** `CALL STATIC "rm_stats_histogram_density" USING ... RETURNING RC`; arguments: data, data_len, edges, edges_len, counts, counts_len, density, density_len, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: values in X; finite, not empty. `edges`: bin limits in X; finite, strictly increasing. `counts`: work slice of `edges.len() - 1` whole numbers. `density`: output slice of `edges.len() - 1` values, in 1 per X.
+
+**Result:** `density` holds one value per bin.
+
+**It fails when:** An input rule of `histogram_counts` is broken, `density` is too short, or no value lies inside the edges. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### histogram_equal_counts
+
+**In plain words:** Count values in bins of equal width between two limits. Use this for a quick histogram of a known range.
+
+**Call:** `CALL STATIC "rm_stats_histogram_equal_counts" USING ... RETURNING RC`; arguments: data, data_len, lo, hi, bins, counts, counts_len, inside, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: values in X; finite, not empty. `lo`, `hi`: limits in X; finite, `hi` above `lo`. `bins`: number of bins, at least 1. `counts`: work slice of at least `bins` whole numbers.
+
+**Result:** The number of values inside `[lo, hi]`. `counts` holds one whole number per bin.
+
+**It fails when:** `data` is empty or not finite. `lo` is not finite. `hi` is not above `lo`. `bins` is 0. `counts` is too short. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### histogram_equal_density
+
+**In plain words:** Turn counts in equal bins into a density that adds up to 1. Use this to plot a density from a known range.
+
+**Call:** `CALL STATIC "rm_stats_histogram_equal_density" USING ... RETURNING RC`; arguments: data, data_len, lo, hi, bins, counts, counts_len, density, density_len, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: values in X; finite, not empty. `lo`, `hi`: limits in X; finite, `hi` above `lo`. `bins`: number of bins, at least 1. `counts`: work slice of `bins` whole numbers. `density`: output slice of `bins` values.
+
+**Result:** `density` holds one value per bin.
+
+**It fails when:** An input rule of `histogram_equal_counts` is broken, `density` is too short, or no value lies in `[lo, hi]`. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### histogram_weighted
+
+**In plain words:** Add up the weights of the values in each interval. Use this when every value stands for several observations.
+
+**Call:** `CALL STATIC "rm_stats_histogram_weighted" USING ... RETURNING RC`; arguments: data, data_len, weights, weights_len, edges, edges_len, sums, sums_len, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: values in X; finite, not empty. `weights`: finite, not negative, same length as `data`. `edges`: bin limits in X; finite, strictly increasing. `sums`: output slice of `edges.len() - 1` values, in the unit of the weights.
+
+**Result:** The total weight inside the edges. `sums` holds one total per bin.
+
+**It fails when:** `data`, `weights` or `edges` break an input rule, the lengths differ, or `sums` is too short. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### histogram_weighted_density
+
+**In plain words:** Turn weighted bin totals into a density that adds up to 1. Use this for weighted data and a density plot.
+
+**Call:** `CALL STATIC "rm_stats_histogram_weighted_density" USING ... RETURNING RC`; arguments: data, data_len, weights, weights_len, edges, edges_len, density, density_len, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: values in X; finite, not empty. `weights`: finite, not negative, same length as `data`. `edges`: bin limits in X; finite, strictly increasing. `density`: output slice of `edges.len() - 1` values.
+
+**Result:** `density` holds one value per bin.
+
+**It fails when:** An input rule of `histogram_weighted` is broken, or the weight inside the edges is 0. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### bin_width_sturges
+
+**In plain words:** Suggest a bin width from the number of values. Use this for a first look at roughly normal data.
+
+**Call:** `CALL STATIC "rm_stats_bin_width_sturges" USING ... RETURNING RC`; arguments: data, data_len, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: values in X; finite, not empty. The result is in X.
+
+**Result:** A bin width in X.
+
+**It fails when:** `data` is empty or not finite. All values are equal. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### bin_width_scott
+
+**In plain words:** Suggest a bin width from the spread of the data. Use this for smooth, roughly normal data.
+
+**Call:** `CALL STATIC "rm_stats_bin_width_scott" USING ... RETURNING RC`; arguments: data, data_len, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: values in X; finite, at least 2. The result is in X.
+
+**Result:** A bin width in X.
+
+**It fails when:** `data` has fewer than 2 values or is not finite. All values are equal. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### bin_width_freedman_diaconis
+
+**In plain words:** Suggest a bin width from the interquartile range. Use this when outliers may be present.
+
+**Call:** `CALL STATIC "rm_stats_bin_width_freedman_diaconis" USING ... RETURNING RC`; arguments: data, data_len, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: values in X; finite, at least 2; sorted in place. The result is in X.
+
+**Result:** A bin width in X.
+
+**It fails when:** `data` has fewer than 2 values or is not finite. The interquartile range is 0. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### bandwidth_scott
+
+**In plain words:** Choose how much to smooth a density estimate, by the rule of Scott. Use this as the default smoothing.
+
+**Call:** `CALL STATIC "rm_stats_bandwidth_scott" USING ... RETURNING RC`; arguments: data, data_len, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: values in X; finite, at least 2. The result is in X.
+
+**Result:** A bandwidth in X.
+
+**It fails when:** `data` has fewer than 2 values or is not finite. All values are equal. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### bandwidth_silverman
+
+**In plain words:** Choose how much to smooth a density estimate, by the normal-reference rule. Use this for smooth, roughly normal data.
+
+**Call:** `CALL STATIC "rm_stats_bandwidth_silverman" USING ... RETURNING RC`; arguments: data, data_len, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: values in X; finite, at least 2. The result is in X.
+
+**Result:** A bandwidth in X.
+
+**It fails when:** `data` has fewer than 2 values or is not finite. All values are equal. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### kde_gaussian
+
+**In plain words:** Estimate the density of the data at a point with a smooth bump on every value. Use this for a smooth density curve.
+
+**Call:** `CALL STATIC "rm_stats_kde_gaussian" USING ... RETURNING RC`; arguments: data, data_len, bandwidth, at, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: values in X; finite, not empty. `bandwidth`: in X; finite, above 0. `at`: the point in X; finite.
+
+**Result:** The density at `at`, in 1 per X.
+
+**It fails when:** `data` is empty or not finite. `bandwidth` is not above 0. `at` is not finite. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### kde_gaussian_cdf
+
+**In plain words:** Estimate the share of the data below a point, smoothed. Use this for a smooth cumulative curve.
+
+**Call:** `CALL STATIC "rm_stats_kde_gaussian_cdf" USING ... RETURNING RC`; arguments: data, data_len, bandwidth, at, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: values in X; finite, not empty. `bandwidth`: in X; finite, above 0. `at`: the point in X; finite.
+
+**Result:** A value in [0, 1].
+
+**It fails when:** `data` is empty or not finite. `bandwidth` is not above 0. `at` is not finite. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### autocovariance_biased
+
+**In plain words:** How a series moves with its own past, dividing by `n`. Use this for the usual autocovariance function.
+
+**Call:** `CALL STATIC "rm_stats_autocovariance_biased" USING ... RETURNING RC`; arguments: data, data_len, max_lag, out, out_len, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (values in X squared).
+
+**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### autocovariance_unbiased
+
+**In plain words:** How a series moves with its own past, dividing by `n - k`. Use this for short lags when bias matters more than a positive semidefinite result.
+
+**Call:** `CALL STATIC "rm_stats_autocovariance_unbiased" USING ... RETURNING RC`; arguments: data, data_len, max_lag, out, out_len, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (values in X squared).
+
+**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### autocorrelation_biased
+
+**In plain words:** How strongly a series follows its own past, from -1 to 1. Use this for the usual autocorrelation function.
+
+**Call:** `CALL STATIC "rm_stats_autocorrelation_biased" USING ... RETURNING RC`; arguments: data, data_len, max_lag, out, out_len, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (unit-free values).
+
+**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### autocorrelation_unbiased
+
+**In plain words:** How strongly a series follows its own past, with divisor `n - k`. Use this when the lag is a large share of the length.
+
+**Call:** `CALL STATIC "rm_stats_autocorrelation_unbiased" USING ... RETURNING RC`; arguments: data, data_len, max_lag, out, out_len, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (unit-free values).
+
+**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
+
+### ljung_box
+
+**In plain words:** Test whether a series has autocorrelation at any of the first lags. Use this to check that residuals look like noise.
+
+**Call:** `CALL STATIC "rm_stats_ljung_box" USING ... RETURNING RC`; arguments: data, data_len, max_lag, out, detail. Pass numbers BY VALUE and records or arrays BY REFERENCE. The result records are in the copybooks `RMSTATS-RESULTS` and `RMSTATS-REGRESSION`.
+
+**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the number of lags; at least 1 and below the length of `data`.
+
+**Result:** The statistic `Q`; it has no unit.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is 0 or not below the length. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
 
 ## Not in this language
 
