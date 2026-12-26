@@ -31,6 +31,30 @@ func vtCentre(t *testing.T, name string) Centre[float64] {
 	return Centre[float64]{}
 }
 
+func vtBartlettSummary(t *testing.T, g [][]float64, want string) {
+	t.Helper()
+	n := make([]int, 0, len(g))
+	var v []float64
+	for _, x := range g {
+		n = append(n, len(x))
+		var m float64
+		for _, e := range x {
+			m += e
+		}
+		m /= float64(len(x))
+		var q float64
+		for _, e := range x {
+			q += (e - m) * (e - m)
+		}
+		v = append(v, q/float64(len(x)-1))
+	}
+	s, err := BartlettFromSummary(n, v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	vtClose(t, s.Statistic, want, 1e-10)
+}
+
 func TestVarianceTestsOracleRows(t *testing.T) {
 	var nl, nb, nf int
 	for _, r := range fixtureRows(t, "variance_tests.tsv") {
@@ -67,26 +91,7 @@ func TestVarianceTestsOracleRows(t *testing.T) {
 			}
 			vtClose(t, got.Statistic, cols[0], 1e-11)
 			vtClose(t, got.P, cols[3], 1e-9)
-			var n []int
-			var v []float64
-			for _, x := range g {
-				n = append(n, len(x))
-				var m float64
-				for _, e := range x {
-					m += e
-				}
-				m /= float64(len(x))
-				var q float64
-				for _, e := range x {
-					q += (e - m) * (e - m)
-				}
-				v = append(v, q/float64(len(x)-1))
-			}
-			s, err := BartlettFromSummary(n, v)
-			if err != nil {
-				t.Fatal(err)
-			}
-			vtClose(t, s.Statistic, cols[0], 1e-10)
+			vtBartlettSummary(t, g, cols[0])
 			nb++
 		case "ftest":
 			got, err := FTestVariances(g[0], g[1])

@@ -97,45 +97,55 @@ func AnovaOneWay[T Float](groups [][]T) (AnovaResult[T], error) {
 	return anovaFinish(ssb.value(), ssw.value(), k, total)
 }
 
-// AnovaOneWayFromSummary is AnovaOneWay from the count, mean and standard
-// deviation of each group. The three slices have the same length (at least 2).
-func AnovaOneWayFromSummary[T Float](n []int, mean, sd []T) (AnovaResult[T], error) {
-	var zero AnovaResult[T]
+// anovaSummaryCheck validates the summary slices and returns the total count.
+func anovaSummaryCheck[T Float](n []int, mean, sd []T) (int, error) {
 	k := len(n)
 	if k < 2 {
-		return zero, invalid("n", "needs at least 2 groups, each with a value")
+		return 0, invalid("n", "needs at least 2 groups, each with a value")
 	}
 	for _, c := range n {
 		if c <= 0 {
-			return zero, invalid("n", "needs at least 2 groups, each with a value")
+			return 0, invalid("n", "needs at least 2 groups, each with a value")
 		}
 	}
 	if _, err := checkData("mean", mean, 1); err != nil {
-		return zero, err
+		return 0, err
 	}
 	if len(mean) != k {
-		return zero, invalid("mean", "must have the same length as n")
+		return 0, invalid("mean", "must have the same length as n")
 	}
 	if _, err := checkData("sd", sd, 1); err != nil {
-		return zero, err
+		return 0, err
 	}
 	if len(sd) != k {
-		return zero, invalid("sd", "must match n in length and be at least 0")
+		return 0, invalid("sd", "must match n in length and be at least 0")
 	}
 	for _, s := range sd {
 		if s < 0 {
-			return zero, invalid("sd", "must match n in length and be at least 0")
+			return 0, invalid("sd", "must match n in length and be at least 0")
 		}
 	}
 	total := 0
 	for _, c := range n {
 		if total+c < total {
-			return zero, invalid("n", "sum overflows")
+			return 0, invalid("n", "sum overflows")
 		}
 		total += c
 	}
 	if total <= k {
-		return zero, invalid("n", "needs more values than groups")
+		return 0, invalid("n", "needs more values than groups")
+	}
+	return total, nil
+}
+
+// AnovaOneWayFromSummary is AnovaOneWay from the count, mean and standard
+// deviation of each group. The three slices have the same length (at least 2).
+func AnovaOneWayFromSummary[T Float](n []int, mean, sd []T) (AnovaResult[T], error) {
+	var zero AnovaResult[T]
+	k := len(n)
+	total, err := anovaSummaryCheck(n, mean, sd)
+	if err != nil {
+		return zero, err
 	}
 	nAll, ok := countOf[T](total)
 	if !ok {
@@ -270,6 +280,23 @@ func anovaChiSquareSF(h, df float64) (float64, error) {
 	return 0, noValue("incomplete gamma did not converge")
 }
 
+// kruskalBetween returns the weighted squared deviation of the group rank means.
+func kruskalBetween[T Float](groups [][]T, ranks []T, mid T) T {
+	var acc sum[T]
+	start := 0
+	for _, g := range groups {
+		var s sum[T]
+		for _, r := range ranks[start : start+len(g)] {
+			s.add(r)
+		}
+		start += len(g)
+		nf, _ := countOf[T](len(g))
+		dev := s.value()/nf - mid
+		acc.add(nf * dev * dev)
+	}
+	return acc.value()
+}
+
 // KruskalWallis runs the Kruskal-Wallis rank test on at least 2 non-empty
 // groups of finite values. scratch needs 2 N values and order needs N
 // indexes (N is the total count); the function allocates nothing for them.
@@ -314,19 +341,8 @@ func KruskalWallis[T Float](groups [][]T, scratch []T, order []int) (KruskalWall
 	if den == 0 {
 		return zero, noValue("all values are equal")
 	}
-	var acc sum[T]
-	start := 0
-	for _, g := range groups {
-		var s sum[T]
-		for _, r := range ranks[start : start+len(g)] {
-			s.add(r)
-		}
-		start += len(g)
-		nf, _ := countOf[T](len(g))
-		dev := s.value()/nf - mid
-		acc.add(nf * dev * dev)
-	}
-	h, err := finiteValue((nAll - 1) * acc.value() / den)
+	acc := kruskalBetween(groups, ranks, mid)
+	h, err := finiteValue((nAll - 1) * acc / den)
 	if err != nil {
 		return zero, err
 	}

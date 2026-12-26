@@ -10,8 +10,9 @@ import (
 // Replay of tests/fixtures/anova.tsv (read in place) with the tolerances of tests/anova.rs.
 
 func anovaGroups(s string) [][]float64 {
-	var out [][]float64
-	for _, g := range strings.Split(s, ";") {
+	parts := strings.Split(s, ";")
+	out := make([][]float64, 0, len(parts))
+	for _, g := range parts {
 		out = append(out, parseList[float64](g))
 	}
 	return out
@@ -54,8 +55,9 @@ func TestAnovaSummaryRows(t *testing.T) {
 	}
 	for _, r := range rows {
 		parts := strings.Split(r[1], ";")
-		var n []int
-		for _, v := range parseList[float64](parts[0]) {
+		counts := parseList[float64](parts[0])
+		n := make([]int, 0, len(counts))
+		for _, v := range counts {
 			n = append(n, int(v))
 		}
 		got, err := AnovaOneWayFromSummary(n, parseList[float64](parts[1]), parseList[float64](parts[2]))

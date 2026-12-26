@@ -136,6 +136,35 @@ func FTestVariances[T Float](x, y []T) (FTestResult[T], error) {
 	return FTestResult[T]{stat, df1, df2, pl, pg, fmin(2*fmin(pl, pg), 1)}, nil
 }
 
+// leveneDeviations writes the absolute deviation from the centre of each group into work.
+func leveneDeviations[T Float](groups [][]T, centre Centre[T], work []T) error {
+	rest := work
+	for _, g := range groups {
+		slot := rest[:len(g)]
+		rest = rest[len(g):]
+		copy(slot, g)
+		var c T
+		var err error
+		switch centre.Kind {
+		case CentreMean:
+			c, err = Mean(slot)
+		case CentreMedian:
+			c, err = Median(slot)
+		case CentreTrimmed:
+			c, err = TrimmedMean(slot, centre.Trim)
+		default:
+			err = invalid("centre", "unknown centre")
+		}
+		if err != nil {
+			return err
+		}
+		for i := range slot {
+			slot[i] = abs(slot[i] - c)
+		}
+	}
+	return nil
+}
+
 // Levene runs Levene's test of equal variances on at least 2 groups of at
 // least 2 finite values each. work holds the absolute deviations and needs N
 // values (N is the total count); the function allocates nothing.
@@ -154,29 +183,8 @@ func Levene[T Float](groups [][]T, centre Centre[T], work []T) (LeveneResult[T],
 	if len(work) < total {
 		return zero, invalid("work", "is too short")
 	}
-	rest := work[:total]
-	for _, g := range groups {
-		slot := rest[:len(g)]
-		rest = rest[len(g):]
-		copy(slot, g)
-		var c T
-		var err error
-		switch centre.Kind {
-		case CentreMean:
-			c, err = Mean(slot)
-		case CentreMedian:
-			c, err = Median(slot)
-		case CentreTrimmed:
-			c, err = TrimmedMean(slot, centre.Trim)
-		default:
-			err = invalid("centre", "unknown centre")
-		}
-		if err != nil {
-			return zero, err
-		}
-		for i := range slot {
-			slot[i] = abs(slot[i] - c)
-		}
+	if err := leveneDeviations(groups, centre, work[:total]); err != nil {
+		return zero, err
 	}
 	zs := work[:total]
 	n, err := vtNum[T](total)
@@ -193,7 +201,7 @@ func Levene[T Float](groups [][]T, centre Centre[T], work []T) (LeveneResult[T],
 	}
 	zbar := grand.value() / n
 	var between, within sum[T]
-	rest = zs
+	rest := zs
 	for _, g := range groups {
 		slot := rest[:len(g)]
 		rest = rest[len(g):]
@@ -303,7 +311,7 @@ func BartlettFromSummary[T Float](n []int, variance []T) (BartlettResult[T], err
 		if ni < 2 {
 			return 0, 0, invalid("n", "every size must be at least 2")
 		}
-		if !(isFinite(vi) && vi > 0) {
+		if !isFinite(vi) || vi <= 0 {
 			return 0, 0, invalid("variance", "must be finite and above 0")
 		}
 		return ni, vi, nil
