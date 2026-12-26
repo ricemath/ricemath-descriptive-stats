@@ -15,12 +15,24 @@
 #define UDF(name, id, shape, help)
 #include "udf_list.h"
 #undef UDF
-#define FN(name, shape) typedef XLOPER12 *(WINAPI *Fn_##name)(shape##_PARAMS)
-FN(kolmogorov_sf, D1); FN(kuiper_sf, D1); FN(kolmogorov_exact_sf, KE); FN(anderson_darling_sf, AS);
-FN(anderson_darling_sf_at, ASC); FN(ks_one_sample, KS1); FN(ks_two_sample, KS2); FN(kuiper_one_sample, CV);
-FN(kuiper_two_sample, KU2); FN(anderson_darling_one_sample, CV); FN(anderson_darling_k_sample, ADK);
-FN(kaplan_meier, KM); FN(kaplan_meier_at, KMA); FN(kaplan_meier_quantile, KMQ); FN(kaplan_meier_mean, KMM);
-FN(kaplan_meier_interval, KMI); FN(logrank_test, LR); FN(generalized_kendall, GK);
+typedef XLOPER12 *(WINAPI *Fn_kolmogorov_sf)(D1_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_kuiper_sf)(D1_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_kolmogorov_exact_sf)(KE_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_anderson_darling_sf)(AS_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_anderson_darling_sf_at)(ASC_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_ks_one_sample)(KS1_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_ks_two_sample)(KS2_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_kuiper_one_sample)(CV_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_kuiper_two_sample)(KU2_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_anderson_darling_one_sample)(CV_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_anderson_darling_k_sample)(ADK_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_kaplan_meier)(KM_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_kaplan_meier_at)(KMA_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_kaplan_meier_quantile)(KMQ_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_kaplan_meier_mean)(KMM_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_kaplan_meier_interval)(KMI_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_logrank_test)(LR_PARAMS);
+typedef XLOPER12 *(WINAPI *Fn_generalized_kendall)(GK_PARAMS);
 
 #define MAXN 256u
 typedef struct { XLOPER12 cells[MAXN]; XLOPER12 op; } Range;
