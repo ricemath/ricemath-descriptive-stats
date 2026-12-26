@@ -10,6 +10,7 @@ Run it with the package on the path (PYTHONPATH=python and RICEMATH_STATS_LIB se
 
 import argparse
 import ast
+import code
 import contextlib
 import hashlib
 import io
@@ -74,6 +75,7 @@ def execute(
     """
     namespace: dict[str, Any] = {"__name__": "__notebook__"}
     outputs: dict[int, tuple[str, str | None]] = {}
+    interpreter = code.InteractiveInterpreter(locals=namespace)
     for index, source in sources:
         kept = "\n".join(line for line in source.split("\n") if not line.startswith("%"))
         tree = ast.parse(kept)
@@ -88,9 +90,9 @@ def execute(
             with contextlib.redirect_stdout(buffer):
                 if body:
                     module = ast.Module(body=body, type_ignores=[])
-                    exec(compile(module, name, "exec"), namespace)
+                    interpreter.runcode(compile(module, name, "exec"))
                 if last is not None:
-                    exec(compile(ast.Interactive(body=[last]), name, "single"), namespace)
+                    interpreter.runcode(compile(ast.Interactive(body=[last]), name, "single"))
         finally:
             sys.displayhook = previous
         value = values[-1] if values else None
