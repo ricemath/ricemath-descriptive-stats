@@ -60,7 +60,7 @@ def build(lang: str, example_code: str, example_out: str) -> str:
         if lang == "Fortran":
             names = [a.strip("*") for a in args if not a.endswith("_len") and a != "detail"]
             names = ["res" if a == "out" else a for a in names]
-            call = f"call rm_{cname}({', '.join(names + ['status'])})"
+            call = f"call rm_{cname}({', '.join([*names, 'status'])})"
         else:
             call = f'CALL STATIC "rm_stats_{cname}" USING ... RETURNING RC'
         lines = [f"### {title}", "", f"**In plain words:** {plain}", "", f"**Call:** `{call}`"]
@@ -148,7 +148,8 @@ TEXT = {
         "each with an `_f32` twin: `rm_moments`, `rm_weighted`, "
         "`rm_covariance` and `rm_exponential`. A type is a plain "
         "record of 64 bytes that you own. There is no handle and "
-        "no allocation. The code of the module is written by `fortran/gen/gen_streaming.py`.\n\nStart "
+        "no allocation. The code of the module is written by "
+        "`fortran/gen/gen_streaming.py`.\n\nStart "
         "a state with `call rm_moments_init(m)`. Add values with "
         "`rm_moments_push(m, x)` or `rm_moments_push_array(m, xs)`. "
         "Join two states with `rm_moments_merge(m, other)` (not "
@@ -158,7 +159,8 @@ TEXT = {
         "of the Rust methods. Results are in the unit of the data. "
         "A subroutine or getter takes an optional `stat`. A bad "
         "value (not finite) or an empty state gives a nonzero `stat`, "
-        "and a getter then returns NaN. The count is `rm_moments_count(m)`.\n\n```fortran\ntype(rm_moments) "
+        "and a getter then returns NaN. The count is `rm_moments_count(m)`."
+        "\n\n```fortran\ntype(rm_moments) "
         ":: m\ncall rm_moments_init(m)\ncall rm_moments_push_array(m, "
         "[1d0, 2d0, 4d0])\nprint *, rm_moments_mean(m)\n```\n\nThe "
         "test `fortran/test/test_streaming.f90` replays `tests/data/streaming.tsv` "

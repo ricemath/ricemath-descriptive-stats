@@ -12,10 +12,13 @@ HEADER = (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text()
 def block(t: str, sfx: str, cname: str) -> tuple[str, str]:
     """Return the C# text of one precision; t is double or float, sfx is "" or "F32"."""
     c = "_f32" if sfx else ""
-    ent = lambda n: (
-        f'    [LibraryImport(Lib, EntryPoint = "rm_stats_{n}{c}")]\n    [UnmanagedCallConv(CallConvs '
-        "= [typeof(CallConvCdecl)])]\n"
-    )
+
+    def ent(n: str) -> str:
+        return (
+            f'    [LibraryImport(Lib, EntryPoint = "rm_stats_{n}{c}")]\n'
+            "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]\n"
+        )
+
     names = [
         "chi_square_gof",
         "chi_square_gof_uniform",

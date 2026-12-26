@@ -200,7 +200,8 @@ PROCS = (
     "sketch_quantile",
 )
 
-# Interface blocks of the C exports of the running histogram and the sketch. @S@ is the name suffix, @W@ the real kind.
+# Interface blocks of the C exports of the running histogram and the sketch.
+# @S@ is the name suffix, @W@ the real kind.
 IFACE = """    integer(c_int32_t) function c_histogram_init@S@(state, edges, edges_len, counts, \
 counts_len, detail) &
         bind(c, name='rm_stats_running_histogram_init@S@')
@@ -288,7 +289,8 @@ neg, neg_len, detail) &
     end function
 """
 
-# The procedures. Arrays given to an init call must be contiguous variables: the state keeps their address.
+# The procedures. Arrays given to an init call must be contiguous variables:
+# the state keeps their address.
 PROCEDURES = """  subroutine rm_histogram_init@S@(state, edges, counts, stat)
     type(rm_histogram@S@), intent(inout) :: state
     real(@W@), intent(in), contiguous :: edges(:)
@@ -418,7 +420,7 @@ int(size(neg), c_size_t), detail)
 
 
 def quantile_part() -> tuple[list[str], str, str, list[str]]:
-    """Return the types, interfaces, procedures and public names of the running histogram and the sketch."""
+    """Return the types, interfaces, procedures and public names of the histogram and the sketch."""
     types, ifaces, procs, names = [], [], [], []
     for sfx in ("", "_f32"):
         wp = "c_float" if sfx else "c_double"

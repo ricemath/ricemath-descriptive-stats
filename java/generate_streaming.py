@@ -11,8 +11,10 @@ CLASSES = [
     (
         "RunningMoments",
         "running_moments",
-        "Running mean, variance, skewness, kurtosis, minimum and maximum of values "
-        "that arrive one at a time.",
+        (
+            "Running mean, variance, skewness, kurtosis, minimum and maximum of values "
+            "that arrive one at a time."
+        ),
     ),
     (
         "RunningWeighted",
@@ -100,7 +102,7 @@ def _method(
         out.append(f"    public {cls}({sig}) {{")
     else:
         out.append(f"    public {'void' if result is None else result} {camel(short)}({sig}) {{")
-    out += ["        try (Call c = new Call()) {"] + pre
+    out += ["        try (Call c = new Call()) {", *pre]
     if result:
         out.append("            MemorySegment outBuffer = c.arena.allocate(16, 8);")
     out += [
@@ -111,7 +113,7 @@ def _method(
     if result:
         get = "outBuffer.get(L, 0)" if result == "long" else f"outBuffer.get({layout}, 0)"
         out.append(f"            return {get};")
-    return out + ["        }", "    }", ""]
+    return [*out, "        }", "    }", ""]
 
 
 def build(cname: str, prefix: str, doc: str, f32: bool, decls: dict) -> str:

@@ -87,7 +87,7 @@ def raw_decl(ctype: str, name: str, scalar: bool = False) -> str:
 def one_param(
     params: list[tuple[str, str]], i: int, wp: str, has_out_len: bool
 ) -> tuple[int, list[str], list[str], list[str]]:
-    """Return the next index, the arguments, the declarations and the call items of one parameter."""
+    """Return the next index, the arguments, the declarations and the call items of a parameter."""
     t, n = params[i]
     nxt = params[i + 1][1] if i + 1 < len(params) else ""
     if n == "detail":

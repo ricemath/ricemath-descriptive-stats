@@ -51,28 +51,31 @@ def iface(n, s, w, cat, tr):
         ),
         "chi_square_gof_uniform": (
             "observed, observed_len, out, detail",
-            obs + [d + f"type({cat}), intent(out) :: out"],
+            [*obs, d + f"type({cat}), intent(out) :: out"],
         ),
         "chi_square_independence": (
             "table, rows, cols, yates, out, detail",
-            tab
-            + [d + "integer(c_int32_t), value :: yates", d + f"type({cat}), intent(out) :: out"],
+            [
+                *tab,
+                d + "integer(c_int32_t), value :: yates",
+                d + f"type({cat}), intent(out) :: out",
+            ],
         ),
         "g_test_independence": (
             "table, rows, cols, out, detail",
-            tab + [d + f"type({cat}), intent(out) :: out"],
+            [*tab, d + f"type({cat}), intent(out) :: out"],
         ),
         "expected_counts": (
             "table, rows, cols, out, out_len, detail",
-            tab
-            + [
+            [
+                *tab,
                 d + f"real({w}), intent(inout) :: out(*)",
                 d + "integer(c_size_t), value :: out_len",
             ],
         ),
         "cramers_v": (
             "table, rows, cols, out, detail",
-            tab + [d + f"real({w}), intent(out) :: out"],
+            [*tab, d + f"real({w}), intent(out) :: out"],
         ),
         "phi_coefficient": (
             "a, b, c, dd, out, detail",
@@ -115,13 +118,12 @@ def iface(n, s, w, cat, tr):
     }
     arglist, decls = table[n]
     arglist = arglist.replace("dd", "d") if n == "phi_coefficient" else arglist
-    text = TEMPLATE_IFACE.format(
+    return TEMPLATE_IFACE.format(
         n=n,
         s=s,
         args=arglist.replace("a, b, c, d,", "a, b, c, dd,") if n == "phi_coefficient" else arglist,
         decls="\n".join([*decls, det]),
     )
-    return text
 
 
 def wrapper(n, s, w, cat, tr):
@@ -142,8 +144,10 @@ def wrapper(n, s, w, cat, tr):
             "integer, intent(in) :: estimated_parameters",
             f"type({cat}), intent(out) :: res",
         ],
-        "c_{n}{s}(observed, int(size(observed), c_size_t), expected, int(size(expected), "
-        "c_size_t), int(estimated_parameters, c_size_t), res, local)",
+        (
+            "c_{n}{s}(observed, int(size(observed), c_size_t), expected, int(size(expected), "
+            "c_size_t), int(estimated_parameters, c_size_t), res, local)"
+        ),
     )
     tab = (
         "table, rows, cols, {x}res",
@@ -166,8 +170,10 @@ def wrapper(n, s, w, cat, tr):
                 "logical, intent(in) :: yates",
                 f"type({cat}), intent(out) :: res",
             ],
-            "c_{n}{s}(table, int(rows, c_size_t), int(cols, c_size_t), merge(1_c_int32_t, "
-            "0_c_int32_t, yates), res, local)",
+            (
+                "c_{n}{s}(table, int(rows, c_size_t), int(cols, c_size_t), merge(1_c_int32_t, "
+                "0_c_int32_t, yates), res, local)"
+            ),
         ),
         "g_test_independence": (
             "table, rows, cols, res",
@@ -182,8 +188,10 @@ def wrapper(n, s, w, cat, tr):
         "expected_counts": (
             "table, rows, cols, out",
             tab[1] + [f"real({w}), intent(inout) :: out(:)"],
-            "c_{n}{s}(table, int(rows, c_size_t), int(cols, c_size_t), out, int(size(out), "
-            "c_size_t), local)",
+            (
+                "c_{n}{s}(table, int(rows, c_size_t), int(cols, c_size_t), out, int(size(out), "
+                "c_size_t), local)"
+            ),
         ),
         "phi_coefficient": (
             "a, b, c, d, res",
@@ -207,8 +215,10 @@ def wrapper(n, s, w, cat, tr):
                 f"real({w}), intent(inout) :: out(:)",
                 "integer(c_size_t), intent(inout) :: work(:)",
             ],
-            "c_{n}{s}(p, int(size(p), c_size_t), int(method, c_int32_t), out, "
-            "int(size(out), c_size_t), work, int(size(work), c_size_t), local)",
+            (
+                "c_{n}{s}(p, int(size(p), c_size_t), int(method, c_int32_t), out, "
+                "int(size(out), c_size_t), work, int(size(work), c_size_t), local)"
+            ),
         ),
         "reject": (
             "p, alpha, method, flags, work, count",
@@ -220,9 +230,11 @@ def wrapper(n, s, w, cat, tr):
                 "integer(c_size_t), intent(inout) :: work(:)",
                 "integer(c_size_t), intent(out) :: count",
             ],
-            "c_{n}{s}(p, int(size(p), c_size_t), alpha, int(method, c_int32_t), "
-            "flags, int(size(flags), c_size_t), work, int(size(work), c_size_t), "
-            "count, local)",
+            (
+                "c_{n}{s}(p, int(size(p), c_size_t), alpha, int(method, c_int32_t), "
+                "flags, int(size(flags), c_size_t), work, int(size(work), c_size_t), "
+                "count, local)"
+            ),
         ),
     }
     args, decls, call = spec[n]
@@ -257,10 +269,14 @@ def main() -> None:
     """Write the module."""
     out = [
         "! Generated by fortran/gen/gen_counts.py. Do not edit by hand.",
-        "! Count tests and p-value adjustments. A table is a flat row-major array "
-        "with rows and cols.",
-        "! The method of rm_p_adjust and rm_reject is a code: 0 bonferroni, 1 "
-        "sidak, 2 holm, 3 holm-sidak,",
+        (
+            "! Count tests and p-value adjustments. A table is a flat row-major array "
+            "with rows and cols."
+        ),
+        (
+            "! The method of rm_p_adjust and rm_reject is a code: 0 bonferroni, 1 "
+            "sidak, 2 holm, 3 holm-sidak,"
+        ),
         "! 4 hochberg, 5 bh, 6 by. Tests give a status code; a status of zero means success.",
         "module ricemath_stats_counts",
         "  use, intrinsic :: iso_c_binding",

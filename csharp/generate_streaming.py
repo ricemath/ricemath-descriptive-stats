@@ -11,8 +11,10 @@ CLASSES = [
     (
         "RunningMoments",
         "running_moments",
-        "Running mean, variance, skewness, kurtosis, minimum and maximum of values "
-        "that arrive one at a time.",
+        (
+            "Running mean, variance, skewness, kurtosis, minimum and maximum of values "
+            "that arrive one at a time."
+        ),
     ),
     (
         "RunningWeighted",
@@ -158,7 +160,10 @@ def _class(name: str, prefix: str, doc: str, f32: bool, decls: dict) -> tuple[li
         )
         nat += [
             f'    [LibraryImport(Lib, EntryPoint = "{cfull}")]',
-            "    [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]",
+            (
+                "    [UnmanagedCallConv(CallConvs = "
+                "[typeof(System.Runtime.CompilerServices.CallConvCdecl)])]"
+            ),
             f"    internal static partial int {nname}({', '.join(nparams)});",
             "",
         ]
