@@ -474,6 +474,7 @@ step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit te
 node --test ada/tests/gate.mjs
 export RICEMATH_ADA_BUILD="$PWD/target/ada"
 # gprls does not search the folder where the distribution installs aunit.gpr.
+# gnatcheck lives in a folder that is not on the default PATH; use it when it exists. if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -q -j2 -P ada/ricemath_descriptive_stats.gpr
@@ -491,7 +492,7 @@ if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; 
   gnatcheck_out="$RICEMATH_ADA_BUILD/obj/gnatcheck.out"
   rm -f "$gnatcheck_out"
   gnatcheck_log=$(mktemp)
-  if ! gnatcheck -q -P ada/ricemath_descriptive_stats.gpr -rules -from=ada/gnatcheck.rules >"$gnatcheck_log" 2>&1; then
+  if ! gnatcheck -q -P ada/ricemath_descriptive_stats.gpr -rules -from="$PWD/ada/gnatcheck.rules" >"$gnatcheck_log" 2>&1; then
     findings=""
     if [ -f "$gnatcheck_out" ]; then
       findings=$(grep -E '^[^[:space:]:]+:[0-9]+:[0-9]+:' "$gnatcheck_out" || true)
