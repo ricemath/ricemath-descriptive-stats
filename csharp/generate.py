@@ -411,6 +411,22 @@ def plain_words(c_name: str) -> str:
     return para[1].strip() if para else ""
 
 
+def coverage_table(fns: list[Fn], extra_rows: list[str]) -> list[str]:
+    """Return the rows of the C function coverage table."""
+    table = ["| C function | C# |", "| --- | --- |"]
+    table.extend(f"| `rm_stats_{f.c_name}` | `{f.method}` |" for f in fns)
+    table.extend(extra_rows)
+    table += [
+        "| `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |",
+        "| `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |",
+        "| `rm_stats_version` | `Stats.Version()` |",
+        "| `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |",
+        "| `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |",
+        "| `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |",
+    ]
+    return table
+
+
 def write_readme(fns: list[Fn]) -> None:
     """Write the function sections and the mapping table to two fragments."""
     java = (ROOT / "java/README.md").read_text()
@@ -480,17 +496,7 @@ def write_readme(fns: list[Fn]) -> None:
             f"| `rm_stats_{c_name}` | `{method}` |",
             f"| `rm_stats_{c_name}_f32` | `{method}` (`float` overload) |",
         ]
-    table = ["| C function | C# |", "| --- | --- |"]
-    table.extend(f"| `rm_stats_{f.c_name}` | `{f.method}` |" for f in fns)
-    table.extend(extra_rows)
-    table += [
-        "| `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |",
-        "| `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |",
-        "| `rm_stats_version` | `Stats.Version()` |",
-        "| `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |",
-        "| `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |",
-        "| `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |",
-    ]
+    table = coverage_table(fns, extra_rows)
     tpl = ROOT / "csharp/templates"
     languages = (tpl / "languages.txt").read_text().strip()
     head = (tpl / "head.md").read_text().replace("@@LANGUAGES@@", languages)
