@@ -10,15 +10,19 @@ require Math::RiceMath::Stats::Samples;
 # The C result record: seven numbers and a kind code.
 package Math::RiceMath::Stats::Ratio::Rec {    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records belong to the internal loader.
     use FFI::Platypus::Record;
-    record_layout_1(qw(double ratio double df double t_quantile double lower double upper double up_to double from sint32 kind));
+    record_layout_1(
+        qw(double ratio double df double t_quantile double lower double upper double up_to double from sint32 kind)
+    );
 }
 
 package Math::RiceMath::Stats::Ratio::RecF32 {    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records belong to the internal loader.
     use FFI::Platypus::Record;
-    record_layout_1(qw(float ratio float df float t_quantile float lower float upper float up_to float from sint32 kind));
+    record_layout_1(
+        qw(float ratio float df float t_quantile float lower float upper float up_to float from sint32 kind)
+    );
 }
 
-package Math::RiceMath::Stats::Ratio;    ## no critic (Modules::ProhibitMultiplePackages) -- Back to the module package.
+package Math::RiceMath::Stats::Ratio;             ## no critic (Modules::ProhibitMultiplePackages) -- Back to the module package.
 
 my @KINDS  = qw(bounded outside at_most at_least unlimited);
 my @LIMITS = qw(lower upper up_to from);
@@ -51,10 +55,14 @@ sub result_of {
 
 sub call_c {
     my ( $cname, $single, $types, @args ) = @_;
-    my $class = $single ? 'Math::RiceMath::Stats::Ratio::RecF32' : 'Math::RiceMath::Stats::Ratio::Rec';
-    my $rec   = $class->new;
-    Math::RiceMath::Stats::Samples::invoke( $cname . ( $single ? '_f32' : '' ),
-        [ @{$types}, "record($class)*" ], @args, $rec );
+    my $class
+        = $single ? 'Math::RiceMath::Stats::Ratio::RecF32' : 'Math::RiceMath::Stats::Ratio::Rec';
+    my $rec = $class->new;
+    Math::RiceMath::Stats::Samples::invoke(
+        $cname . ( $single ? '_f32' : '' ),
+        [ @{$types}, "record($class)*" ],
+        @args, $rec
+    );
     return result_of($rec);
 }
 
@@ -79,8 +87,7 @@ sub install {
                     my ( $x, $y, $confidence ) = @_;
                     my ( $xs, $xn ) = Math::RiceMath::Stats::Samples::slice($x);
                     my ( $ys, $yn ) = Math::RiceMath::Stats::Samples::slice($y);
-                    return call_c( $cname, $single,
-                        [ "$t\[]", 'size_t', "$t\[]", 'size_t', $t ],
+                    return call_c( $cname, $single, [ "$t\[]", 'size_t', "$t\[]", 'size_t', $t ],
                         $xs, $xn, $ys, $yn, $confidence );
                 };
             }
