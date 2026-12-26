@@ -402,7 +402,26 @@ else
   echo "SKIPPED: gnatformat"
 fi
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
-  gnatcheck -q -P ada/ricemath_descriptive_stats.gpr -rules -from=ada/gnatcheck.rules
+  # gnatcheck exits 1 and prints nothing when a rule is broken; its findings are in
+  # gnatcheck.out in the object folder. Delete an old report first, so no old finding is shown.
+  gnatcheck_out="$RICEMATH_ADA_BUILD/obj/gnatcheck.out"
+  rm -f "$gnatcheck_out"
+  gnatcheck_log=$(mktemp)
+  if ! gnatcheck -q -P ada/ricemath_descriptive_stats.gpr -rules -from=ada/gnatcheck.rules >"$gnatcheck_log" 2>&1; then
+    findings=""
+    if [ -f "$gnatcheck_out" ]; then
+      findings=$(grep -E '^[^[:space:]:]+:[0-9]+:[0-9]+:' "$gnatcheck_out" || true)
+    fi
+    if [ -n "$findings" ]; then
+      printf 'gate: gnatcheck findings (from %s):\n%s\n' "$gnatcheck_out" "$findings" >&2
+    else
+      printf 'gate: gnatcheck found no source line; it looked for %s\n' "$gnatcheck_out" >&2
+      cat "$gnatcheck_log" >&2
+    fi
+    rm -f "$gnatcheck_log"
+    fail "gnatcheck found rule violations (see the findings above)"
+  fi
+  rm -f "$gnatcheck_log"
 else
   echo "SKIPPED: gnatcheck"
 fi
