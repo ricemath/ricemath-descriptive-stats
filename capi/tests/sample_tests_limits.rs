@@ -364,7 +364,7 @@ fn two_sample_limit_exports_match_the_reference_rows() {
         assert_eq!(
             d.field[..10]
                 .iter()
-                .map(|&b| b.cast_unsigned() as char)
+                .map(|&b| char::from(b.to_ne_bytes()[0]))
                 .collect::<String>(),
             "x_detected"
         );
