@@ -31,6 +31,7 @@
        01 TOK                          PIC X(65).
        01 PTR                          BINARY-LONG.
        01 LN                           BINARY-LONG.
+       01 LOAD-X-FLAG                  BINARY-LONG.
        01 X-TBL.
           05 X-V                       COMP-2 OCCURS 100.
        01 Y-TBL.
@@ -109,7 +110,7 @@
                ADD 1 TO LN
                IF LN <= 100
                    EVALUATE TRUE
-                   WHEN F(11) = "X" MOVE PARSE-OUT TO X-V(LN)
+                   WHEN LOAD-X-FLAG = 1 MOVE PARSE-OUT TO X-V(LN)
                    WHEN OTHER MOVE PARSE-OUT TO Y-V(LN)
                    END-EVALUATE
                END-IF
@@ -117,13 +118,13 @@
 
        LOAD-X.
            MOVE F(2) TO LIST-IN
-           MOVE "X" TO F(11)
+           MOVE 1 TO LOAD-X-FLAG
            PERFORM LOAD-LIST
            MOVE LN TO X-LEN.
 
        LOAD-Y.
            MOVE F(3) TO LIST-IN
-           MOVE SPACES TO F(11)
+           MOVE 0 TO LOAD-X-FLAG
            PERFORM LOAD-LIST
            MOVE LN TO Y-LEN.
 
@@ -204,33 +205,33 @@
            END-EVALUATE.
 
        LIMITS-BOUNDED.
-           MOVE F(10) TO PARSE-IN PERFORM PARSE-NUM
+           MOVE F(11) TO PARSE-IN PERFORM PARSE-NUM
            IF FUNCTION ABS(PARSE-OUT) > SCALE-V
                MOVE FUNCTION ABS(PARSE-OUT) TO SCALE-V
            END-IF
            MOVE RM-RATIO-UPPER TO GOT
            PERFORM CHECK-NUM-AGAINST-F10
-           MOVE F(9) TO PARSE-IN PERFORM PARSE-NUM
+           MOVE F(10) TO PARSE-IN PERFORM PARSE-NUM
            MOVE RM-RATIO-LOWER TO GOT
            PERFORM CHECK-NUM
            MOVE RM-RATIO-UP-TO TO GOT PERFORM EXPECT-NAN
            MOVE RM-RATIO-FROM TO GOT PERFORM EXPECT-NAN.
 
        LIMITS-OUTSIDE.
-           MOVE F(10) TO PARSE-IN PERFORM PARSE-NUM
+           MOVE F(11) TO PARSE-IN PERFORM PARSE-NUM
            IF FUNCTION ABS(PARSE-OUT) > SCALE-V
                MOVE FUNCTION ABS(PARSE-OUT) TO SCALE-V
            END-IF
            MOVE RM-RATIO-FROM TO GOT
            PERFORM CHECK-NUM-AGAINST-F10
-           MOVE F(9) TO PARSE-IN PERFORM PARSE-NUM
+           MOVE F(10) TO PARSE-IN PERFORM PARSE-NUM
            MOVE RM-RATIO-UP-TO TO GOT
            PERFORM CHECK-NUM
            MOVE RM-RATIO-LOWER TO GOT PERFORM EXPECT-NAN
            MOVE RM-RATIO-UPPER TO GOT PERFORM EXPECT-NAN.
 
        CHECK-NUM-AGAINST-F10.
-           MOVE F(10) TO PARSE-IN PERFORM PARSE-NUM
+           MOVE F(11) TO PARSE-IN PERFORM PARSE-NUM
            PERFORM CHECK-NUM.
 
        CHECK-NUM.
