@@ -151,7 +151,7 @@ func Reject[T Float](p []T, alpha T, method AdjustMethod) (flags []bool, count i
 		return kf * a / (mf * harmonic(m))
 	}
 	stepDown := method == AdjustHolm || method == AdjustHolmSidak
-	count := 0
+	count = 0
 	for k := 1; k <= m; k++ {
 		if toF64(p[idx[k-1]]) <= threshold(k) {
 			count = k
@@ -159,7 +159,7 @@ func Reject[T Float](p []T, alpha T, method AdjustMethod) (flags []bool, count i
 			break
 		}
 	}
-	flags := make([]bool, m)
+	flags = make([]bool, m)
 	for r, k := range idx {
 		flags[k] = r < count
 	}
