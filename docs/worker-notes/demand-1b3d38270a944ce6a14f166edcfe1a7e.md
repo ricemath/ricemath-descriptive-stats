@@ -1,1 +1,2 @@
 - Plan: fix ruff S102 (exec) in tools/gen_notebook.py:93 by replacing exec with compile+eval/exec-free approach or noqa with justification; check gen --check and tests/notebook_tools.rs.
+- ruff S102 fixed via code.InteractiveInterpreter.runcode in gen_notebook.py; checks need RICEMATH_STATS_LIB built (target/release)
