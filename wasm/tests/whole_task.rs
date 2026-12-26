@@ -135,5 +135,5 @@ fn bad_input_names_the_argument() {
     .unwrap_err();
     assert_eq!(field(e), "after");
     assert!(call::<f64>(110, &[], &mut out).is_err());
-    assert_eq!(out.len(), 0);
+    assert_eq!(out, Vec::<f64>::new());
 }

@@ -1627,7 +1627,7 @@ The C functions that the classes call:
 
 ## Whole-task records
 
-These C functions have no Java method. Each gives a record of several results; the single functions that it joins are in this language. A measured input has the standard error and the intervals in the record itself.
+These C functions have no Java method. It gives a record of several results; the single functions that it joins are in this language. A measured input has the standard error and the intervals in the record itself.
 
 - `rm_stats_describe_sample`
 - `rm_stats_describe_sample_f32`
