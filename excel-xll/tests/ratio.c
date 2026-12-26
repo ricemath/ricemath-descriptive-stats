@@ -102,6 +102,7 @@ unsigned check_ratio(HMODULE dll) {
     Fn_ratio_of_means_from_summary summary; LOAD_PROC(summary, dll, "xll_ratio_of_means_from_summary");
     Fn_ratio_of_means_paired paired; LOAD_PROC(paired, dll, "xll_ratio_of_means_paired");
     FILE *file = fopen("tests/data/ratio.tsv", "r");
+    if (raw == NULL || summary == NULL || paired == NULL) { if (file != NULL) { (void)fclose(file); } return 1; }
     if (file == NULL) { return 1; }
     size_t len = fread(ratio_text, 1, sizeof ratio_text - 1, file); (void)fclose(file);
     ratio_text[len] = '\0';
