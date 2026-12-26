@@ -10,7 +10,7 @@ func acPrepare[T Float](data []T, maxLag, outLen int) (m, n float64, err error) 
 	if maxLag < 0 || maxLag >= len(data) {
 		return 0, 0, invalid("max_lag", "must be below the length of data")
 	}
-	if err = checkLen("out", outLen, maxLag+1); err != nil {
+	if err := checkLen("out", outLen, maxLag+1); err != nil {
 		return 0, 0, err
 	}
 	lo, hi, total := math.Inf(1), math.Inf(-1), 0.0

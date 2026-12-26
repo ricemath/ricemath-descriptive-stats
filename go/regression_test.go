@@ -76,7 +76,15 @@ func partNum[T Float](parts []string, i int) T {
 }
 
 func partInt(parts []string, i int) int {
-	v, _ := strconv.Atoi(parts[i])
+	return mustAtoi(parts[i])
+}
+
+// mustAtoi parses a fixture integer and panics on bad text.
+func mustAtoi(s string) int {
+	v, err := strconv.Atoi(s)
+	if err != nil {
+		panic(err)
+	}
 	return v
 }
 
@@ -93,7 +101,7 @@ func regressionRunQR[T Float](t *testing.T, fn string, x, y []T, aux string) (ma
 		return qrOut(s, c, se), err
 	case "multi_fit":
 		cols, flat, _ := strings.Cut(aux, "|")
-		p, _ := strconv.Atoi(cols)
+		p := mustAtoi(cols)
 		c, se := make([]T, p), make([]T, p)
 		s, err := MultiFit(auxNums[T](flat), p, y, make([]T, FitWorkLen(len(y), p)), c, se)
 		return qrOut(s, c, se), err
@@ -229,7 +237,7 @@ func histogramEqualReplay[T Float](t *testing.T, rel float64) {
 	one := func(a, k string) T { return parseList[T](kv(a, k))[0] }
 	for _, r := range rowsOf(t, "histogram.tsv", "histogram_equal_counts") {
 		d := parseList[T](r[1])
-		bins, _ := strconv.Atoi(kv(r[2], "bins"))
+		bins := mustAtoi(kv(r[2], "bins"))
 		c := make([]int, bins)
 		in, err := HistogramEqualCounts(d, one(r[2], "lo"), one(r[2], "hi"), bins, c)
 		if err != nil {
@@ -243,7 +251,7 @@ func histogramEqualReplay[T Float](t *testing.T, rel float64) {
 	}
 	for _, r := range rowsOf(t, "histogram.tsv", "histogram_equal_density") {
 		d := parseList[T](r[1])
-		bins, _ := strconv.Atoi(kv(r[2], "bins"))
+		bins := mustAtoi(kv(r[2], "bins"))
 		out := make([]T, bins)
 		if err := HistogramEqualDensity(d, one(r[2], "lo"), one(r[2], "hi"), bins, make([]int, bins), out); err != nil {
 			t.Fatal(err)
@@ -325,7 +333,7 @@ func autocorrReplay[T Float](t *testing.T, rel float64) {
 			t.Errorf("%s: %d rows", name, len(rows))
 		}
 		for _, r := range rows {
-			lag, _ := strconv.Atoi(strings.TrimPrefix(r[2], "max_lag="))
+			lag := mustAtoi(strings.TrimPrefix(r[2], "max_lag="))
 			out := make([]T, lag+1)
 			if err := f(parseList[T](r[1]), lag, out); err != nil {
 				t.Fatal(err)
@@ -334,7 +342,7 @@ func autocorrReplay[T Float](t *testing.T, rel float64) {
 		}
 	}
 	for _, r := range rowsOf(t, "autocorr.tsv", "ljung_box") {
-		lag, _ := strconv.Atoi(strings.TrimPrefix(r[2], "max_lag="))
+		lag := mustAtoi(strings.TrimPrefix(r[2], "max_lag="))
 		q, err := LjungBox(parseList[T](r[1]), lag)
 		if err != nil {
 			t.Fatal(err)

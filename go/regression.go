@@ -518,7 +518,7 @@ func qrSolve[T Float](q qrParts[T], n, p int, coef, se []T) (FitSummary[T], erro
 		sstS.add((v - ybar) * (v - ybar))
 	}
 	sst := sstS.value()
-	if err = factor(q, n, p); err != nil {
+	if err := factor(q, n, p); err != nil {
 		return zero, err
 	}
 	backSubstitute(q, n, p, coef, se)
@@ -587,7 +587,7 @@ func PolyFit[T Float](x, y []T, degree int, center T, work, coef, se []T) (FitSu
 // MultiFit fits y on the columns of design (row-major, len(y) rows). work has
 // FitWorkLen(len(y), columns) values; coef and se have columns values.
 // InvalidInputError names "y", "design", "work", "coef" or "se".
-func MultiFit[T Float](design []T, columns int, y []T, work, coef, se []T) (FitSummary[T], error) {
+func MultiFit[T Float](design []T, columns int, y, work, coef, se []T) (FitSummary[T], error) {
 	n, p := len(y), columns
 	if _, err := checkData("y", y, p+1); err != nil {
 		return FitSummary[T]{}, err
@@ -642,11 +642,11 @@ func TheilSen[T Float](x, y []T, level T, work []T) (TheilSenFit[T], error) {
 	if err != nil {
 		return zero, err
 	}
-	if err = regLevel(level); err != nil {
+	if err := regLevel(level); err != nil {
 		return zero, err
 	}
 	n := len(x)
-	if err = checkLen("work", len(work), TheilSenWorkLen(n)); err != nil {
+	if err := checkLen("work", len(work), TheilSenWorkLen(n)); err != nil {
 		return zero, err
 	}
 	pairs := 0
