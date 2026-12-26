@@ -10,7 +10,6 @@ Run it with the package on the path (PYTHONPATH=python and RICEMATH_STATS_LIB se
 
 import argparse
 import ast
-import code
 import contextlib
 import hashlib
 import io
@@ -66,16 +65,6 @@ def flush(cells: list[tuple[str, str]], prose: list[str]) -> None:
         cells.append(("md", body))
 
 
-class _CellRunner(code.InteractiveInterpreter):
-    """Run cell code the way Jupyter does: errors propagate, values go to the display hook."""
-
-    def showtraceback(self, *_args: object, **_kwargs: object) -> None:
-        """Re-raise the error of the running cell instead of printing it."""
-        error = sys.exc_info()[1]
-        if error is not None:
-            raise error
-
-
 def execute(
     sources: list[tuple[int, str]],
 ) -> tuple[dict[int, tuple[str, str | None]], dict[str, Any]]:
@@ -84,13 +73,12 @@ def execute(
     Return the outputs as {index: (printed text, repr of the last value or None)} and the namespace.
     """
     namespace: dict[str, Any] = {"__name__": "__notebook__"}
-    runner = _CellRunner(locals=namespace)
     outputs: dict[int, tuple[str, str | None]] = {}
     for index, source in sources:
         kept = "\n".join(line for line in source.split("\n") if not line.startswith("%"))
         tree = ast.parse(kept)
         name = f"<cell {index}>"
-        body = list(tree.body)
+        body = tree.body.copy()
         last = body.pop() if body and isinstance(body[-1], ast.Expr) else None
         values: list[Any] = []
         buffer = io.StringIO()
@@ -100,9 +88,9 @@ def execute(
             with contextlib.redirect_stdout(buffer):
                 if body:
                     module = ast.Module(body=body, type_ignores=[])
-                    runner.runcode(compile(module, name, "exec"))
+                    exec(compile(module, name, "exec"), namespace)
                 if last is not None:
-                    runner.runcode(compile(ast.Interactive(body=[last]), name, "single"))
+                    exec(compile(ast.Interactive(body=[last]), name, "single"), namespace)
         finally:
             sys.displayhook = previous
         value = values[-1] if values else None
