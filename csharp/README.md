@@ -1222,6 +1222,24 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
 
+### RatioOfMeans
+
+`Ratio RatioOfMeans(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int variances, double confidence)` Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
+
+### RatioOfMeansFromSummary
+
+`Ratio RatioOfMeansFromSummary(double mean1, double sd1, nuint n1, double mean2, double sd2, nuint n2, int variances, double confidence)` Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+### RatioOfMeansPaired
+
+`Ratio RatioOfMeansPaired(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)` Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
+
 ### ChiSquareGof
 
 `ChiSquareGof(ReadOnlySpan<ulong> observed, ReadOnlySpan<double> expected, nuint estimatedParameters = 0)`
@@ -1413,137 +1431,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
 
-<<<<<<< HEAD
-=======
-**In plain words:** Test whether a series has autocorrelation at any of the first lags. Use this to check that residuals look like noise.
-
-### KolmogorovSf
-
-`double KolmogorovSf(double x)` Kolmogorov limit-law tail probability, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Find the tail probability of the Kolmogorov limit law.
-
-### KuiperSf
-
-`double KuiperSf(double x)` Kuiper limit-law tail probability, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Find the tail probability of the Kuiper limit law.
-
-### KolmogorovExactSf
-
-`double KolmogorovExactSf(nuint n, double d, Span<double> scratch)` Exact Kolmogorov tail probability of n values at distance d, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
-
-### AndersonDarlingSf
-
-`double AndersonDarlingSf(double x, nuint copies)` Anderson-Darling limit-law tail probability, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
-
-### AndersonDarlingSfAt
-
-`double AndersonDarlingSfAt(double x, nuint copies, double c)` Anderson-Darling limit-law tail probability on a chosen contour position, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Find the Anderson-Darling tail probability with a chosen contour position.
-
-### KuiperOneSample
-
-`TestResult KuiperOneSample(Span<double> cdfValues)` Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Test one sample against a fixed model with the Kuiper test.
-
-### AndersonDarlingOneSample
-
-`TestResult AndersonDarlingOneSample(Span<double> cdfValues)` Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
-
-### KsOneSample
-
-`TestResult KsOneSample(Span<double> cdfValues, int method, Span<double> scratch)` Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Find the scratch length that the exact one-sample Kolmogorov-Smirnov test needs for every statistic.
-
-### KsTwoSample
-
-`TestResult KsTwoSample(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int method, Span<double> scratch)` Kolmogorov-Smirnov two-sample test: statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
-
-### KuiperTwoSample
-
-`TestResult KuiperTwoSample(ReadOnlySpan<double> x, ReadOnlySpan<double> y, Span<double> scratch)` Kuiper two-sample test: statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
-
-### AndersonDarlingKSample
-
-`AdK AndersonDarlingKSample(ReadOnlySpan<double> data, ReadOnlySpan<nuint> sizes, Span<double> scratch)` Anderson-Darling k-sample test of pooled data cut into samples by sizes. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
-
-### KaplanMeier
-
-`KaplanMeier KaplanMeier(ReadOnlySpan<double> values, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order, Span<double> outValues, Span<double> outCdf, Span<double> outVariance)` Product-limit estimate: steps written to the three output buffers and a summary. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
-
-### KaplanMeierAt
-
-`double KaplanMeierAt(double t, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, double belowFirst)` Product-limit estimate of P(X &lt; t), unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
-
-### KaplanMeierQuantile
-
-`double KaplanMeierQuantile(double p, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, double belowFirst)` Quantile of the product-limit estimate, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
-
-### KaplanMeierMean
-
-`KaplanMeierMean KaplanMeierMean(ReadOnlySpan<double> values, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order)` Mean of the product-limit estimate and the variance of the mean. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
-
-### KaplanMeierInterval
-
-`Interval KaplanMeierInterval(double cdf, double variance, int censoring, double level)` Confidence interval of a product-limit value, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
-
-### LogrankTest
-
-`Logrank LogrankTest(ReadOnlySpan<double> x, ReadOnlySpan<byte> xDetected, ReadOnlySpan<double> y, ReadOnlySpan<byte> yDetected, int censoring, int weight, int alternative, Span<nuint> order)` Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
-
-### RatioOfMeans
-
-`Ratio RatioOfMeans(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int variances, double confidence)` Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
-
-### RatioOfMeansFromSummary
-
-`Ratio RatioOfMeansFromSummary(double mean1, double sd1, nuint n1, double mean2, double sd2, nuint n2, int variances, double confidence)` Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
-
-### RatioOfMeansPaired
-
-`Ratio RatioOfMeansPaired(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)` Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
-
-### GeneralizedKendall
-
-`CensoredKendall GeneralizedKendall(ReadOnlySpan<double> x, ReadOnlySpan<byte> xDetected, int xCensoring, ReadOnlySpan<double> y, ReadOnlySpan<byte> yDetected, int yCensoring, int alternative)` Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
-
-**In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
-
->>>>>>> origin/dev-001
 ## C function coverage
 
 Each function of the C header and its C# method. Every function has a method.
@@ -1736,14 +1623,14 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_kaplan_meier_interval_f32` | `KaplanMeierInterval` |
 | `rm_stats_logrank_test` | `LogrankTest` |
 | `rm_stats_logrank_test_f32` | `LogrankTest` |
+| `rm_stats_generalized_kendall` | `GeneralizedKendall` |
+| `rm_stats_generalized_kendall_f32` | `GeneralizedKendall` |
 | `rm_stats_ratio_of_means` | `RatioOfMeans` |
 | `rm_stats_ratio_of_means_f32` | `RatioOfMeans` |
 | `rm_stats_ratio_of_means_from_summary` | `RatioOfMeansFromSummary` |
 | `rm_stats_ratio_of_means_from_summary_f32` | `RatioOfMeansFromSummary` |
 | `rm_stats_ratio_of_means_paired` | `RatioOfMeansPaired` |
 | `rm_stats_ratio_of_means_paired_f32` | `RatioOfMeansPaired` |
-| `rm_stats_generalized_kendall` | `GeneralizedKendall` |
-| `rm_stats_generalized_kendall_f32` | `GeneralizedKendall` |
 | `rm_stats_chi_square_gof` | `ChiSquareGof` |
 | `rm_stats_chi_square_gof_f32` | `ChiSquareGof` (`float` overload) |
 | `rm_stats_chi_square_gof_uniform` | `ChiSquareGofUniform` |
@@ -1804,7 +1691,7 @@ Output:
 
 ## Streaming classes
 
-Four classes hold a running state that the object owns (a C struct of 64 bytes, no handle): `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`, each with an `F32` twin for `float`. The constructor calls `init`; `Push`, `PushArray`, `Merge` and one getter per result follow. They are made by `csharp/generate_streaming.py`. A bad value raises `StatsException`. Two more classes keep a running histogram and a quantile sketch: `RunningHistogram` and `QuantileSketch`, each with an `F32` twin. They are written by hand, not generated, because the state points to count buffers that the object owns and keeps alive. `PushArray` adds a whole array, `PushArraySkipping` adds the finite values and returns how many it skipped, `merge` joins two objects with equal setup, and `QuantileBins` and `Quantile` read a percentile.
+Four classes hold a running state that the object owns (a C struct of 64 bytes, no handle): `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`, each with an `F32` twin for `float`. The constructor calls `init`; `Push`, `PushArray`, `Merge` and one getter per result follow. They are made by `csharp/generate_streaming.py`. A bad value raises `StatsException`.
 
 - `rm_stats_running_moments_init`
 - `rm_stats_running_moments_init_f32`
@@ -1882,30 +1769,6 @@ Four classes hold a running state that the object owns (a C struct of 64 bytes, 
 - `rm_stats_exponential_moments_variance_f32`
 - `rm_stats_exponential_moments_standard_deviation`
 - `rm_stats_exponential_moments_standard_deviation_f32`
-- `rm_stats_running_histogram_init`
-- `rm_stats_running_histogram_init_f32`
-- `rm_stats_running_histogram_merge`
-- `rm_stats_running_histogram_merge_f32`
-- `rm_stats_running_histogram_push_array`
-- `rm_stats_running_histogram_push_array_f32`
-- `rm_stats_running_histogram_push_array_skipping`
-- `rm_stats_running_histogram_push_array_skipping_f32`
-- `rm_stats_running_histogram_quantile_bins`
-- `rm_stats_running_histogram_quantile_bins_f32`
-- `rm_stats_running_sketch_init`
-- `rm_stats_running_sketch_init_f32`
-- `rm_stats_running_sketch_merge`
-- `rm_stats_running_sketch_merge_f32`
-- `rm_stats_running_sketch_push_array`
-- `rm_stats_running_sketch_push_array_f32`
-- `rm_stats_running_sketch_push_array_skipping`
-- `rm_stats_running_sketch_push_array_skipping_f32`
-- `rm_stats_running_sketch_quantile`
-- `rm_stats_running_sketch_quantile_f32`
-
-## Missing: running percentiles and histograms
-
-This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
 
 ## Release notes
 
