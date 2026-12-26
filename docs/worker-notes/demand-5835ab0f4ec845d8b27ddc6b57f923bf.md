@@ -1,1 +1,0 @@
-- rds finding: file absent from diff vs base (r/tests/testthat has only _problems dir in base, unchanged). Bloat: owner hint says raise limit; no code cut, all functions required by task. No change made.
