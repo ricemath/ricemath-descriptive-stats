@@ -9,7 +9,8 @@ use ricemath_descriptive_stats_capi as capi;
 /// First public number handled here.
 pub(crate) const FIRST: u32 = 108;
 /// Names of the public numbers 108 to 110 in order.
-pub(crate) const NAMES: [&core::ffi::CStr; 3] = [c"describe_sample", c"compare_two_groups", c"compare_paired"];
+pub(crate) const NAMES: [&core::ffi::CStr; 3] =
+    [c"describe_sample", c"compare_two_groups", c"compare_paired"];
 const PARAMS: Params = &[
     &["data", "x", "before"],
     &["confidence", "y", "after"],
