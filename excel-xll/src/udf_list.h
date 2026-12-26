@@ -124,6 +124,15 @@
 #define GK_PARAMS XLOPER12 *x, XLOPER12 *xd, double a, XLOPER12 *y, XLOPER12 *yd, double b, double c
 #define GK_TYPE "QQQBQQBB$"
 #define GK_ARGS "x,x_detected,x_censoring,y,y_detected,y_censoring,alternative"
+#define RM_PARAMS XLOPER12 *x, XLOPER12 *y, double a, double b
+#define RM_TYPE "QQQBB$"
+#define RM_ARGS "x,y,variances,confidence"
+#define RS_PARAMS double m1, double s1, double n1, double m2, double s2, double n2, double a, double b
+#define RS_TYPE "QBBBBBBBB$"
+#define RS_ARGS "mean1,sd1,n1,mean2,sd2,n2,variances,confidence"
+#define RP_PARAMS XLOPER12 *x, XLOPER12 *y, double a
+#define RP_TYPE "QQQB$"
+#define RP_ARGS "x,y,confidence"
 #define HD_TYPE HC_TYPE
 #define HD_ARGS HC_ARGS
 #define HEC_TYPE HE_TYPE
@@ -217,3 +226,6 @@ UDF(kaplan_meier_mean, KAPLAN_MEIER_MEAN, KMM, "Mean of the product-limit estima
 UDF(kaplan_meier_interval, KAPLAN_MEIER_INTERVAL, KMI, "Confidence interval of a product-limit value. One row: low, high, unitless. censoring: 0 right, 1 left.")
 UDF(logrank_test, LOGRANK_TEST, LR, "Two-sample test with limits. One row: score, variance, statistic, p_value. censoring: 0 right, 1 left; weight: 0 log-rank, 1 Gehan; alternative: 0 two-sided, 1 less, 2 greater.")
 UDF(generalized_kendall, GENERALIZED_KENDALL, GK, "Generalized Kendall test with limits in both variables. One row: tau, score, variance, statistic, p_value. censoring: 0 right, 1 left; alternative: 0 two-sided, 1 less, 2 greater.")
+UDF(ratio_of_means, RATIO_OF_MEANS, RM, "Limits of the ratio of two sample means (Fieller). One row: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is #N/A. variances: 0 pooled, 1 Welch.")
+UDF(ratio_of_means_from_summary, RATIO_OF_MEANS_FROM_SUMMARY, RS, "Limits of the ratio of two sample means from means, standard deviations and counts. One row: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is #N/A.")
+UDF(ratio_of_means_paired, RATIO_OF_MEANS_PAIRED, RP, "Limits of the ratio of the means of paired samples. One row: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is #N/A.")
