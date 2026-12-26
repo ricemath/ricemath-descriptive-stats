@@ -110,7 +110,15 @@ fn describe_null_pointer_is_refused() {
     let mut det = c::RmStatsErrorDetail::default();
     // SAFETY: the null data pointer is checked by the export; the other buffers are valid.
     let code = unsafe {
-        c::rm_stats_describe_sample(null(), 8, 0.95, work.as_mut_ptr(), 8, &raw mut out, &raw mut det)
+        c::rm_stats_describe_sample(
+            null(),
+            8,
+            0.95,
+            work.as_mut_ptr(),
+            8,
+            &raw mut out,
+            &raw mut det,
+        )
     };
     assert_eq!(code & 0xff, c::RM_STATS_NULL_POINTER);
     assert_eq!(field(&det), "data");
@@ -151,13 +159,22 @@ fn groups_have_the_bits_of_rust_and_refuse_bad_input() {
     let bad = [f64::NAN, 1.0];
     // SAFETY: valid buffers for the stated lengths.
     let code = unsafe {
-        c::rm_stats_compare_two_groups(X.as_ptr(), 5, bad.as_ptr(), 2, 0.95, &raw mut o, &raw mut det)
+        c::rm_stats_compare_two_groups(
+            X.as_ptr(),
+            5,
+            bad.as_ptr(),
+            2,
+            0.95,
+            &raw mut o,
+            &raw mut det,
+        )
     };
     assert_ne!(code, 0);
     assert_eq!(field(&det), "y");
     // SAFETY: the null pointer is checked by the export.
-    let code =
-        unsafe { c::rm_stats_compare_two_groups(null(), 5, Y.as_ptr(), 6, 0.95, &raw mut o, &raw mut det) };
+    let code = unsafe {
+        c::rm_stats_compare_two_groups(null(), 5, Y.as_ptr(), 6, 0.95, &raw mut o, &raw mut det)
+    };
     assert_eq!(code & 0xff, c::RM_STATS_NULL_POINTER);
     assert_eq!(field(&det), "x");
 }
@@ -167,8 +184,9 @@ fn paired_has_the_bits_of_rust_and_refuses_bad_input() {
     let mut o = c::RmStatsPairedComparison::default();
     let mut det = c::RmStatsErrorDetail::default();
     // SAFETY: valid buffers for the stated lengths.
-    let code =
-        unsafe { c::rm_stats_compare_paired(B.as_ptr(), 5, F.as_ptr(), 5, 0.95, &raw mut o, &raw mut det) };
+    let code = unsafe {
+        c::rm_stats_compare_paired(B.as_ptr(), 5, F.as_ptr(), 5, 0.95, &raw mut o, &raw mut det)
+    };
     assert_eq!(code, 0);
     let r = w::compare_paired(&B, &F, 0.95).unwrap();
     assert_eq!(o.count, 5);
@@ -187,8 +205,9 @@ fn paired_has_the_bits_of_rust_and_refuses_bad_input() {
         assert_eq!(a.to_bits(), b.to_bits());
     }
     // SAFETY: valid buffers; the lengths differ on purpose.
-    let code =
-        unsafe { c::rm_stats_compare_paired(B.as_ptr(), 5, F.as_ptr(), 4, 0.95, &raw mut o, &raw mut det) };
+    let code = unsafe {
+        c::rm_stats_compare_paired(B.as_ptr(), 5, F.as_ptr(), 4, 0.95, &raw mut o, &raw mut det)
+    };
     assert_ne!(code, 0);
     assert_eq!(field(&det), "after");
     // SAFETY: the null pointer is checked by the export.
