@@ -1,6 +1,0 @@
-Python whole-task records: fix pyright and vulture findings
-
-Build the three record classes with make_dataclass (as _analysis.py does)
-and give _make one typed function variable.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
