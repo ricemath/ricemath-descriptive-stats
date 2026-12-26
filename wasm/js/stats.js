@@ -172,6 +172,7 @@ function centreCode(c) { return c === "mean" ? 0 : c === "median" ? 1 : c === "t
 function tResult(v) { return record(v, ["statistic", "df", "p_two_sided", "p_less", "p_greater", "estimate", "standard_error", "ci_low", "ci_high"]); }
 /** @param {number[]} v */
 function anovaResult(v) { return record(v, ["ss_between", "ss_within", "ss_total", "df_between", "df_within", "ms_between", "ms_within", "f", "p_value", "eta_squared", "omega_squared"]); }
+/** @param {unknown} v */
 const variancesCode = v => (v === "pooled" ? 0 : v === "welch" ? 1 : Number(v));
 /** Kind names of the ratio result, in the order of the module's kind codes. */
 const RATIO_KINDS = Object.freeze(["bounded", "outside", "at_most", "at_least", "unlimited"]);
