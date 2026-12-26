@@ -175,6 +175,21 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`ratioOfMeans`](#ratioofmeans) | `m.f64.ratioOfMeans(x, y, variances, confidence)` | `RatioOfMeansResult` |
 | [`ratioOfMeansFromSummary`](#ratioofmeansfromsummary) | `m.f64.ratioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)` | `RatioOfMeansResult` |
 | [`ratioOfMeansPaired`](#ratioofmeanspaired) | `m.f64.ratioOfMeansPaired(x, y, confidence)` | `RatioOfMeansResult` |
+| [`tTestOneSample`](#ttestonesample) | `m.f64.tTestOneSample(x, mu0, confidence)` | `TTestResult` |
+| [`tTestTwoSample`](#ttesttwosample) | `m.f64.tTestTwoSample(x, y, variances, confidence)` | `TTestResult` |
+| [`tTestPaired`](#ttestpaired) | `m.f64.tTestPaired(x, y, confidence)` | `TTestResult` |
+| [`tTestOneSampleFromSummary`](#ttestonesamplefromsummary) | `m.f64.tTestOneSampleFromSummary(mean, sd, n, mu0, confidence)` | `TTestResult` |
+| [`tTestTwoSampleFromSummary`](#ttesttwosamplefromsummary) | `m.f64.tTestTwoSampleFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)` | `TTestResult` |
+| [`cohenD`](#cohend) | `m.f64.cohenD(x, y)` | `number` |
+| [`hedgesG`](#hedgesg) | `m.f64.hedgesG(x, y)` | `number` |
+| [`anovaOneWay`](#anovaoneway) | `m.f64.anovaOneWay(groups)` | `AnovaResult` |
+| [`anovaOneWayFromSummary`](#anovaonewayfromsummary) | `m.f64.anovaOneWayFromSummary(n, mean, sd)` | `AnovaResult` |
+| [`kruskalWallis`](#kruskalwallis) | `m.f64.kruskalWallis(groups)` | `KruskalWallisResult` |
+| [`fTestVariances`](#ftestvariances) | `m.f64.fTestVariances(x, y)` | `FTestResult` |
+| [`levene`](#levene) | `m.f64.levene(groups, centre, trim)` | `LeveneResult` |
+| [`brownForsythe`](#brownforsythe) | `m.f64.brownForsythe(groups)` | `LeveneResult` |
+| [`bartlett`](#bartlett) | `m.f64.bartlett(groups)` | `BartlettResult` |
+| [`bartlettFromSummary`](#bartlettfromsummary) | `m.f64.bartlettFromSummary(n, variance)` | `BartlettResult` |
 | [`chiSquareIndependence`](#chisquareindependence) | `m.f64.chiSquareIndependence(table, rows, cols, yates)` | `CategoricalTest` |
 | [`expectedCounts`](#expectedcounts) | `m.f64.expectedCounts(table, rows, cols)` | `number[]` |
 | [`chiSquareGof`](#chisquaregof) | `m.f64.chiSquareGof(observed, expected, estimatedParameters)` | `CategoricalTest` |
@@ -2061,6 +2076,321 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   ```
 
 - **Method:** Fieller set: the ratios that a t test does not refuse, from the roots of a quadratic in the ratio. Time N, no work memory.
+
+### `tTestOneSample`
+
+- **In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
+
+- **Call:** `m.f64.tTestOneSample(x, mu0, confidence)` for double precision. `m.f32.tTestOneSample(x, mu0, confidence)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `x`: finite measurements, at least 2, under the common count limit. - `mu0`: the mean that the null hypothesis states; finite. - `confidence`: the level of the interval: finite, above 0 and below 1.
+
+- **Result:** `TTestResult`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is the mean.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `x` has fewer than 2 values or a value that is not finite (name `x`). `mu0` is not finite (name `mu0`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All values of `x` are equal, so the statistic is not defined (`NoValue`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.tTestOneSample([4.8, 5.1, 5.3, 4.9, 5.2, 5.0], 5, 0.95)));
+  // => {"statistic":0.654653670707975,"df":5,"p_two_sided":0.5416045607931215,"p_less":0.7291977196034393,"p_greater":0.27080228039656074,"estimate":5.05,"standard_error":0.07637626158259732,"ci_low":4.853668569301967,"ci_high":5.246331430698032}
+  ```
+
+- **Method:** t = (mean - mu0) / (s / sqrt(n)) with s the sample standard deviation (divisor n - 1) and df = n - 1. The p-values come from the Student t distribution; the interval is the mean plus and minus the t quantile at (1 + confidence) / 2 times s / sqrt(n).
+
+### `tTestTwoSample`
+
+- **In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
+
+- **Call:** `m.f64.tTestTwoSample(x, y, variances, confidence)` for double precision. `m.f32.tTestTwoSample(x, y, variances, confidence)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `x`: finite values of the first group, at least 2. - `y`: finite values of the second group, at least 2. - `variances`: `Pooled` for equal variances, `Welch` for unequal variances. - `confidence`: the level of the interval: finite, above 0 and below 1.
+
+- **Result:** `TTestResult`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is mean(x) - mean(y). `df` is a float; the Welch value is not a whole number in general.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both groups have zero variance, so the statistic is not defined (`NoValue`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.tTestTwoSample([4.8, 5.1, 5.3, 4.9, 5.2, 5.0], [5.6, 5.9, 5.4, 6.1, 5.8, 6.0], "welch", 0.95)));
+  // => {"statistic":-5.724245827291326,"df":9.069071636177126,"p_two_sided":0.00027735882826459527,"p_less":0.00013867941413229763,"p_greater":0.9998613205858677,"estimate":-0.75,"standard_error":0.13102162671355694,"ci_low":-1.0460477646863977,"ci_high":-0.45395223531360224}
+  ```
+
+- **Method:** Welch: t = (m1 - m2) / sqrt(s1^2/n1 + s2^2/n2) with the Welch-Satterthwaite degrees of freedom. Pooled: sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2), t = (m1 - m2) / (sp sqrt(1/n1 + 1/n2)), df = n1 + n2 - 2. Source: NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5.3.
+
+### `tTestPaired`
+
+- **In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
+
+- **Call:** `m.f64.tTestPaired(x, y, confidence)` for double precision. `m.f32.tTestPaired(x, y, confidence)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `x`: finite values, at least 2. - `y`: finite values with the length of `x`. - `confidence`: the level of the interval: finite, above 0 and below 1.
+
+- **Result:** `TTestResult`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is the mean of x_i - y_i.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `y` has another length than `x` (name `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All differences are equal (`NoValue`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.tTestPaired([5.6, 5.9, 5.4, 6.1, 5.8, 6.0], [4.8, 5.1, 5.3, 4.9, 5.2, 5.0], 0.95)));
+  // => {"statistic":4.858127067234722,"df":5,"p_two_sided":0.004640739110578168,"p_less":0.9976796304447109,"p_greater":0.002320369555289084,"estimate":0.75,"standard_error":0.154380482358792,"ci_low":0.35315233627171677,"ci_high":1.1468476637282832}
+  ```
+
+- **Method:** The one-sample test of the differences x_i - y_i against 0.
+
+### `tTestOneSampleFromSummary`
+
+- **In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
+
+- **Call:** `m.f64.tTestOneSampleFromSummary(mean, sd, n, mu0, confidence)` for double precision. `m.f32.tTestOneSampleFromSummary(mean, sd, n, mu0, confidence)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `mean`: the sample mean; finite. - `sd`: the sample standard deviation with divisor n - 1; finite, not negative. - `n`: the count, at least 2. - `mu0`: the mean that the null hypothesis states; finite. - `confidence`: the level of the interval: finite, above 0 and below 1.
+
+- **Result:** `TTestResult`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `mean`, `sd` or `mu0` is not finite, or `sd` is negative (names `mean`, `sd`, `mu0`). `n` is below 2 (name `n`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). `sd` is 0 (`NoValue`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.tTestOneSampleFromSummary(5.08, 0.19, 6, 5, 0.95)));
+  // => {"statistic":1.031364102224497,"df":5,"p_two_sided":0.34965266490251523,"p_less":0.8251736675487424,"p_greater":0.17482633245125762,"estimate":5.08,"standard_error":0.07756717518813397,"ci_low":4.8806072284197635,"ci_high":5.279392771580237}
+  ```
+
+- **Method:** The formulas of `t_test_one_sample` with the given mean, standard deviation and count.
+
+### `tTestTwoSampleFromSummary`
+
+- **In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+- **Call:** `m.f64.tTestTwoSampleFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)` for double precision. `m.f32.tTestTwoSampleFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `mean1`: mean of the first group; finite. - `sd1`: standard deviation (divisor n - 1) of the first group; finite, not negative. - `n1`: count of the first group, at least 2. - `mean2`: mean of the second group; finite. - `sd2`: standard deviation of the second group; finite, not negative. - `n2`: count of the second group, at least 2. - `variances`: `Pooled` or `Welch`. - `confidence`: the level of the interval: finite, above 0 and below 1.
+
+- **Result:** `TTestResult`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`). A count is below 2 (names `n1`, `n2`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both standard deviations are 0 (`NoValue`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.tTestTwoSampleFromSummary(5.08, 0.19, 6, 5.8, 0.25, 6, "pooled", 0.95)));
+  // => {"statistic":-5.6165504489173115,"df":10,"p_two_sided":0.00022251979486235052,"p_less":0.00011125989743117526,"p_greater":0.9998887401025688,"estimate":-0.7199999999999998,"standard_error":0.12819256348686273,"ci_low":-1.0056308312407956,"ci_high":-0.4343691687592039}
+  ```
+
+- **Method:** The formulas of `t_test_two_sample` with the given summary numbers.
+
+### `cohenD`
+
+- **In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
+
+- **Call:** `m.f64.cohenD(x, y)` for double precision. `m.f32.cohenD(x, y)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `x`: finite values of the first group, at least 2. - `y`: finite values of the second group, at least 2.
+
+- **Result:** `number`. Cohen's d, unit-free: (mean(x) - mean(y)) / sp with the pooled standard deviation sp. This is a definition in common use; it was not read from a source.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.cohenD([4.8, 5.1, 5.3, 4.9, 5.2, 5.0], [5.6, 5.9, 5.4, 6.1, 5.8, 6.0])));
+  // => -3.3048948692942393
+  ```
+
+- **Method:** (m1 - m2) / sp with sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2).
+
+### `hedgesG`
+
+- **In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
+
+- **Call:** `m.f64.hedgesG(x, y)` for double precision. `m.f32.hedgesG(x, y)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `x`: finite values of the first group, at least 2. - `y`: finite values of the second group, at least 2.
+
+- **Result:** `number`. Hedges' g, unit-free: `cohen_d` times (1 - 3 / (4 (n1 + n2) - 9)). This is a definition in common use; it was not read from a source.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.hedgesG([4.8, 5.1, 5.3, 4.9, 5.2, 5.0], [5.6, 5.9, 5.4, 6.1, 5.8, 6.0])));
+  // => -3.050672187040836
+  ```
+
+- **Method:** cohen_d * (1 - 3 / (4 (n1 + n2) - 9)).
+
+### `anovaOneWay`
+
+- **In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
+
+- **Call:** `m.f64.anovaOneWay(groups)` for double precision. `m.f32.anovaOneWay(groups)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `groups`: a slice of k slices; unit U; k at least 2, each group at least one finite value, and the total count N above k.
+
+- **Result:** `AnovaResult`. An `AnovaResult`: `ss_between`, `ss_within` and `ss_total` in U squared; `df_between` = k - 1 and `df_within` = N - k; `ms_between`, `ms_within`, `f`, `p_value` in [0, 1], `eta_squared` and `omega_squared`, all unit-free except the sums and mean squares. When the within variance is zero and the means differ, `f` is infinity and `p_value` is 0. Inputs stay unchanged. The p-value is computed in `f64`.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. A group count below 2, an empty group, a value that is not finite, or N not above k gives an input error named `groups`. All values equal gives a no-value error.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.anovaOneWay([[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]])));
+  // => {"ss_between":27.897333333333336,"ss_within":17.452,"ss_total":45.349333333333334,"df_between":2,"df_within":12,"ms_between":13.948666666666668,"ms_within":1.4543333333333335,"f":9.591107036442814,"p_value":0.0032482226008592996,"eta_squared":0.6151652357991297,"omega_squared":0.5339040388573545}
+  ```
+
+- **Method:** Shift the data by one of their values, sum the mean-centred squares in two passes, and take the upper F tail.
+
+### `anovaOneWayFromSummary`
+
+- **In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
+
+- **Call:** `m.f64.anovaOneWayFromSummary(n, mean, sd)` for double precision. `m.f32.anovaOneWayFromSummary(n, mean, sd)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `n`: group counts, at least 2 groups, each at least 1, total above k. - `mean`: group averages in U, finite, one for each group. - `sd`: group sample standard deviations in U, finite and at least 0, one for each group.
+
+- **Result:** `AnovaResult`. An `AnovaResult`, as for `anova_one_way`.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative. All values equal gives a no-value error.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.anovaOneWayFromSummary([5, 5, 5], [5.34, 7.68, 8.56], [1.0, 1.1, 1.5])));
+  // => {"ss_between":27.69733333333334,"ss_within":17.84,"ss_total":45.537333333333336,"df_between":2,"df_within":12,"ms_between":13.84866666666667,"ms_within":1.4866666666666666,"f":9.315246636771302,"p_value":0.0036154597568732647,"eta_squared":0.6082335373173661,"omega_squared":0.5257740728138824}
+  ```
+
+- **Method:** Combine the weighted averages for the grand mean, then sum the between and within squares from the summaries.
+
+### `kruskalWallis`
+
+- **In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
+
+- **Call:** `m.f64.kruskalWallis(groups)` for double precision. `m.f32.kruskalWallis(groups)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `groups`: a slice of k slices; unit U; k at least 2, each group at least one finite value. - `scratch`: writable work space, at least 2 N elements of U, where N is the total count. - `order`: writable index storage, at least N elements.
+
+- **Result:** `KruskalWallisResult`. A `KruskalWallisResult`: unit-free `h`, `df` = k - 1, `p_value` in [0, 1] and `tie_correction` (1 without ties). Inputs stay unchanged.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. A group count below 2, an empty group, or a value that is not finite gives an input error named `groups`; a short `scratch` or `order` gives an input error with that name. All values equal gives a no-value error.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kruskalWallis([[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]])));
+  // => {"h":8.389982110912344,"df":2,"p_value":0.01507087726360844,"tie_correction":0.9982142857142857}
+  ```
+
+- **Method:** Rank all values with mid-ranks, compare each group's mean rank with (N + 1) / 2, divide by the rank spread, and take the upper chi-square tail.
+
+### `fTestVariances`
+
+- **In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
+
+- **Call:** `m.f64.fTestVariances(x, y)` for double precision. `m.f32.fTestVariances(x, y)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `x`: type `&[T]`; unit U; at least 2 finite values. - `y`: type `&[T]`; unit U; at least 2 finite values, not all equal.
+
+- **Result:** `FTestResult`. `FTestResult` with `statistic` F = s1^2/s2^2 (no unit), `df1`, `df2`, `p_less` (lower tail), `p_greater` (upper tail) and `p_two_sided = min(1, 2 min(p_less, p_greater))`. The test is a definition, not read from a source.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.fTestVariances([1, 2, 4, 8], [1, 2, 3, 4])));
+  // => {"statistic":5.75,"df1":3,"df2":3,"p_less":0.9076193454588434,"p_greater":0.09238065454115667,"p_two_sided":0.18476130908231334}
+  ```
+
+- **Method:** Divide the two sample variances and read both tails of the F distribution with `n1 - 1` and `n2 - 1` degrees of freedom.
+
+### `levene`
+
+- **In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
+
+- **Call:** `m.f64.levene(groups, centre, trim)` for double precision. `m.f32.levene(groups, centre, trim)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `groups`: type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values. - `centre`: type `Centre<T>`; `Mean`, `Median` or `Trimmed(fraction)` with fraction in [0, 1/2). - `work`: type `&mut [T]`; at least N elements, N the total number of values.
+
+- **Result:** `LeveneResult`. `LeveneResult` with `statistic` W, `df1 = k - 1`, `df2 = N - k` and `p`, the upper tail of F. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.10.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.levene([[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]], "median")));
+  // => {"statistic":0.06639487478159582,"df1":2,"df2":12,"p":0.9361025880088414}
+  ```
+
+- **Method:** Replace each value by its distance from the centre of its group, then run a one-way analysis of variance on these distances and read the upper tail of F.
+
+### `brownForsythe`
+
+- **In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
+
+- **Call:** `m.f64.brownForsythe(groups)` for double precision. `m.f32.brownForsythe(groups)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `groups`: type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values. - `work`: type `&mut [T]`; at least N elements, N the total number of values.
+
+- **Result:** `LeveneResult`. The same `LeveneResult` as `levene` with the median centre. No unit.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. the inputs of `levene` are invalid.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.brownForsythe([[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]])));
+  // => {"statistic":0.06639487478159582,"df1":2,"df2":12,"p":0.9361025880088414}
+  ```
+
+- **Method:** Run `levene` with the median as the centre.
+
+### `bartlett`
+
+- **In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
+
+- **Call:** `m.f64.bartlett(groups)` for double precision. `m.f32.bartlett(groups)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `groups`: type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values, none constant.
+
+- **Result:** `BartlettResult`. `BartlettResult` with `statistic` T, `df = k - 1` and `p`, the upper tail of chi-square. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.7.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.bartlett([[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]])));
+  // => {"statistic":0.233679716207015,"df":2,"p":0.8897276644308412}
+  ```
+
+- **Method:** Compare the pooled log variance with the log variances of the groups, divide by the correction term, and read the upper tail of chi-square with `k - 1` degrees of freedom.
+
+### `bartlettFromSummary`
+
+- **In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
+
+- **Call:** `m.f64.bartlettFromSummary(n, variance)` for double precision. `m.f32.bartlettFromSummary(n, variance)` takes the same arguments and rounds to single precision. A group list is an array of arrays or typed arrays.
+
+- **Inputs:** - `n`: type `&[usize]`; the size of each group, at least 2. - `variance`: type `&[T]`; unit U squared; the sample variance of each group (divisor n - 1), finite and above 0.
+
+- **Result:** `BartlettResult`. The same `BartlettResult` as `bartlett`. No unit.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.bartlettFromSummary([5, 5, 5], [1.0, 1.21, 2.25])));
+  // => {"statistic":0.6770118825597972,"df":2,"p":0.7128345442267578}
+  ```
+
+- **Method:** The same as `bartlett`, from the sizes and variances.
 
 ### `chiSquareIndependence`
 - **In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
