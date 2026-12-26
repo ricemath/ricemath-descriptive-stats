@@ -1,4 +1,4 @@
-//! Numbered calls 79 to 89: chi-square, G and `McNemar` tests and adjusted p-values.
+//! Numbered calls 82 to 92: chi-square, G and `McNemar` tests and adjusted p-values.
 //! Every argument is an f64; counts are whole numbers stored as f64 (at most 2^53).
 use super::{Fault, Params, choice, count};
 use ricemath_descriptive_stats::categorical as cat;
