@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
+from enum import IntEnum
 from typing import TypeAlias
 
 from ._errors import InvalidInputError as InvalidInputError
@@ -471,3 +472,29 @@ def p_adjust(p: S, method: str = ...) -> list[float]: ...
 def p_adjust_f32(p: S, method: str = ...) -> list[float]: ...
 def reject(p: S, alpha: float, method: str = ...) -> list[bool]: ...
 def reject_f32(p: S, alpha: float, method: str = ...) -> list[bool]: ...
+
+class Variances(IntEnum):
+    POOLED = 0
+    WELCH = 1
+
+@dataclass(frozen=True)
+class RatioResult:
+    ratio: float
+    df: float
+    t_quantile: float
+    kind: str
+    lower: float | None
+    upper: float | None
+    up_to: float | None
+    from_: float | None
+
+def ratio_of_means(x: S, y: S, variances: int, confidence: float) -> RatioResult: ...
+def ratio_of_means_f32(x: S, y: S, variances: int, confidence: float) -> RatioResult: ...
+def ratio_of_means_from_summary(
+    m1: float, s1: float, n1: int, m2: float, s2: float, n2: int, variances: int, confidence: float
+) -> RatioResult: ...
+def ratio_of_means_from_summary_f32(
+    m1: float, s1: float, n1: int, m2: float, s2: float, n2: int, variances: int, confidence: float
+) -> RatioResult: ...
+def ratio_of_means_paired(x: S, y: S, confidence: float) -> RatioResult: ...
+def ratio_of_means_paired_f32(x: S, y: S, confidence: float) -> RatioResult: ...

@@ -219,6 +219,9 @@ Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor
 - [`quantile`](#quantile)
 - [`quantile_sorted`](#quantile_sorted)
 - [`rank`](#rank)
+- [`ratio_of_means`](#ratio_of_means)
+- [`ratio_of_means_from_summary`](#ratio_of_means_from_summary)
+- [`ratio_of_means_paired`](#ratio_of_means_paired)
 - [`skewness`](#skewness)
 - [`sn`](#sn)
 - [`sort_values`](#sort_values)
@@ -237,16 +240,25 @@ Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor
 - [`winsorized_mean`](#winsorized_mean)
 - [`version`](#version)
 
+<<<<<<< HEAD
 ### t_test_one_sample
 
 **In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
 
 **Call:** `ricemath.stats.t_test_one_sample(x, mu0, confidence)`
+=======
+### ratio_of_means
+
+**In plain words:** Ratio of two sample means with Fieller confidence limits. A limit that does not exist is NaN and the field `kind` says why.
+
+**Call:** `ricemath.stats.ratio_of_means(x, y, variances, confidence)`
+>>>>>>> origin/dev-001
 
 **Inputs:**
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `x` | real numeric vector | data units | Sample values | At least 2 finite values. |
 | `mu0` | real numeric scalar | data units | Mean under the null hypothesis | Finite. |
 | `confidence` | real numeric scalar | none | Confidence level of the interval | Fraction in (0, 1). |
@@ -274,11 +286,36 @@ disp(mat2str([r.statistic r.df r.p_two_sided], 12));
 **In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
 
 **Call:** `ricemath.stats.t_test_two_sample(x, y, variances, confidence)`
+=======
+| `x` | real numeric vector | unit of x | Sample values | Finite numbers. |
+| `y` | real numeric vector | unit of y | Sample values | Finite numbers. |
+| `variances` | integer | none | 0 pooled, 1 Welch | 0 or 1. |
+| `confidence` | real scalar | none | Confidence level | Between 0 and 1. |
+
+**Result:** A struct with ratio, df, t_quantile, lower, upper, up_to, from and kind. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+r = ricemath.stats.ratio_of_means([1 2 3 4], [2 3 4 5], 0, 0.95);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_ratio_of_means`; the MATLAB name is `ratio_of_means`.
+
+### ratio_of_means_from_summary
+
+**In plain words:** Ratio of two sample means with Fieller confidence limits. A limit that does not exist is NaN and the field `kind` says why.
+
+**Call:** `ricemath.stats.ratio_of_means_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)`
+>>>>>>> origin/dev-001
 
 **Inputs:**
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `x` | real numeric vector | data units | First sample | At least 2 finite values. |
 | `y` | real numeric vector | data units | Second sample | At least 2 finite values. |
 | `variances` | integer code | none | Variance model | 0 pooled, 1 Welch. |
@@ -307,11 +344,40 @@ disp(mat2str([r.statistic r.df r.p_two_sided], 12));
 **In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
 
 **Call:** `ricemath.stats.t_test_paired(x, y, confidence)`
+=======
+| `mean1` | real scalar | unit of data | Sample mean | Finite. |
+| `sd1` | real scalar | unit of data | Sample standard deviation | Finite, not negative. |
+| `n1` | integer | count | Sample size | At least 2. |
+| `mean2` | real scalar | unit of data | Sample mean | Finite. |
+| `sd2` | real scalar | unit of data | Sample standard deviation | Finite, not negative. |
+| `n2` | integer | count | Sample size | At least 2. |
+| `variances` | integer | none | 0 pooled, 1 Welch | 0 or 1. |
+| `confidence` | real scalar | none | Confidence level | Between 0 and 1. |
+
+**Result:** A struct with ratio, df, t_quantile, lower, upper, up_to, from and kind. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+r = ricemath.stats.ratio_of_means_from_summary(12.5, 0.7, 5, 6.0, 0.3, 5, 1, 0.95);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_ratio_of_means_from_summary`; the MATLAB name is `ratio_of_means_from_summary`.
+
+### ratio_of_means_paired
+
+**In plain words:** Ratio of two sample means with Fieller confidence limits. A limit that does not exist is NaN and the field `kind` says why.
+
+**Call:** `ricemath.stats.ratio_of_means_paired(x, y, confidence)`
+>>>>>>> origin/dev-001
 
 **Inputs:**
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `x` | real numeric vector | data units | First value of each pair | At least 2 finite values. |
 | `y` | real numeric vector | data units | Second value of each pair | At least 2 finite values. |
 | `confidence` | real numeric scalar | none | Confidence level of the interval | Fraction in (0, 1). |
@@ -494,6 +560,23 @@ disp(mat2str([r.statistic r.df1 r.df2], 12));
 ```
 
 **Method:** Ratio of the sample variances against the F distribution.
+=======
+| `x` | real numeric vector | unit of x | Sample values | Finite numbers. |
+| `y` | real numeric vector | unit of y | Sample values | Finite numbers. |
+| `confidence` | real scalar | none | Confidence level | Between 0 and 1. |
+
+**Result:** A struct with ratio, df, t_quantile, lower, upper, up_to, from and kind. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+r = ricemath.stats.ratio_of_means_paired([1 2 3 4], [2 3 4 6], 0.95);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_ratio_of_means_paired`; the MATLAB name is `ratio_of_means_paired`.
+>>>>>>> origin/dev-001
 
 ### linear_fit
 
@@ -2970,9 +3053,16 @@ The same input precision, argument bits and data give the same result bits as th
 transcendental math goes through `libm`. A `single` input selects the binary32 path, which can differ from the binary64 result. See
 [the C API](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) for the bit contract.
 
-## Missing: running percentiles and histograms
+## Running percentiles and histograms
 
-This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+`ricemath.stats.running_histogram(edges)` and `ricemath.stats.quantile_sketch(relative_error, min_abs, length)` call the C library with one call for a whole array. They work in double precision. Methods: `push_array(x)`, `push_array_skipping(x)` (returns the number of skipped values), `merge(other)`, `counts()` and `quantile_bins(q)` for the histogram, and `[value, holds] = quantile(q)` for the sketch. A bad argument raises `ricemath:stats:<kind name>`.
+
+```matlab
+h = ricemath.stats.running_histogram([0 1 2]);
+h.push_array([0.5 1.5 1.7]);
+```
+
+The file `ricemath_quantiles_mex.c` holds the buffers that the C state points to; the object frees them. The test `matlab/tests/test_running_quantiles.m` covers these calls.
 
 ## Release notes
 

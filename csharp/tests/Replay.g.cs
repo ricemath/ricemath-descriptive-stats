@@ -745,6 +745,12 @@ internal static partial class Replay
         "logrank_test_f32",
         "generalized_kendall",
         "generalized_kendall_f32",
+        "ratio_of_means",
+        "ratio_of_means_f32",
+        "ratio_of_means_from_summary",
+        "ratio_of_means_from_summary_f32",
+        "ratio_of_means_paired",
+        "ratio_of_means_paired_f32",
     ];
 
     internal static readonly string[] Methods =
@@ -937,5 +943,11 @@ internal static partial class Replay
         "LogrankTest",
         "GeneralizedKendall",
         "GeneralizedKendall",
+        "RatioOfMeans",
+        "RatioOfMeans",
+        "RatioOfMeansFromSummary",
+        "RatioOfMeansFromSummary",
+        "RatioOfMeansPaired",
+        "RatioOfMeansPaired",
     ];
 }

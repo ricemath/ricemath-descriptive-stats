@@ -49,6 +49,14 @@ public readonly record struct Logrank(double Score, double Variance, double Stat
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct LogrankF32(float Score, float Variance, float Statistic, float PValue);
 
+/// <summary>Result of Ratio, double precision; a limit that does not exist is NaN and Kind says which; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct Ratio(double Value, double Df, double TQuantile, double Lower, double Upper, double UpTo, double From, int Kind);
+
+/// <summary>Result of RatioF32, single precision; a limit that does not exist is NaN and Kind says which; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct RatioF32(float Value, float Df, float TQuantile, float Lower, float Upper, float UpTo, float From, int Kind);
+
 /// <summary>Result of CensoredKendall, double precision; the fields follow the C structure.</summary>
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct CensoredKendall(double Tau, double Score, double Variance, double Statistic, double PValue);

@@ -762,6 +762,30 @@ internal static partial class Native
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int GeneralizedKendall(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<byte> xDetected, int xCensoring, ReadOnlySpan<float> y, nuint y_len, ReadOnlySpan<byte> yDetected, int yCensoring, int alternative, out CensoredKendallF32 result, ref ErrorDetail detail);
 
+    [LibraryImport(Lib, EntryPoint = "rm_stats_ratio_of_means")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RatioOfMeans(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, int variances, double confidence, out Ratio result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_ratio_of_means_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RatioOfMeans(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, int variances, float confidence, out RatioF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_ratio_of_means_from_summary")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RatioOfMeansFromSummary(double mean1, double sd1, nuint n1, double mean2, double sd2, nuint n2, int variances, double confidence, out Ratio result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_ratio_of_means_from_summary_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RatioOfMeansFromSummary(float mean1, float sd1, nuint n1, float mean2, float sd2, nuint n2, int variances, float confidence, out RatioF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_ratio_of_means_paired")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RatioOfMeansPaired(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, double confidence, out Ratio result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_ratio_of_means_paired_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RatioOfMeansPaired(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, float confidence, out RatioF32 result, ref ErrorDetail detail);
+
     [LibraryImport(Lib, EntryPoint = "rm_stats_error_kind")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int ErrorKind(int code);

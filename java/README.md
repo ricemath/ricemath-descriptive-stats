@@ -1281,6 +1281,12 @@ All other precision pairs use overloads with the same lowerCamelCase name.
 | `rm_stats_kuiper_two_sample_f32` | `kuiperTwoSample` |
 | `rm_stats_logrank_test` | `logrankTest` |
 | `rm_stats_logrank_test_f32` | `logrankTest` |
+| `rm_stats_ratio_of_means` | `ratioOfMeans` |
+| `rm_stats_ratio_of_means_f32` | `ratioOfMeans` |
+| `rm_stats_ratio_of_means_from_summary` | `ratioOfMeansFromSummary` |
+| `rm_stats_ratio_of_means_from_summary_f32` | `ratioOfMeansFromSummary` |
+| `rm_stats_ratio_of_means_paired` | `ratioOfMeansPaired` |
+| `rm_stats_ratio_of_means_paired_f32` | `ratioOfMeansPaired` |
 | `rm_stats_pearson_test_f32` | `pearsonTest` |
 | `rm_stats_spearman_test` | `spearmanTest` |
 | `rm_stats_spearman_test_f32` | `spearmanTest` |
