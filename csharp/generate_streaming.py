@@ -52,7 +52,7 @@ def _native_param(t: str, n: str, real: str, f32: bool) -> str:
     if t.startswith("const"):
         return f"ReadOnlySpan<{real}> {n}"
     if t.endswith("*"):
-        return f"out {cs(t.split()[0], f32)} result"
+        return f"out {cs(t.split(maxsplit=1)[0], f32)} result"
     return f"{cs(t, f32)} {n}"
 
 
