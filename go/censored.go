@@ -328,7 +328,7 @@ func KaplanMeierMean[T Float](values []T, detected []bool, censoring Censoring, 
 		part += T(s * delta)
 	})
 	mean := first + t
-	if _, err := finiteValue(mean); err != nil {
+	if _, err = finiteValue(mean); err != nil {
 		return KaplanMeierMeanResult[T]{}, err
 	}
 	variance, err := finiteValue(vr.value())

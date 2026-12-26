@@ -269,7 +269,10 @@ func gofTest[T Float](observed []uint64, expected []T, params int, g bool) (Cate
 	}
 	var s sum[T]
 	for i, o := range observed {
-		ot, _ := floatOf[T](o)
+		ot, ferr := floatOf[T](o)
+		if ferr != nil {
+			return CategoricalTest[T]{}, ferr
+		}
 		d := ot - expected[i]
 		if g {
 			// The sum of (O-E) is added back: it is 0 when the sums agree exactly.
@@ -414,9 +417,15 @@ func McNemar[T Float](b, c uint64, exact bool) (TestResult[T], error) {
 		return TestResult[T]{}, err
 	}
 	m := min(b, c)
-	mt, _ := floatOf[T](m)
+	mt, err := floatOf[T](m)
+	if err != nil {
+		return TestResult[T]{}, err
+	}
 	if !exact {
-		hi, _ := floatOf[T](max(b, c))
+		hi, herr := floatOf[T](max(b, c))
+		if herr != nil {
+			return TestResult[T]{}, herr
+		}
 		d := hi - mt
 		stat := T(d*d) / nt
 		return TestResult[T]{stat, chiSquareSF(stat, 1)}, nil
