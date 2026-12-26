@@ -1,5 +1,5 @@
 # Only shrinks; a new exception adds its line in the same change.
-capi/tests/streaming.rs 5
+capi/tests/streaming.rs 1
 src/categorical.rs 3
 examples/validation_report.rs 4
 src/float.rs 1

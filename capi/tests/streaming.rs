@@ -62,6 +62,61 @@ fn get(
     out
 }
 
+/// Count, mean, variances, min and max of one state against the row.
+fn check_basic(row: &[String], st: &c::RmStatsMoments, tol: f64, (n, mean, m2): (f64, f64, f64)) {
+    let mut cnt = 0u64;
+    assert_eq!(
+        ffi!(c::rm_stats_running_moments_count(
+            st,
+            &raw mut cnt,
+            null_mut()
+        )),
+        0
+    );
+    assert_eq!(num(cnt), n, "{}", row[1]);
+    let mean_out = get(c::rm_stats_running_moments_mean, st);
+    assert!(close(mean_out, mean, tol, 0.0), "mean {}", row[1]);
+    let varp = get(c::rm_stats_running_moments_variance_population, st);
+    assert!(close(varp, m2 / n, tol, 0.0), "varp {}", row[1]);
+    if n >= 2.0 {
+        let var = get(c::rm_stats_running_moments_variance, st);
+        assert!(close(var, m2 / (n - 1.0), tol, 0.0));
+    }
+    assert_eq!(get(c::rm_stats_running_moments_min, st), f(&row[8]));
+    assert_eq!(get(c::rm_stats_running_moments_max, st), f(&row[9]));
+}
+
+/// Skewness and kurtosis of one state against the row.
+fn check_shape(row: &[String], st: &c::RmStatsMoments, tr: f64, (n, m2): (f64, f64)) {
+    let (m3, m4) = (f(&row[6]), f(&row[7]));
+    let (a2, b2, c2) = (m2 / n, m3 / n, m4 / n);
+    let mut out = 0.0;
+    assert_eq!(
+        ffi!(c::rm_stats_running_moments_skewness(
+            st,
+            0,
+            &raw mut out,
+            null_mut()
+        )),
+        0
+    );
+    assert!(
+        close(out, b2 / (a2 * a2.sqrt()), tr, 1.0),
+        "skew {}",
+        row[1]
+    );
+    assert_eq!(
+        ffi!(c::rm_stats_running_moments_kurtosis(
+            st,
+            0,
+            &raw mut out,
+            null_mut()
+        )),
+        0
+    );
+    assert!(close(out, c2 / a2 / a2 - 3.0, tr, 1.0), "kurt {}", row[1]);
+}
+
 #[test]
 fn moments_replay_with_push_array_and_merge() {
     for row in &rows(FILE, "moments") {
@@ -114,70 +169,9 @@ fn moments_replay_with_push_array_and_merge() {
             0
         );
         for (st, tol) in [(&s, 1e-12), (&a, 1e-13)] {
-            let mut cnt = 0u64;
-            assert_eq!(
-                ffi!(c::rm_stats_running_moments_count(
-                    st,
-                    &raw mut cnt,
-                    null_mut()
-                )),
-                0
-            );
-            assert_eq!(num(cnt), n, "{}", row[1]);
-            assert!(
-                close(get(c::rm_stats_running_moments_mean, st), mean, tol, 0.0),
-                "mean {}",
-                row[1]
-            );
-            assert!(
-                close(
-                    get(c::rm_stats_running_moments_variance_population, st),
-                    m2 / n,
-                    tol,
-                    0.0
-                ),
-                "varp {}",
-                row[1]
-            );
-            if n >= 2.0 {
-                assert!(close(
-                    get(c::rm_stats_running_moments_variance, st),
-                    m2 / (n - 1.0),
-                    tol,
-                    0.0
-                ));
-            }
-            assert_eq!(get(c::rm_stats_running_moments_min, st), f(&row[8]));
-            assert_eq!(get(c::rm_stats_running_moments_max, st), f(&row[9]));
+            check_basic(row, st, tol, (n, mean, m2));
             if m2 > 0.0 {
-                let (m3, m4) = (f(&row[6]), f(&row[7]));
-                let (a2, b2, c2) = (m2 / n, m3 / n, m4 / n);
-                let tr = if big { 1e-9 } else { 1e-12 };
-                let mut out = 0.0;
-                assert_eq!(
-                    ffi!(c::rm_stats_running_moments_skewness(
-                        st,
-                        0,
-                        &raw mut out,
-                        null_mut()
-                    )),
-                    0
-                );
-                assert!(
-                    close(out, b2 / (a2 * a2.sqrt()), tr, 1.0),
-                    "skew {}",
-                    row[1]
-                );
-                assert_eq!(
-                    ffi!(c::rm_stats_running_moments_kurtosis(
-                        st,
-                        0,
-                        &raw mut out,
-                        null_mut()
-                    )),
-                    0
-                );
-                assert!(close(out, c2 / a2 / a2 - 3.0, tr, 1.0), "kurt {}", row[1]);
+                check_shape(row, st, if big { 1e-9 } else { 1e-12 }, (n, m2));
             }
         }
     }
