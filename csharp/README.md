@@ -1255,19 +1255,19 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### DescribeSample
 
-`RmStatsSampleSummary DescribeSample(ReadOnlySpan<double> data, double confidence, Span<double> work)` Describe one sample in one record; work has the length of data or more; confidence is a fraction. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+`SampleSummary DescribeSample(ReadOnlySpan<double> data, double confidence, Span<double> work)` Describe one sample in one record; work has the length of data or more; confidence is a fraction. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 **In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape.
 
 ### CompareTwoGroups
 
-`RmStatsGroupComparison CompareTwoGroups(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)` Compare two independent groups in one record (Welch); confidence is a fraction. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+`GroupComparison CompareTwoGroups(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)` Compare two independent groups in one record (Welch); confidence is a fraction. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 **In plain words:** Compare the means of two groups with the Welch test, with the effect sizes of Cohen and Hedges.
 
 ### ComparePaired
 
-`RmStatsPairedComparison ComparePaired(ReadOnlySpan<double> before, ReadOnlySpan<double> after, double confidence)` Compare paired values (before, after) in one record; confidence is a fraction. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+`PairedComparison ComparePaired(ReadOnlySpan<double> before, ReadOnlySpan<double> after, double confidence)` Compare paired values (before, after) in one record; confidence is a fraction. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 **In plain words:** Compare before and after values of the same items in one record.
 
