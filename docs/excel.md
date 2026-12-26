@@ -100,26 +100,34 @@ weibull, linear, median_unbiased and normal_unbiased.
 | `STATS.ANDERSON_DARLING_ONE_SAMPLE` [details](#anderson_darling_one_sample) | `cdf_values`: Model distribution function values, unitless, strictly between 0 and 1. At least one value. | `anderson_darling_one_sample` |
 | `STATS.ANDERSON_DARLING_SF` [details](#anderson_darling_sf) | `x`: Statistic value, unitless. Finite.; `copies`: Number of copies of the limit law, unitless. A whole number, 1 to 1000. | `anderson_darling_sf` |
 | `STATS.ANDERSON_DARLING_SF_AT` [details](#anderson_darling_sf_at) | `x`: Statistic value, unitless. Finite.; `copies`: Number of copies of the limit law, unitless. A whole number, 1 to 1000.; `c`: Position of the integration contour, unitless, between 0 and 1. | `anderson_darling_sf_at` |
+| `STATS.ANOVA_ONE_WAY` [details](#anova_one_way) | `g1`: Group of finite values in the data unit, one range.; `g2`: Group of finite values in the data unit, one range.; `g3`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g4`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g5`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g6`: Group of finite values in the data unit, one range. Leave out when there is no such group. | `anova_one_way` |
+| `STATS.ANOVA_ONE_WAY_FROM_SUMMARY` [details](#anova_one_way_from_summary) | `n`: Counts of the groups, one range, each at least 1; at least two groups.; `mean`: Means of the groups, one range, same length as n.; `sd`: Standard deviations of the groups, one range, same length as n, 0 or more. | `anova_one_way_from_summary` |
 | `STATS.AUTOCORRELATION_BIASED` [details](#autocorrelation_biased) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `maxLag`: Whole unitless number, below the number of values. | `autocorrelation_biased` |
 | `STATS.AUTOCORRELATION_UNBIASED` [details](#autocorrelation_unbiased) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `maxLag`: Whole unitless number, below the number of values. | `autocorrelation_unbiased` |
 | `STATS.AUTOCOVARIANCE_BIASED` [details](#autocovariance_biased) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `maxLag`: Whole unitless number, below the number of values. | `autocovariance_biased` |
 | `STATS.AUTOCOVARIANCE_UNBIASED` [details](#autocovariance_unbiased) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `maxLag`: Whole unitless number, below the number of values. | `autocovariance_unbiased` |
 | `STATS.BANDWIDTH_SCOTT` [details](#bandwidth_scott) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. | `bandwidth_scott` |
 | `STATS.BANDWIDTH_SILVERMAN` [details](#bandwidth_silverman) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. | `bandwidth_silverman` |
+| `STATS.BARTLETT` [details](#bartlett) | `g1`: Group of finite values in the data unit, one range.; `g2`: Group of finite values in the data unit, one range.; `g3`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g4`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g5`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g6`: Group of finite values in the data unit, one range. Leave out when there is no such group. | `bartlett` |
+| `STATS.BARTLETT_FROM_SUMMARY` [details](#bartlett_from_summary) | `n`: Counts of the groups, one range, each at least 2; at least two groups.; `variance`: Variances of the groups, one range, same length as n, in the squared data unit. | `bartlett_from_summary` |
 | `STATS.BIN_WIDTH_FREEDMAN_DIACONIS` [details](#bin_width_freedman_diaconis) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. | `bin_width_freedman_diaconis` |
 | `STATS.BIN_WIDTH_SCOTT` [details](#bin_width_scott) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. | `bin_width_scott` |
 | `STATS.BIN_WIDTH_STURGES` [details](#bin_width_sturges) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. | `bin_width_sturges` |
+| `STATS.BROWN_FORSYTHE` [details](#brown_forsythe) | `g1`: Group of finite values in the data unit, one range.; `g2`: Group of finite values in the data unit, one range.; `g3`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g4`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g5`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g6`: Group of finite values in the data unit, one range. Leave out when there is no such group. | `brown_forsythe` |
 | `STATS.CHI_SQUARE_GOF` [details](#chi_square_gof) | `observed`: Counts in the classes, whole numbers.; `expected`: Expected counts, in the unit of the counts, above 0. Same number of cells as observed.; `estimated_parameters`: Parameters fitted from the data, unitless whole number, 0 or more. | `chi_square_gof` |
 | `STATS.CHI_SQUARE_GOF_UNIFORM` [details](#chi_square_gof_uniform) | `observed`: Counts in at least two classes, whole numbers. | `chi_square_gof_uniform` |
 | `STATS.CHI_SQUARE_INDEPENDENCE` [details](#chi_square_independence) | `table`: Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0.; `yates`: Continuity correction, unitless: 1 applies it (2 by 2 table only), 0 does not. | `chi_square_independence` |
+| `STATS.COHEN_D` [details](#cohen_d) | `x`: First sample in the data unit. At least two finite values.; `y`: Second sample in the data unit. At least two finite values. | `cohen_d` |
 | `STATS.CRAMERS_V` [details](#cramers_v) | `table`: Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0. | `cramers_v` |
 | `STATS.EXPECTED_COUNTS` [details](#expected_counts) | `table`: Counts, one range with a row for each group and a column for each class. Whole numbers. | `expected_counts` |
 | `STATS.FISHER_CONDITIONAL_ODDS_RATIO` [details](#fisher_conditional_odds_ratio) | `table`: 2 by 2 nonnegative integer counts; total below 2^53. | `fisher_conditional_odds_ratio` |
 | `STATS.FISHER_EXACT` [details](#fisher_exact) | `table`: 2 by 2 nonnegative integer counts; total below 2^53.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater. | `fisher_exact` |
 | `STATS.FISHER_ODDS_RATIO_INTERVAL` [details](#fisher_odds_ratio_interval) | `table`: 2 by 2 nonnegative integer counts; total below 2^53.; `confidence`: Unitless confidence, finite and strictly between zero and one.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater. | `fisher_odds_ratio_interval` |
+| `STATS.F_TEST_VARIANCES` [details](#f_test_variances) | `x`: First sample in the data unit. At least two finite values.; `y`: Second sample in the data unit. At least two finite values. | `f_test_variances` |
 | `STATS.GENERALIZED_KENDALL` [details](#generalized_kendall) | `x`: First variable in the data unit. Finite.; `x_detected`: One flag for each value of x: 1 measured, 0 limit.; `x_censoring`: Side of the limits of x, unitless: 0 right, 1 left.; `y`: Second variable in the data unit. Finite. Same length as x.; `y_detected`: One flag for each value of y: 1 measured, 0 limit.; `y_censoring`: Side of the limits of y, unitless: 0 right, 1 left.; `alternative`: Alternative, unitless: 0 two-sided, 1 less, 2 greater. | `generalized_kendall` |
 | `STATS.G_TEST_GOF` [details](#g_test_gof) | `observed`: Counts in the classes, whole numbers.; `expected`: Expected counts, in the unit of the counts, above 0. Same number of cells as observed.; `estimated_parameters`: Parameters fitted from the data, unitless whole number, 0 or more. | `g_test_gof` |
 | `STATS.G_TEST_INDEPENDENCE` [details](#g_test_independence) | `table`: Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0. | `g_test_independence` |
+| `STATS.HEDGES_G` [details](#hedges_g) | `x`: First sample in the data unit. At least two finite values.; `y`: Second sample in the data unit. At least two finite values. | `hedges_g` |
 | `STATS.HISTOGRAM_COUNTS` [details](#histogram_counts) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `edges`: At least two finite values in the data unit, strictly increasing. | `histogram_counts` |
 | `STATS.HISTOGRAM_DENSITY` [details](#histogram_density) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `edges`: At least two finite values in the data unit, strictly increasing. | `histogram_density` |
 | `STATS.HISTOGRAM_EQUAL_COUNTS` [details](#histogram_equal_counts) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `lo`: Finite, in the data unit, below hi.; `hi`: Finite, in the data unit, above lo.; `bins`: Whole unitless number, at least 1. | `histogram_equal_counts` |
@@ -140,12 +148,14 @@ weibull, linear, median_unbiased and normal_unbiased.
 | `STATS.KENDALL_TAU_B_MERGE` [details](#kendall_tau_b_merge) | `x`: Sample values in the data unit; at least two finite values.; `y`: Sample values in the data unit; finite, same length as x.; `scratch`: Workspace, unitless; at least 3 * x.length cells. | `kendall_tau_b_merge` |
 | `STATS.KOLMOGOROV_EXACT_SF` [details](#kolmogorov_exact_sf) | `n`: Sample size, unitless. A whole number, 1 or more.; `d`: Largest gap, unitless, 0 to 1. | `kolmogorov_exact_sf` |
 | `STATS.KOLMOGOROV_SF` [details](#kolmogorov_sf) | `x`: Scaled distance, unitless. Zero or more and finite. | `kolmogorov_sf` |
+| `STATS.KRUSKAL_WALLIS` [details](#kruskal_wallis) | `g1`: Group of finite values in the data unit, one range.; `g2`: Group of finite values in the data unit, one range.; `g3`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g4`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g5`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g6`: Group of finite values in the data unit, one range. Leave out when there is no such group. | `kruskal_wallis` |
 | `STATS.KS_ONE_SAMPLE` [details](#ks_one_sample) | `cdf_values`: Model distribution function values, unitless, 0 to 1. At least one value.; `method`: Method, unitless: 0 exact, 1 asymptotic. | `ks_one_sample` |
 | `STATS.KS_TWO_SAMPLE` [details](#ks_two_sample) | `x`: Sample values in the data unit. Nonempty and finite.; `y`: Sample values in the data unit. Nonempty and finite.; `method`: Method, unitless: 0 exact, 1 asymptotic. | `ks_two_sample` |
 | `STATS.KUIPER_ONE_SAMPLE` [details](#kuiper_one_sample) | `cdf_values`: Model distribution function values, unitless, 0 to 1. At least one value. | `kuiper_one_sample` |
 | `STATS.KUIPER_SF` [details](#kuiper_sf) | `x`: Scaled distance, unitless. Zero or more and finite. | `kuiper_sf` |
 | `STATS.KUIPER_TWO_SAMPLE` [details](#kuiper_two_sample) | `x`: Sample values in the data unit. Nonempty and finite.; `y`: Sample values in the data unit. Nonempty and finite. | `kuiper_two_sample` |
 | `STATS.KURTOSIS` [details](#kurtosis) | `data`: Finite values in the data unit; at least one value, corrected four.; `bias`: Unitless code: 0 biased, 1 corrected. | `kurtosis` |
+| `STATS.LEVENE` [details](#levene) | `centre`: Centre, unitless: 0 mean, 1 median, 2 trimmed.; `trim`: Trimmed fraction in [0, 0.5), unitless; used for centre 2 only.; `g1`: Group of finite values in the data unit, one range.; `g2`: Group of finite values in the data unit, one range.; `g3`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g4`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g5`: Group of finite values in the data unit, one range. Leave out when there is no such group.; `g6`: Group of finite values in the data unit, one range. Leave out when there is no such group. | `levene` |
 | `STATS.LINEAR_BAND` [details](#linear_band) | `x`: At least two finite values; not all equal.; `y`: Finite values, same length as x.; `at`: Finite, in the data unit.; `level`: Unitless, strictly between 0 and 1. | `linear_band` |
 | `STATS.LINEAR_FIT` [details](#linear_fit) | `x`: At least two finite values; not all equal.; `y`: Finite values, same length as x. | `linear_fit` |
 | `STATS.LINEAR_FIT_ORIGIN` [details](#linear_fit_origin) | `x`: At least two finite values; not all equal.; `y`: Finite values, same length as x. | `linear_fit_origin` |
@@ -179,6 +189,11 @@ weibull, linear, median_unbiased and normal_unbiased.
 | `STATS.SPEARMAN_TEST` [details](#spearman_test) | `x`: Sample values in the data unit. At least three finite values.; `y`: Sample values in the data unit. Equal length to x. At least three finite values.; `alternative`: Alternative, unitless: 0 two-sided, 1 less, 2 greater.; `scratch`: Workspace, unitless, at least 3 * x.length cells. Inputs stay unchanged. | `spearman_test` |
 | `STATS.THEIL_SEN` [details](#theil_sen) | `x`: At least two finite values; not all equal.; `y`: Finite values, same length as x.; `level`: Unitless, strictly between 0 and 1. | `theil_sen` |
 | `STATS.TRIMMED_MEAN` [details](#trimmed_mean) | `data`: Nonempty finite values in the data unit.; `proportion`: Unitless finite cut proportion in [0, 0.5). | `trimmed_mean` |
+| `STATS.T_TEST_ONE_SAMPLE` [details](#t_test_one_sample) | `x`: Sample values in the data unit. At least two finite values.; `mu0`: Mean under the null hypothesis, in the data unit.; `confidence`: Confidence level, unitless, between 0 and 1. | `t_test_one_sample` |
+| `STATS.T_TEST_ONE_SAMPLE_FROM_SUMMARY` [details](#t_test_one_sample_from_summary) | `mean`: Sample mean, in the data unit.; `sd`: Sample standard deviation, in the data unit, 0 or more.; `n`: Count of values, at least 2.; `mu0`: Mean under the null hypothesis, in the data unit.; `confidence`: Confidence level, unitless, between 0 and 1. | `t_test_one_sample_from_summary` |
+| `STATS.T_TEST_PAIRED` [details](#t_test_paired) | `x`: First sample in the data unit. At least two finite values.; `y`: Second sample in the data unit. Same length as x.; `confidence`: Confidence level, unitless, between 0 and 1. | `t_test_paired` |
+| `STATS.T_TEST_TWO_SAMPLE` [details](#t_test_two_sample) | `x`: First sample in the data unit. At least two finite values.; `y`: Second sample in the data unit. At least two finite values.; `variances`: Variances, unitless: 0 pooled, 1 welch.; `confidence`: Confidence level, unitless, between 0 and 1. | `t_test_two_sample` |
+| `STATS.T_TEST_TWO_SAMPLE_FROM_SUMMARY` [details](#t_test_two_sample_from_summary) | `mean1`: Mean of the first sample, in the data unit.; `sd1`: Standard deviation of the first sample, 0 or more.; `n1`: Count of the first sample, at least 2.; `mean2`: Mean of the second sample, in the data unit.; `sd2`: Standard deviation of the second sample, 0 or more.; `n2`: Count of the second sample, at least 2.; `variances`: Variances, unitless: 0 pooled, 1 welch.; `confidence`: Confidence level, unitless, between 0 and 1. | `t_test_two_sample_from_summary` |
 | `STATS.VARIANCE` [details](#variance) | `data`: Finite values in the data unit; at least one value, corrected two.; `bias`: Unitless code: 0 biased, 1 corrected. | `variance` |
 | `STATS.WEIGHTED_MEAN` [details](#weighted_mean) | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `weighted_mean` |
 | `STATS.WEIGHTED_MEDIAN` [details](#weighted_median) | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, matching data length; positive finite sum. | `weighted_median` |
@@ -256,13 +271,76 @@ probability and the sample count; results can differ at jumps from other package
 
 </details>
 
-Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
 
 A finite number is neither infinity nor NaN (undefined). Each data range must have fewer than 2^53 cells.
 The XLL has a further limit of 2^22 cells per range.
 Only numeric cells are valid data. Do not include text, blanks, booleans or cell errors.
 Scratch means work space. Pass a range with the stated cell count; its contents stay unchanged.
 The input tables give all numeric options. The two corrected weighted variances require a positive denominator.
+
+### anova_one_way_from_summary
+
+**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
+
+**Call:** `=STATS.ANOVA_ONE_WAY_FROM_SUMMARY(n, mean, sd)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | numeric cell or rectangular range | see limits | n | Counts of the groups, one range, each at least 1; at least two groups. |
+| `mean` | numeric cell or rectangular range | see limits | mean | Means of the groups, one range, same length as n. |
+| `sd` | numeric cell or rectangular range | see limits | sd | Standard deviations of the groups, one range, same length as n, 0 or more. |
+
+**Result:** One-way analysis of variance from the count, mean and standard deviation of each group. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.ANOVA_ONE_WAY_FROM_SUMMARY({4,4,4},{4.125,4.9,4.45},{0.17,0.18,0.12})
+```
+
+```text
+[[1.21166666667, 0.227100000000, 1.43876666667, 2.00000000000, 9.00000000000, 0.605833333333, 0.0252333333333, 24.0092470277, 0.000246615546103, 0.842156476612, 0.793169398907]]
+```
+
+**Method:** The sums of squares of `ANOVA_ONE_WAY`, rebuilt from the counts, means and standard deviations.
+
+### anova_one_way
+
+**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
+
+**Call:** `=STATS.ANOVA_ONE_WAY(g1, g2, g3, g4, g5, g6)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `g1` | numeric cell or rectangular range | see limits | g1 | Group of finite values in the data unit, one range. |
+| `g2` | numeric cell or rectangular range | see limits | g2 | Group of finite values in the data unit, one range. |
+| `g3` | numeric cell or rectangular range | see limits | g3 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g4` | numeric cell or rectangular range | see limits | g4 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g5` | numeric cell or rectangular range | see limits | g5 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g6` | numeric cell or rectangular range | see limits | g6 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+
+**Result:** One-way analysis of variance of two to six groups; each group is one range. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.ANOVA_ONE_WAY({4.1,4.3,3.9,4.2},{4.8,5.0,4.7,5.1},{4.4,4.6,4.5,4.3})
+```
+
+```text
+[[1.21166666667, 0.237500000000, 1.44916666667, 2.00000000000, 9.00000000000, 0.605833333333, 0.0263888888889, 22.9578947368, 0.000292047673566, 0.836112708453, 0.785391566265]]
+```
+
+**Method:** Between-group and within-group sums of squares, F = MS between / MS within, p-value from the F distribution.
 
 ### autocorrelation_biased
 
@@ -436,6 +514,68 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Method:** Scale the smaller of the standard deviation and the scaled interquartile range by the count to the power of minus one fifth.
 
+### bartlett_from_summary
+
+**In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
+
+**Call:** `=STATS.BARTLETT_FROM_SUMMARY(n, variance)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | numeric cell or rectangular range | see limits | n | Counts of the groups, one range, each at least 2; at least two groups. |
+| `variance` | numeric cell or rectangular range | see limits | variance | Variances of the groups, one range, same length as n, in the squared data unit. |
+
+**Result:** Bartlett test of equal variances from the count and variance of each group. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.BARTLETT_FROM_SUMMARY({4,4,4},{0.0289,0.0324,0.0144})
+```
+
+```text
+[[0.457961956678, 2.00000000000, 0.795343662119]]
+```
+
+**Method:** The Bartlett statistic from the counts and variances.
+
+### bartlett
+
+**In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
+
+**Call:** `=STATS.BARTLETT(g1, g2, g3, g4, g5, g6)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `g1` | numeric cell or rectangular range | see limits | g1 | Group of finite values in the data unit, one range. |
+| `g2` | numeric cell or rectangular range | see limits | g2 | Group of finite values in the data unit, one range. |
+| `g3` | numeric cell or rectangular range | see limits | g3 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g4` | numeric cell or rectangular range | see limits | g4 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g5` | numeric cell or rectangular range | see limits | g5 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g6` | numeric cell or rectangular range | see limits | g6 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+
+**Result:** Bartlett test of equal variances of two to six groups; each group is one range. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.BARTLETT({4.1,4.3,3.9,4.2},{4.8,5.0,4.7,5.1},{4.4,4.6,4.5,4.3})
+```
+
+```text
+[[0.328792115833, 2.00000000000, 0.848405937442]]
+```
+
+**Method:** Bartlett's statistic from the pooled and the group variances; p-value from the chi-square distribution.
+
 ### bin_width_freedman_diaconis
 
 **In plain words:** Choose a histogram bin width from the spread of the middle half of the data. Use it when a few extreme values should not widen the bins.
@@ -519,6 +659,352 @@ The input tables give all numeric options. The two corrected weighted variances 
 ```
 
 **Method:** Divide the data range by the number of bins from Sturges' rule.
+
+### t_test_two_sample_from_summary
+
+**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Call:** `=STATS.T_TEST_TWO_SAMPLE_FROM_SUMMARY(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean1` | numeric cell or scalar | see limits | mean1 | Mean of the first sample, in the data unit. |
+| `sd1` | numeric cell or scalar | see limits | sd1 | Standard deviation of the first sample, 0 or more. |
+| `n1` | numeric cell or scalar | see limits | n1 | Count of the first sample, at least 2. |
+| `mean2` | numeric cell or scalar | see limits | mean2 | Mean of the second sample, in the data unit. |
+| `sd2` | numeric cell or scalar | see limits | sd2 | Standard deviation of the second sample, 0 or more. |
+| `n2` | numeric cell or scalar | see limits | n2 | Count of the second sample, at least 2. |
+| `variances` | numeric cell or scalar | see limits | variances | Variances, unitless: 0 pooled, 1 welch. |
+| `confidence` | numeric cell or scalar | see limits | confidence | Confidence level, unitless, between 0 and 1. |
+
+**Result:** Two-sample t test from the means, standard deviations and counts. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.T_TEST_TWO_SAMPLE_FROM_SUMMARY(5.05,0.18,6,5.72,0.27,6,1,0.95)
+```
+
+```text
+[[-5.05750408585, 8.71134020619, 0.000755329519075, 0.000377664759537, 0.999622335240, -0.670000000000, 0.132476412995, -0.971203050821, -0.368796949179]]
+```
+
+**Method:** The formulas of `T_TEST_TWO_SAMPLE` with the given means, standard deviations and counts.
+
+### t_test_two_sample
+
+**In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
+
+**Call:** `=STATS.T_TEST_TWO_SAMPLE(x, y, variances, confidence)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | see limits | x | First sample in the data unit. At least two finite values. |
+| `y` | numeric cell or rectangular range | see limits | y | Second sample in the data unit. At least two finite values. |
+| `variances` | numeric cell or scalar | see limits | variances | Variances, unitless: 0 pooled, 1 welch. |
+| `confidence` | numeric cell or scalar | see limits | confidence | Confidence level, unitless, between 0 and 1. |
+
+**Result:** Two-sample t test of the difference of means, pooled or Welch. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.T_TEST_TWO_SAMPLE({5.1,4.9,5.3,5.0,4.8,5.2},{5.6,5.9,5.4,6.1,5.8,5.5},1,0.95)
+```
+
+```text
+[[-5.04754465125, 9.01144298614, 0.000689957341219, 0.000344978670609, 0.999655021329, -0.666666666667, 0.132077418374, -0.965388720779, -0.367944612554]]
+```
+
+**Method:** Pooled or Welch t statistic with its degrees of freedom; p-values and interval from the Student t distribution.
+
+### t_test_paired
+
+**In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
+
+**Call:** `=STATS.T_TEST_PAIRED(x, y, confidence)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | see limits | x | First sample in the data unit. At least two finite values. |
+| `y` | numeric cell or rectangular range | see limits | y | Second sample in the data unit. Same length as x. |
+| `confidence` | numeric cell or scalar | see limits | confidence | Confidence level, unitless, between 0 and 1. |
+
+**Result:** Paired t test of the mean of the differences x minus y. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.T_TEST_PAIRED({10.2,11.1,9.8,10.5,10.9},{9.6,10.4,9.9,9.8,10.1},0.95)
+```
+
+```text
+[[3.31095243322, 4.00000000000, 0.0296280308832, 0.985185984558, 0.0148140154416, 0.540000000000, 0.163095064303, 0.0871755070340, 0.992824492966]]
+```
+
+**Method:** The one-sample test of the differences x - y against 0.
+
+### t_test_one_sample_from_summary
+
+**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
+
+**Call:** `=STATS.T_TEST_ONE_SAMPLE_FROM_SUMMARY(mean, sd, n, mu0, confidence)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean` | numeric cell or scalar | see limits | mean | Sample mean, in the data unit. |
+| `sd` | numeric cell or scalar | see limits | sd | Sample standard deviation, in the data unit, 0 or more. |
+| `n` | numeric cell or scalar | see limits | n | Count of values, at least 2. |
+| `mu0` | numeric cell or scalar | see limits | mu0 | Mean under the null hypothesis, in the data unit. |
+| `confidence` | numeric cell or scalar | see limits | confidence | Confidence level, unitless, between 0 and 1. |
+
+**Result:** One-sample t test from the mean, standard deviation and count. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.T_TEST_ONE_SAMPLE_FROM_SUMMARY(5.05,0.18,6,5,0.95)
+```
+
+```text
+[[0.680413817440, 5.00000000000, 0.526466156304, 0.736766921848, 0.263233078152, 5.05000000000, 0.0734846922835, 4.86110158482, 5.23889841518]]
+```
+
+**Method:** The formulas of `T_TEST_ONE_SAMPLE` with the given mean, standard deviation and count.
+
+### t_test_one_sample
+
+**In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
+
+**Call:** `=STATS.T_TEST_ONE_SAMPLE(x, mu0, confidence)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | see limits | x | Sample values in the data unit. At least two finite values. |
+| `mu0` | numeric cell or scalar | see limits | mu0 | Mean under the null hypothesis, in the data unit. |
+| `confidence` | numeric cell or scalar | see limits | confidence | Confidence level, unitless, between 0 and 1. |
+
+**Result:** The groups given as ranges, in order; a range left out by Excel is skipped. */ function groupList(ranges: (number[][] | null | undefined)[]): number[][] { const out: number[][] = []; for (const r of ranges) { if (Array.isArray(r)) out.push(cells(r)); } return out; }  const CENTRES: readonly string[] = Object.freeze(["mean", "median", "trimmed"]);  /** One-sample Student t test of the mean against mu0, with a confidence interval. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.T_TEST_ONE_SAMPLE({5.1,4.9,5.3,5.0,4.8,5.2},5,0.95)
+```
+
+```text
+[[0.654653670708, 5.00000000000, 0.541604560793, 0.729197719603, 0.270802280397, 5.05000000000, 0.0763762615826, 4.85366856930, 5.24633143070]]
+```
+
+**Method:** t = (mean - mu0) / (s / sqrt(n)) with df = n - 1; p-values from the Student t distribution.
+
+### levene
+
+**In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
+
+**Call:** `=STATS.LEVENE(centre, trim, g1, g2, g3, g4, g5, g6)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `centre` | numeric cell or scalar | see limits | centre | Centre, unitless: 0 mean, 1 median, 2 trimmed. |
+| `trim` | numeric cell or scalar | see limits | trim | Trimmed fraction in [0, 0.5), unitless; used for centre 2 only. |
+| `g1` | numeric cell or rectangular range | see limits | g1 | Group of finite values in the data unit, one range. |
+| `g2` | numeric cell or rectangular range | see limits | g2 | Group of finite values in the data unit, one range. |
+| `g3` | numeric cell or rectangular range | see limits | g3 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g4` | numeric cell or rectangular range | see limits | g4 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g5` | numeric cell or rectangular range | see limits | g5 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g6` | numeric cell or rectangular range | see limits | g6 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+
+**Result:** Levene test of equal variances of two to six groups; each group is one range. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.LEVENE(1,0,{4.1,4.3,3.9,4.2},{4.8,5.0,4.7,5.1},{4.4,4.6,4.5,4.3})
+```
+
+```text
+[[0.473684210526, 2.00000000000, 9.00000000000, 0.637388726720]]
+```
+
+**Method:** One-way analysis of variance of the absolute deviations from the group centre.
+
+### kruskal_wallis
+
+**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
+
+**Call:** `=STATS.KRUSKAL_WALLIS(g1, g2, g3, g4, g5, g6)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `g1` | numeric cell or rectangular range | see limits | g1 | Group of finite values in the data unit, one range. |
+| `g2` | numeric cell or rectangular range | see limits | g2 | Group of finite values in the data unit, one range. |
+| `g3` | numeric cell or rectangular range | see limits | g3 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g4` | numeric cell or rectangular range | see limits | g4 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g5` | numeric cell or rectangular range | see limits | g5 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g6` | numeric cell or rectangular range | see limits | g6 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+
+**Result:** Kruskal-Wallis rank test of two to six groups; each group is one range. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.KRUSKAL_WALLIS({4.1,4.3,3.9,4.2},{4.8,5.0,4.7,5.1},{4.4,4.6,4.5,4.35})
+```
+
+```text
+[[9.84615384615, 2.00000000000, 0.00727670649933, 1.00000000000]]
+```
+
+**Method:** H from the rank sums of the groups with tie correction; p-value from the chi-square distribution with k - 1 degrees of freedom.
+
+### hedges_g
+
+**In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
+
+**Call:** `=STATS.HEDGES_G(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | see limits | x | First sample in the data unit. At least two finite values. |
+| `y` | numeric cell or rectangular range | see limits | y | Second sample in the data unit. At least two finite values. |
+
+**Result:** Hedges' g: Cohen's d with the small-sample correction. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.HEDGES_G({5.1,4.9,5.3,5.0,4.8,5.2},{5.6,5.9,5.4,6.1,5.8,5.5})
+```
+
+```text
+-2.69003193521
+```
+
+**Method:** Cohen's d times the small-sample correction factor.
+
+### f_test_variances
+
+**In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
+
+**Call:** `=STATS.F_TEST_VARIANCES(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | see limits | x | First sample in the data unit. At least two finite values. |
+| `y` | numeric cell or rectangular range | see limits | y | Second sample in the data unit. At least two finite values. |
+
+**Result:** F test of the ratio of the variances of two samples. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.F_TEST_VARIANCES({5.1,4.9,5.3,5.0,4.8,5.2},{5.6,5.9,5.4,6.1,5.8,5.5})
+```
+
+```text
+[[0.502392344498, 5.00000000000, 5.00000000000, 0.234023440183, 0.765976559817, 0.468046880367]]
+```
+
+**Method:** F is the ratio of the sample variances; p-values come from the F distribution.
+
+### cohen_d
+
+**In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
+
+**Call:** `=STATS.COHEN_D(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | see limits | x | First sample in the data unit. At least two finite values. |
+| `y` | numeric cell or rectangular range | see limits | y | Second sample in the data unit. At least two finite values. |
+
+**Result:** Cohen's d: difference of means over the pooled standard deviation. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.COHEN_D({5.1,4.9,5.3,5.0,4.8,5.2},{5.6,5.9,5.4,6.1,5.8,5.5})
+```
+
+```text
+-2.91420126315
+```
+
+**Method:** Difference of means over the pooled standard deviation.
+
+### brown_forsythe
+
+**In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
+
+**Call:** `=STATS.BROWN_FORSYTHE(g1, g2, g3, g4, g5, g6)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `g1` | numeric cell or rectangular range | see limits | g1 | Group of finite values in the data unit, one range. |
+| `g2` | numeric cell or rectangular range | see limits | g2 | Group of finite values in the data unit, one range. |
+| `g3` | numeric cell or rectangular range | see limits | g3 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g4` | numeric cell or rectangular range | see limits | g4 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g5` | numeric cell or rectangular range | see limits | g5 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+| `g6` | numeric cell or rectangular range | see limits | g6 | Group of finite values in the data unit, one range. Leave out when there is no such group. Optional: leave out when there is no such group. |
+
+**Result:** Brown-Forsythe test of equal variances (Levene about the median) of two to six groups. All numbers use double precision. Office add-in only: the XLL does not have this function yet.
+
+**Errors:** `#NUM!`: A value is not finite, a sample has fewer than 2 values, confidence is not between 0 and 1, or there is no spread (a zero standard error). Correct the stated input. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details.
+
+**Example:** Values are in the unit of your data.
+
+```excel
+=STATS.BROWN_FORSYTHE({4.1,4.3,3.9,4.2},{4.8,5.0,4.7,5.1},{4.4,4.6,4.5,4.3})
+```
+
+```text
+[[0.473684210526, 2.00000000000, 9.00000000000, 0.637388726720]]
+```
+
+**Method:** `LEVENE` with the median as the centre.
 
 ### autocorrelation_biased
 

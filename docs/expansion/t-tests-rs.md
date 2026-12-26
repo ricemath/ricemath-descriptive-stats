@@ -66,4 +66,4 @@ df = 136.8749900936937, both to 1e-9.
 
 ## Languages that have these functions now
 
-Go, Ada, C (`rm_stats_*`), Python, C#, Java and R have all of them. MATLAB and Octave have the t tests and effect sizes. The pages of Perl, Fortran, COBOL, JavaScript and Excel still list the names under `Not in this language:`; a later task adds them.
+Go, JavaScript and TypeScript, the Excel add-in (Office add-in only), Ada, C (`rm_stats_*`), Python, C#, Java and R have all of them. MATLAB and Octave have the t tests and effect sizes. The pages of Perl, Fortran, COBOL still list the names under `Not in this language:`; a later task adds them.
