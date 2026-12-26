@@ -2074,6 +2074,26 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty, not finite or constant. `max_lag` is 0 or not below the length.
 
+- **Example:** This example covers the group of series functions: `autocovariance_biased`, `autocorrelation_biased` and `ljung_box` use the same data and `max_lag`.
+
+  ```c
+  double series[] = {1.0, 3.0, 2.0, 5.0, 4.0, 7.0, 6.0, 9.0};
+  double acf[3] = {0.0};
+  double q = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t c1 = rm_stats_autocorrelation_biased(series, 8, 2, acf, 3, &detail);
+  int32_t c2 = rm_stats_ljung_box(series, 8, 2, &q, &detail);
+  if (c1 == RM_STATS_OK && c2 == RM_STATS_OK) {
+      printf("%.15g %.15g\n", acf[1], q);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0
+  ```
+
 ### `kolmogorov_sf`
 
 - **In plain words:** Find the tail probability of the Kolmogorov limit law.
