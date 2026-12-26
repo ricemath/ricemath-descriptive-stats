@@ -355,8 +355,8 @@ export class QuantileSketch {
   /** @param {number[]} arr @param {number} a @param {string} low @param {string} high */
   place(arr, a, low, high) {
     const last = arr.length - 1;
-    if (a < this.minAbs) { this[low]++; return; }
-    if (a > this.bound(last)) { this[high]++; return; }
+    if (a < this.minAbs) { this[/** @type {"posLow"|"negLow"} */ (low)]++; return; }
+    if (a > this.bound(last)) { this[/** @type {"posHigh"|"negHigh"} */ (high)]++; return; }
     let lo = 0, hi = last;
     while (lo < hi) { const mid = lo + ((hi - lo) >>> 1); if (a <= this.bound(mid)) hi = mid; else lo = mid + 1; }
     arr[lo]++;
@@ -395,7 +395,8 @@ export class QuantileSketch {
   }
   /** @returns {number} */
   count() {
-    const sum = (a) => a.reduce((s, c) => s + c, 0);
+    /** @param {number[]} a */
+    const sum = (a) => a.reduce((/** @type {number} */ s, /** @type {number} */ c) => s + c, 0);
     return this.zeros + this.posLow + this.posHigh + this.negLow + this.negHigh + sum(this.pos) + sum(this.neg);
   }
   /** @returns {number} */
