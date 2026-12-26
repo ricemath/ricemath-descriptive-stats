@@ -232,6 +232,10 @@ impl<T: Float> RunningMoments<T> {
     ///
     /// # See also
     /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/moments.md#mean`.
     pub fn mean(&self) -> Result<T, Error> {
         need(self.n, 1)?;
         value(self.mean)
@@ -243,6 +247,10 @@ impl<T: Float> RunningMoments<T> {
     ///
     /// # See also
     /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/moments.md#variance`.
     pub fn variance(&self) -> Result<T, Error> {
         need(self.n, 2)?;
         value(self.m2 / (count_float::<T>(self.n)? - T::ONE))
@@ -288,6 +296,10 @@ impl<T: Float> RunningMoments<T> {
     ///
     /// # See also
     /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/moments.md#skewness`.
     pub fn skewness(&self, bias: Bias) -> Result<T, Error> {
         need(self.n, if bias == Bias::Corrected { 3 } else { 1 })?;
         if self.m2 <= T::ZERO {
@@ -311,6 +323,10 @@ impl<T: Float> RunningMoments<T> {
     ///
     /// # See also
     /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/moments.md#kurtosis`.
     pub fn kurtosis(&self, bias: Bias) -> Result<T, Error> {
         need(self.n, if bias == Bias::Corrected { 4 } else { 1 })?;
         if self.m2 <= T::ZERO {
@@ -1422,6 +1438,11 @@ impl<'a, T: Float> QuantileSketch<'a, T> {
     ///
     /// # See also
     /// [`QuantileSketch::relative_error`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/quantile.md#quantile`.
+    /// - Hyndman, R. J. (1996), Sample Quantiles in Statistical Packages; locator: missing; not read.
     pub fn quantile(&self, q: T) -> Result<SketchQuantile<T>, Error> {
         if !(q >= T::ZERO && q <= T::ONE) {
             return Err(invalid("q", "must be in [0, 1]"));

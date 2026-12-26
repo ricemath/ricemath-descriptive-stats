@@ -92,7 +92,7 @@ internal static class Program
         Samples["empty"] = [];
     }
 
-    private static readonly string[] StreamingClasses = ["running_moments", "running_weighted", "running_covariance", "exponential_moments"];
+    private static readonly string[] StreamingClasses = ["running_moments", "running_weighted", "running_covariance", "exponential_moments", "running_histogram", "running_sketch"];
 
     private static bool? StreamingMethod(string name)
     {
@@ -105,7 +105,7 @@ internal static class Program
 
             bool single = name.EndsWith("_f32", StringComparison.Ordinal);
             string member = name[(prefix.Length + 1)..^(single ? 4 : 0)];
-            string cls = string.Concat(prefix.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..])) + (single ? "F32" : string.Empty);
+            string cls = string.Concat(prefix.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..])).Replace("RunningSketch", "QuantileSketch", StringComparison.Ordinal) + (single ? "F32" : string.Empty);
             Type? type = typeof(Stats).Assembly.GetType("RiceMath.DescriptiveStats." + cls);
             if (type == null)
             {
@@ -124,9 +124,7 @@ internal static class Program
         string text = File.ReadAllText(Header);
         string readme = File.ReadAllText("csharp/README.md");
         var declared = Regex.Matches(text, @"rm_stats_(\w+)\(").Select(m => m.Groups[1].Value).ToList();
-        // Bound in a later part; the C names exist and the README lists them.
-        var exceptions = declared.Where(n => n.StartsWith("running_histogram_", StringComparison.Ordinal)
-            || n.StartsWith("running_sketch_", StringComparison.Ordinal)).ToHashSet();
+        var exceptions = new HashSet<string>();
         var helpers = new Dictionary<string, string>
         {
             ["version"] = "Version",
@@ -286,6 +284,7 @@ internal static class Program
             DataReplay.Run();
             CountsReplay.Run();
             SampleReplay.Run();
+            QuantileReplay.Run();
             Errors();
             Threads();
         }

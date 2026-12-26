@@ -1,22 +1,25 @@
-//! Numbered calls 36 to 53: two-sample tests and statistics for data with upper limits.
+//! Numbered calls 36 to 56: two-sample tests and statistics for data with upper limits.
 //! Every argument is an f64; counts, flags and codes are whole numbers stored as f64.
 use super::{Fault, Params, choice, count};
 use ricemath_descriptive_stats::censored::{self, CensoredWeight, Censoring};
 use ricemath_descriptive_stats::ecdf_tests as ecdf;
-use ricemath_descriptive_stats::{Alternative, Error, Float, Method};
+use ricemath_descriptive_stats::{
+    Alternative, Error, Float, Method, RatioKind, RatioResult, Variances,
+};
 use ricemath_descriptive_stats_capi as capi;
 
 /// First public number handled here (the numbers 36 to 60 belong to the histogram, fit and series members).
 pub(crate) const FIRST: u32 = 61;
-/// Difference between a public number (61 to 78) and the local number (36 to 53) used inside this module.
+/// Difference between a public number (61 to 81) and the local number (36 to 53) used inside this module.
 pub(crate) const SHIFT: u32 = FIRST - 36;
-/// Names of the public numbers 61 to 78 in order (local numbers 36 to 53).
+/// Names of the public numbers 61 to 81 in order (local numbers 36 to 56).
 #[rustfmt::skip]
-pub(crate) const NAMES: [&core::ffi::CStr; 18] = [
+pub(crate) const NAMES: [&core::ffi::CStr; 21] = [
     c"kolmogorov_sf", c"kuiper_sf", c"kolmogorov_exact_sf", c"ks_one_sample", c"ks_two_sample", c"kuiper_one_sample",
     c"kuiper_two_sample", c"anderson_darling_sf", c"anderson_darling_sf_at", c"anderson_darling_one_sample",
     c"anderson_darling_k_sample", c"kaplan_meier", c"kaplan_meier_at", c"kaplan_meier_quantile", c"kaplan_meier_mean",
-    c"kaplan_meier_interval", c"logrank_test", c"generalized_kendall",
+    c"kaplan_meier_interval", c"logrank_test", c"generalized_kendall", c"ratio_of_means", c"ratio_of_means_from_summary",
+    c"ratio_of_means_paired",
 ];
 const METHODS: [Method; 2] = [Method::Exact, Method::Asymptotic];
 const ALTS: [Alternative; 3] = [
@@ -24,10 +27,11 @@ const ALTS: [Alternative; 3] = [
     Alternative::Less,
     Alternative::Greater,
 ];
+const VARS: [Variances; 2] = [Variances::Pooled, Variances::Welch];
 const CENS: [Censoring; 2] = [Censoring::Right, Censoring::Left];
 const WEIGHTS: [CensoredWeight; 2] = [CensoredWeight::Logrank, CensoredWeight::Gehan];
 const PARAMS: Params = &[
-    &["x", "cdf_values", "data", "values", "t"],
+    &["x", "cdf_values", "data", "values", "t", "variances"],
     &["y", "sizes", "detected", "steps_values"],
     &["method", "copies", "d", "n", "c"],
     &["alternative", "censoring", "weight", "level"],
@@ -76,7 +80,21 @@ fn zeros<T: Float>(n: usize) -> Result<Vec<T>, Fault> {
 #[rustfmt::skip]
 fn push_test<T: Float>(out: &mut Vec<f64>, r: ricemath_descriptive_stats::TestResult<T>) { out.extend([r.statistic.to_f64(), r.p_value.to_f64()]); }
 
-/// Run number `function` (36 to 53) on the packed arguments.
+#[rustfmt::skip]
+/// Six numbers: ratio, df, t quantile, kind code (0 bounded, 1 outside, 2 at most, 3 at least, 4 unlimited), then two
+/// numbers that depend on the kind; a limit that does not exist is NaN (never a finite number).
+fn push_ratio<T: Float>(out: &mut Vec<f64>, r: RatioResult<T>) {
+    let (code, a, b) = match r.kind {
+        RatioKind::Bounded { lower, upper } => (0.0, lower.to_f64(), upper.to_f64()),
+        RatioKind::Outside { up_to, from } => (1.0, up_to.to_f64(), from.to_f64()),
+        RatioKind::AtMost(v) => (2.0, f64::NAN, v.to_f64()),
+        RatioKind::AtLeast(v) => (3.0, v.to_f64(), f64::NAN),
+        _ => (4.0, f64::NAN, f64::NAN),
+    };
+    out.extend([r.ratio.to_f64(), r.df.to_f64(), r.t_quantile.to_f64(), code, a, b]);
+}
+
+/// Run number `function` (36 to 56) on the packed arguments.
 ///
 /// # Errors
 /// Returns `Fault::BadCall` for a malformed argument list and `Fault::Core` for a core error.
@@ -119,6 +137,13 @@ pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) ->
             let xc = choice(a.one()?, &CENS, "x_censoring", PARAMS)?; let yc = choice(a.one()?, &CENS, "y_censoring", PARAMS)?; let alt = choice(a.one()?, &ALTS, "alternative", PARAMS)?; a.done()?;
             let r = core(censored::generalized_kendall::<T>(&x, &xd, xc, &y, &yd, yc, alt))?;
             out.extend([r.tau.to_f64(), r.score.to_f64(), r.variance.to_f64(), r.statistic.to_f64(), r.p_value.to_f64()]); }
+        54 => { let n = a.len()?; let x = conv::<T>(a.slice(n)?); let k = a.len()?; let y = conv::<T>(a.slice(k)?);
+            let v = choice(a.one()?, &VARS, "variances", PARAMS)?; let c = T::from_f64(a.one()?); a.done()?; push_ratio(out, core(ricemath_descriptive_stats::ratio_of_means::<T>(&x, &y, v, c))?); }
+        55 => { let m1 = T::from_f64(a.one()?); let s1 = T::from_f64(a.one()?); let n1 = a.len()?; let m2 = T::from_f64(a.one()?); let s2 = T::from_f64(a.one()?); let n2 = a.len()?;
+            let v = choice(a.one()?, &VARS, "variances", PARAMS)?; let c = T::from_f64(a.one()?); a.done()?;
+            push_ratio(out, core(ricemath_descriptive_stats::ratio_of_means_from_summary::<T>(m1, s1, n1, m2, s2, n2, v, c))?); }
+        56 => { let n = a.len()?; let x = conv::<T>(a.slice(n)?); let k = a.len()?; let y = conv::<T>(a.slice(k)?); let c = T::from_f64(a.one()?); a.done()?;
+            push_ratio(out, core(ricemath_descriptive_stats::ratio_of_means_paired::<T>(&x, &y, c))?); }
         _ => return bad("unknown function"),
     }
     Ok(())
