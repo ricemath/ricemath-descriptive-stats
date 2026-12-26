@@ -60,18 +60,13 @@ STAT = (
 )
 
 
-def interfaces(
-    name: str,
-    c: str,
-    extra: str,
-    pargs: list,
-    merge: bool,
-    getters: list,
-    ty: str,
-    sfx: str,
-    wp: str,
-) -> list[str]:
-    """Return the interface blocks of the C exports of one type."""
+def interfaces(spec: tuple, variant: tuple[str, str, str]) -> list[str]:
+    """Return the interface blocks of the C exports of one type.
+
+    spec is name, c, extra, pargs, merge, getters; variant is ty, sfx, wp.
+    """
+    name, c, extra, pargs, merge, getters = spec
+    ty, sfx, wp = variant
     decl = f"type({ty}), intent(inout) :: state"
     end = f"      {D}\n    end function"
     head = (
@@ -130,10 +125,14 @@ def interfaces(
     return out
 
 
-def wrapper(
-    pn: str, bias: int, name: str, extra: str, pargs: list, ty: str, sfx: str, wp: str
-) -> str:
-    """Return the Fortran procedure that wraps one C export."""
+def wrapper(op: tuple[str, int], spec: tuple[str, str, list], variant: tuple[str, str, str]) -> str:
+    """Return the Fortran procedure that wraps one C export.
+
+    op is pn, bias; spec is name, extra, pargs; variant is ty, sfx, wp.
+    """
+    pn, bias = op
+    name, extra, pargs = spec
+    ty, sfx, wp = variant
     p = f"rm_{name}{sfx}_{pn}"
     st = f"    type({ty}), intent(inout) :: state\n"
     done = "    if (present(stat)) stat = rc\n"
@@ -459,13 +458,13 @@ def main() -> None:
                 "",
             ]
             ifaces += interfaces(
-                name, f"rm_stats_{cname}", extra, pargs, merge, getters, ty, sfx, wp
+                (name, f"rm_stats_{cname}", extra, pargs, merge, getters), (ty, sfx, wp)
             )
             ops = [
                 (n, 0)
                 for n in ("init", "push", "push_array", *(["merge"] if merge else []), "count")
             ] + getters.copy()
-            procs += [wrapper(pn, bias, name, extra, pargs, ty, sfx, wp) for pn, bias in ops]
+            procs += [wrapper(op, (name, extra, pargs), (ty, sfx, wp)) for op in ops]
     pub = ", &\n    ".join(p.split("\n")[0].split()[1].split("(")[0] for p in procs)
     qt, qi, qp, qn = quantile_part()
     types += qt
