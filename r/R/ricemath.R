@@ -410,3 +410,27 @@ rm_generalized_kendall <- function(x, x_detected, x_censoring, y, y_detected, y_
 rm_version <- function() .Call(rm_version_call)
 rm_error_kind <- function(code) .Call(rm_kind_call, as.integer(code))
 rm_error_kind_name <- function(code) .Call(rm_kind_name_call, as.integer(code))
+
+# The limits of the ratio of two means. A limit that does not exist is NA, not a number.
+.ratio <- function(value) {
+  kinds <- c("bounded", "outside", "at_most", "at_least", "unlimited")
+  limit <- function(i) if (is.nan(value[i])) NA_real_ else value[i]
+  list(ratio = value[1L], df = value[2L], t_quantile = value[3L], lower = limit(4L),
+       upper = limit(5L), up_to = limit(6L), from = limit(7L), kind = kinds[value[8L] + 1L])
+}
+.variances <- c("pooled", "welch")
+rm_ratio_of_means <- function(x, y, variances = "pooled", confidence = 0.95, single = FALSE) {
+  .ratio(.run("ratio_of_means", x, y, scalar = .one(confidence, "confidence"),
+              opt = .choice(variances, .variances), single = single))
+}
+rm_ratio_of_means_from_summary <- function(mean1, sd1, n1, mean2, sd2, n2, variances = "pooled",
+                                           confidence = 0.95, single = FALSE) {
+  .ratio(.run("ratio_of_means_from_summary", c(.one(mean1, "mean1"), .one(sd1, "sd1")),
+              c(.one(mean2, "mean2"), .one(sd2, "sd2")), z = c(.one(n1, "n1"), .one(n2, "n2")),
+              scalar = .one(confidence, "confidence"), opt = .choice(variances, .variances),
+              single = single))
+}
+rm_ratio_of_means_paired <- function(x, y, confidence = 0.95, single = FALSE) {
+  .ratio(.run("ratio_of_means_paired", x, y, scalar = .one(confidence, "confidence"),
+              single = single))
+}

@@ -1206,21 +1206,27 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### RatioOfMeans
 
-`Ratio RatioOfMeans(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int variances, double confidence)` Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+`Ratio RatioOfMeans(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int variances, double confidence)`
 
 **In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
 
+**Result:** A `Ratio` with `ratio`, `df`, `tQuantile`, `lower`, `upper`, `upTo`, `from` and `kind` (`0` bounded, `1` outside, `2` at most, `3` at least, `4` unlimited). The properties `LowerLimit`, `UpperLimit`, `UpToLimit` and `FromLimit` are `double?`: null when the limit does not exist, never NaN. The `float` overload gives a `RatioF32`.
+
 ### RatioOfMeansFromSummary
 
-`Ratio RatioOfMeansFromSummary(double mean1, double sd1, nuint n1, double mean2, double sd2, nuint n2, int variances, double confidence)` Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+`Ratio RatioOfMeansFromSummary(double mean1, double sd1, nuint n1, double mean2, double sd2, nuint n2, int variances, double confidence)`
 
 **In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
 
+**Result:** A `Ratio` with `ratio`, `df`, `tQuantile`, `lower`, `upper`, `upTo`, `from` and `kind` (`0` bounded, `1` outside, `2` at most, `3` at least, `4` unlimited). The properties `LowerLimit`, `UpperLimit`, `UpToLimit` and `FromLimit` are `double?`: null when the limit does not exist, never NaN. The `float` overload gives a `RatioF32`.
+
 ### RatioOfMeansPaired
 
-`Ratio RatioOfMeansPaired(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)` Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+`Ratio RatioOfMeansPaired(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)`
 
 **In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
+
+**Result:** A `Ratio` with `ratio`, `df`, `tQuantile`, `lower`, `upper`, `upTo`, `from` and `kind` (`0` bounded, `1` outside, `2` at most, `3` at least, `4` unlimited). The properties `LowerLimit`, `UpperLimit`, `UpToLimit` and `FromLimit` are `double?`: null when the limit does not exist, never NaN. The `float` overload gives a `RatioF32`.
 
 ### GeneralizedKendall
 

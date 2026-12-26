@@ -1688,6 +1688,80 @@ module ricemath_stats_generated
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_generalized_kendall_f32
     end function c_rm_stats_generalized_kendall_f32
+    function c_rm_stats_ratio_of_means(x, x_len, y, y_len, variances, confidence, out, detail) bind(c, name='rm_stats_ratio_of_means')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      integer(c_int32_t), value :: variances
+      real(c_double), value :: confidence
+      type(rm_ratio_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_ratio_of_means
+    end function c_rm_stats_ratio_of_means
+    function c_rm_stats_ratio_of_means_f32(x, x_len, y, y_len, variances, confidence, out, detail) bind(c, name='rm_stats_ratio_of_means_f32')
+      import
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      integer(c_int32_t), value :: variances
+      real(c_float), value :: confidence
+      type(rm_ratio_result_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_ratio_of_means_f32
+    end function c_rm_stats_ratio_of_means_f32
+    function c_rm_stats_ratio_of_means_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, out, detail) bind(c, name='rm_stats_ratio_of_means_from_summary')
+      import
+      real(c_double), value :: mean1
+      real(c_double), value :: sd1
+      integer(c_size_t), value :: n1
+      real(c_double), value :: mean2
+      real(c_double), value :: sd2
+      integer(c_size_t), value :: n2
+      integer(c_int32_t), value :: variances
+      real(c_double), value :: confidence
+      type(rm_ratio_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_ratio_of_means_from_summary
+    end function c_rm_stats_ratio_of_means_from_summary
+    function c_rm_stats_ratio_of_means_from_summary_f32(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, out, detail) bind(c, name='rm_stats_ratio_of_means_from_summary_f32')
+      import
+      real(c_float), value :: mean1
+      real(c_float), value :: sd1
+      integer(c_size_t), value :: n1
+      real(c_float), value :: mean2
+      real(c_float), value :: sd2
+      integer(c_size_t), value :: n2
+      integer(c_int32_t), value :: variances
+      real(c_float), value :: confidence
+      type(rm_ratio_result_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_ratio_of_means_from_summary_f32
+    end function c_rm_stats_ratio_of_means_from_summary_f32
+    function c_rm_stats_ratio_of_means_paired(x, x_len, y, y_len, confidence, out, detail) bind(c, name='rm_stats_ratio_of_means_paired')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_double), value :: confidence
+      type(rm_ratio_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_ratio_of_means_paired
+    end function c_rm_stats_ratio_of_means_paired
+    function c_rm_stats_ratio_of_means_paired_f32(x, x_len, y, y_len, confidence, out, detail) bind(c, name='rm_stats_ratio_of_means_paired_f32')
+      import
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_float), value :: confidence
+      type(rm_ratio_result_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_ratio_of_means_paired_f32
+    end function c_rm_stats_ratio_of_means_paired_f32
   end interface
   public :: rm_pearson_test
   public :: rm_pearson_test_f32
@@ -1847,6 +1921,12 @@ module ricemath_stats_generated
   public :: rm_logrank_test_f32
   public :: rm_generalized_kendall
   public :: rm_generalized_kendall_f32
+  public :: rm_ratio_of_means
+  public :: rm_ratio_of_means_f32
+  public :: rm_ratio_of_means_from_summary
+  public :: rm_ratio_of_means_from_summary_f32
+  public :: rm_ratio_of_means_paired
+  public :: rm_ratio_of_means_paired_f32
 contains
   subroutine rm_pearson_test(x, y, alternative, res, status, detail)
     real(c_double), intent(in) :: x(:)
@@ -3780,4 +3860,88 @@ contains
     status = c_rm_stats_generalized_kendall_f32(x, int(size(x), c_size_t), x_detected, x_censoring, y, int(size(y), c_size_t), y_detected, y_censoring, alternative, res, local)
     if (present(detail)) detail = local
   end subroutine rm_generalized_kendall_f32
+  subroutine rm_ratio_of_means(x, y, variances, confidence, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    integer(c_int32_t), intent(in) :: variances
+    real(c_double), intent(in) :: confidence
+    type(rm_ratio_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_ratio_of_means(x, int(size(x), c_size_t), y, int(size(y), c_size_t), variances, confidence, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_ratio_of_means
+  subroutine rm_ratio_of_means_f32(x, y, variances, confidence, res, status, detail)
+    real(c_float), intent(in) :: x(:)
+    real(c_float), intent(in) :: y(:)
+    integer(c_int32_t), intent(in) :: variances
+    real(c_float), intent(in) :: confidence
+    type(rm_ratio_result_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_ratio_of_means_f32(x, int(size(x), c_size_t), y, int(size(y), c_size_t), variances, confidence, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_ratio_of_means_f32
+  subroutine rm_ratio_of_means_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, res, status, detail)
+    real(c_double), intent(in) :: mean1
+    real(c_double), intent(in) :: sd1
+    integer(c_size_t), intent(in) :: n1
+    real(c_double), intent(in) :: mean2
+    real(c_double), intent(in) :: sd2
+    integer(c_size_t), intent(in) :: n2
+    integer(c_int32_t), intent(in) :: variances
+    real(c_double), intent(in) :: confidence
+    type(rm_ratio_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_ratio_of_means_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_ratio_of_means_from_summary
+  subroutine rm_ratio_of_means_from_summary_f32(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, res, status, detail)
+    real(c_float), intent(in) :: mean1
+    real(c_float), intent(in) :: sd1
+    integer(c_size_t), intent(in) :: n1
+    real(c_float), intent(in) :: mean2
+    real(c_float), intent(in) :: sd2
+    integer(c_size_t), intent(in) :: n2
+    integer(c_int32_t), intent(in) :: variances
+    real(c_float), intent(in) :: confidence
+    type(rm_ratio_result_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_ratio_of_means_from_summary_f32(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_ratio_of_means_from_summary_f32
+  subroutine rm_ratio_of_means_paired(x, y, confidence, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    real(c_double), intent(in) :: confidence
+    type(rm_ratio_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_ratio_of_means_paired(x, int(size(x), c_size_t), y, int(size(y), c_size_t), confidence, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_ratio_of_means_paired
+  subroutine rm_ratio_of_means_paired_f32(x, y, confidence, res, status, detail)
+    real(c_float), intent(in) :: x(:)
+    real(c_float), intent(in) :: y(:)
+    real(c_float), intent(in) :: confidence
+    type(rm_ratio_result_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_ratio_of_means_paired_f32(x, int(size(x), c_size_t), y, int(size(y), c_size_t), confidence, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_ratio_of_means_paired_f32
 end module ricemath_stats_generated

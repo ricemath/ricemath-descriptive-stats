@@ -13,6 +13,7 @@
     <Compile Include="../tests/CountsReplay.cs" />
     <Compile Include="../tests/SampleReplay.cs" />
     <Compile Include="../tests/QuantileReplay.cs" />
+    <Compile Include="../tests/RatioReplay.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="RiceMath.DescriptiveStats" Version="$(RiceMathVersion)" />
