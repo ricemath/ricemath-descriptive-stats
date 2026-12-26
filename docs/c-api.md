@@ -146,7 +146,7 @@ kind=invalid_input position=3 field=kind reason=is not a valid code
 
 [example.c](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/capi/examples/example.c) makes five successful calls from different modules and one failing
 call. It uses `%.15g` for double results and `%.6g` for the float result. The failing quantile call uses kind 9;
-position 3 identifies `kind`. The gate builds it with the static and the shared library and compares each output
+position 3 identifies `kind`. It is built with the static and the shared library, and each output is compared
 with this block:
 
 <!-- expected output of capi/examples/example.c -->

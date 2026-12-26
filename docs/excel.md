@@ -44,7 +44,7 @@ The server runs locally. There is no hosted service for this add-in.
 
 ### XLL
 
-Build with the gate as described in the XLL guide. Copy `target/xll/ricemath_descriptive_stats.xll` to Windows.
+Build it as described in the XLL guide. Copy `target/xll/ricemath_descriptive_stats.xll` to Windows.
 In file Properties, select **Unblock** if shown. In 64-bit Excel, select
 **File > Options > Add-ins > Excel Add-ins > Go > Browse** and select the XLL.
 Enable its checkbox. The file is unsigned; follow your organisation’s add-in policy.

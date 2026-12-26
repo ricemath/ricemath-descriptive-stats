@@ -1636,6 +1636,8 @@ This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_
 
 MIT or Apache-2.0, at your option.
 
+## Technical notes
+
 The AUnit tests of `ada/tests/run_tests.adb` run in `tools/gate.sh`. The gate does not skip them: when gprbuild or AUnit is missing, the gate fails and names the tool.
 
 ---

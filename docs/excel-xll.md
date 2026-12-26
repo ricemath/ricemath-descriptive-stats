@@ -3,11 +3,6 @@
 Use the [main Excel guide](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) for every function, worked formula, units and input limits.
 This companion page gives the XLL installation and technical details.
 
-## Status
-
-The XLL supports **64-bit Excel for Windows desktop only**. It is not signed
-and not published. Owner decision D55: the add-in is never code-signed.
-
 ## Which route
 
 Use the [Office.js add-in](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) where supported on Excel web, Mac and
@@ -163,39 +158,17 @@ Exact rank tests can reject ties or counts outside the exact-count range.
 Fisher statistics can successfully contain infinity or NaN at boundary tables;
 these are not converted into a statistical error by the XLL.
 
-## Build
-
-Run from the repository root:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The XLL steps require `x86_64-w64-mingw32-gcc` (mingw-w64), the installed Rust
-`x86_64-pc-windows-gnu` target, and wine for the harness. Missing XLL tools cause
-those steps to print `SKIPPED`; that does not prove XLL behavior. The full gate
-also requires the other language toolchains it checks at startup.
-The gate builds the C static library with:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release \
-  --target x86_64-pc-windows-gnu -p ricemath-descriptive-stats-capi
-```
-
-It links `excel-xll/src/xll.c` with that static library and Rust's reported
-native system libraries, using mingw-w64 and `-static-libgcc -shared`.
-The output is `target/xll/ricemath_descriptive_stats.xll`; the console test host is
-`target/xll/harness.exe`. The gate runs offline with two cargo jobs. There is
-no signing step or certificate placeholder in the build.
-
 ## Install and unblock
 
-**Owner steps** (not performed by the gate):
+The XLL supports **64-bit Excel for Windows desktop only**. It is not signed
+and not published. The add-in is never code-signed.
+
+Do these steps by hand on your computer:
 
 1. Copy `ricemath_descriptive_stats.xll` to a trusted local folder on Windows.
 2. For a downloaded file, right-click the XLL, select **Properties**, tick
    **Unblock** if shown, then select **Apply** and **OK**, before adding it to
-   Excel. The XLL is never signed (D55).
+   Excel. The XLL is never signed.
 3. In 64-bit Excel, select **File > Options > Add-ins**. Choose **Excel Add-ins**
    in the Manage list, select **Go**, then **Browse** to the XLL. Enable its
    checkbox. Disable the Office.js add-in using the same `STATS` names first.
@@ -218,7 +191,52 @@ Compile-time size checks pin the Win64 layout: eight-byte pointers,
 registration metadata and calls exports through the same declarations. This
 layout is supported only on 64-bit Windows.
 
-## Lint and tests
+## Example
+
+The harness calls three exported UDFs from the moments, order and correlation
+modules with `data = [1, 2, 3, 4, 5]` and `y = [2, 1, 4, 3, 5]`. Worksheet
+formulas are `=STATS.MEAN(A1:A5)`, `=STATS.MEDIAN(A1:A5)` and
+`=STATS.PEARSON(A1:A5,B1:B5)` after entering those columns. The fourth call,
+`=STATS.VARIANCE(A1:A5,2)`, uses an invalid bias code and returns `#NUM!`.
+The console harness prints numeric results with 12 significant digits
+(`%.12g`, omitting trailing zeros):
+
+<!-- expected output of the XLL harness example -->
+```text
+STATS.MEAN = 3
+STATS.MEDIAN = 3
+STATS.PEARSON = 0.8
+STATS.VARIANCE(data,2) = #NUM!
+```
+
+## Technical notes
+
+### Build
+
+Run from the repository root:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL steps require `x86_64-w64-mingw32-gcc` (mingw-w64), the installed Rust
+`x86_64-pc-windows-gnu` target, and wine for the harness. Missing XLL tools cause
+those steps to print `SKIPPED`; that does not prove XLL behavior. The full gate
+also requires the other language toolchains it checks at startup.
+The build makes the C static library with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release \
+  --target x86_64-pc-windows-gnu -p ricemath-descriptive-stats-capi
+```
+
+It links `excel-xll/src/xll.c` with that static library and Rust's reported
+native system libraries, using mingw-w64 and `-static-libgcc -shared`.
+The output is `target/xll/ricemath_descriptive_stats.xll`; the console test host is
+`target/xll/harness.exe`. The gate runs offline with two cargo jobs. There is
+no signing step or certificate placeholder in the build.
+
+### Lint and tests
 
 The gate cross-compiles C11 at `-O2` with the following diagnostic flags:
 
@@ -252,21 +270,3 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
 
 The wine prefix stays under `target/xll/wine`; the DLL overrides disable Mono
 and HTML runtime loading. A successful full gate ends with `GATE GREEN`.
-
-## Example
-
-The harness calls three exported UDFs from the moments, order and correlation
-modules with `data = [1, 2, 3, 4, 5]` and `y = [2, 1, 4, 3, 5]`. Worksheet
-formulas are `=STATS.MEAN(A1:A5)`, `=STATS.MEDIAN(A1:A5)` and
-`=STATS.PEARSON(A1:A5,B1:B5)` after entering those columns. The fourth call,
-`=STATS.VARIANCE(A1:A5,2)`, uses an invalid bias code and returns `#NUM!`.
-The console harness prints numeric results with 12 significant digits
-(`%.12g`, omitting trailing zeros):
-
-<!-- expected output of the XLL harness example -->
-```text
-STATS.MEAN = 3
-STATS.MEDIAN = 3
-STATS.PEARSON = 0.8
-STATS.VARIANCE(data,2) = #NUM!
-```
