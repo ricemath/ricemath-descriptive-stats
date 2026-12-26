@@ -14,7 +14,7 @@ plan skip_all => 'repository reference data required' if !-f $path;
 
 # Given the oracle rows of tests/data/ratio.tsv, when replayed, then the limits agree and absent limits are undef.
 open my $file, '<', $path or croak "Cannot open $path: $!";
-my @rows = map { [ split /\t/xms, $_, -1 ] } grep { length && !/\A\#/xms } map { chomp; $_ } <$file>;
+my @rows = map { [ split /\t/xms, $_, -1 ] } grep { length && !/\A\#/xms } split /\r?\n/xms, do { local $/ = undef; <$file> };
 close $file or croak "Cannot close $path: $!";
 
 sub nums { my ($t) = @_; return [ map { $_ + 0 } split /,/xms, $t ]; }
