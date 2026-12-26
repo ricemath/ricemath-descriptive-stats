@@ -191,7 +191,8 @@ func leveneStatistic[T Float](groups [][]T, zs []T) (LeveneResult[T], error) {
 		for _, z := range slot {
 			s.add(z)
 		}
-		ni, err := vtNum[T](len(g))
+		var ni T
+		ni, err = vtNum[T](len(g))
 		if err != nil {
 			return zero, err
 		}

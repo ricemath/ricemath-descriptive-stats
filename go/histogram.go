@@ -131,10 +131,10 @@ func HistogramDensity[T Float](data, edges []T, counts []int, density []T) error
 	if err != nil {
 		return err
 	}
-	if err := checkLen("counts", len(counts), bins); err != nil {
+	if err = checkLen("counts", len(counts), bins); err != nil {
 		return err
 	}
-	if err := checkLen("density", len(density), bins); err != nil {
+	if err = checkLen("density", len(density), bins); err != nil {
 		return err
 	}
 	edge := edgeFunc(edges)

@@ -182,9 +182,9 @@ func TestEcdfTestsBasics(t *testing.T) {
 		"kuiper": KuiperOneSample[float64],
 		"ad":     AndersonDarlingOneSample[float64],
 	} {
-		r, err := f(append([]float64(nil), u...))
-		if err != nil || r.PValue < 0 || r.PValue > 1 || r.Statistic <= 0 {
-			t.Errorf("%s: %+v %v", name, r, err)
+		got, gotErr := f(append([]float64(nil), u...))
+		if gotErr != nil || got.PValue < 0 || got.PValue > 1 || got.Statistic <= 0 {
+			t.Errorf("%s: %+v %v", name, got, gotErr)
 		}
 	}
 	ks, err := KSOneSample(append([]float64(nil), u...), MethodExact, make([]float64, KSOneSampleWorkLen(5)))

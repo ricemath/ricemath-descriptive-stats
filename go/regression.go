@@ -518,7 +518,7 @@ func qrSolve[T Float](q qrParts[T], n, p int, coef, se []T) (FitSummary[T], erro
 		sstS.add((v - ybar) * (v - ybar))
 	}
 	sst := sstS.value()
-	if err := factor(q, n, p); err != nil {
+	if err = factor(q, n, p); err != nil {
 		return zero, err
 	}
 	backSubstitute(q, n, p, coef, se)
@@ -642,11 +642,11 @@ func TheilSen[T Float](x, y []T, level T, work []T) (TheilSenFit[T], error) {
 	if err != nil {
 		return zero, err
 	}
-	if err := regLevel(level); err != nil {
+	if err = regLevel(level); err != nil {
 		return zero, err
 	}
 	n := len(x)
-	if err := checkLen("work", len(work), TheilSenWorkLen(n)); err != nil {
+	if err = checkLen("work", len(work), TheilSenWorkLen(n)); err != nil {
 		return zero, err
 	}
 	pairs := 0
