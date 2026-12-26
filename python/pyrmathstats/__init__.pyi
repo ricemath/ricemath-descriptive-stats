@@ -498,3 +498,59 @@ def ratio_of_means_from_summary_f32(
 ) -> RatioResult: ...
 def ratio_of_means_paired(x: S, y: S, confidence: float) -> RatioResult: ...
 def ratio_of_means_paired_f32(x: S, y: S, confidence: float) -> RatioResult: ...
+
+@dataclass(frozen=True)
+class SampleSummary:
+    count: int
+    mean: float
+    variance: float
+    std_dev: float
+    std_error: float
+    mean_low: float
+    mean_high: float
+    smallest: float
+    q1: float
+    median: float
+    q3: float
+    largest: float
+    iqr: float
+    skewness: float | None
+    kurtosis: float | None
+
+@dataclass(frozen=True)
+class GroupComparison:
+    count_x: int
+    count_y: int
+    mean_x: float
+    mean_y: float
+    difference: float
+    t: float
+    df: float
+    p_two_sided: float
+    difference_low: float
+    difference_high: float
+    cohen_d: float
+    hedges_g: float
+    g_low: float
+    g_high: float
+
+@dataclass(frozen=True)
+class PairedComparison:
+    count: int
+    mean_difference: float
+    sd_difference: float
+    t: float
+    df: float
+    p_two_sided: float
+    difference_low: float
+    difference_high: float
+    effect_dz: float
+    dz_low: float
+    dz_high: float
+
+def describe_sample(data: S, confidence: float) -> SampleSummary: ...
+def describe_sample_f32(data: S, confidence: float) -> SampleSummary: ...
+def compare_two_groups(x: S, y: S, confidence: float) -> GroupComparison: ...
+def compare_two_groups_f32(x: S, y: S, confidence: float) -> GroupComparison: ...
+def compare_paired(before: S, after: S, confidence: float) -> PairedComparison: ...
+def compare_paired_f32(before: S, after: S, confidence: float) -> PairedComparison: ...

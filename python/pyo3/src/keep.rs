@@ -8,7 +8,7 @@ use ricemath_descriptive_stats_capi as capi;
 
 /// Pointers to the exported C functions; `used` keeps the static and what it points to.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 318] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 324] = [
     AtomicPtr::new(capi::rm_stats_anderson_darling_k_sample as *mut ()),
     AtomicPtr::new(capi::rm_stats_anderson_darling_k_sample_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_anderson_darling_one_sample as *mut ()),
@@ -53,8 +53,14 @@ pub(crate) static KEEP: [AtomicPtr<()>; 318] = [
     AtomicPtr::new(capi::rm_stats_chi_square_independence_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_cohen_d as *mut ()),
     AtomicPtr::new(capi::rm_stats_cohen_d_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_compare_paired as *mut ()),
+    AtomicPtr::new(capi::rm_stats_compare_paired_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_compare_two_groups as *mut ()),
+    AtomicPtr::new(capi::rm_stats_compare_two_groups_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_cramers_v as *mut ()),
     AtomicPtr::new(capi::rm_stats_cramers_v_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_describe_sample as *mut ()),
+    AtomicPtr::new(capi::rm_stats_describe_sample_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_error_kind as *mut ()),
     AtomicPtr::new(capi::rm_stats_error_kind_name as *mut ()),
     AtomicPtr::new(capi::rm_stats_expected_counts as *mut ()),
