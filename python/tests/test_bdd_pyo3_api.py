@@ -74,6 +74,8 @@ def test_public_names_and_signatures_match() -> None:
     module = _pyo3()
     public = [n for n in vars(module) if not n.startswith("_") and callable(getattr(module, n))]
     functions = [n for n in public if not n.endswith("Error") and n[0].islower()]
+    # The ratio-of-means forms live in _ratio.py and are replayed by test_ratio_of_means.py.
+    functions = [n for n in functions if not n.startswith("ratio_of_means")]
     assert functions == list(CTYPES)
     for name, function in CTYPES.items():
         ours = inspect.signature(getattr(module, name)).parameters.values()

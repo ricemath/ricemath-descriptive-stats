@@ -2742,6 +2742,124 @@ static int32_t rmx_generalized_kendall(int single, const uint64_t *table,
     return code;
 }
 
+static int32_t rmx_ratio_of_means(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *x = rmx_load_f(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *y = rmx_load_f(mxGetCell(v, 1), y_len);
+        RmStatsRatioF32 r = {0};
+        code = rm_stats_ratio_of_means_f32(x, x_len, y, y_len, (int32_t)s[0], (float)s[1], &r, d);
+        o[0] = (double)r.ratio;
+        o[1] = (double)r.df;
+        o[2] = (double)r.t_quantile;
+        o[3] = (double)r.lower;
+        o[4] = (double)r.upper;
+        o[5] = (double)r.up_to;
+        o[6] = (double)r.from;
+        o[7] = (double)r.kind;
+        mxFree(x);
+        mxFree(y);
+    } else {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *x = rmx_load_d(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *y = rmx_load_d(mxGetCell(v, 1), y_len);
+        RmStatsRatio r = {0};
+        code = rm_stats_ratio_of_means(x, x_len, y, y_len, (int32_t)s[0], s[1], &r, d);
+        o[0] = r.ratio;
+        o[1] = r.df;
+        o[2] = r.t_quantile;
+        o[3] = r.lower;
+        o[4] = r.upper;
+        o[5] = r.up_to;
+        o[6] = r.from;
+        o[7] = r.kind;
+        mxFree(x);
+        mxFree(y);
+    }
+    return code;
+}
+
+static int32_t rmx_ratio_of_means_from_summary(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)v;
+    if (single != 0) {
+        RmStatsRatioF32 r = {0};
+        code = rm_stats_ratio_of_means_from_summary_f32((float)s[0], (float)s[1], (size_t)s[2], (float)s[3], (float)s[4], (size_t)s[5], (int32_t)s[6], (float)s[7], &r, d);
+        o[0] = (double)r.ratio;
+        o[1] = (double)r.df;
+        o[2] = (double)r.t_quantile;
+        o[3] = (double)r.lower;
+        o[4] = (double)r.upper;
+        o[5] = (double)r.up_to;
+        o[6] = (double)r.from;
+        o[7] = (double)r.kind;
+    } else {
+        RmStatsRatio r = {0};
+        code = rm_stats_ratio_of_means_from_summary(s[0], s[1], (size_t)s[2], s[3], s[4], (size_t)s[5], (int32_t)s[6], s[7], &r, d);
+        o[0] = r.ratio;
+        o[1] = r.df;
+        o[2] = r.t_quantile;
+        o[3] = r.lower;
+        o[4] = r.upper;
+        o[5] = r.up_to;
+        o[6] = r.from;
+        o[7] = r.kind;
+    }
+    return code;
+}
+
+static int32_t rmx_ratio_of_means_paired(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *x = rmx_load_f(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *y = rmx_load_f(mxGetCell(v, 1), y_len);
+        RmStatsRatioF32 r = {0};
+        code = rm_stats_ratio_of_means_paired_f32(x, x_len, y, y_len, (float)s[0], &r, d);
+        o[0] = (double)r.ratio;
+        o[1] = (double)r.df;
+        o[2] = (double)r.t_quantile;
+        o[3] = (double)r.lower;
+        o[4] = (double)r.upper;
+        o[5] = (double)r.up_to;
+        o[6] = (double)r.from;
+        o[7] = (double)r.kind;
+        mxFree(x);
+        mxFree(y);
+    } else {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *x = rmx_load_d(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *y = rmx_load_d(mxGetCell(v, 1), y_len);
+        RmStatsRatio r = {0};
+        code = rm_stats_ratio_of_means_paired(x, x_len, y, y_len, s[0], &r, d);
+        o[0] = r.ratio;
+        o[1] = r.df;
+        o[2] = r.t_quantile;
+        o[3] = r.lower;
+        o[4] = r.upper;
+        o[5] = r.up_to;
+        o[6] = r.from;
+        o[7] = r.kind;
+        mxFree(x);
+        mxFree(y);
+    }
+    return code;
+}
+
 static const rmx_entry rmx_table[] = {
     {"pearson_test", rmx_pearson_test, 0, 1, "i", 2, 2, 0, NULL},
     {"spearman_test", rmx_spearman_test, 0, 1, "i", 2, 2, 0, NULL},
@@ -2822,6 +2940,9 @@ static const rmx_entry rmx_table[] = {
     {"kaplan_meier_interval", rmx_kaplan_meier_interval, 0, 4, "ffif", 2, 0, 0, NULL},
     {"logrank_test", rmx_logrank_test, 0, 3, "iii", 4, 4, 0, rmx_len_logrank_test},
     {"generalized_kendall", rmx_generalized_kendall, 0, 3, "iii", 5, 4, 0, rmx_len_generalized_kendall},
+    {"ratio_of_means", rmx_ratio_of_means, 0, 2, "if", 8, 2, 0, NULL},
+    {"ratio_of_means_from_summary", rmx_ratio_of_means_from_summary, 0, 8, "ffiffiif", 8, 0, 0, NULL},
+    {"ratio_of_means_paired", rmx_ratio_of_means_paired, 0, 1, "f", 8, 2, 0, NULL},
 };
 #define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])
 #endif

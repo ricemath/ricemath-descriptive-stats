@@ -22,6 +22,28 @@ public final class Stats {
      */
     public record CategoricalF32(float statistic, float df, float pValue, float minExpected) { }
     /** Immutable native result.
+     * @param ratio ratio component
+     * @param df df component
+     * @param tQuantile tQuantile component
+     * @param lower lower component
+     * @param upper upper component
+     * @param upTo upTo component
+     * @param from from component
+     * @param kind kind component
+     */
+    public record Ratio(double ratio, double df, double tQuantile, double lower, double upper, double upTo, double from, int kind) { }
+    /** Immutable native result.
+     * @param ratio ratio component
+     * @param df df component
+     * @param tQuantile tQuantile component
+     * @param lower lower component
+     * @param upper upper component
+     * @param upTo upTo component
+     * @param from from component
+     * @param kind kind component
+     */
+    public record RatioF32(float ratio, float df, float tQuantile, float lower, float upper, float upTo, float from, int kind) { }
+    /** Immutable native result.
      * @param slope slope component
      * @param intercept intercept component
      * @param slopeSe slopeSe component
@@ -258,7 +280,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment observedBuffer = c.buffer(observed, false);
             MemorySegment expectedBuffer = c.buffer(expected, false);
-            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_chi_square_gof_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, SIZE, P, P},
                 observedBuffer, Native.size(observed.length), expectedBuffer, Native.size(expected.length), Native.size(estimated_parameters), outBuffer, c.detail));
@@ -286,7 +308,7 @@ public final class Stats {
     public static CategoricalF32 chiSquareGofUniformF32(long[] observed) {
         try (Call c = new Call()) {
             MemorySegment observedBuffer = c.buffer(observed, false);
-            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_chi_square_gof_uniform_f32", I,
                 new MemoryLayout[] {P, SIZE, P, P},
                 observedBuffer, Native.size(observed.length), outBuffer, c.detail));
@@ -320,7 +342,7 @@ public final class Stats {
     public static CategoricalF32 chiSquareIndependenceF32(long[] table, long rows, long cols, int yates) {
         try (Call c = new Call()) {
             MemorySegment tableBuffer = c.buffer(table, false);
-            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_chi_square_independence_f32", I,
                 new MemoryLayout[] {P, SIZE, SIZE, I, P, P},
                 tableBuffer, Native.size(rows), Native.size(cols), yates, outBuffer, c.detail));
@@ -384,7 +406,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment observedBuffer = c.buffer(observed, false);
             MemorySegment expectedBuffer = c.buffer(expected, false);
-            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_g_test_gof_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, SIZE, P, P},
                 observedBuffer, Native.size(observed.length), expectedBuffer, Native.size(expected.length), Native.size(estimated_parameters), outBuffer, c.detail));
@@ -416,7 +438,7 @@ public final class Stats {
     public static CategoricalF32 gTestIndependenceF32(long[] table, long rows, long cols) {
         try (Call c = new Call()) {
             MemorySegment tableBuffer = c.buffer(table, false);
-            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_g_test_independence_f32", I,
                 new MemoryLayout[] {P, SIZE, SIZE, P, P},
                 tableBuffer, Native.size(rows), Native.size(cols), outBuffer, c.detail));
@@ -3175,6 +3197,116 @@ public final class Stats {
                 new MemoryLayout[] {P, SIZE, P, I, P, SIZE, P, I, I, P, P},
                 xBuffer, Native.size(x.length), x_detectedBuffer, x_censoring, yBuffer, Native.size(y.length), y_detectedBuffer, y_censoring, alternative, outBuffer, c.detail));
             return new CensoredKendallF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16));
+        }
+    }
+    /** Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param variances option code or value, as described in the user page
+     * @param confidence option code or value, as described in the user page
+     * @return Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which.
+     */
+    public static Ratio ratioOfMeans(double[] x, double[] y, int variances, double confidence) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(64, 8);
+            c.finish((int) Native.invoke("rm_stats_ratio_of_means", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, I, D, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), variances, confidence, outBuffer, c.detail));
+            return new Ratio(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(I, 56));
+        }
+    }
+    /** Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param variances option code or value, as described in the user page
+     * @param confidence option code or value, as described in the user page
+     * @return Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which.
+     */
+    public static RatioF32 ratioOfMeans(float[] x, float[] y, int variances, float confidence) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_ratio_of_means_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, I, F, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), variances, confidence, outBuffer, c.detail));
+            return new RatioF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(I, 28));
+        }
+    }
+    /** Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which.
+     * @param mean1 option code or value, as described in the user page
+     * @param sd1 option code or value, as described in the user page
+     * @param n1 option code or value, as described in the user page
+     * @param mean2 option code or value, as described in the user page
+     * @param sd2 option code or value, as described in the user page
+     * @param n2 option code or value, as described in the user page
+     * @param variances option code or value, as described in the user page
+     * @param confidence option code or value, as described in the user page
+     * @return Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which.
+     */
+    public static Ratio ratioOfMeansFromSummary(double mean1, double sd1, long n1, double mean2, double sd2, long n2, int variances, double confidence) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(64, 8);
+            c.finish((int) Native.invoke("rm_stats_ratio_of_means_from_summary", I,
+                new MemoryLayout[] {D, D, SIZE, D, D, SIZE, I, D, P, P},
+                mean1, sd1, Native.size(n1), mean2, sd2, Native.size(n2), variances, confidence, outBuffer, c.detail));
+            return new Ratio(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(I, 56));
+        }
+    }
+    /** Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which.
+     * @param mean1 option code or value, as described in the user page
+     * @param sd1 option code or value, as described in the user page
+     * @param n1 option code or value, as described in the user page
+     * @param mean2 option code or value, as described in the user page
+     * @param sd2 option code or value, as described in the user page
+     * @param n2 option code or value, as described in the user page
+     * @param variances option code or value, as described in the user page
+     * @param confidence option code or value, as described in the user page
+     * @return Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which.
+     */
+    public static RatioF32 ratioOfMeansFromSummary(float mean1, float sd1, long n1, float mean2, float sd2, long n2, int variances, float confidence) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_ratio_of_means_from_summary_f32", I,
+                new MemoryLayout[] {F, F, SIZE, F, F, SIZE, I, F, P, P},
+                mean1, sd1, Native.size(n1), mean2, sd2, Native.size(n2), variances, confidence, outBuffer, c.detail));
+            return new RatioF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(I, 28));
+        }
+    }
+    /** Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param confidence option code or value, as described in the user page
+     * @return Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which.
+     */
+    public static Ratio ratioOfMeansPaired(double[] x, double[] y, double confidence) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(64, 8);
+            c.finish((int) Native.invoke("rm_stats_ratio_of_means_paired", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, D, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), confidence, outBuffer, c.detail));
+            return new Ratio(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(I, 56));
+        }
+    }
+    /** Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param confidence option code or value, as described in the user page
+     * @return Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which.
+     */
+    public static RatioF32 ratioOfMeansPaired(float[] x, float[] y, float confidence) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_ratio_of_means_paired_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, F, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), confidence, outBuffer, c.detail));
+            return new RatioF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(I, 28));
         }
     }
     /** Length in values of the work buffer of a polynomial or multiple fit.

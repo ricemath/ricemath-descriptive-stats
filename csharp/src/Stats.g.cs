@@ -1861,4 +1861,70 @@ public static partial class Stats
     /// <exception cref="StatsException">The library rejects the call.</exception>
     public static CensoredKendallF32 GeneralizedKendall(float[] x, byte[] xDetected, int xCensoring, float[] y, byte[] yDetected, int yCensoring, int alternative) => GeneralizedKendall((ReadOnlySpan<float>)x, (ReadOnlySpan<byte>)xDetected, xCensoring, (ReadOnlySpan<float>)y, (ReadOnlySpan<byte>)yDetected, yCensoring, alternative);
 
+    /// <summary>Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static Ratio RatioOfMeans(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int variances, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RatioOfMeans(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, variances, confidence, out Ratio result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static Ratio RatioOfMeans(double[] x, double[] y, int variances, double confidence) => RatioOfMeans((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, variances, confidence);
+
+    /// <summary>Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static RatioF32 RatioOfMeans(ReadOnlySpan<float> x, ReadOnlySpan<float> y, int variances, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RatioOfMeans(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, variances, confidence, out RatioF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static RatioF32 RatioOfMeans(float[] x, float[] y, int variances, float confidence) => RatioOfMeans((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, variances, confidence);
+
+    /// <summary>Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static Ratio RatioOfMeansFromSummary(double mean1, double sd1, nuint n1, double mean2, double sd2, nuint n2, int variances, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RatioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, out Ratio result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static RatioF32 RatioOfMeansFromSummary(float mean1, float sd1, nuint n1, float mean2, float sd2, nuint n2, int variances, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RatioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, out RatioF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static Ratio RatioOfMeansPaired(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RatioOfMeansPaired(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, confidence, out Ratio result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static Ratio RatioOfMeansPaired(double[] x, double[] y, double confidence) => RatioOfMeansPaired((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, confidence);
+
+    /// <summary>Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static RatioF32 RatioOfMeansPaired(ReadOnlySpan<float> x, ReadOnlySpan<float> y, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RatioOfMeansPaired(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, confidence, out RatioF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static RatioF32 RatioOfMeansPaired(float[] x, float[] y, float confidence) => RatioOfMeansPaired((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, confidence);
+
 }

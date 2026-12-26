@@ -93,6 +93,7 @@ The unit `U` means the unit of your data, for example seconds. A table gives the
 
 - Order and ranks: [`sort_values`](#sort_values), [`median`](#median), [`rank`](#rank)
 - Quantiles and middle spread: [`quantile`](#quantile), [`quantile_sorted`](#quantile_sorted), [`iqr`](#iqr), [`weighted_quantile`](#weighted_quantile), [`weighted_quantile_sorted`](#weighted_quantile_sorted), [`weighted_median`](#weighted_median)
+- Ratio of two means: [`ratio_of_means`](#ratio_of_means), [`ratio_of_means_from_summary`](#ratio_of_means_from_summary), [`ratio_of_means_paired`](#ratio_of_means_paired)
 - Means and moments: [`mean`](#mean), [`variance`](#variance), [`skewness`](#skewness), [`kurtosis`](#kurtosis), [`weighted_mean`](#weighted_mean), [`weighted_variance`](#weighted_variance), [`weighted_variance_frequency`](#weighted_variance_frequency), [`weighted_variance_reliability`](#weighted_variance_reliability)
 - Typical values with less influence from extremes: [`trimmed_mean`](#trimmed_mean), [`winsorized_mean`](#winsorized_mean), [`hodges_lehmann`](#hodges_lehmann), [`hodges_lehmann_shift`](#hodges_lehmann_shift)
 - Spread with less influence from extremes: [`mad`](#mad), [`mad_normal`](#mad_normal), [`sn`](#sn), [`qn`](#qn)
@@ -3207,6 +3208,122 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 - **Method:** Weighted sum of observed minus expected events of the first sample, scaled by its variance.
 - **Twin:** `stats.logrank_test_f32` takes the same arguments.
+
+### `ratio_of_means`
+
+- **In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
+
+- **Call:** `stats.ratio_of_means(x: Sequence[float], y: Sequence[float], variances: int, confidence: float) -> RatioResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `Sequence[float]` | U | The first group; its mean is the numerator. | finite values, at least 2 |
+  | `y` | `Sequence[float]` | U | The second group; its mean is below the line. | finite values, at least 2 |
+  | `variances` | `int` | none | 0 for pooled variance, 1 for Welch (`stats.Variances`). | 0 or 1 |
+  | `confidence` | `float` | none | The level of the limits. | finite, above 0 and below 1 |
+
+- **Result:** `RatioResult` with `ratio`, `df`, `t_quantile`, `kind`, `lower`, `upper`, `up_to` and `from_`. The shape of the limits is `kind`: `bounded` (`lower` to `upper`), `outside` (the two half-lines `r <= up_to` and `r >= from`), `at_most` (only an upper limit), `at_least` (only a lower limit) or `unlimited` (every ratio is accepted). A limit that does not exist is absent, never a number. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): A sample has fewer than 2 values or a value that is not finite, the samples of the paired form differ in length, or `confidence` is not above 0 and below 1. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The mean of the second sample is 0. Correct it: Use data whose second mean is not zero.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(
+      stats.ratio_of_means(
+          [12.1, 13.4, 11.8, 12.9, 13.1, 12.5], [6.1, 5.8, 6.4, 6.0, 5.7, 6.2], 0, 0.95
+      )
+  )
+  ```
+
+  The program prints:
+
+  ```text
+  RatioResult(ratio=2.0939226519337013, df=10.0, t_quantile=2.228138851986274, kind='bounded', lower=1.9393842556960528, upper=2.26957307211262, up_to=None, from_=None)
+  ```
+
+- **Method:** Fieller's method: the limits are the ratios r for which the t test of mean(x) - r mean(y) = 0 is not refused.
+- **Twin:** `stats.ratio_of_means_f32` takes the same arguments.
+
+### `ratio_of_means_from_summary`
+
+- **In plain words:** Give honest limits for the ratio of two means when you have only each group's mean, standard deviation and count. Use it when the raw values are not at hand.
+
+- **Call:** `stats.ratio_of_means_from_summary(mean1: float, sd1: float, n1: int, mean2: float, sd2: float, n2: int, variances: int, confidence: float) -> RatioResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mean1` | `float` | U | Mean of the first group. | finite |
+  | `sd1` | `float` | U | Standard deviation of the first group. | finite, not negative |
+  | `n1` | `int` | none | Count of the first group. | at least 2 |
+  | `mean2` | `float` | U | Mean of the second group. | finite |
+  | `sd2` | `float` | U | Standard deviation of the second group. | finite, not negative |
+  | `n2` | `int` | none | Count of the second group. | at least 2 |
+  | `variances` | `int` | none | 0 for pooled variance, 1 for Welch (`stats.Variances`). | 0 or 1 |
+  | `confidence` | `float` | none | The level of the limits. | finite, above 0 and below 1 |
+
+- **Result:** `RatioResult` with `ratio`, `df`, `t_quantile`, `kind`, `lower`, `upper`, `up_to` and `from_`. The shape of the limits is `kind`: `bounded` (`lower` to `upper`), `outside` (the two half-lines `r <= up_to` and `r >= from`), `at_most` (only an upper limit), `at_least` (only a lower limit) or `unlimited` (every ratio is accepted). A limit that does not exist is absent, never a number. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): A sample has fewer than 2 values or a value that is not finite, the samples of the paired form differ in length, or `confidence` is not above 0 and below 1. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The mean of the second sample is 0. Correct it: Use data whose second mean is not zero.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.ratio_of_means_from_summary(12.5, 0.7, 5, 6.0, 0.3, 5, 1, 0.95))
+  ```
+
+  The program prints:
+
+  ```text
+  RatioResult(ratio=2.0833333333333335, df=7.899407230416171, t_quantile=2.311125548651658, kind='bounded', lower=1.9269470530820765, upper=2.2508771224379345, up_to=None, from_=None)
+  ```
+
+- **Method:** Fieller's method: the limits are the ratios r for which the t test of mean(x) - r mean(y) = 0 is not refused.
+- **Twin:** `stats.ratio_of_means_from_summary_f32` takes the same arguments.
+
+### `ratio_of_means_paired`
+
+- **In plain words:** Give honest limits for the ratio of the means of paired values, for example before and after on the same subjects. Use it when each value of the first sample pairs with one value of the second.
+
+- **Call:** `stats.ratio_of_means_paired(x: Sequence[float], y: Sequence[float], confidence: float) -> RatioResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `Sequence[float]` | U | The first value of each pair; its mean is the numerator. | finite values, at least 2 |
+  | `y` | `Sequence[float]` | U | The second value of each pair; its mean is below the line. | finite values, at least 2 |
+  | `confidence` | `float` | none | The level of the limits. | finite, above 0 and below 1 |
+
+- **Result:** `RatioResult` with `ratio`, `df`, `t_quantile`, `kind`, `lower`, `upper`, `up_to` and `from_`. The shape of the limits is `kind`: `bounded` (`lower` to `upper`), `outside` (the two half-lines `r <= up_to` and `r >= from`), `at_most` (only an upper limit), `at_least` (only a lower limit) or `unlimited` (every ratio is accepted). A limit that does not exist is absent, never a number. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): A sample has fewer than 2 values or a value that is not finite, the samples of the paired form differ in length, or `confidence` is not above 0 and below 1. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The mean of the second sample is 0. Correct it: Use data whose second mean is not zero.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(
+      stats.ratio_of_means_paired(
+          [12.1, 13.4, 11.8, 12.9, 13.1, 12.5], [6.1, 5.8, 6.4, 6.0, 5.7, 6.2], 0.95
+      )
+  )
+  ```
+
+  The program prints:
+
+  ```text
+  RatioResult(ratio=2.0939226519337013, df=5.0, t_quantile=2.5705818356363146, kind='bounded', lower=1.9068990613309909, upper=2.297979555679284, up_to=None, from_=None)
+  ```
+
+- **Method:** Fieller's method: the limits are the ratios r for which the t test of mean(x) - r mean(y) = 0 is not refused.
+- **Twin:** `stats.ratio_of_means_paired_f32` takes the same arguments.
 
 ### `generalized_kendall`
 

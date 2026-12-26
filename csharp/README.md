@@ -1204,6 +1204,24 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
 
+### RatioOfMeans
+
+`Ratio RatioOfMeans(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int variances, double confidence)` Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
+
+### RatioOfMeansFromSummary
+
+`Ratio RatioOfMeansFromSummary(double mean1, double sd1, nuint n1, double mean2, double sd2, nuint n2, int variances, double confidence)` Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+### RatioOfMeansPaired
+
+`Ratio RatioOfMeansPaired(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)` Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
+
 ### GeneralizedKendall
 
 `CensoredKendall GeneralizedKendall(ReadOnlySpan<double> x, ReadOnlySpan<byte> xDetected, int xCensoring, ReadOnlySpan<double> y, ReadOnlySpan<byte> yDetected, int yCensoring, int alternative)` Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
@@ -1394,6 +1412,12 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_kaplan_meier_interval_f32` | `KaplanMeierInterval` |
 | `rm_stats_logrank_test` | `LogrankTest` |
 | `rm_stats_logrank_test_f32` | `LogrankTest` |
+| `rm_stats_ratio_of_means` | `RatioOfMeans` |
+| `rm_stats_ratio_of_means_f32` | `RatioOfMeans` |
+| `rm_stats_ratio_of_means_from_summary` | `RatioOfMeansFromSummary` |
+| `rm_stats_ratio_of_means_from_summary_f32` | `RatioOfMeansFromSummary` |
+| `rm_stats_ratio_of_means_paired` | `RatioOfMeansPaired` |
+| `rm_stats_ratio_of_means_paired_f32` | `RatioOfMeansPaired` |
 | `rm_stats_generalized_kendall` | `GeneralizedKendall` |
 | `rm_stats_generalized_kendall_f32` | `GeneralizedKendall` |
 | `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |
