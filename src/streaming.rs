@@ -21,7 +21,7 @@
 
 use crate::error::{Error, invalid, no_value, value};
 use crate::float::Float;
-use crate::support::count_of;
+use crate::support::{count_of, count_u64};
 use crate::types::Bias;
 
 fn too_few() -> Error {
@@ -41,10 +41,7 @@ fn finite<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
 
 /// The count as a float, or an error when the type cannot count it exactly.
 fn count_float<T: Float>(n: u64) -> Result<T, Error> {
-    usize::try_from(n)
-        .ok()
-        .and_then(count_of::<T>)
-        .ok_or_else(|| invalid("data", "has too many values for this type"))
+    count_u64::<T>(n).ok_or_else(|| invalid("data", "has too many values for this type"))
 }
 
 fn need(n: u64, min: u64) -> Result<(), Error> {

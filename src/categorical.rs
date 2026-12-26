@@ -12,7 +12,7 @@
 
 use crate::error::{invalid, no_value};
 use crate::regression::inc_beta;
-use crate::support::{Sum, count_of};
+use crate::support::{Sum, count_of, count_u64};
 use crate::{Error, Float, TestResult};
 
 /// The result of a chi-square or G test.
@@ -122,10 +122,7 @@ fn g_term<T: Float>(o: T, e: T, dd: T) -> T {
 }
 
 fn float_of<T: Float>(n: u64) -> Result<T, Error> {
-    usize::try_from(n)
-        .ok()
-        .and_then(count_of)
-        .ok_or_else(|| invalid("table", "count is too large for this type"))
+    count_u64::<T>(n).ok_or_else(|| invalid("table", "count is too large for this type"))
 }
 
 /// Checks the table; returns the total `N` and the row and column sums through the closures.

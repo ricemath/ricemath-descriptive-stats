@@ -9,7 +9,12 @@ use crate::float::Float;
 /// `n` as a float when the type holds it exactly (`n < 2^24` for `f32`, `n < 2^53` for
 /// `f64`), else `None`. No `as` cast: the value is built from two `u32` halves.
 pub(crate) fn count_of<T: Float>(n: usize) -> Option<T> {
-    let n = u64::try_from(n).ok()?;
+    count_u64::<T>(u64::try_from(n).ok()?)
+}
+
+/// A `u64` count as a float, exact or refused. It never passes through `usize`,
+/// so the result is the same on 32-bit computers and in WebAssembly.
+pub(crate) fn count_u64<T: Float>(n: u64) -> Option<T> {
     if n >= 1_u64 << T::MANTISSA_DIGITS {
         return None;
     }
@@ -18,6 +23,41 @@ pub(crate) fn count_of<T: Float>(n: usize) -> Option<T> {
     Some(T::from_f64(
         f64::from(hi).mul_add(4_294_967_296.0, f64::from(lo)),
     ))
+}
+
+#[cfg(test)]
+mod count_tests {
+    use super::{count_of, count_u64};
+
+    #[test]
+    fn f64_limits_are_exact_or_refused() {
+        assert_eq!(count_u64::<f64>(4_294_967_295), Some(4_294_967_295.0));
+        assert_eq!(count_u64::<f64>(4_294_967_296), Some(4_294_967_296.0));
+        assert_eq!(
+            count_u64::<f64>((1 << 53) - 1),
+            Some(9_007_199_254_740_991.0)
+        );
+        assert_eq!(count_u64::<f64>(1 << 53), None);
+        assert_eq!(count_u64::<f64>((1 << 53) + 1), None);
+        assert_eq!(count_u64::<f64>(5_000_000_000), Some(5_000_000_000.0));
+    }
+
+    #[test]
+    fn f32_limits_are_exact_or_refused() {
+        assert_eq!(count_u64::<f32>((1 << 24) - 1), Some(16_777_215.0));
+        assert_eq!(count_u64::<f32>(1 << 24), None);
+        assert_eq!(count_u64::<f32>((1 << 24) + 1), None);
+        assert_eq!(count_u64::<f32>(4_294_967_296), None);
+    }
+
+    #[test]
+    fn usize_wrapper_agrees_with_u64_path() {
+        assert_eq!(
+            count_of::<f64>(4_294_967_296),
+            count_u64::<f64>(4_294_967_296)
+        );
+        assert_eq!(count_of::<f32>((1 << 24) + 1), None);
+    }
 }
 
 /// A compensated (Neumaier) sum. Every sum over data in this crate goes through it
