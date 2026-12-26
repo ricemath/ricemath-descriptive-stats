@@ -2581,16 +2581,16 @@ The three helper functions have no `detail` parameter:
 - **Example:**
 
   ```c
-  double scratch[128] = {0.0};
+  double scratch[256] = {0.0};
   double v = 0.0;
   RmStatsErrorDetail detail = {0};
-  if (rm_stats_kolmogorov_exact_sf(10, 0.4, scratch, 128, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  if (rm_stats_kolmogorov_exact_sf(10, 0.4, scratch, 256, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
   ```
 
   The program prints:
 
   ```text
-  
+  0.0589892452000029
   ```
 
 ### `ks_one_sample`
