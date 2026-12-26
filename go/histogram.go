@@ -131,10 +131,10 @@ func HistogramDensity[T Float](data, edges []T, counts []int, density []T) error
 	if err != nil {
 		return err
 	}
-	if err = checkLen("counts", len(counts), bins); err != nil {
+	if err := checkLen("counts", len(counts), bins); err != nil {
 		return err
 	}
-	if err = checkLen("density", len(density), bins); err != nil {
+	if err := checkLen("density", len(density), bins); err != nil {
 		return err
 	}
 	edge := edgeFunc(edges)
@@ -219,7 +219,7 @@ func HistogramWeighted[T Float](data, weights, edges, sums []T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err = checkLen("sums", len(sums), bins); err != nil {
+	if err := checkLen("sums", len(sums), bins); err != nil {
 		return 0, err
 	}
 	return finiteValue(T(weighInto(data, weights, edgeFunc(edges), bins, sums)))
@@ -238,7 +238,7 @@ func HistogramWeightedDensity[T Float](data, weights, edges, density []T) error 
 	if err != nil {
 		return err
 	}
-	if err = checkLen("density", len(density), bins); err != nil {
+	if err := checkLen("density", len(density), bins); err != nil {
 		return err
 	}
 	edge := edgeFunc(edges)
