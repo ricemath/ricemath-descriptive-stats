@@ -51,6 +51,9 @@ step "exact numbers: no rounded decimal text in the files of tools/exact_scope.t
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
 
+step "bibliography: every public function has an entry or a gap line"
+python3 -I tools/bibliography.py --check
+
 # pin-check: start
 # A uses line is pinned only as: uses: OWNER/REPO[/PATH]@<40 hex> # TAG
 check_workflow_action_pins() {
@@ -592,6 +595,7 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results -- all > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm target/wasm/fixture_results.tsv
 node wasm/tests/sample-tests.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
+node wasm/tests/ratio.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
 node wasm/tests/streaming.mjs
 node wasm/tests/streaming_quantiles.mjs
 node --test wasm/tests/readme.mjs

@@ -20,6 +20,10 @@ use crate::types::Bias;
 ///
 /// # See also
 /// [`crate::median()`]; reading: [Arithmetic mean](https://en.wikipedia.org/wiki/Arithmetic_mean).
+///
+/// # References
+///
+/// Method: `docs/methods/moments.md#mean`.
 pub fn mean<T: Float>(data: &[T]) -> Result<T, Error> {
     let n = check_data("data", data, 1)?;
     value(center(data, n))
@@ -59,6 +63,10 @@ fn constant<T: Float>(data: &[T]) -> bool {
 ///
 /// # See also
 /// [`crate::mean()`]; reading: [Variance](https://en.wikipedia.org/wiki/Variance).
+///
+/// # References
+///
+/// Method: `docs/methods/moments.md#variance`.
 pub fn variance<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
     let n = check_data("data", data, if bias == Bias::Corrected { 2 } else { 1 })?;
     if constant(data) {
@@ -113,6 +121,10 @@ fn scaled_moments<T: Float>(data: &[T], n: T) -> Result<(T, T, T), Error> {
 ///
 /// # See also
 /// [`crate::kurtosis()`]; reading: [Skewness](https://en.wikipedia.org/wiki/Skewness).
+///
+/// # References
+///
+/// Method: `docs/methods/moments.md#skewness`.
 pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
     let n = check_data("data", data, if bias == Bias::Corrected { 3 } else { 1 })?;
     let (m2, m3, _) = scaled_moments(data, n)?;
@@ -140,6 +152,10 @@ pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
 ///
 /// # See also
 /// [`crate::skewness()`]; reading: [Kurtosis](https://en.wikipedia.org/wiki/Kurtosis).
+///
+/// # References
+///
+/// Method: `docs/methods/moments.md#kurtosis`.
 pub fn kurtosis<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
     let n = check_data("data", data, if bias == Bias::Corrected { 4 } else { 1 })?;
     let (m2, _, m4) = scaled_moments(data, n)?;
@@ -199,6 +215,10 @@ fn weighted_center<T: Float>(data: &[T], weights: &[T], total: T) -> T {
 ///
 /// # See also
 /// [`crate::weighted_variance()`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+///
+/// # References
+///
+/// Method: `docs/methods/moments.md#weighted_mean`.
 pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
     value(weighted_center(data, weights, total))
@@ -219,6 +239,10 @@ pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
 ///
 /// # See also
 /// [`crate::weighted_mean()`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+///
+/// # References
+///
+/// Method: `docs/methods/moments.md#weighted_variance`.
 pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
     if constant(data) {
@@ -250,6 +274,10 @@ pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error
 ///
 /// # See also
 /// [`crate::weighted_variance_reliability()`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+///
+/// # References
+///
+/// Method: `docs/methods/moments.md#weighted_variance_frequency`.
 pub fn weighted_variance_frequency<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
     corrected_weighted_variance(data, weights, total, total - T::ONE)
@@ -272,6 +300,10 @@ pub fn weighted_variance_frequency<T: Float>(data: &[T], weights: &[T]) -> Resul
 ///
 /// # See also
 /// [`crate::weighted_variance_frequency()`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+///
+/// # References
+///
+/// Method: `docs/methods/moments.md#weighted_variance_reliability`.
 pub fn weighted_variance_reliability<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
     let mut squares = Sum::new();

@@ -242,6 +242,10 @@ fn min_expected<T: Float>(cells: &Cells<'_>) -> T {
 ///
 /// # See also
 /// [`cramers_v`] and [`crate::fisher_exact()`]; reading: [chi-squared test](https://en.wikipedia.org/wiki/Chi-squared_test).
+///
+/// # References
+///
+/// Method: `docs/methods/categorical.md#chi_square_independence`.
 pub fn chi_square_independence<T: Float>(
     table: &[u64],
     rows: usize,
@@ -295,6 +299,10 @@ pub fn chi_square_independence<T: Float>(
 ///
 /// # See also
 /// [`chi_square_independence`]; reading: [chi-squared test](https://en.wikipedia.org/wiki/Chi-squared_test).
+///
+/// # References
+///
+/// Method: `docs/methods/categorical.md#expected_counts`.
 pub fn expected_counts<T: Float>(
     table: &[u64],
     rows: usize,
@@ -379,6 +387,10 @@ fn check_gof<T: Float>(observed: &[u64], expected: &[T], params: usize) -> Resul
 ///
 /// # See also
 /// [`chi_square_gof_uniform`] and [`g_test_gof`]; reading: [chi-squared test](https://en.wikipedia.org/wiki/Chi-squared_test).
+///
+/// # References
+///
+/// Method: `docs/methods/categorical.md#chi_square_gof`.
 pub fn chi_square_gof<T: Float>(
     observed: &[u64],
     expected: &[T],
@@ -415,6 +427,10 @@ pub fn chi_square_gof<T: Float>(
 ///
 /// # See also
 /// [`chi_square_gof`]; reading: [chi-squared test](https://en.wikipedia.org/wiki/Chi-squared_test).
+///
+/// # References
+///
+/// Method: `docs/methods/categorical.md#chi_square_gof_uniform`.
 pub fn chi_square_gof_uniform<T: Float>(observed: &[u64]) -> Result<CategoricalTest<T>, Error> {
     let (n, e) = uniform_expected::<T>(observed)?;
     let _ = n;
@@ -468,6 +484,10 @@ fn uniform_expected<T: Float>(observed: &[u64]) -> Result<(T, T), Error> {
 ///
 /// # See also
 /// [`chi_square_gof`]; reading: [G-test](https://en.wikipedia.org/wiki/G-test).
+///
+/// # References
+///
+/// Method: `docs/methods/categorical.md#g_test_gof`.
 pub fn g_test_gof<T: Float>(
     observed: &[u64],
     expected: &[T],
@@ -508,6 +528,10 @@ pub fn g_test_gof<T: Float>(
 ///
 /// # See also
 /// [`chi_square_independence`]; reading: [G-test](https://en.wikipedia.org/wiki/G-test).
+///
+/// # References
+///
+/// Method: `docs/methods/categorical.md#g_test_independence`.
 pub fn g_test_independence<T: Float>(
     table: &[u64],
     rows: usize,
@@ -547,6 +571,10 @@ pub fn g_test_independence<T: Float>(
 ///
 /// # See also
 /// [`chi_square_independence`] and [`phi_coefficient`]; reading: [Cramer's V](https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V).
+///
+/// # References
+///
+/// Method: `docs/methods/categorical.md#cramers_v`.
 pub fn cramers_v<T: Float>(table: &[u64], rows: usize, cols: usize) -> Result<T, Error> {
     let r = chi_square_independence::<T>(table, rows, cols, false)?;
     let n = float_of::<T>(table.iter().sum())?;
@@ -570,6 +598,10 @@ pub fn cramers_v<T: Float>(table: &[u64], rows: usize, cols: usize) -> Result<T,
 ///
 /// # See also
 /// [`cramers_v`]; reading: [phi coefficient](https://en.wikipedia.org/wiki/Phi_coefficient).
+///
+/// # References
+///
+/// Method: `docs/methods/categorical.md#phi_coefficient`.
 pub fn phi_coefficient<T: Float>(a: u64, b: u64, c: u64, d: u64) -> Result<T, Error> {
     let (a, b, c, d) = (u128::from(a), u128::from(b), u128::from(c), u128::from(d));
     let margins = [(a + b), (c + d), (a + c), (b + d)];
@@ -670,6 +702,10 @@ fn binomial_half_cdf_exact<T: Float>(n: u64, m: u64) -> T {
 ///
 /// # See also
 /// [`crate::fisher_exact()`]; reading: [McNemar's test](https://en.wikipedia.org/wiki/McNemar%27s_test).
+///
+/// # References
+///
+/// Method: `docs/methods/categorical.md#mcnemar`.
 pub fn mcnemar<T: Float>(b: u64, c: u64, exact: bool) -> Result<TestResult<T>, Error> {
     let n = b
         .checked_add(c)

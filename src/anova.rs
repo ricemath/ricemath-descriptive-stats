@@ -96,6 +96,11 @@ pub struct KruskalWallisResult<T> {
 ///
 /// # See also
 /// [`anova_one_way_from_summary`], [`kruskal_wallis`]; reading: [One-way analysis of variance](https://en.wikipedia.org/wiki/One-way_analysis_of_variance).
+///
+/// # References
+///
+/// Method: `docs/methods/anova.md#anova_one_way`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods, section 7.4.3.3, The ANOVA table and tests of hypotheses about means; locator: section 7.4.3.3; taken from another text; the work itself was not read.
 pub fn anova_one_way<T: Float>(groups: &[&[T]]) -> Result<AnovaResult<T>, Error> {
     let k = groups.len();
     if k < 2 {
@@ -186,6 +191,11 @@ pub fn anova_one_way<T: Float>(groups: &[&[T]]) -> Result<AnovaResult<T>, Error>
 ///
 /// # See also
 /// [`anova_one_way`]; reading: [One-way analysis of variance](https://en.wikipedia.org/wiki/One-way_analysis_of_variance).
+///
+/// # References
+///
+/// Method: `docs/methods/anova.md#anova_one_way_from_summary`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods, section 7.4.3.3, The ANOVA table and tests of hypotheses about means; locator: section 7.4.3.3; taken from another text; the work itself was not read.
 pub fn anova_one_way_from_summary<T: Float>(
     n: &[usize],
     mean: &[T],
@@ -390,6 +400,10 @@ fn h_statistic<T: Float>(parts: impl Iterator<Item = (usize, T)>, total: T, deno
 ///
 /// # See also
 /// [`anova_one_way`], [`crate::mann_whitney()`]; reading: [Kruskal-Wallis test](https://en.wikipedia.org/wiki/Kruskal%E2%80%93Wallis_one-way_analysis_of_variance).
+///
+/// # References
+///
+/// Method: `docs/methods/anova.md#kruskal_wallis`.
 pub fn kruskal_wallis<T: Float>(
     groups: &[&[T]],
     scratch: &mut [T],

@@ -29,6 +29,11 @@ export function setErrorFactory(factory: ErrorFactory): void {
   errorFactory = factory;
 }
 
+/** The error value for a limit that does not exist: the cell shows `#N/A`, never a number. */
+export function absent(): Error {
+  return new errorFactory(ExcelErrorCode.na, "the limit does not exist");
+}
+
 export interface Engine {
   readonly f64: Functions;
 }

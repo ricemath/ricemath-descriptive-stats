@@ -172,6 +172,9 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`kaplanMeierInterval`](#kaplanmeierinterval) | `m.f64.kaplanMeierInterval(cdf, variance, censoring, level)` | `CensoredInterval` |
 | [`logrankTest`](#logranktest) | `m.f64.logrankTest(x, xDetected, y, yDetected, censoring, weight, alternative)` | `LogrankResult` |
 | [`generalizedKendall`](#generalizedkendall) | `m.f64.generalizedKendall(x, xDetected, xCensoring, y, yDetected, yCensoring, alternative)` | `CensoredKendall` |
+| [`ratioOfMeans`](#ratioofmeans) | `m.f64.ratioOfMeans(x, y, variances, confidence)` | `RatioOfMeansResult` |
+| [`ratioOfMeansFromSummary`](#ratioofmeansfromsummary) | `m.f64.ratioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)` | `RatioOfMeansResult` |
+| [`ratioOfMeansPaired`](#ratioofmeanspaired) | `m.f64.ratioOfMeansPaired(x, y, confidence)` | `RatioOfMeansResult` |
 | [`chiSquareIndependence`](#chisquareindependence) | `m.f64.chiSquareIndependence(table, rows, cols, yates)` | `CategoricalTest` |
 | [`expectedCounts`](#expectedcounts) | `m.f64.expectedCounts(table, rows, cols)` | `number[]` |
 | [`chiSquareGof`](#chisquaregof) | `m.f64.chiSquareGof(observed, expected, estimatedParameters)` | `CategoricalTest` |
@@ -1996,6 +1999,71 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Method:** Sum the products of the pair orders over all ordered pairs, with the exact variance over all pairings and the normal tail. Time N squared, no work memory.
 
+### `ratioOfMeans`
+
+- **In plain words:** Find the limits of the ratio of two sample means from raw samples. Use this when you want a confidence set for mean(x) / mean(y).
+
+- **Call:** `m.f64.ratioOfMeans(x, y, variances, confidence)` for double precision. `m.f32.ratioOfMeans(x, y, variances, confidence)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `x`: at least two finite values (unit U). `y`: at least two finite values (unit V). `variances`: `"pooled"` or `"welch"` (unit-free). `confidence`: between 0 and 1 (unit-free).
+
+- **Result:** `RatioOfMeansResult`: `ratio`, `df`, `t_quantile`, `kind` and `status` (the same name: `bounded`, `outside`, `at_most`, `at_least` or `unlimited`), then `lower`, `upper`, `up_to` and `from`. A limit that does not exist is `null`, never a number; `has_lower` and `has_upper` tell which limits exist.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. The mean of `y` is zero, a value is not finite, a count is too small or `confidence` is outside (0, 1). Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.ratioOfMeans([12, 13.5, 11.8, 12.9, 13.1], [6.1, 5.8, 6.4, 6, 5.7], "pooled", 0.95)));
+  // => {"ratio":2.11,"df":8,"t_quantile":2.3060041352041667,"kind":"bounded","status":"bounded","lower":1.906019969514653,"upper":2.3522230064664638,"up_to":null,"from":null,"has_lower":true,"has_upper":true}
+  ```
+
+- **Method:** Fieller set: the ratios that a t test does not refuse, from the roots of a quadratic in the ratio. Time N, no work memory.
+
+### `ratioOfMeansFromSummary`
+
+- **In plain words:** Find the limits of the ratio of two means from summary numbers. Use this when you have the means, the standard deviations and the counts, not the samples.
+
+- **Call:** `m.f64.ratioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)` for double precision. `m.f32.ratioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `mean1`, `mean2`: finite (unit U and V). `sd1`, `sd2`: finite, 0 or more. `n1`, `n2`: counts, at least 2. `variances`: `"pooled"` or `"welch"`. `confidence`: between 0 and 1 (unit-free).
+
+- **Result:** `RatioOfMeansResult`: `ratio`, `df`, `t_quantile`, `kind` and `status` (the same name: `bounded`, `outside`, `at_most`, `at_least` or `unlimited`), then `lower`, `upper`, `up_to` and `from`. A limit that does not exist is `null`, never a number; `has_lower` and `has_upper` tell which limits exist.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. The mean of `y` is zero, a value is not finite, a count is too small or `confidence` is outside (0, 1). Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.ratioOfMeansFromSummary(12.5, 0.7, 5, 6, 0.3, 5, "welch", 0.95)));
+  // => {"ratio":2.0833333333333335,"df":7.899407230416171,"t_quantile":2.311125548651658,"kind":"bounded","status":"bounded","lower":1.9269470530820765,"upper":2.2508771224379345,"up_to":null,"from":null,"has_lower":true,"has_upper":true}
+  ```
+
+- **Method:** Fieller set: the ratios that a t test does not refuse, from the roots of a quadratic in the ratio. Time N, no work memory.
+
+### `ratioOfMeansPaired`
+
+- **In plain words:** Find the limits of the ratio of two means for paired samples. Use this when each x has one y.
+
+- **Call:** `m.f64.ratioOfMeansPaired(x, y, confidence)` for double precision. `m.f32.ratioOfMeansPaired(x, y, confidence)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `x`: at least two finite values (unit U). `y`: as many finite values as `x` (unit V). `confidence`: between 0 and 1 (unit-free).
+
+- **Result:** `RatioOfMeansResult`: `ratio`, `df`, `t_quantile`, `kind` and `status` (the same name: `bounded`, `outside`, `at_most`, `at_least` or `unlimited`), then `lower`, `upper`, `up_to` and `from`. A limit that does not exist is `null`, never a number; `has_lower` and `has_upper` tell which limits exist.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. The mean of `y` is zero, a value is not finite, a count is too small or `confidence` is outside (0, 1). Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.ratioOfMeansPaired([10, 12, 9.5, 11, 10.5, 12.5], [5.2, 6.1, 4.6, 5.8, 5.1, 6.4], 0.95)));
+  // => {"ratio":1.97289156626506,"df":5,"t_quantile":2.5705818356363146,"kind":"bounded","status":"bounded","lower":1.9090370432373356,"upper":2.047679986314488,"up_to":null,"from":null,"has_lower":true,"has_upper":true}
+  ```
+
+- **Method:** Fieller set: the ratios that a t test does not refuse, from the roots of a quadratic in the ratio. Time N, no work memory.
+
+The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Interval`, `KaplanMeier`, `KaplanMeierMean`,
+`CensoredInterval`, `LogrankResult`, `CensoredKendall`, `RatioOfMeansResult`, `AdKSampleResult`, `Result`, `ErrorDetail` and `Functions`.
 ### `chiSquareIndependence`
 - **In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
 
