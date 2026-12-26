@@ -1,2 +1,0 @@
-- rds finding stale: r/tests/testthat/testthat-problems.rds is not tracked at base 2abd2f62 or HEAD; no r/ diff vs base.
-- bloat finding: 3902 lines vs limit 3000; owner hint says raise limit for this row. Code (ada body 871, go 900, excel json 581, wasm, ts) all needed for the 4 languages; no dead code to cut. Asking owner to raise limit.
