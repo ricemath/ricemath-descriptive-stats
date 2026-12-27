@@ -55,6 +55,11 @@ for my $command (
     my $output = do { local $/ = undef; <$process> };
     ok( close($process), "Given a temporary distribution, @{$command} succeeds" )
         or diag $output;
+
+# make dist lists the files it copies and adds to MANIFEST. A file named *missing* (t/23-library-missing.t)
+# is not a missing file, and the pattern below spans lines, so those listing lines are left out first.
+    ( my $report = $output ) =~ s/^ Added \s+ to \s+ MANIFEST: [^\n]* \n //xmg;
+    $report =~ s/^ \S* Math-RiceMath-Stats-v0\.1\.2 \/ [^\n]* \n //xmg;
     $metadata = CPAN::Meta->load_file('Math-RiceMath-Stats-v0.1.2/META.json')
         if $command->[1] && $command->[1] eq 'distmeta';
     for my $missing (
@@ -64,7 +69,7 @@ for my $command (
         qr/MANIFEST .* missing/xms
         )
     {
-        unlike( $output, $missing, "@{$command} reports no missing files" );
+        unlike( $report, $missing, "@{$command} reports no missing files" );
     }
 }
 
