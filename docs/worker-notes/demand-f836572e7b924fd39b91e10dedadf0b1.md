@@ -1,0 +1,2 @@
+- Plan: make perl loader detect missing C lib with clear die message; skip lib tests when absent; add no-lib test; add make-dist gate step; update docs and changelog.
+- Started: reading AGENTS.md, perl/lib, tools/gate.sh.
