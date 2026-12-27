@@ -63,13 +63,16 @@ fn names_test(job: &str, stem: &str) -> bool {
     tokens.windows(2).any(|w| w[0] == "--test" && w[1] == stem)
 }
 
+/// An exception that names no file of capi/tests/ is stale.
+fn stale_exceptions(stems: &[String], wf: &str) -> Result<(), String> {
+    match exceptions(wf).into_iter().find(|name| !stems.contains(name)) {
+        Some(name) => Err(format!("exception names no test file: {name}")),
+        None => Ok(()),
+    }
+}
+
 fn check(stems: &[String], wf: &str) -> Result<(), String> {
     let excepted = exceptions(wf);
-    for name in &excepted {
-        if !stems.contains(name) {
-            return Err(format!("exception names no test file: {name}"));
-        }
-    }
     for stem in stems {
         if excepted.contains(stem) {
             continue;
@@ -89,7 +92,7 @@ fn check(stems: &[String], wf: &str) -> Result<(), String> {
 #[test]
 fn every_capi_test_file_runs_in_a_job_or_is_an_exception() {
     let wf = repo_file(WORKFLOW);
-    if let Err(e) = check(&test_stems(), &wf) {
+    if let Err(e) = stale_exceptions(&test_stems(), &wf).and(check(&test_stems(), &wf)) {
         panic!("{e}");
     }
 }
@@ -111,8 +114,7 @@ fn old_named_lists_workflow() -> String {
 #[test]
 fn a_new_test_file_in_neither_place_fails() {
     let stems = vec!["brand_new_check".to_string()];
-    let w = old_named_lists_workflow(); for j in JOBS { eprintln!("DBG {j} whole={} named={}", runs_whole_package(job_text(&w, j)), names_test(job_text(&w, j), "brand_new_check")); } eprintln!("DBG exc={:?}", exceptions(&w));
-    let err = check(&stems, &w).expect_err("new file must fail");
+    let err = check(&stems, &old_named_lists_workflow()).expect_err("new file must fail");
     assert!(err.contains("brand_new_check"), "{err}");
 }
 
@@ -128,5 +130,5 @@ fn an_exception_for_a_missing_file_fails() {
         "capi test exception: page_examples",
         "capi test exception: no_such_file",
     );
-    assert!(check(&test_stems(), &wf).is_err());
+    assert!(stale_exceptions(&test_stems(), &wf).is_err());
 }
