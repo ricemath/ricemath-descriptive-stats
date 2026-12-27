@@ -784,6 +784,8 @@ with zipfile.ZipFile(sys.argv[1]) as wheel:
             assert wheel.read(found[0]) == root.read(), f"wheel: {name} differs from the root file"
 print("wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE equal the root files")
 PY
+  # The same check of the licence files for every wheel of target/wheels (tools/python/check_wheel_licences.py).
+  python3 -I tools/python/check_wheel_licences.py target/wheels
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
   # Run outside python/ with no library path and no PYTHONPATH: only the installed wheel can load.
