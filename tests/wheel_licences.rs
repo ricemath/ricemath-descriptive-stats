@@ -165,7 +165,6 @@ fn a_changed_copy_of_the_workflow_is_refused() -> TestResult {
         1,
     );
     assert_ne!(late, text, "the late copy was not changed");
-    let late = format!("{late}");
     let late = late.replacen(
         "          (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)\n",
         "          (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)\n          bash tools/python/stage_licences.sh\n",
