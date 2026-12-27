@@ -2,10 +2,15 @@
 //! named in `docs/bibliography/functions.toml`). Each test uses one small input and computes the
 //! expected value from the printed formula in plain `f64` code that shares nothing with the crate.
 
+use ricemath_descriptive_stats::autocorr::ljung_box;
+use ricemath_descriptive_stats::ecdf_tests::{
+    anderson_darling_one_sample, ks_one_sample, ks_one_sample_work_len,
+};
+use ricemath_descriptive_stats::regression::linear_fit;
+use ricemath_descriptive_stats::variance_tests::Centre;
 use ricemath_descriptive_stats::{
-    Alternative, Bias, Centre, Censoring, Method, anderson_darling_one_sample, bartlett,
-    cohen_d, hedges_g, kaplan_meier, kruskal_wallis, ks_one_sample, ks_one_sample_work_len,
-    kurtosis, levene, linear_fit, ljung_box, mann_whitney, skewness,
+    Alternative, Bias, Censoring, Method, bartlett, cohen_d, hedges_g, kaplan_meier,
+    kruskal_wallis, kurtosis, levene, mann_whitney, skewness,
 };
 
 fn mean(v: &[f64]) -> f64 {
@@ -132,9 +137,9 @@ fn count(m: usize, n: usize, u: i64) -> f64 {
 fn mann_whitney_exact_matches_handbook_7_3_5() {
     let x = [1.1_f64, 4.2, 2.3];
     let y = [3.4_f64, 5.5, 6.6, 7.7];
-    // Ranks of x in the pool are 1, 3 and 2: T = 6, U = 6 - 3 * 4 / 2 = 0 for x.
+    // Ranks of x in the pool are 1, 2 and 4: T = 7, U = 7 - 3 * 4 / 2 = 1 for x.
     let (m, n) = (3_usize, 4_usize);
-    let u = 0_i64;
+    let u = 1_i64;
     let total: f64 = (0..=(m * n) as i64).map(|k| count(m, n, k)).sum();
     let tail: f64 = (0..=u).map(|k| count(m, n, k)).sum();
     let mut scratch = [0.0_f64; 7];
