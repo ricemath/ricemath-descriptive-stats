@@ -13,13 +13,17 @@ use ricemath_descriptive_stats::{
     kruskal_wallis, kurtosis, levene, mann_whitney, skewness,
 };
 
+fn num(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
+}
+
 fn mean(v: &[f64]) -> f64 {
-    v.iter().sum::<f64>() / v.len() as f64
+    v.iter().sum::<f64>() / num(v.len())
 }
 
 fn var(v: &[f64]) -> f64 {
     let m = mean(v);
-    v.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / (v.len() as f64 - 1.0)
+    v.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / (num(v.len()) - 1.0)
 }
 
 fn close(a: f64, b: f64, tol: f64) {
@@ -34,29 +38,25 @@ const G: [&[f64]; 3] = [
 
 #[test]
 fn bartlett_matches_handbook_1_3_5_7() {
-    let k = G.len() as f64;
-    let n: f64 = G.iter().map(|g| g.len() as f64).sum();
-    let sp2 = G
-        .iter()
-        .map(|g| (g.len() as f64 - 1.0) * var(g))
-        .sum::<f64>()
-        / (n - k);
-    let num = (n - k) * sp2.ln()
+    let k = num(G.len());
+    let n: f64 = G.iter().map(|g| num(g.len())).sum();
+    let sp2 = G.iter().map(|g| (num(g.len()) - 1.0) * var(g)).sum::<f64>() / (n - k);
+    let top = (n - k) * sp2.ln()
         - G.iter()
-            .map(|g| (g.len() as f64 - 1.0) * var(g).ln())
+            .map(|g| (num(g.len()) - 1.0) * var(g).ln())
             .sum::<f64>();
     let c = 1.0
-        + (G.iter().map(|g| 1.0 / (g.len() as f64 - 1.0)).sum::<f64>() - 1.0 / (n - k))
+        + (G.iter().map(|g| 1.0 / (num(g.len()) - 1.0)).sum::<f64>() - 1.0 / (n - k))
             / (3.0 * (k - 1.0));
     let r = bartlett(&G).unwrap();
-    close(r.statistic, num / c, 1e-12);
+    close(r.statistic, top / c, 1e-12);
     close(r.df, k - 1.0, 0.0);
 }
 
 #[test]
 fn levene_mean_matches_handbook_1_3_5_10() {
-    let k = G.len() as f64;
-    let n: f64 = G.iter().map(|g| g.len() as f64).sum();
+    let k = num(G.len());
+    let n: f64 = G.iter().map(|g| num(g.len())).sum();
     let z: Vec<Vec<f64>> = G
         .iter()
         .map(|g| g.iter().map(|y| (y - mean(g)).abs()).collect())
@@ -65,7 +65,7 @@ fn levene_mean_matches_handbook_1_3_5_10() {
     let zb = mean(&all);
     let between: f64 = z
         .iter()
-        .map(|zi| zi.len() as f64 * (mean(zi) - zb).powi(2))
+        .map(|zi| num(zi.len()) * (mean(zi) - zb).powi(2))
         .sum();
     let within: f64 = z
         .iter()
@@ -79,7 +79,7 @@ fn levene_mean_matches_handbook_1_3_5_10() {
 #[test]
 fn skewness_kurtosis_match_handbook_1_3_5_11() {
     let y = [2.0_f64, 3.0, 5.0, 9.0, 10.0, 17.0];
-    let n = y.len() as f64;
+    let n = num(y.len());
     let m = mean(&y);
     let s = ((y.iter().map(|v| (v - m).powi(2)).sum::<f64>()) / n).sqrt();
     let g1 = (y.iter().map(|v| (v - m).powi(3)).sum::<f64>() / n) / s.powi(3);
@@ -99,12 +99,12 @@ fn anderson_darling_matches_handbook_1_3_5_14() {
     let n = f.len();
     let mut s = 0.0;
     for i in 1..=n {
-        s += (2.0 * i as f64 - 1.0) / n as f64 * (f[i - 1].ln() + (1.0 - f[n - i]).ln());
+        s += (2.0 * num(i) - 1.0) / num(n) * (f[i - 1].ln() + (1.0 - f[n - i]).ln());
     }
     let mut d = f;
     close(
         anderson_darling_one_sample(&mut d).unwrap().statistic,
-        -(n as f64) - s,
+        -num(n) - s,
         1e-12,
     );
 }
@@ -112,10 +112,10 @@ fn anderson_darling_matches_handbook_1_3_5_14() {
 #[test]
 fn ks_one_sample_matches_handbook_1_3_5_16() {
     let f = [0.05_f64, 0.2, 0.35, 0.6, 0.7, 0.95];
-    let n = f.len() as f64;
+    let n = num(f.len());
     let mut d = 0.0_f64;
     for (j, u) in f.iter().enumerate() {
-        let i = j as f64 + 1.0;
+        let i = num(j) + 1.0;
         d = d.max(u - (i - 1.0) / n).max(i / n - u);
     }
     let mut c = f;
@@ -128,11 +128,19 @@ fn ks_one_sample_matches_handbook_1_3_5_16() {
 fn kruskal_wallis_matches_handbook_7_4_1() {
     let g: [&[f64]; 3] = [&[1.5, 4.5, 2.5], &[3.5, 6.5], &[5.5, 7.5, 8.5]];
     let all: Vec<f64> = g.iter().flat_map(|x| x.iter().copied()).collect();
-    let rank = |v: f64| all.iter().filter(|w| **w < v).count() as f64 + 1.0;
-    let n = all.len() as f64;
+    let rank = |v: f64| {
+        all.iter()
+            .filter(|w| **w < v)
+            .count()
+            .to_string()
+            .parse::<f64>()
+            .unwrap()
+            + 1.0
+    };
+    let n = num(all.len());
     let sum: f64 = g
         .iter()
-        .map(|x| x.iter().map(|v| rank(*v)).sum::<f64>().powi(2) / x.len() as f64)
+        .map(|x| x.iter().map(|v| rank(*v)).sum::<f64>().powi(2) / num(x.len()))
         .sum();
     let h = 12.0 / (n * (n + 1.0)) * sum - 3.0 * (n + 1.0);
     let mut scratch = [0.0_f64; 16];
@@ -150,7 +158,7 @@ fn count(m: usize, n: usize, u: i64) -> f64 {
     if m == 0 || n == 0 {
         return if u == 0 { 1.0 } else { 0.0 };
     }
-    count(m - 1, n, u - n as i64) + count(m, n - 1, u)
+    count(m - 1, n, u - i64::try_from(n).unwrap()) + count(m, n - 1, u)
 }
 
 #[test]
@@ -160,7 +168,9 @@ fn mann_whitney_exact_matches_handbook_7_3_5() {
     // Ranks of x in the pool are 1, 2 and 4: T = 7, U = 7 - 3 * 4 / 2 = 1 for x.
     let (m, n) = (3_usize, 4_usize);
     let u = 1_i64;
-    let total: f64 = (0..=(m * n) as i64).map(|k| count(m, n, k)).sum();
+    let total: f64 = (0..=i64::try_from(m * n).unwrap())
+        .map(|k| count(m, n, k))
+        .sum();
     let tail: f64 = (0..=u).map(|k| count(m, n, k)).sum();
     let mut scratch = [0.0_f64; 7];
     let r = mann_whitney(
@@ -180,10 +190,10 @@ fn ljung_box_matches_handbook_6_4_4_8_1() {
     let y = [3.0_f64, 1.0, 4.0, 1.5, 5.0, 9.0, 2.0, 6.0];
     let n = y.len();
     let m = mean(&y);
-    let c0: f64 = y.iter().map(|v| (v - m).powi(2)).sum::<f64>() / n as f64;
-    let r = |k: usize| (0..n - k).map(|t| (y[t] - m) * (y[t + k] - m)).sum::<f64>() / n as f64 / c0;
-    let nn = n as f64;
-    let q: f64 = (1..=3).map(|k| r(k).powi(2) / (nn - k as f64)).sum::<f64>() * nn * (nn + 2.0);
+    let c0: f64 = y.iter().map(|v| (v - m).powi(2)).sum::<f64>() / num(n);
+    let r = |k: usize| (0..n - k).map(|t| (y[t] - m) * (y[t + k] - m)).sum::<f64>() / num(n) / c0;
+    let nn = num(n);
+    let q: f64 = (1..=3).map(|k| r(k).powi(2) / (nn - num(k))).sum::<f64>() * nn * (nn + 2.0);
     close(ljung_box(&y, 3).unwrap(), q, 1e-12);
 }
 
