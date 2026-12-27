@@ -33,5 +33,4 @@ freedom; the function does not compute the p-value.
 
 Steps: form the biased autocorrelation up to lag `h`, add the weighted squares, scale.
 
-Source: Ljung and Box (1978) is the publication of the statistic. It was not read, so the function stays in
-the gap list.
+Source: NIST/SEMATECH e-Handbook of Statistical Methods, Section 6.4.4.8.1 (the place was read by the planner on 2026-12-26 and given in the task text; this repository took it via that text). The page prints Q = n (n + 2) sum over k = 1..m of r_k^2/(n - k); the code agrees. Ljung and Box (1978) was not read.

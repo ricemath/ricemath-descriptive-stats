@@ -23,6 +23,8 @@ for `n` values. A definition of a size helper.
 `D = max(D+, D-)`, `D+ = max (i/n - u_i)`, `D- = max (u_i - (i-1)/n)` for the sorted model values `u_i`.
 Asymptotic: `p = kolmogorov_sf(sqrt(n) D)`. Exact: `p = kolmogorov_exact_sf(n, D)`.
 
+Source: NIST/SEMATECH e-Handbook of Statistical Methods, Section 1.3.5.16 (the place was read by the planner on 2026-12-26 and given in the task text; this repository took it via that text). The page prints D = max over i of (F(Y_i) - (i - 1)/N, i/N - F(Y_i)) for a continuous, fully specified F; the code agrees. The p-value series is not on this page (see `kolmogorov_sf`, still open).
+
 ## kolmogorov_exact_sf
 
 `P(D_n >= d) = 1 - P(D_n < d)`, `P(D_n < d) = (n!/n^n) (H^n)_(k,k)`, `k = floor(n d) + 1`, with the matrix
@@ -84,6 +86,8 @@ bound. The tolerance of the tests stays 1e-8 absolute.
 
 `A2 = -n - (1/n) sum (2i - 1)(ln u_i + ln(1 - u_(n+1-i)))` for sorted `u_i` strictly between 0 and 1;
 `p = anderson_darling_sf(A2, 1)`.
+
+Source: NIST/SEMATECH e-Handbook of Statistical Methods, Section 1.3.5.14 (the place was read by the planner on 2026-12-26 and given in the task text; this repository took it via that text). The page prints A^2 = -N - S with S = sum ((2 i - 1)/N) (ln F(Y_i) + ln(1 - F(Y_(N+1-i)))) for ordered data and a fully specified F; the code agrees (the argument is the sorted `F(Y_i)`).
 
 ## anderson_darling_k_sample
 

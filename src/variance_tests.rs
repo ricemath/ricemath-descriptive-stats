@@ -216,6 +216,7 @@ pub fn f_test_variances<T: Float>(x: &[T], y: &[T]) -> Result<FTestResult<T>, Er
 /// # References
 ///
 /// Method: `docs/methods/variance_tests.md#levene`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 1.3.5.10; taken from another text; the work itself was not read.
 pub fn levene<T: Float>(
     groups: &[&[T]],
     centre: Centre<T>,
@@ -362,6 +363,7 @@ fn bartlett_core<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/variance_tests.md#bartlett`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 1.3.5.7; taken from another text; the work itself was not read.
 pub fn bartlett<T: Float>(groups: &[&[T]]) -> Result<BartlettResult<T>, Error> {
     for g in groups {
         check_data("groups", g, 2)?;

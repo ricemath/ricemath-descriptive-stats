@@ -66,6 +66,14 @@ Read state: not read. Checked: Crossref register, 2026-12-25.
 
 Used by: `mann_whitney`.
 
+## nist_handbook
+
+NIST/SEMATECH e-Handbook of Statistical Methods. https://www.itl.nist.gov/div898/handbook/
+
+Read state: taken from another text; the work itself was not read. Checked: 2026-12-26.
+
+Used by: `anderson_darling_one_sample`, `bartlett`, `kaplan_meier`, `kaplan_meier_at`, `kaplan_meier_quantile`, `kruskal_wallis`, `ks_one_sample`, `kurtosis`, `levene`, `ljung_box`, `mann_whitney`, `skewness`.
+
 ## nisthandbook
 
 NIST/SEMATECH e-Handbook of Statistical Methods, section 7.4.3.3, The ANOVA table and tests of hypotheses about means. https://www.itl.nist.gov/div898/handbook/prc/section4/prc433.htm

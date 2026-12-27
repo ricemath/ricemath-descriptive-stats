@@ -232,6 +232,7 @@ pub fn autocorrelation_unbiased<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/autocorr.md#ljung_box`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 6.4.4.8.1; taken from another text; the work itself was not read.
 /// - Ljung, G. M. (1978), On a measure of lack of fit in time series models; locator: missing; not read.
 pub fn ljung_box<T: Float>(data: &[T], max_lag: usize) -> Result<T, Error> {
     if max_lag == 0 {

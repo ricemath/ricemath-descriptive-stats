@@ -404,6 +404,7 @@ fn h_statistic<T: Float>(parts: impl Iterator<Item = (usize, T)>, total: T, deno
 /// # References
 ///
 /// Method: `docs/methods/anova.md#kruskal_wallis`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 7.4.1; taken from another text; the work itself was not read.
 pub fn kruskal_wallis<T: Float>(
     groups: &[&[T]],
     scratch: &mut [T],

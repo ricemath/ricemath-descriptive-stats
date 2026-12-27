@@ -31,7 +31,7 @@ within sum is 0; form `W`, then the upper tail with `inc_beta`. The inputs are n
 Range and errors: `InvalidInput` for fewer than 2 groups, a short group, a value that is not finite, a short `work` or a bad trim fraction;
 `NoValue` when every `Z` of every group is equal to its group mean.
 
-Source: the doc comment names section 1.3.5.10 of the NIST/SEMATECH e-Handbook. The spec says no source text was read, so the function stays in the gap list.
+Source: NIST/SEMATECH e-Handbook of Statistical Methods, Section 1.3.5.10 (the place was read by the planner on 2026-12-26 and given in the task text; this repository took it via that text). The page prints W = ((N - k)/(k - 1)) sum N_i (Zbar_i - Zbar)^2 / sum sum (Z_ij - Zbar_i)^2 with Z_ij = |Y_ij - centre of group i|, the centre being the mean, the median or the 10 % trimmed mean. The code agrees in form; the trim fraction of `Centre::Trimmed` is a parameter.
 
 ## brown_forsythe
 
@@ -53,7 +53,7 @@ Steps: check the groups (at least 2 finite values), form each variance, stop whe
 
 Range and errors: `InvalidInput` for fewer than 2 groups, a short group or a value that is not finite; `NoValue` when a group has zero variance.
 
-Source: the doc comment names section 1.3.5.7 of the NIST/SEMATECH e-Handbook. The spec says no source text was read, so the function stays in the gap list.
+Source: NIST/SEMATECH e-Handbook of Statistical Methods, Section 1.3.5.7 (the place was read by the planner on 2026-12-26 and given in the task text; this repository took it via that text). The page prints the same T, the same pooled variance and the same correction factor; chi-square with k - 1 degrees of freedom. The code agrees.
 
 ## bartlett_from_summary
 

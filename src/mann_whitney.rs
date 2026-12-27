@@ -86,6 +86,7 @@ use crate::types::{Alternative, Method, TestResult};
 /// # References
 ///
 /// Method: `docs/methods/mann_whitney.md#mann_whitney`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 7.3.5; taken from another text; the work itself was not read.
 /// - Mann, H. B. (1947), On a Test of Whether one of Two Random Variables is Stochastically Larger than the Other; locator: missing; not read.
 pub fn mann_whitney<T: Float>(
     x: &[T],

@@ -171,3 +171,11 @@ pages = "28-35"
 doi = "10.1093/biomet/34.1-2.28"
 checked = "Crossref register, 2026-12-25"
 read_state = "none"
+
+[nist_handbook]
+kind = "web"
+authors = ["NIST/SEMATECH"]
+title = "e-Handbook of Statistical Methods"
+url = "https://www.itl.nist.gov/div898/handbook/"
+checked = "2026-12-26"
+read_state = "via"
