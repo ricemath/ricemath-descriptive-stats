@@ -282,6 +282,8 @@ def table_rows(groups: dict[str, list[Method]]) -> list[str]:
         first = group[0]
         inputs = ", ".join(f"`{camel(n)}`" for _, n in first.params) or "none"
         forms = "Double and Float" if len(group) > 1 else "Double"
+        extra = sorted({f"`{m.name}`" for m in group if m.name != name})
+        forms += f"; Float form {', '.join(extra)}" if extra else ""
         c_names = sorted({c for m in group for c in m.calls})
         calls = ", ".join(f"`{c}`" for c in c_names) or "none"
         rows.append(f"| `{name}` | {inputs} | {describe(group)} ({forms}) | {calls} |")

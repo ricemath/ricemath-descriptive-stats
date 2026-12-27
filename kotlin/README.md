@@ -106,20 +106,20 @@ Each function has a `Float` form with the same name and `FloatArray` or `Float` 
 | `binWidthSturges` | `data` | Sturges bin width, in the unit of the data. (Double and Float) | `rm_stats_bin_width_sturges`, `rm_stats_bin_width_sturges_f32` |
 | `brownForsythe` | `values`, `sizes`, `groupCount`, `work` | Brown-Forsythe test (Levene about the median); work holds N values. (Double and Float) | `rm_stats_brown_forsythe`, `rm_stats_brown_forsythe_f32` |
 | `chiSquareGof` | `observed`, `expected`, `estimatedParameters` | Chi-square goodness of fit of counts to expected counts. (Double and Float) | `rm_stats_chi_square_gof`, `rm_stats_chi_square_gof_f32` |
-| `chiSquareGofUniform` | `observed` | Chi-square goodness of fit of counts to equal expected counts. (Double and Float) | `rm_stats_chi_square_gof_uniform`, `rm_stats_chi_square_gof_uniform_f32` |
-| `chiSquareIndependence` | `table`, `rows`, `cols`, `yates` | Chi-square test of independence of a row-major table, with an optional Yates correction (0 or 1). (Double and Float) | `rm_stats_chi_square_independence`, `rm_stats_chi_square_independence_f32` |
+| `chiSquareGofUniform` | `observed` | Chi-square goodness of fit of counts to equal expected counts. (Double and Float; Float form `chiSquareGofUniformF32`) | `rm_stats_chi_square_gof_uniform`, `rm_stats_chi_square_gof_uniform_f32` |
+| `chiSquareIndependence` | `table`, `rows`, `cols`, `yates` | Chi-square test of independence of a row-major table, with an optional Yates correction (0 or 1). (Double and Float; Float form `chiSquareIndependenceF32`) | `rm_stats_chi_square_independence`, `rm_stats_chi_square_independence_f32` |
 | `cohenD` | `x`, `y` | Cohen d effect size of two samples, unitless. (Double and Float) | `rm_stats_cohen_d`, `rm_stats_cohen_d_f32` |
-| `cramersV` | `table`, `rows`, `cols` | Cramer's V of a row-major table, unitless. (Double and Float) | `rm_stats_cramers_v`, `rm_stats_cramers_v_f32` |
+| `cramersV` | `table`, `rows`, `cols` | Cramer's V of a row-major table, unitless. (Double and Float; Float form `cramersVF32`) | `rm_stats_cramers_v`, `rm_stats_cramers_v_f32` |
 | `errorKind` | `code` | Classify an encoded C error. (Double) | `rm_stats_error_kind` |
 | `errorKindName` | `code` | Name an encoded C error. (Double) | `rm_stats_error_kind_name` |
 | `expectedCounts` | `table`, `rows`, `cols`, `out` | Expected counts of a row-major table; out holds rows times cols values. (Double and Float) | `rm_stats_expected_counts`, `rm_stats_expected_counts_f32` |
 | `fTestVariances` | `x`, `y` | F test of two variances. (Double and Float) | `rm_stats_f_test_variances`, `rm_stats_f_test_variances_f32` |
-| `fisherConditionalOddsRatio` | `table` | Conditional odds ratio of a 2 by 2 table, unitless. (Double and Float) | `rm_stats_fisher_conditional_odds_ratio`, `rm_stats_fisher_conditional_odds_ratio_f32` |
-| `fisherExact` | `table`, `alternative` | Fisher exact test of a 2 by 2 table: odds ratio and p-value. (Double and Float) | `rm_stats_fisher_exact`, `rm_stats_fisher_exact_f32` |
+| `fisherConditionalOddsRatio` | `table` | Conditional odds ratio of a 2 by 2 table, unitless. (Double and Float; Float form `fisherConditionalOddsRatioF32`) | `rm_stats_fisher_conditional_odds_ratio`, `rm_stats_fisher_conditional_odds_ratio_f32` |
+| `fisherExact` | `table`, `alternative` | Fisher exact test of a 2 by 2 table: odds ratio and p-value. (Double and Float; Float form `fisherExactF32`) | `rm_stats_fisher_exact`, `rm_stats_fisher_exact_f32` |
 | `fisherOddsRatioInterval` | `table`, `confidence`, `alternative` | Odds ratio interval of a 2 by 2 table, unitless. (Double and Float) | `rm_stats_fisher_odds_ratio_interval`, `rm_stats_fisher_odds_ratio_interval_f32` |
 | `fitWorkLen` | `n`, `p` | Length in values of the work buffer of a polynomial or multiple fit. (Double) | `rm_stats_fit_work_len` |
 | `gTestGof` | `observed`, `expected`, `estimatedParameters` | G test of goodness of fit of counts to expected counts. (Double and Float) | `rm_stats_g_test_gof`, `rm_stats_g_test_gof_f32` |
-| `gTestIndependence` | `table`, `rows`, `cols` | G test of independence of a row-major table. (Double and Float) | `rm_stats_g_test_independence`, `rm_stats_g_test_independence_f32` |
+| `gTestIndependence` | `table`, `rows`, `cols` | G test of independence of a row-major table. (Double and Float; Float form `gTestIndependenceF32`) | `rm_stats_g_test_independence`, `rm_stats_g_test_independence_f32` |
 | `generalizedKendall` | `x`, `xDetected`, `xCensoring`, `y`, `yDetected`, `yCensoring`, `alternative` | Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. (Double and Float) | `rm_stats_generalized_kendall`, `rm_stats_generalized_kendall_f32` |
 | `hedgesG` | `x`, `y` | Hedges g effect size of two samples, unitless. (Double and Float) | `rm_stats_hedges_g`, `rm_stats_hedges_g_f32` |
 | `histogramCounts` | `data`, `edges`, `counts`, `inside` | Histogram counts for the bin edges; inside is the number of values inside the edges. (Double and Float) | `rm_stats_histogram_counts`, `rm_stats_histogram_counts_f32` |
@@ -160,14 +160,14 @@ Each function has a `Float` form with the same name and `FloatArray` or `Float` 
 | `mad` | `data`, `scratch` | Median absolute deviation, in the unit of the data; sorts the data in place. (Double and Float) | `rm_stats_mad`, `rm_stats_mad_f32` |
 | `madNormal` | `data`, `scratch` | Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place. (Double and Float) | `rm_stats_mad_normal`, `rm_stats_mad_normal_f32` |
 | `mannWhitney` | `x`, `y`, `alternative`, `method`, `continuity`, `scratch` | Mann-Whitney U statistic and p-value. (Double and Float) | `rm_stats_mann_whitney`, `rm_stats_mann_whitney_f32` |
-| `mcnemar` | `b`, `cc`, `exact` | Paired-count test of the discordant counts b and c; exact is 0 or 1. (Double and Float) | `rm_stats_mcnemar`, `rm_stats_mcnemar_f32` |
+| `mcnemar` | `b`, `cc`, `exact` | Paired-count test of the discordant counts b and c; exact is 0 or 1. (Double and Float; Float form `mcnemarF32`) | `rm_stats_mcnemar`, `rm_stats_mcnemar_f32` |
 | `mean` | `data` | Arithmetic mean, in the unit of the data. (Double and Float) | `rm_stats_mean`, `rm_stats_mean_f32` |
 | `median` | `data` | Median, in the unit of the data; sorts the data in place. (Double and Float) | `rm_stats_median`, `rm_stats_median_f32` |
 | `multiFit` | `design`, `columns`, `y`, `work`, `coef`, `se` | Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers. (Double and Float) | `rm_stats_multi_fit`, `rm_stats_multi_fit_f32` |
 | `pAdjust` | `p`, `method`, `out`, `work` | Adjusted p-values; method is a code 0 to 6: bonferroni, sidak, holm, holm-sidak, hochberg, bh, by. (Double and Float) | `rm_stats_p_adjust`, `rm_stats_p_adjust_f32` |
 | `pearson` | `x`, `y` | Pearson correlation, unitless. (Double and Float) | `rm_stats_pearson`, `rm_stats_pearson_f32` |
 | `pearsonTest` | `x`, `y`, `alternative` | Pearson correlation and p-value, both unitless. (Double and Float) | `rm_stats_pearson_test`, `rm_stats_pearson_test_f32` |
-| `phiCoefficient` | `a`, `b`, `cc`, `d` | Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless. (Double and Float) | `rm_stats_phi_coefficient`, `rm_stats_phi_coefficient_f32` |
+| `phiCoefficient` | `a`, `b`, `cc`, `d` | Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless. (Double and Float; Float form `phiCoefficientF32`) | `rm_stats_phi_coefficient`, `rm_stats_phi_coefficient_f32` |
 | `polyFit` | `x`, `y`, `degree`, `center`, `work`, `coef`, `se` | Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers. (Double and Float) | `rm_stats_poly_fit`, `rm_stats_poly_fit_f32` |
 | `qn` | `data`, `scratch` | Qn scale, in the unit of the data. (Double and Float) | `rm_stats_qn`, `rm_stats_qn_f32` |
 | `quantile` | `data`, `p`, `kind` | Quantile, in the unit of the data; sorts the data in place. (Double and Float) | `rm_stats_quantile`, `rm_stats_quantile_f32` |

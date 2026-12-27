@@ -244,7 +244,7 @@ fun page() {
     val table = text.substringAfter("<!-- functions:begin -->").substringBefore("<!-- functions:end -->")
     val named = Regex("""^fun (\w+)\(""", RegexOption.MULTILINE)
         .findAll(Files.readString(Path.of("$WRAPPERS/Stats.kt"))).map { it.groupValues[1] }.toSet()
-    val absent = named.filter { "| `$it` |" !in table }
+    val absent = named.filter { "`$it`" !in table }
     require(absent.isEmpty(), "functions with no line in the page table: $absent")
     val lacking = listedAsMissing().filter { "`$it`" !in table }
     require(lacking.isEmpty(), "functions of the C header with no line in the page table: $lacking")
