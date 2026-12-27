@@ -16,15 +16,15 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
-        ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
+        ("Kotlin", "kotlin/README.md"),
         ("Fortran", "fortran/README.md"),
         ("COBOL", "cobol/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
-        ("PHP (under construction)", "docs/pages/under-construction.md#php"),
-        ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
-        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("PHP", "php/README.md"),
+        ("Swift", "swift/README.md"),
+        ("Visual Basic", "vb/README.md"),
     )
 )
 FOOTER = (
@@ -83,6 +83,7 @@ STRICT_NAMES = frozenset(
         "theil_sen",
     )
 )
+PREPARING = "<!-- package: in preparation -->"
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -141,13 +142,14 @@ def check_page(
     if not text.rstrip().endswith(FOOTER):
         faults.append("missing footer")
     placeholder = path == "docs/pages/under-construction.md"
+    preparing = PREPARING in text.splitlines()
     if not reference and not placeholder and "## Release notes" not in text.splitlines():
         faults.append("missing Release notes")
     parts = re.split(r"^## Technical notes\s*$", text, flags=re.MULTILINE)
     if len(parts) > 2 or (len(parts) == 2 and re.search(r"^## ", parts[1], re.MULTILINE)):
         faults.append("Technical notes must be the last section")
     faults.extend(f"banned text: {b}" for b in BANNED if b.lower() in parts[0].lower())
-    if not placeholder:
+    if not placeholder and not preparing:
         faults.extend(check_functions(path, parts[0], canonical, reference=reference))
     return [f"{path}: {fault}" for fault in faults]
 
@@ -213,6 +215,10 @@ def self_test() -> None:
     assert any("ljungbox" in f for f in check_page("README.md", text, wider))
     omitted = text.replace(body, body + "Not in this language: ljung_box\n\n")
     assert not check_page("README.md", omitted, wider)
+    page = LANGUAGES + "\n\n" + PREPARING + "\n\n## Release notes\n\n" + FOOTER
+    for lang in ("kotlin", "php", "swift", "vb"):
+        assert not check_page(f"{lang}/README.md", page, expected)
+        assert check_page(f"{lang}/README.md", page.replace(PREPARING + "\n", ""), expected)
     assert normalize("weighted_mean") == normalize("WeightedMean")
     assert {"from_number", "number", "sqrt", "to_f64"} <= public_names(ROOT)
     print("pages self-test: ok")
@@ -241,6 +247,10 @@ def main() -> None:
             "r/README.md",
             "fortran/README.md",
             "cobol/README.md",
+            "kotlin/README.md",
+            "php/README.md",
+            "swift/README.md",
+            "vb/README.md",
         )
     }
     paths.update((ROOT / "docs").glob("*.md"))

@@ -138,3 +138,7 @@ Only number fields present in a core error set their corresponding presence bits
 Text fields contain the argument name and reason, truncated at a character boundary.
 No error state is stored.
 In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal. A task that adds a source file with new functions adds its path to tools/exact_scope.txt.
+
+## Language folders kotlin, php, swift and vb
+
+1. Each of `kotlin/`, `php/`, `swift/` and `vb/` has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
