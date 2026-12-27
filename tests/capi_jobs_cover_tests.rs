@@ -94,18 +94,9 @@ fn every_capi_test_file_runs_in_a_job_or_is_an_exception() {
     }
 }
 
-#[test]
-fn a_new_test_file_in_neither_place_fails() {
-    let mut stems = test_stems();
-    stems.push("brand_new_check".to_string());
-    let err = check(&stems, &repo_file(WORKFLOW)).expect_err("new file must fail");
-    assert!(err.contains("brand_new_check"), "{err}");
-}
-
-#[test]
-fn the_old_named_list_leaves_files_out() {
-    // The job lists of the workflow before this change: native and musl named nine files, and
-    // emulated ran no C package test. The check must name a file that the old lists left out.
+/// The workflow before the change: native and musl named nine files of capi/tests/ and emulated ran
+/// no C package test. With the whole-package command gone, a file that is not named is in no job.
+fn old_named_lists_workflow() -> String {
     let wf = repo_file(WORKFLOW);
     let new_native = "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"\n";
     let old_list = "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test count_tests \
@@ -114,8 +105,19 @@ fn the_old_named_list_leaves_files_out() {
     let emulated_at = wf
         .find("      - name: Test all tests of the C package")
         .expect("emulated C package step present");
-    let old = wf[..emulated_at].replace(new_native, old_list);
-    let err = check(&test_stems(), &old).expect_err("old lists must fail the check");
+    wf[..emulated_at].replace(new_native, old_list)
+}
+
+#[test]
+fn a_new_test_file_in_neither_place_fails() {
+    let stems = vec!["brand_new_check".to_string()];
+    let err = check(&stems, &old_named_lists_workflow()).expect_err("new file must fail");
+    assert!(err.contains("brand_new_check"), "{err}");
+}
+
+#[test]
+fn the_old_named_list_leaves_files_out() {
+    let err = check(&test_stems(), &old_named_lists_workflow()).expect_err("old lists must fail");
     assert!(err.contains("c_release_workflow") || err.contains("whole_task"), "{err}");
 }
 
