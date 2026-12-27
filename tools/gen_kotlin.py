@@ -213,11 +213,11 @@ def render_types(records: list[str]) -> str:
         "import com.ricemath.descriptivestats.Stats as JStats",
         "import com.ricemath.descriptivestats.StatsException as JException\n",
         "/** The error of a failed calculation. */",
+        "typealias StatsException = JException\n",
+        "/** The kind of an error. */\ntypealias ErrorKind = JException.Kind\n",
+        "/** A quantile of a sketch with the flag `boundHolds`. */",
+        "typealias SketchQuantileValue = JSketch\n",
     ))
-    lines.append("typealias StatsException = JException\n")
-    lines.append("/** The kind of an error. */\ntypealias ErrorKind = JException.Kind\n")
-    lines.append("/** A quantile of a sketch with the flag `boundHolds`. */")
-    lines.append("typealias SketchQuantileValue = JSketch\n")
     lines.extend(
         f"/** The result record `{r}`; read its fields by name. */\n"
         f"typealias {r} = JStats.{r}\n"
