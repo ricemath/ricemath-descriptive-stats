@@ -65,7 +65,10 @@ fn names_test(job: &str, stem: &str) -> bool {
 
 /// An exception that names no file of capi/tests/ is stale.
 fn stale_exceptions(stems: &[String], wf: &str) -> Result<(), String> {
-    match exceptions(wf).into_iter().find(|name| !stems.contains(name)) {
+    match exceptions(wf)
+        .into_iter()
+        .find(|name| !stems.contains(name))
+    {
         Some(name) => Err(format!("exception names no test file: {name}")),
         None => Ok(()),
     }
@@ -77,9 +80,10 @@ fn check(stems: &[String], wf: &str) -> Result<(), String> {
         if excepted.contains(stem) {
             continue;
         }
-        let covered = JOBS.iter().map(|j| job_text(wf, j)).any(|job| {
-            runs_whole_package(job) || names_test(job, stem)
-        });
+        let covered = JOBS
+            .iter()
+            .map(|j| job_text(wf, j))
+            .any(|job| runs_whole_package(job) || names_test(job, stem));
         if !covered {
             return Err(format!(
                 "capi/tests/{stem}.rs runs in no platform job and is not an exception"
@@ -121,7 +125,10 @@ fn a_new_test_file_in_neither_place_fails() {
 #[test]
 fn the_old_named_list_leaves_files_out() {
     let err = check(&test_stems(), &old_named_lists_workflow()).expect_err("old lists must fail");
-    assert!(err.contains("c_release_workflow") || err.contains("whole_task"), "{err}");
+    assert!(
+        err.contains("c_release_workflow") || err.contains("whole_task"),
+        "{err}"
+    );
 }
 
 #[test]
