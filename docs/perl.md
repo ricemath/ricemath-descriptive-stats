@@ -46,6 +46,8 @@ perl -Iperl/lib perl/examples/example.pl
 
 The loader looks for `target/release/libricemath_descriptive_stats_capi.so` in the checkout, or the `.dylib` file on macOS. For another build or an installed module, set `RICEMATH_STATS_LIB` to the absolute path of the shared library before the first call.
 
+Without the library, a call of a function dies with one sentence that names the missing file, the variable `RICEMATH_STATS_LIB`, and where to get the C archive. The tests that call the library skip with the reason `C library not present` until the library is found, so `make test` of an unpacked package passes with no C library and with it.
+
 Without the C library, a call dies with one line that names the missing file (`libricemath_descriptive_stats_capi.so`, or the platform file), the variable `RICEMATH_STATS_LIB` (and its value, if set), the build command `cargo build --release -p ricemath-descriptive-stats-capi` and the release page. The tests that call the library skip with the reason `C library not present`; the gate checks that no test skips for that reason when the library is present.
 
 ```sh

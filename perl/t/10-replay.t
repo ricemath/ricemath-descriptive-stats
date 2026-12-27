@@ -6,11 +6,11 @@ use Test2::V0;
 use FindBin qw($Bin);
 use lib "$Bin/lib";
 use RiceMathLibrary qw(library_skip_reason);
+BEGIN { plan skip_all => library_skip_reason() if library_skip_reason(); }
 use Replay;
 
 use File::Spec;
 use FindBin qw($RealBin);
-plan skip_all => library_skip_reason() if library_skip_reason();
 plan skip_all => 'repository replay results required'
     if !$ENV{RICEMATH_STATS_RESULTS} || !-f $ENV{RICEMATH_STATS_RESULTS};
 
