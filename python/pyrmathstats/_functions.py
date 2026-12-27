@@ -2,7 +2,7 @@
 
 import ctypes as ct
 from collections.abc import Callable, Sequence
-from dataclasses import make_dataclass
+from dataclasses import dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 from itertools import chain
@@ -10,11 +10,43 @@ from itertools import chain
 from ._errors import check
 from ._native import LIB, PROTOTYPES, ErrorDetail
 
-TestResult = make_dataclass("TestResult", [("statistic", float), ("p_value", float)], frozen=True)
-Interval = make_dataclass("Interval", [("lower", float), ("upper", float)], frozen=True)
-Alternative = IntEnum("Alternative", {"TWO_SIDED": 0, "LESS": 1, "GREATER": 2})
-Bias = IntEnum("Bias", {"BIASED": 0, "CORRECTED": 1})
-Method = IntEnum("Method", {"EXACT": 0, "ASYMPTOTIC": 1})
+
+@dataclass(frozen=True)
+class TestResult:
+    """A test statistic and its p-value."""
+
+    statistic: float
+    p_value: float
+
+
+@dataclass(frozen=True)
+class Interval:
+    """A closed interval."""
+
+    lower: float
+    upper: float
+
+
+class Alternative(IntEnum):
+    """The alternative hypothesis of a test."""
+
+    TWO_SIDED = 0
+    LESS = 1
+    GREATER = 2
+
+
+class Bias(IntEnum):
+    """Whether a variance estimate is biased or corrected."""
+
+    BIASED = 0
+    CORRECTED = 1
+
+
+class Method(IntEnum):
+    """How a p-value is computed."""
+
+    EXACT = 0
+    ASYMPTOTIC = 1
 
 
 def _factory(name: str, params: list) -> Callable:

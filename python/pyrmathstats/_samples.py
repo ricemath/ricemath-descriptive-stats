@@ -14,8 +14,21 @@ from . import _native
 from ._analysis import _array, _call
 from ._functions import Interval, TestResult
 
-Censoring = IntEnum("Censoring", {"RIGHT": 0, "LEFT": 1})
-CensoredWeight = IntEnum("CensoredWeight", {"LOGRANK": 0, "GEHAN": 1})
+
+class Censoring(IntEnum):
+    """Which side of a value is censored."""
+
+    RIGHT = 0
+    LEFT = 1
+
+
+class CensoredWeight(IntEnum):
+    """The weight of censored observations in a rank test."""
+
+    LOGRANK = 0
+    GEHAN = 1
+
+
 AdKSample = make_dataclass(
     "AdKSample",
     [(f, float) for f in ("statistic", "mean", "variance", "p_value")],

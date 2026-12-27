@@ -6,6 +6,13 @@ from ._native import LIB, ErrorDetail
 class StatsError(Exception):
     """A C failure with its encoded status and available detail fields."""
 
+    status: int
+    kind: int
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
+
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         """Copy all present detail fields before the native call's storage expires."""
         self.status, self.kind = status, LIB.rm_stats_error_kind(status)
@@ -18,11 +25,24 @@ class StatsError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-InvalidInputError = type("InvalidInputError", (StatsError, ValueError), {})
-NoValueError = type("NoValueError", (StatsError, ArithmeticError), {})
-NullPointerError = type("NullPointerError", (StatsError, ValueError), {})
-PanicError = type("PanicError", (StatsError, ArithmeticError), {})
-UnknownError = type("UnknownError", (StatsError, ArithmeticError), {})
+class InvalidInputError(StatsError, ValueError):
+    """An argument is outside the domain of the function."""
+
+
+class NoValueError(StatsError, ArithmeticError):
+    """The function has no value for these inputs."""
+
+
+class NullPointerError(StatsError, ValueError):
+    """A required pointer argument was null."""
+
+
+class PanicError(StatsError, ArithmeticError):
+    """The native code stopped with an internal failure."""
+
+
+class UnknownError(StatsError, ArithmeticError):
+    """The native code returned a status this package does not know."""
 
 
 def check(code: int, detail: ErrorDetail) -> None:
