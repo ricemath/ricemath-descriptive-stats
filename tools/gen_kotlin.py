@@ -26,7 +26,7 @@ PACKAGE = "package com.ricemath.descriptivestats.kotlin\n"
 PRIMITIVES = {
     "double": "Double", "float": "Float", "int": "Int", "long": "Long", "boolean": "Boolean",
     "double[]": "DoubleArray", "float[]": "FloatArray", "long[]": "LongArray",
-    "int[]": "IntArray", "String": "String", "void": "Unit",
+    "int[]": "IntArray", "byte[]": "ByteArray", "String": "String", "void": "Unit",
 }
 KEYWORDS = frozenset((
     "as", "break", "class", "continue", "do", "else", "false", "for", "fun", "if", "in",
