@@ -759,7 +759,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   # The ctypes layer: the C library of capi/ goes into pyrmathstats/_lib/ (ignored by git).
   mkdir -p python/pyrmathstats/_lib
   cp target/release/libricemath_descriptive_stats_capi.so python/pyrmathstats/_lib/
-  for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do cp "$licence" python/; done
+  bash tools/python/stage_licences.sh
   # Run in python/: maturin reads [tool.maturin] of python/pyproject.toml.
   (cd python && CARGO_NET_OFFLINE=true nice -n 10 maturin build -q --release --offline --locked $J \
     --compatibility linux --interpreter python3 --out ../target/wheels)
