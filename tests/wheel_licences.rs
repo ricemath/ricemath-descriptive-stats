@@ -51,7 +51,7 @@ fn check_workflow(text: &str) -> Result<(), String> {
                     _ => {
                         return Err(format!(
                             "{job}: a step runs maturin build without {STAGE} first"
-                        ))
+                        ));
                     }
                 }
             }
