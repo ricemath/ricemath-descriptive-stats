@@ -55,6 +55,8 @@ for my $command (
     my $output = do { local $/ = undef; <$process> };
     ok( close($process), "Given a temporary distribution, @{$command} succeeds" )
         or diag $output;
+    # make dist reports the files it adds to MANIFEST; a file named *missing* is not a missing file.
+    ( my $report = $output ) =~ s/^Added \s+ to \s+ MANIFEST: .*$//xmsg;
     $metadata = CPAN::Meta->load_file('Math-RiceMath-Stats-v0.1.2/META.json')
         if $command->[1] && $command->[1] eq 'distmeta';
     for my $missing (
@@ -64,7 +66,7 @@ for my $command (
         qr/MANIFEST .* missing/xms
         )
     {
-        unlike( $output, $missing, "@{$command} reports no missing files" );
+        unlike( $report, $missing, "@{$command} reports no missing files" );
     }
 }
 
