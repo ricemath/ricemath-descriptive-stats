@@ -7,13 +7,10 @@ Each name is read as an attribute of ``_``, the vulture whitelist form. The name
 defined here: the attribute reads only mark them as used.
 """
 
-from typing import Any
-
-
 class _Sink:
     """Accepts any attribute read; the reads exist only for vulture."""
 
-    def __getattr__(self, name: str) -> Any:
+    def __getattr__(self, name: str) -> None:
         return None
 
 
@@ -29,7 +26,8 @@ _method = (_.EXACT, _.ASYMPTOTIC)  # Method members
 # _samples.py: enum members and the generated public tables.
 _censoring = (_.RIGHT, _.LEFT, _.LOGRANK, _.GEHAN)  # Censoring and CensoredWeight members
 _tables = (_.RECORDS, _.SAMPLES)  # tables merged into the public namespace
-_dunders = (_.__name__, _.__doc__, _.__annotations__, _.__signature__)  # set on generated public functions
+# set on generated public functions
+_dunders = (_.__name__, _.__doc__, _.__annotations__, _.__signature__)
 # Enum classes exported through __init__.pyi.
 _enums = (_.Alternative, _.Bias, _.Method)
 # _Sample methods reached through getattr in _make and the SAMPLES table.
