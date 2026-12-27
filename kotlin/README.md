@@ -38,7 +38,7 @@ import com.ricemath.descriptivestats.kotlin.quantile
 fun main() {
     val data = doubleArrayOf(4.0, 1.0, 3.0, 2.0)
     println("mean: " + mean(data))
-    println("quantile: " + quantile(data = data, q = 0.75, kind = 6))
+    println("quantile: " + quantile(data = data, p = 0.75, kind = 6))
     try {
         mean(DoubleArray(0))
     } catch (error: StatsException) {
