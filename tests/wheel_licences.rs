@@ -99,8 +99,13 @@ fn a_check_placed_after_the_upload_is_refused() -> TestResult {
     let upload = "      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n        with:\n          name: wheels-${{ matrix.name }}\n          path: wheelhouse/*.whl\n";
     assert!(text.contains(check_step), "the Linux check step is not in the workflow");
     assert!(text.contains(upload), "the Linux upload step is not in the workflow");
-    // Move the check to just after the upload of the same job.
-    let moved = text.replacen(check_step, "", 1).replacen(upload, &format!("{upload}{check_step}"), 1);
+    let other_check = "      - name: Check the wheel licences\n        if: matrix.image == ''\n        shell: bash\n        run: python -I tools/python/check_wheel_licences.py wheelhouse\n";
+    assert!(text.contains(other_check), "the macOS and Windows check step is not in the workflow");
+    // Move both checks of the wheels job to just after its upload: the upload then comes first.
+    let moved = text
+        .replacen(check_step, "", 1)
+        .replacen(other_check, "", 1)
+        .replacen(upload, &format!("{upload}{check_step}{other_check}"), 1);
     let problem = check_workflow(&moved).err().ok_or("a check after the upload passed")?;
     assert!(problem.contains("uploaded before"), "{problem}");
     Ok(())
