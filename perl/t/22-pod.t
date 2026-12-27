@@ -10,6 +10,8 @@ use File::Spec;
 use FindBin qw($RealBin);
 use Pod::Checker;
 use Test2::V0;
+use lib "$RealBin/lib";
+use RiceMathLibrary qw(library_skip_reason);
 
 my $lib  = File::Spec->catdir( $RealBin, '..', 'lib' );
 my $main = File::Spec->catfile( $lib, qw(Math RiceMath Stats.pm) );
