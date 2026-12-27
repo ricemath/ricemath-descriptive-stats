@@ -11,6 +11,10 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
 JAVA = ROOT / "java/src/main/java/com/ricemath/descriptivestats"
@@ -54,7 +58,6 @@ class Method:
     ret: str
     params: list[tuple[str, str]]
     doc: str
-    static: bool
     calls: list[str] = field(default_factory=list)
 
 
@@ -65,7 +68,6 @@ class JavaClass:
     name: str
     methods: list[Method]
     ctor: Method | None
-    base_prefix: str | None = None
     single: bool = False
 
 
@@ -120,13 +122,13 @@ def parse_class(path: Path) -> JavaClass:
             calls += base_calls(body, prefix[1], single=prefix[2] == "true")
         method = Method(
             m["name"], m["ret"] or "", parse_params(m["params"]), m["doc"] or "",
-            bool(m["static"]), sorted(set(calls)),
+            sorted(set(calls)),
         )
         if m["ret"] is None and m["name"] == name:
             ctor = method
         elif m["ret"] is not None and not m["static"]:
             methods.append(method)
-    return JavaClass(name, methods, ctor, prefix[1] if prefix else None)
+    return JavaClass(name, methods, ctor)
 
 
 def stats_methods() -> list[Method]:
@@ -138,7 +140,7 @@ def stats_methods() -> list[Method]:
             continue
         body = body_of(text, m.end())
         found.append(Method(
-            m["name"], m["ret"], parse_params(m["params"]), m["doc"] or "", static=True,
+            m["name"], m["ret"], parse_params(m["params"]), m["doc"] or "",
             calls=sorted(set(C_NAME.findall(body))),
         ))
     return found
@@ -207,9 +209,11 @@ def render_stats(methods: list[Method], records: set[str]) -> str:
 def render_types(records: list[str]) -> str:
     """Return the text of Types.kt."""
     lines = [BANNER, PACKAGE, "import com.ricemath.descriptivestats.SketchQuantile as JSketch"]
-    lines.append("import com.ricemath.descriptivestats.Stats as JStats")
-    lines.append("import com.ricemath.descriptivestats.StatsException as JException\n")
-    lines.append("/** The error of a failed calculation. */")
+    lines.extend((
+        "import com.ricemath.descriptivestats.Stats as JStats",
+        "import com.ricemath.descriptivestats.StatsException as JException\n",
+        "/** The error of a failed calculation. */",
+    ))
     lines.append("typealias StatsException = JException\n")
     lines.append("/** The kind of an error. */\ntypealias ErrorKind = JException.Kind\n")
     lines.append("/** A quantile of a sketch with the flag `boundHolds`. */")
@@ -225,13 +229,15 @@ def render_types(records: list[str]) -> str:
 def render_class(cls: JavaClass, wrappers: set[str], records: set[str]) -> str:
     """Return the text of one wrapper class file."""
     params = cls.ctor.params if cls.ctor else []
-    ctor = Method(cls.name, "", params, cls.ctor.doc if cls.ctor else "", static=False)
+    ctor = Method(cls.name, "", params, cls.ctor.doc if cls.ctor else "")
     sig = signature(ctor, wrappers, records)
     args = ", ".join(camel(n) for _, n in params)
     ccalls = cls.ctor.calls if cls.ctor else []
     lines = [BANNER, PACKAGE, f"import com.ricemath.descriptivestats.{cls.name} as J{cls.name}\n"]
-    lines.append(kdoc(cls.ctor.doc if cls.ctor else "", params, "", ccalls).rstrip("\n"))
-    lines.append(f"class {cls.name}({sig}) {{")
+    lines.extend((
+        kdoc(cls.ctor.doc if cls.ctor else "", params, "", ccalls).rstrip("\n"),
+        f"class {cls.name}({sig}) {{",
+    ))
     lines.append(f"    internal val java: J{cls.name} = J{cls.name}({args})\n")
     for method in cls.methods:
         ret = kotlin_type(method.ret, wrappers, records)
@@ -257,9 +263,12 @@ def render_tsv(covered: set[str]) -> str:
     return "".join(f"{n}\t{reason}\n" for n in header_names() if n not in covered)
 
 
-def load_pages() -> object:
+def load_pages() -> ModuleType:
     """Load tools/check_pages.py as a module."""
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools/check_pages.py")
+    if spec is None or spec.loader is None:
+        message = "tools/check_pages.py cannot be loaded"
+        raise ImportError(message)
     module = importlib.util.module_from_spec(spec)
     sys.modules["check_pages"] = module
     spec.loader.exec_module(module)
@@ -299,7 +308,7 @@ def group_by_name(methods: list[Method]) -> dict[str, list[Method]]:
     return groups
 
 
-def sections(groups: dict[str, list[Method]], pages: object) -> tuple[list[str], list[str]]:
+def sections(groups: dict[str, list[Method]], pages: ModuleType) -> tuple[list[str], list[str]]:
     """Return the function sections and the canonical names that have none."""
     text = FUNCTIONS_MD.read_text(encoding="utf-8")
     bodies = pages.sections(text)
@@ -329,7 +338,7 @@ def function_section(name: str, group: list[Method], plain: str) -> str:
 
 
 def render_region(
-    groups: dict[str, list[Method]], classes: list[JavaClass], pages: object, absent: list[str]
+    groups: dict[str, list[Method]], classes: list[JavaClass], pages: ModuleType, absent: list[str]
 ) -> str:
     """Return the generated part of the page, with the markers."""
     secs, missing = sections(groups, pages)
@@ -347,9 +356,7 @@ def render_region(
         f"| `{n}` | none | Not in this package: the Java package has no call for it. | `{n}` |"
         for n in absent
     )
-    head.append("")
-    head.append("Not in this language: " + ", ".join(missing))
-    head.append("")
+    head.extend(("", "Not in this language: " + ", ".join(missing), ""))
     return "\n".join([*head, *secs, END])
 
 
@@ -370,7 +377,8 @@ def generated_files() -> dict[Path, str]:
         files[OUT / f"{cls.name}.kt"] = render_class(cls, wrappers, records)
     covered = {c for m in methods for c in m.calls}
     for cls in classes:
-        covered |= {c for m in [cls.ctor, *cls.methods] for c in m.calls}
+        covered |= {c for m in cls.methods for c in m.calls}
+        covered |= set(cls.ctor.calls if cls.ctor else [])
     files[TSV] = render_tsv(covered)
     absent = [n for n in header_names() if n not in covered]
     region = render_region(group_by_name(methods), classes, load_pages(), absent)
