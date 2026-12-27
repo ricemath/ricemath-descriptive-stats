@@ -96,12 +96,13 @@ def parse_params(raw: str) -> list[tuple[str, str]]:
     return pairs
 
 
-def base_calls(body: str, prefix: str, single: bool) -> list[str]:
+def base_calls(body: str, prefix: str, *, single: bool) -> list[str]:
     """Return the C names that a call of QuantileBase makes."""
     suffix = "_f32" if single else ""
     found = [f"rm_stats_{prefix}_{op}{suffix}" for fn, op in BASE_CALLS.items() if fn in body]
-    for op in re.findall(r'quantileOut\("(\w+)"', body):
-        found.append(f"rm_stats_{prefix}_{op}{suffix}")
+    found.extend(
+        f"rm_stats_{prefix}_{op}{suffix}" for op in re.findall(r'quantileOut\("(\w+)"', body)
+    )
     return found
 
 
@@ -116,7 +117,7 @@ def parse_class(path: Path) -> JavaClass:
         body = body_of(text, m.end())
         calls = C_NAME.findall(body)
         if prefix:
-            calls += base_calls(body, prefix[1], prefix[2] == "true")
+            calls += base_calls(body, prefix[1], single=prefix[2] == "true")
         method = Method(
             m["name"], m["ret"] or "", parse_params(m["params"]), m["doc"] or "",
             bool(m["static"]), sorted(set(calls)),
@@ -137,8 +138,8 @@ def stats_methods() -> list[Method]:
             continue
         body = body_of(text, m.end())
         found.append(Method(
-            m["name"], m["ret"], parse_params(m["params"]), m["doc"] or "", True,
-            sorted(set(C_NAME.findall(body))),
+            m["name"], m["ret"], parse_params(m["params"]), m["doc"] or "", static=True,
+            calls=sorted(set(C_NAME.findall(body))),
         ))
     return found
 
@@ -208,7 +209,8 @@ def render_types(records: list[str]) -> str:
     lines = [BANNER, PACKAGE, "import com.ricemath.descriptivestats.SketchQuantile as JSketch"]
     lines.append("import com.ricemath.descriptivestats.Stats as JStats")
     lines.append("import com.ricemath.descriptivestats.StatsException as JException\n")
-    lines.append("/** The error of a failed calculation. */\ntypealias StatsException = JException\n")
+    lines.append("/** The error of a failed calculation. */")
+    lines.append("typealias StatsException = JException\n")
     lines.append("/** The kind of an error. */\ntypealias ErrorKind = JException.Kind\n")
     lines.append("/** A quantile of a sketch with the flag `boundHolds`. */")
     lines.append("typealias SketchQuantileValue = JSketch\n")
@@ -223,7 +225,7 @@ def render_types(records: list[str]) -> str:
 def render_class(cls: JavaClass, wrappers: set[str], records: set[str]) -> str:
     """Return the text of one wrapper class file."""
     params = cls.ctor.params if cls.ctor else []
-    ctor = Method(cls.name, "", params, cls.ctor.doc if cls.ctor else "", False)
+    ctor = Method(cls.name, "", params, cls.ctor.doc if cls.ctor else "", static=False)
     sig = signature(ctor, wrappers, records)
     args = ", ".join(camel(n) for _, n in params)
     ccalls = cls.ctor.calls if cls.ctor else []
@@ -237,7 +239,8 @@ def render_class(cls: JavaClass, wrappers: set[str], records: set[str]) -> str:
         pass_args = ", ".join(argument(t, n, wrappers) for t, n in method.params)
         lines.append(kdoc(method.doc, method.params, "    ", method.calls).rstrip("\n"))
         msig = signature(method, wrappers, records)
-        lines.append(f"    fun {method.name}({msig}): {ret} =\n        java.{method.name}({pass_args})\n")
+        call = f"java.{method.name}({pass_args})"
+        lines.append(f"    fun {method.name}({msig}): {ret} =\n        {call}\n")
     lines.append("}")
     return "\n".join(lines) + "\n"
 
@@ -323,7 +326,9 @@ def function_section(name: str, group: list[Method], plain: str) -> str:
     )
 
 
-def render_region(groups: dict[str, list[Method]], classes: list[JavaClass], pages: object) -> str:
+def render_region(
+    groups: dict[str, list[Method]], classes: list[JavaClass], pages: object, absent: list[str]
+) -> str:
     """Return the generated part of the page, with the markers."""
     secs, missing = sections(groups, pages)
     head = [
@@ -336,6 +341,10 @@ def render_region(groups: dict[str, list[Method]], classes: list[JavaClass], pag
     for cls in classes:
         rows = table_rows(group_by_name(cls.methods))
         head.extend(r.replace("| `", f"| `{cls.name}.", 1) for r in rows)
+    head.extend(
+        f"| `{n}` | none | Not in this package: the Java package has no call for it. | `{n}` |"
+        for n in absent
+    )
     head.append("")
     head.append("Not in this language: " + ", ".join(missing))
     head.append("")
@@ -361,7 +370,8 @@ def generated_files() -> dict[Path, str]:
     for cls in classes:
         covered |= {c for m in [cls.ctor, *cls.methods] for c in m.calls}
     files[TSV] = render_tsv(covered)
-    region = render_region(group_by_name(methods), classes, load_pages())
+    absent = [n for n in header_names() if n not in covered]
+    region = render_region(group_by_name(methods), classes, load_pages(), absent)
     page = PAGE.read_text(encoding="utf-8")
     head, rest = page.split(BEGIN, 1)
     files[PAGE] = head + region + rest.split(END, 1)[1]

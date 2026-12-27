@@ -287,6 +287,12 @@ Each function has a `Float` form with the same name and `FloatArray` or `Float` 
 | `RunningWeightedF32.pushArray` | `x`, `w` | Add `x_len` values with their weights; the two lengths must be equal. (Double) | `rm_stats_running_weighted_push_array_f32` |
 | `RunningWeightedF32.sumOfWeights` | none | Sum of the weights. (Double) | `rm_stats_running_weighted_sum_of_weights_f32` |
 | `RunningWeightedF32.variance` | none | Weighted variance (weighted sum divided by the sum of weights), in the squared unit. (Double) | `rm_stats_running_weighted_variance_f32` |
+| `rm_stats_compare_paired` | none | Not in this package: the Java package has no call for it. | `rm_stats_compare_paired` |
+| `rm_stats_compare_paired_f32` | none | Not in this package: the Java package has no call for it. | `rm_stats_compare_paired_f32` |
+| `rm_stats_compare_two_groups` | none | Not in this package: the Java package has no call for it. | `rm_stats_compare_two_groups` |
+| `rm_stats_compare_two_groups_f32` | none | Not in this package: the Java package has no call for it. | `rm_stats_compare_two_groups_f32` |
+| `rm_stats_describe_sample` | none | Not in this package: the Java package has no call for it. | `rm_stats_describe_sample` |
+| `rm_stats_describe_sample_f32` | none | Not in this package: the Java package has no call for it. | `rm_stats_describe_sample_f32` |
 
 Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp
 
