@@ -1,0 +1,1 @@
+- fixed pyright/vulture/refurb findings in gen_kotlin.py; ruff, pyright, --check clean
