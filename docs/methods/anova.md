@@ -41,5 +41,6 @@ The p-value is the upper chi-square tail with `k - 1` degrees of freedom.
 
 Steps: pool and rank with mid-ranks, form the rank sums, form H, take the tail.
 
-Source: the form with ties was derived for the request that asked for this function and checked in exact
-fractions by the oracle generator; no text was read, so the function stays in the gap list.
+Source: NIST/SEMATECH e-Handbook of Statistical Methods, Section 7.4.1 (the place was read by the planner on 2026-12-26 and given in the task text; this repository took it via that text). The page prints H = 12/(N (N + 1)) sum R_i^2/n_i - 3 (N + 1), about chi-square with k - 1 degrees of freedom. The code agrees without ties.
+
+Derivation of the tie form: with `S = sum (r - Rbar)^2` over the mid-ranks, `sum n_i (Rbar_i - Rbar)^2 = sum R_i^2/n_i - N (N + 1)^2/4`. Without ties `S = N (N^2 - 1)/12`, so `(N - 1)/S = 12/(N (N + 1))` and `H` becomes the printed form. A tie group of `t` equal values gets one mid-rank; the ranks `r_1..r_t` it replaces have a sum of squares about their mean of `t (t^2 - 1)/12`, which is lost. Thus `S = (N^3 - N)/12 - sum (t^3 - t)/12 = ((N^3 - N)/12) (1 - sum (t^3 - t)/(N^3 - N))`, and the H of the code is the printed H divided by that factor (`tie_correction`).

@@ -12,11 +12,15 @@ Arithmetic mean `sum x / n`. The code takes `m0 = sum x / n`, then adds the corr
 
 ## skewness
 
-`g1 = m3 / m2^(3/2)` with `m2`, `m3` the central moments of deviations scaled by their largest magnitude. Corrected form: `g1 sqrt(n (n - 1)) / (n - 2)`, needs 3 values. Zero spread gives `NoValue`. No unit. The estimator is a textbook form; no source was read.
+`g1 = m3 / m2^(3/2)` with `m2`, `m3` the central moments of deviations scaled by their largest magnitude. Corrected form: `g1 sqrt(n (n - 1)) / (n - 2)`, needs 3 values. Zero spread gives `NoValue`. No unit. 
+
+Source: NIST/SEMATECH e-Handbook of Statistical Methods, Section 1.3.5.11 (the place was read by the planner on 2026-12-26 and given in the task text; this repository took it via that text). The page prints g1 = (sum (Y - Ybar)^3/N)/s^3 with s using N in the denominator, and the adjusted skewness G1 = sqrt(N (N - 1))/(N - 2) g1; the code agrees with both.
 
 ## kurtosis
 
-Excess kurtosis `g2 = m4 / m2^2 - 3` with scaled deviations. Corrected form: `((n + 1) g2 + 6) (n - 1) / ((n - 2) (n - 3))`, needs 4 values. Zero spread gives `NoValue`. No unit. The estimator is a textbook form; no source was read.
+Excess kurtosis `g2 = m4 / m2^2 - 3` with scaled deviations. Corrected form: `((n + 1) g2 + 6) (n - 1) / ((n - 2) (n - 3))`, needs 4 values. Zero spread gives `NoValue`. No unit. 
+
+Source: NIST/SEMATECH e-Handbook of Statistical Methods, Section 1.3.5.11 (the place was read by the planner on 2026-12-26 and given in the task text; this repository took it via that text). The page prints kurtosis = (sum (Y - Ybar)^4/N)/s^4, less 3 for the excess form; the code agrees. The adjusted (corrected) form `((n + 1) g2 + 6) (n - 1) / ((n - 2) (n - 3))` is not on this page and has no source here: only this part has no source. Derivation of its shape: it is the ratio of the unbiased fourth cumulant estimator to the square of the unbiased variance estimator for normal data, written in g2.
 
 ## weighted_mean
 

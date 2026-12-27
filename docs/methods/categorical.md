@@ -52,4 +52,5 @@ Tests paired yes/no counts `b` and `c`. Not exact: statistic `(b - c)^2 / (b + c
 tail. Exact: statistic `min(b, c)`, two-sided binomial `p = min(1, 2 P(X <= min(b, c)))` with
 `X ~ Binomial(b + c, 1/2)`; summed in exact integers for `b + c <= 1000`, and by the regularized incomplete beta
 function `I_(1/2)(n - m, m + 1)` beyond.
-Source: the test is a published method; no text was read, so the function stays in the gap list.
+
+Derivation: the pairs with equal answers carry no information. Under equal marginal probabilities each of the `b + c` pairs that differ is of the first kind with probability 1/2, independently, so `b` is `Binomial(b + c, 1/2)`; the exact two-sided p-value is `min(1, 2 P(X <= min(b, c)))` by the symmetry of that law. `b - c` is a sum of `b + c` terms of `+1` or `-1` with mean 0 and variance 1, so its variance is `b + c`, and `(b - c)^2/(b + c)` is about chi-square with 1 degree of freedom.

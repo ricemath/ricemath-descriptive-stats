@@ -10,7 +10,9 @@ The same `Q(p)` on data that is already sorted ascending; the slice is not chang
 
 ## iqr
 
-`Q(3/4) - Q(1/4)` of type `kind`; sorts once. `NoValue` when the range exceeds the largest value of `T`. Source: as `quantile`.
+`Q(3/4) - Q(1/4)` of type `kind`; sorts once. `NoValue` when the range exceeds the largest value of `T`.
+
+Derivation: the IQR is defined as `Q(3/4) - Q(1/4)` for the quantile type chosen. For a normal variable it equals `2 Phi^-1(3/4) sigma`, about `1.349 sigma`.
 
 ## weighted_quantile
 

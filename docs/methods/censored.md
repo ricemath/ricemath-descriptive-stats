@@ -8,14 +8,20 @@ Product-limit estimate of `F(t) = P(X <= t)` at each distinct detected value `y_
 `F(y_j) = 1 - prod_(i<=j) (1 - d_i/n_i)` with the Greenwood variance; `Left` is the reflected form. Output:
 `y_j`, `F(y_j)`, variance.
 
+Source: NIST/SEMATECH e-Handbook of Statistical Methods, Section 8.2.1.5 (the place was read by the planner on 2026-12-26 and given in the task text; this repository took it via that text). The page prints R(t_i) = R(t_(i-1)) (n_i - 1)/n_i with n_i the units in operation just before failure i, and F = 1 - R; for d failures at one time the product of d such factors is (n - d)/n. The code agrees with `1 - prod (1 - d_i/n_i)`. Left-censored data: the same with the time axis reversed (the `Left` form of the code).
+
 ## kaplan_meier_at
 
 `F(t)` from the output of `kaplan_meier`: `below_first` for `t < y_1`, else `F(y_j)` of the largest
 `y_j <= t`. The step values must be increasing.
 
+Source: NIST/SEMATECH e-Handbook of Statistical Methods, Section 8.2.1.5 (the place was read by the planner on 2026-12-26 and given in the task text; this repository took it via that text). The value at t is the step function of `kaplan_meier`; The page prints R(t_i) = R(t_(i-1)) (n_i - 1)/n_i with n_i the units in operation just before failure i, and F = 1 - R; for d failures at one time the product of d such factors is (n - d)/n. The code agrees with `1 - prod (1 - d_i/n_i)`. Left-censored data: the same with the time axis reversed (the `Left` form of the code).
+
 ## kaplan_meier_quantile
 
 The smallest `y_j` with `F(y_j) >= p`, for `0 < p < 1`. `p = 1/2` is the median.
+
+Source: NIST/SEMATECH e-Handbook of Statistical Methods, Section 8.2.1.5 (the place was read by the planner on 2026-12-26 and given in the task text; this repository took it via that text). The quantile is the inverse of the step function of `kaplan_meier` (the smallest step value with F >= p); The page prints R(t_i) = R(t_(i-1)) (n_i - 1)/n_i with n_i the units in operation just before failure i, and F = 1 - R; for d failures at one time the product of d such factors is (n - d)/n. The code agrees with `1 - prod (1 - d_i/n_i)`. Left-censored data: the same with the time axis reversed (the `Left` form of the code).
 
 ## kaplan_meier_mean
 
