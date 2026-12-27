@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Licences: NOTICE has a last section with the licence texts of each crate that a compiled package contains (`tools/third_party_notices.py --write`; the gate runs `--check`). The wheel, the npm package and the C archive carry NOTICE with LICENSE-MIT and LICENSE-APACHE, and the gate compares the wheel's copies with the root files. NOTICE now gives libm as MIT only.
 - CI: the native and musl jobs of `release-ci.yml` run all tests of the C package (`cargo test -p ricemath-descriptive-stats-capi`), not a named list of nine files; the emulated job runs the C package tests through cross, except `page_examples` (listed as an exception with its reason). `tests/capi_jobs_cover_tests.rs` fails when a file of `capi/tests/` is in no job and not an exception.
 
 - Perl: the tests of the unpacked CPAN package pass with no C library. Without the library a call dies with one line naming the missing file, `RICEMATH_STATS_LIB` and the archive location, and the tests that need it skip with the reason `C library not present`. The gate builds the package with `make dist`, unpacks it outside the repository and runs `make test` twice: with no library, and with the library of `target/release`.

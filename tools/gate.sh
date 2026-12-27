@@ -350,6 +350,29 @@ PY
 step "user pages: shared words and required content"
 python3 -I tools/check_pages.py --self-test
 
+step "third-party notices: NOTICE has the licence texts of the compiled crates (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+python3 -I - <<'PY'
+# The npm package (wasm/build-npm.sh, wasm/js/package.json) and the C archive (c-release.yml) ship NOTICE.
+from pathlib import Path
+
+ok = True
+for path, needle in [
+    ("wasm/build-npm.sh", "NOTICE"),
+    ("wasm/js/package.json", '"NOTICE"'),
+    (".github/workflows/c-release.yml", "NOTICE"),
+    ("python/pyproject.toml", '"NOTICE"'),
+]:
+    if needle not in Path(path).read_text(encoding="utf-8"):
+        print(f"notices: {path} does not ship NOTICE")
+        ok = False
+root, go = Path("NOTICE").read_bytes(), Path("go/NOTICE").read_bytes()
+if root != go:
+    print("notices: go/NOTICE differs from NOTICE")
+    ok = False
+raise SystemExit(0 if ok else 1)
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -736,7 +759,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   # The ctypes layer: the C library of capi/ goes into pyrmathstats/_lib/ (ignored by git).
   mkdir -p python/pyrmathstats/_lib
   cp target/release/libricemath_descriptive_stats_capi.so python/pyrmathstats/_lib/
-  for licence in LICENSE-MIT LICENSE-APACHE; do cp "$licence" python/; done
+  for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do cp "$licence" python/; done
   # Run in python/: maturin reads [tool.maturin] of python/pyproject.toml.
   (cd python && CARGO_NET_OFFLINE=true nice -n 10 maturin build -q --release --offline --locked $J \
     --compatibility linux --interpreter python3 --out ../target/wheels)
@@ -747,6 +770,20 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
     pyrmathstats-0.1.2-cp311-abi3-*.whl) echo "wheel: ${WHEELS[0]} is an abi3 platform wheel" ;;
     *) fail "wheel step: ${WHEELS[0]} is not pyrmathstats-0.1.2-cp311-abi3-<platform>.whl" ;;
   esac
+  # The wheel carries the licence files and NOTICE, equal to the root files.
+  python3 -I - "${WHEELS[0]}" <<'PY'
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = wheel.namelist()
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        found = [n for n in names if n.rsplit("/", 1)[-1] == name and ".dist-info/" in n]
+        assert len(found) == 1, f"wheel: {name} in .dist-info: {found}"
+        with open(name, "rb") as root:
+            assert wheel.read(found[0]) == root.read(), f"wheel: {name} differs from the root file"
+print("wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE equal the root files")
+PY
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
   # Run outside python/ with no library path and no PYTHONPATH: only the installed wheel can load.
@@ -764,7 +801,7 @@ python3 -I tools/gen_keep.py --check
   rm -rf "$SDIST_DIR" target/sdist-env
   mkdir -p "$SDIST_DIR"
   # The licence files come from the repository root: maturin adds them itself, so drop the copies of the wheel step.
-  rm -f python/LICENSE-MIT python/LICENSE-APACHE
+  rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
   (cd python && CARGO_NET_OFFLINE=true maturin sdist --out ../"$SDIST_DIR")
   python3 -I - "$SDIST_DIR" <<'PY'
 import sys
