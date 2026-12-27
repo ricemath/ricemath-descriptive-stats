@@ -1,0 +1,2 @@
+Plan: read AGENTS.md + bibliography README, update functions.toml/works.toml/missing-citations for task groups, add tests in tests/citation_values.rs.
+read register/tool; precedent: via requestnote (works nisthandbook). Next: edit methods md + functions.toml via script
