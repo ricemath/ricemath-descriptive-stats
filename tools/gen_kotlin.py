@@ -211,7 +211,7 @@ def render_types(records: list[str]) -> str:
     lines.append("/** The error of a failed calculation. */\ntypealias StatsException = JException\n")
     lines.append("/** The kind of an error. */\ntypealias ErrorKind = JException.Kind\n")
     lines.append("/** A quantile of a sketch with the flag `boundHolds`. */")
-    lines.append("typealias SketchQuantile = JSketch\n")
+    lines.append("typealias SketchQuantileValue = JSketch\n")
     lines.extend(
         f"/** The result record `{r}`; read its fields by name. */\n"
         f"typealias {r} = JStats.{r}\n"
@@ -233,6 +233,7 @@ def render_class(cls: JavaClass, wrappers: set[str], records: set[str]) -> str:
     lines.append(f"    internal val java: J{cls.name} = J{cls.name}({args})\n")
     for method in cls.methods:
         ret = kotlin_type(method.ret, wrappers, records)
+        ret = "SketchQuantileValue" if method.ret == "SketchQuantile" else ret
         pass_args = ", ".join(argument(t, n, wrappers) for t, n in method.params)
         lines.append(kdoc(method.doc, method.params, "    ", method.calls).rstrip("\n"))
         msig = signature(method, wrappers, records)

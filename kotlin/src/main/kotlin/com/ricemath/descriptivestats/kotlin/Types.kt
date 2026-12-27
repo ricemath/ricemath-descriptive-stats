@@ -13,7 +13,7 @@ typealias StatsException = JException
 typealias ErrorKind = JException.Kind
 
 /** A quantile of a sketch with the flag `boundHolds`. */
-typealias SketchQuantile = JSketch
+typealias SketchQuantileValue = JSketch
 
 /** The result record `AdK`; read its fields by name. */
 typealias AdK = JStats.AdK

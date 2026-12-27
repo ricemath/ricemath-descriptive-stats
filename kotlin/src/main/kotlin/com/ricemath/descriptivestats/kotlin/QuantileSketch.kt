@@ -41,7 +41,7 @@ class QuantileSketch(relativeError: Double, minAbs: Double, length: Int) {
      * @return the value, and whether the stated relative error holds for it
      * C function: rm_stats_running_sketch_quantile
      */
-    fun quantile(q: Double): SketchQuantile =
+    fun quantile(q: Double): SketchQuantileValue =
         java.quantile(q)
 
 }
