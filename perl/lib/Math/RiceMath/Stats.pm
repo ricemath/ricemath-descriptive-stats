@@ -144,12 +144,15 @@ sub library_path {
         );
         return $path if defined $path;
     }
+    my $why
+        = defined $override && length $override
+        ? "RICEMATH_STATS_LIB=$override does not exist"
+        : 'RICEMATH_STATS_LIB is not set';
     (   bless {
-                  message => 'LibraryNotFound: RICEMATH_STATS_LIB='
-                . ( $override // '' )
-                . '; platform library='
-                . join( ', ', @names )
-                . "; repository library=$release; get prebuilt archives: "
+                  message => "LibraryNotFound: $why, so the C library file $names[0] is missing; "
+                . 'set RICEMATH_STATS_LIB to its path, or build it with '
+                . 'cargo build --release -p ricemath-descriptive-stats-capi into '
+                . "$release, or download the C archive from "
                 . 'https://github.com/ricemath/ricemath-descriptive-stats/releases'
         },
         'Math::RiceMath::Stats::Error::LibraryNotFound'
