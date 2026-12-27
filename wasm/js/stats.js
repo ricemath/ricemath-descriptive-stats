@@ -1,7 +1,7 @@
 /** Named access to the allocation-owning statistics module. No I/O is performed here. */
 /** @typedef {Readonly<{statistic: number, p_value: number}>} TestResult */
 /** @typedef {Readonly<{lower: number, upper: number}>} Interval */
-/** @typedef {Readonly<Record<string, number | boolean | number[]>>} Record_ */
+/** @typedef {Readonly<Record<string, number | boolean | string | null | number[] | boolean[]>>} Record_ */
 /** @typedef {number | number[] | TestResult | Interval | Record_} Result */
 /** @typedef {readonly [readonly [number | bigint, number | bigint], readonly [number | bigint, number | bigint]]} Table */
 /** @typedef {number | boolean | readonly number[] | Float32Array | Float64Array | Table} Argument */
@@ -23,7 +23,7 @@ export class StatsError extends Error {
   }
 }
 /** Member, module name, input names, result shape. Numbers are discovered from the module. */
-/** @type {Array<[string, string, string[], string[] | "value" | "array" | "counts" | "sums" | "fit">]>} */
+/** @type {Array<[string, string, string[], string[] | "value" | "array" | "counts" | "sums" | "fit"]>} */
 const members = [
   ["pearsonTest", "pearson_test", ["x", "y", "alternative"], ["statistic", "p_value"]],
   ["spearmanTest", "spearman_test", ["x", "y", "alternative"], ["statistic", "p_value"]],
