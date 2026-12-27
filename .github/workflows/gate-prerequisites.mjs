@@ -93,26 +93,16 @@ test('the gate requires the same tools and Rust targets', () => {
   assert.deepEqual(targetLine[1].trim().split(/\s+/), targets);
 });
 
-test('the setup installs every tool that the gate needs and the runner image lacks', () => {
+test('the setup installs no tool, language or Rust target', () => {
+  // The tools come from the shared gate image; the setup only fetches crates for this repository.
   const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
-  // tool -> text that the setup must hold. Tools of the runner image are not listed.
-  const providers = {
-    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@v',
-    goimports: 'x/tools/cmd/goimports@v', 'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@v',
-    mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
-    mkoctfile: 'liboctave-dev', octave: ' octave', perlcritic: 'libperl-critic-perl',
-    perltidy: 'perltidy', ruff: 'ruff==', staticcheck: 'staticcheck@v', tsc: 'typescript@',
-    maturin: 'maturin==',
-  };
-  for (const [tool, text] of Object.entries(providers)) {
-    assert.ok(setup.includes(text), `the setup does not install ${tool}`);
+  const installers = [/apt-get/, /\bapt\b/, /\bnpm\s+install/, /\bpip3?\s+install/, /\bgo\s+install/,
+    /rustup\s+(toolchain|target|component)\s+(install|add)/, /\bsudo\b/, /\bcpanm?\b/, /\bgem\s+install/];
+  for (const pattern of installers) {
+    assert.doesNotMatch(setup, pattern);
   }
-  assert.ok(setup.includes('pytest=='), 'the setup does not install pytest');
-  for (const target of targets) {
-    assert.ok(setup.includes(target), `the setup does not add Rust target ${target}`);
-  }
-  assert.match(setup, /cargo fetch --locked\n/);
-  assert.match(setup, /cargo fetch --locked --manifest-path capi\/Cargo\.toml/);
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
 });
 
 test('named steps do not skip a missing tool or Rust target', () => {
@@ -272,12 +262,15 @@ test('each creator ORCID and each citation owner field must be blank', () => {
   }
 });
 
-test('CI runs setup, prerequisite tests and the project gate for pushes and pull requests', () => {
+test('CI runs the gate in the shared image with a full checkout, setup, prerequisite tests and the project gate', () => {
   const source = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
   assert.match(source, /^name: gate$/m);
   assert.match(source, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n/m);
   assert.match(source, /^permissions:\n  contents: read$/m);
   assert.match(source, /runs-on: ubuntu-24\.04/);
+  assert.match(source, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/m);
+  assert.match(source, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/);
+  assert.match(source, /run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/);
   const commands = ['bash .github/workflows/gate-setup.sh',
     'node --test .github/workflows/gate-prerequisites.mjs', 'nice -n 10 tools/gate.sh'];
   let previous = -1;
@@ -286,8 +279,7 @@ test('CI runs setup, prerequisite tests and the project gate for pushes and pull
     assert.ok(index > previous, command);
     previous = index;
   }
-  assert.match(source, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.doesNotMatch(source, /dtolnay\/rust-toolchain/);
+  assert.doesNotMatch(source, /rustup|dtolnay|setup-node|setup-go|apt-get|npm install|pip install/);
   const pinned = runPin(null);
   assert.equal(pinned.status, 0, `${pinned.stdout}${pinned.stderr}`);
 });
