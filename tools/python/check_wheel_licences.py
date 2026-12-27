@@ -1,4 +1,4 @@
-"""Checks that each wheel in FOLDER carries the licence files of the repository root (standard library only).
+"""Checks that each wheel in FOLDER carries the repository's licence files (standard library only).
 
 Each `*.dist-info/licenses/<name>` of a wheel must equal the root file `<name>`. Line ends are
 compared in one form, because Windows can change them. Stops (exit 1) on the first wheel
@@ -27,13 +27,13 @@ def check_wheel(wheel_path: Path) -> list[str]:
         names = wheel.namelist()
         for name in LICENCES:
             found = [
-                n for n in names
-                if n.rsplit("/", 1)[-1] == name
-                and "/licenses/" in n
-                and ".dist-info/" in n
+                n
+                for n in names
+                if n.rsplit("/", 1)[-1] == name and "/licenses/" in n and ".dist-info/" in n
             ]
             if len(found) != 1:
-                problems.append(f"{wheel_path.name}: {name} in *.dist-info/licenses/ is {found or 'missing'}")
+                shown = found or "missing"
+                problems.append(f"{wheel_path.name}: {name} in *.dist-info/licenses/ is {shown}")
                 continue
             root_data = (ROOT / name).read_bytes()
             if normal(wheel.read(found[0])) != normal(root_data):
@@ -42,6 +42,7 @@ def check_wheel(wheel_path: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Check every wheel of the folder in argv[1]; return the exit code."""
     if len(argv) != 2:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2
@@ -56,7 +57,8 @@ def main(argv: list[str]) -> int:
         print(f"check_wheel_licences: {problem}", file=sys.stderr)
     if problems:
         return 1
-    print(f"check_wheel_licences: {len(wheels)} wheel(s) carry LICENSE-MIT, LICENSE-APACHE and NOTICE")
+    count = len(wheels)
+    print(f"check_wheel_licences: {count} wheel(s) carry LICENSE-MIT, LICENSE-APACHE and NOTICE")
     return 0
 
 
