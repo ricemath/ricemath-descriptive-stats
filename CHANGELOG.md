@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- CI: the native and musl jobs of `release-ci.yml` run all tests of the C package (`cargo test -p ricemath-descriptive-stats-capi`), not a named list of nine files; the emulated job runs the C package tests through cross, except `page_examples` (listed as an exception with its reason). `tests/capi_jobs_cover_tests.rs` fails when a file of `capi/tests/` is in no job and not an exception.
 
 - Added the module `whole_task` (Rust only): `describe_sample`, `compare_two_groups` and `compare_paired` give a whole answer in one record (moments, interval, quartiles, Welch test, effect sizes with approximate intervals). They are not re-exported at the crate root.
 - Ada: the gate puts `$HOME/.local/opt/gnatcheck/gate-bin` at the front of PATH when it exists, so gnatcheck runs there (SKIPPED stays only where the tool is missing); the rules file uses the form `+RMetrics_Cyclomatic_Complexity:20`, the rules path is absolute, and the 6 findings are repaired (Erfc without recursion; Wilcoxon and Mann_Whitney split into private helpers, same calculations).
