@@ -297,6 +297,7 @@ impl<T: Float> RunningMoments<T> {
     /// # References
     ///
     /// Method: `docs/methods/moments.md#skewness`.
+    /// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 1.3.5.11; taken from another text; the work itself was not read.
     pub fn skewness(&self, bias: Bias) -> Result<T, Error> {
         need(self.n, if bias == Bias::Corrected { 3 } else { 1 })?;
         if self.m2 <= T::ZERO {
@@ -324,6 +325,7 @@ impl<T: Float> RunningMoments<T> {
     /// # References
     ///
     /// Method: `docs/methods/moments.md#kurtosis`.
+    /// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 1.3.5.11; taken from another text; the work itself was not read.
     pub fn kurtosis(&self, bias: Bias) -> Result<T, Error> {
         need(self.n, if bias == Bias::Corrected { 4 } else { 1 })?;
         if self.m2 <= T::ZERO {

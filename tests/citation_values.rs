@@ -26,15 +26,25 @@ fn close(a: f64, b: f64, tol: f64) {
     assert!((a - b).abs() <= tol * (1.0 + b.abs()), "{a} vs {b}");
 }
 
-const G: [&[f64]; 3] = [&[2.0, 4.0, 5.0, 9.0], &[1.0, 3.0, 8.0, 10.0, 13.0], &[6.0, 7.0, 12.0]];
+const G: [&[f64]; 3] = [
+    &[2.0, 4.0, 5.0, 9.0],
+    &[1.0, 3.0, 8.0, 10.0, 13.0],
+    &[6.0, 7.0, 12.0],
+];
 
 #[test]
 fn bartlett_matches_handbook_1_3_5_7() {
     let k = G.len() as f64;
     let n: f64 = G.iter().map(|g| g.len() as f64).sum();
-    let sp2 = G.iter().map(|g| (g.len() as f64 - 1.0) * var(g)).sum::<f64>() / (n - k);
+    let sp2 = G
+        .iter()
+        .map(|g| (g.len() as f64 - 1.0) * var(g))
+        .sum::<f64>()
+        / (n - k);
     let num = (n - k) * sp2.ln()
-        - G.iter().map(|g| (g.len() as f64 - 1.0) * var(g).ln()).sum::<f64>();
+        - G.iter()
+            .map(|g| (g.len() as f64 - 1.0) * var(g).ln())
+            .sum::<f64>();
     let c = 1.0
         + (G.iter().map(|g| 1.0 / (g.len() as f64 - 1.0)).sum::<f64>() - 1.0 / (n - k))
             / (3.0 * (k - 1.0));
@@ -53,8 +63,14 @@ fn levene_mean_matches_handbook_1_3_5_10() {
         .collect();
     let all: Vec<f64> = z.iter().flatten().copied().collect();
     let zb = mean(&all);
-    let between: f64 = z.iter().map(|zi| zi.len() as f64 * (mean(zi) - zb).powi(2)).sum();
-    let within: f64 = z.iter().map(|zi| zi.iter().map(|v| (v - mean(zi)).powi(2)).sum::<f64>()).sum();
+    let between: f64 = z
+        .iter()
+        .map(|zi| zi.len() as f64 * (mean(zi) - zb).powi(2))
+        .sum();
+    let within: f64 = z
+        .iter()
+        .map(|zi| zi.iter().map(|v| (v - mean(zi)).powi(2)).sum::<f64>())
+        .sum();
     let mut work = [0.0_f64; 12];
     let r = levene(&G, Centre::Mean, &mut work).unwrap();
     close(r.statistic, (n - k) / (k - 1.0) * between / within, 1e-12);
@@ -86,7 +102,11 @@ fn anderson_darling_matches_handbook_1_3_5_14() {
         s += (2.0 * i as f64 - 1.0) / n as f64 * (f[i - 1].ln() + (1.0 - f[n - i]).ln());
     }
     let mut d = f;
-    close(anderson_darling_one_sample(&mut d).unwrap().statistic, -(n as f64) - s, 1e-12);
+    close(
+        anderson_darling_one_sample(&mut d).unwrap().statistic,
+        -(n as f64) - s,
+        1e-12,
+    );
 }
 
 #[test]
@@ -143,7 +163,15 @@ fn mann_whitney_exact_matches_handbook_7_3_5() {
     let total: f64 = (0..=(m * n) as i64).map(|k| count(m, n, k)).sum();
     let tail: f64 = (0..=u).map(|k| count(m, n, k)).sum();
     let mut scratch = [0.0_f64; 7];
-    let r = mann_whitney(&x, &y, Alternative::TwoSided, Method::Exact, false, &mut scratch).unwrap();
+    let r = mann_whitney(
+        &x,
+        &y,
+        Alternative::TwoSided,
+        Method::Exact,
+        false,
+        &mut scratch,
+    )
+    .unwrap();
     close(r.p_value, (2.0 * tail / total).min(1.0), 1e-12);
 }
 
@@ -153,9 +181,7 @@ fn ljung_box_matches_handbook_6_4_4_8_1() {
     let n = y.len();
     let m = mean(&y);
     let c0: f64 = y.iter().map(|v| (v - m).powi(2)).sum::<f64>() / n as f64;
-    let r = |k: usize| {
-        (0..n - k).map(|t| (y[t] - m) * (y[t + k] - m)).sum::<f64>() / n as f64 / c0
-    };
+    let r = |k: usize| (0..n - k).map(|t| (y[t] - m) * (y[t + k] - m)).sum::<f64>() / n as f64 / c0;
     let nn = n as f64;
     let q: f64 = (1..=3).map(|k| r(k).powi(2) / (nn - k as f64)).sum::<f64>() * nn * (nn + 2.0);
     close(ljung_box(&y, 3).unwrap(), q, 1e-12);
@@ -165,8 +191,18 @@ fn ljung_box_matches_handbook_6_4_4_8_1() {
 fn kaplan_meier_matches_handbook_8_2_1_5() {
     let v = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
     let det = [true, false, true, true, true];
-    let (mut order, mut ov, mut oc, mut var_) = ([0_usize; 5], [0.0_f64; 5], [0.0_f64; 5], [0.0_f64; 5]);
-    let r = kaplan_meier(&v, &det, Censoring::Right, &mut order, &mut ov, &mut oc, &mut var_).unwrap();
+    let (mut order, mut ov, mut oc, mut var_) =
+        ([0_usize; 5], [0.0_f64; 5], [0.0_f64; 5], [0.0_f64; 5]);
+    let r = kaplan_meier(
+        &v,
+        &det,
+        Censoring::Right,
+        &mut order,
+        &mut ov,
+        &mut oc,
+        &mut var_,
+    )
+    .unwrap();
     // R(t_i) = R(t_(i-1)) (n_i - 1) / n_i with n_i = 5, 3, 2, 1 at the failures 1, 3, 4, 5.
     let mut surv = 1.0;
     for (j, n_i) in [5.0_f64, 3.0, 2.0, 1.0].iter().enumerate() {
@@ -181,9 +217,17 @@ fn linear_fit_satisfies_normal_equations() {
     let x = [1.0_f64, 2.0, 4.0, 5.0, 7.0];
     let y = [2.1_f64, 3.9, 8.3, 9.6, 14.2];
     let f = linear_fit(&x, &y).unwrap();
-    let res: Vec<f64> = x.iter().zip(&y).map(|(a, b)| b - f.intercept - f.slope * a).collect();
+    let res: Vec<f64> = x
+        .iter()
+        .zip(&y)
+        .map(|(a, b)| b - f.intercept - f.slope * a)
+        .collect();
     close(res.iter().sum::<f64>(), 0.0, 1e-12);
-    close(res.iter().zip(&x).map(|(r, a)| r * a).sum::<f64>(), 0.0, 1e-12);
+    close(
+        res.iter().zip(&x).map(|(r, a)| r * a).sum::<f64>(),
+        0.0,
+        1e-12,
+    );
     let (xb, yb) = (mean(&x), mean(&y));
     let sxx: f64 = x.iter().map(|a| (a - xb).powi(2)).sum();
     let sxy: f64 = x.iter().zip(&y).map(|(a, b)| (a - xb) * (b - yb)).sum();
@@ -199,5 +243,9 @@ fn cohen_d_hedges_g_follow_definitions() {
     let sp = (((n1 - 1.0) * var(&x) + (n2 - 1.0) * var(&y)) / (n1 + n2 - 2.0)).sqrt();
     let d = (mean(&x) - mean(&y)) / sp;
     close(cohen_d(&x, &y).unwrap(), d, 1e-12);
-    close(hedges_g(&x, &y).unwrap(), d * (1.0 - 3.0 / (4.0 * (n1 + n2) - 9.0)), 1e-12);
+    close(
+        hedges_g(&x, &y).unwrap(),
+        d * (1.0 - 3.0 / (4.0 * (n1 + n2) - 9.0)),
+        1e-12,
+    );
 }

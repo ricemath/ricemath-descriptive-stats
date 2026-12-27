@@ -288,6 +288,7 @@ fn put<T: Copy>(slice: &mut [T], i: usize, v: T) {
 /// # References
 ///
 /// Method: `docs/methods/censored.md#kaplan_meier`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 8.2.1.5; taken from another text; the work itself was not read.
 pub fn kaplan_meier<T: Float>(
     values: &[T],
     detected: &[bool],
@@ -373,6 +374,7 @@ fn check_steps<T: Float>(values: &[T], cdf: &[T], below: T) -> Result<(), Error>
 /// # References
 ///
 /// Method: `docs/methods/censored.md#kaplan_meier_at`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 8.2.1.5; taken from another text; the work itself was not read.
 pub fn kaplan_meier_at<T: Float>(
     t: T,
     steps_values: &[T],
@@ -413,6 +415,7 @@ pub fn kaplan_meier_at<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/censored.md#kaplan_meier_quantile`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 8.2.1.5; taken from another text; the work itself was not read.
 pub fn kaplan_meier_quantile<T: Float>(
     p: T,
     steps_values: &[T],

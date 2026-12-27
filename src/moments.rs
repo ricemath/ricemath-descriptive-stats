@@ -125,6 +125,7 @@ fn scaled_moments<T: Float>(data: &[T], n: T) -> Result<(T, T, T), Error> {
 /// # References
 ///
 /// Method: `docs/methods/moments.md#skewness`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 1.3.5.11; taken from another text; the work itself was not read.
 pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
     let n = check_data("data", data, if bias == Bias::Corrected { 3 } else { 1 })?;
     let (m2, m3, _) = scaled_moments(data, n)?;
@@ -156,6 +157,7 @@ pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/moments.md#kurtosis`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 1.3.5.11; taken from another text; the work itself was not read.
 pub fn kurtosis<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
     let n = check_data("data", data, if bias == Bias::Corrected { 4 } else { 1 })?;
     let (m2, _, m4) = scaled_moments(data, n)?;

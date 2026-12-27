@@ -264,6 +264,7 @@ fn matrix_len(k: usize) -> usize {
 /// # References
 ///
 /// Method: `docs/methods/ecdf_tests.md#ks_one_sample`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 1.3.5.16; taken from another text; the work itself was not read.
 pub fn ks_one_sample<T: Float>(
     cdf_values: &mut [T],
     method: Method,
@@ -922,6 +923,7 @@ pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, 
 /// # References
 ///
 /// Method: `docs/methods/ecdf_tests.md#anderson_darling_one_sample`.
+/// - NIST/SEMATECH (n.d.), e-Handbook of Statistical Methods; locator: Section 1.3.5.14; taken from another text; the work itself was not read.
 pub fn anderson_darling_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<TestResult<T>, Error> {
     let n = check_data("cdf_values", cdf_values, 1)?;
     if !cdf_values.iter().all(|&v| v > T::ZERO && v < T::ONE) {
