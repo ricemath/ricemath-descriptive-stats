@@ -2,11 +2,15 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp       qw(croak);
-use File::Path qw(make_path);
+use FindBin ();
+use lib "$FindBin::RealBin/lib";
+use RiceMathLibrary qw(library_skip_reason);
+use Carp            qw(croak);
+use File::Path      qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 use Test2::V0;
+plan skip_all => library_skip_reason() if library_skip_reason();
 use Test2::V0 ();
 
 # Without FFI::Platypus the module cannot load, so the whole file skips with the reason.

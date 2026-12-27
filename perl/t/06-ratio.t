@@ -2,8 +2,12 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use FindBin ();
+use lib "$FindBin::RealBin/lib";
+use RiceMathLibrary qw(library_skip_reason);
+use Carp            qw(croak);
 use Test2::V0;
+plan skip_all => library_skip_reason() if library_skip_reason();
 use File::Spec;
 use FindBin qw($RealBin);
 
@@ -23,37 +27,43 @@ sub nums {
     return [ map { $_ + 0 } split /,/xms, $t ];
 }
 
-my %seen;
-for my $f (@rows) {
-    my ( $name, $xs, $ys, $var, $conf, $kind, $ratio, $df, $t, $a, $b ) = @{$f};
-    my $v = $var eq 'welch' ? 1 : 0;
-    my $got;
-    if ( $name eq 'ratio_of_means_from_summary' ) {
-        my @p = ( split( /,/xms, $xs ), split( /,/xms, $ys ) );
-        $got = Math::RiceMath::Stats::ratio_of_means_from_summary( @p, $v, $conf + 0 );
+sub check_rows {
+    my %seen;
+    for my $f (@rows) {
+        my ( $name, $xs, $ys, $var, $conf, $kind, $ratio, $df, $t, $a, $b ) = @{$f};
+        my $v = $var eq 'welch' ? 1 : 0;
+        my $got;
+        if ( $name eq 'ratio_of_means_from_summary' ) {
+            my @p = ( split( /,/xms, $xs ), split( /,/xms, $ys ) );
+            $got = Math::RiceMath::Stats::ratio_of_means_from_summary( @p, $v, $conf + 0 );
+        }
+        elsif ( $name eq 'ratio_of_means_paired' ) {
+            $got = Math::RiceMath::Stats::ratio_of_means_paired( nums($xs), nums($ys), $conf + 0 );
+        }
+        else {
+            $got = Math::RiceMath::Stats::ratio_of_means( nums($xs), nums($ys), $v, $conf + 0 );
+        }
+        $seen{$kind}++;
+        is( $got->{kind}, $kind, "$name $kind kind" );
+        my @present
+            = $kind eq 'bounded' ? qw(lower upper) : $kind eq 'outside' ? qw(up_to from) : ();
+        my %is = map { $_ => 1 } @present;
+        for my $limit (qw(lower upper up_to from)) {
+            next if $is{$limit};
+            ok( !defined $got->{$limit}, "$name $kind $limit is undef" );
+        }
+        if (@present) {
+            my $scale = abs $ratio;
+            for my $w ( $a, $b ) { $scale = abs $w if abs $w > $scale; }
+            ok( abs( $got->{ $present[0] } - $a ) <= 1e-9 * $scale, "$name $kind first limit" );
+            ok( abs( $got->{ $present[1] } - $b ) <= 1e-9 * $scale, "$name $kind second limit" );
+        }
     }
-    elsif ( $name eq 'ratio_of_means_paired' ) {
-        $got = Math::RiceMath::Stats::ratio_of_means_paired( nums($xs), nums($ys), $conf + 0 );
-    }
-    else {
-        $got = Math::RiceMath::Stats::ratio_of_means( nums($xs), nums($ys), $v, $conf + 0 );
-    }
-    $seen{$kind}++;
-    is( $got->{kind}, $kind, "$name $kind kind" );
-    my @present = $kind eq 'bounded' ? qw(lower upper) : $kind eq 'outside' ? qw(up_to from) : ();
-    my %is      = map { $_ => 1 } @present;
-    for my $limit (qw(lower upper up_to from)) {
-        next if $is{$limit};
-        ok( !defined $got->{$limit}, "$name $kind $limit is undef" );
-    }
-    if (@present) {
-        my $scale = abs $ratio;
-        for my $w ( $a, $b ) { $scale = abs $w if abs $w > $scale; }
-        ok( abs( $got->{ $present[0] } - $a ) <= 1e-9 * $scale, "$name $kind first limit" );
-        ok( abs( $got->{ $present[1] } - $b ) <= 1e-9 * $scale, "$name $kind second limit" );
-    }
+    return \%seen;
 }
-ok( $seen{unlimited} && $seen{bounded} && $seen{outside}, 'every kind has rows' );
+
+my $seen = check_rows();
+ok( $seen->{unlimited} && $seen->{bounded} && $seen->{outside}, 'every kind has rows' );
 
 # Given the single-precision form, when called, then the kind is the same.
 my $one = Math::RiceMath::Stats::ratio_of_means_f32(

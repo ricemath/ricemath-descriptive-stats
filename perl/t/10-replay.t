@@ -5,6 +5,8 @@ use warnings;
 use Test2::V0;
 use FindBin qw($Bin);
 use lib "$Bin/lib";
+use RiceMathLibrary qw(library_skip_reason);
+BEGIN { plan skip_all => library_skip_reason() if library_skip_reason(); }
 use Replay;
 
 use File::Spec;

@@ -2,8 +2,12 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use FindBin ();
+use lib "$FindBin::RealBin/lib";
+use RiceMathLibrary qw(library_skip_reason);
+use Carp            qw(croak);
 use Test2::V0;
+plan skip_all => library_skip_reason() if library_skip_reason();
 use File::Spec;
 use FindBin qw($RealBin);
 

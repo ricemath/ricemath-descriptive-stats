@@ -9,6 +9,9 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($RealBin);
 use Test2::V0;
+use FindBin ();
+use lib "$FindBin::RealBin/lib";
+use RiceMathLibrary qw(library_skip_reason);
 
 # Run each perl block of docs/perl.md and compare its output with the text block after it.
 plan skip_all => 'repository checkout required'
@@ -38,7 +41,7 @@ my @pairs        = $document =~ / $pair_pattern $text_pattern /xmsg;
 ok( @pairs >= 76, 'Given the page, it has two programs and one example for each function' );
 
 SKIP: {
-    skip 'FFI::Platypus is not installed', 1 if !eval { require FFI::Platypus; 1 };
+    skip library_skip_reason(), 1 if library_skip_reason();
     my $dir   = tempdir( CLEANUP => 1 );
     my $index = 0;
     while ( my ( $code, $want ) = splice @pairs, 0, 2 ) {
