@@ -1,2 +1,4 @@
 - Plan: make perl loader detect missing C lib with clear die message; skip lib tests when absent; add no-lib test; add make-dist gate step; update docs and changelog.
 - Started: reading AGENTS.md, perl/lib, tools/gate.sh.
+- Refactored top-level loops in Stats.pm into _install_table/_reexport subs (perlcritic main complexity 21). perlcritic not runnable here (Perl::Critic missing).
+- Stub FFI::Platypus in /tmp/stubs; Stats.pm compiles, 186 exports (checking vs base).

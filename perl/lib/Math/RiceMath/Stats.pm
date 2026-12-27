@@ -50,48 +50,44 @@ my @table = (
     'wilcoxon rm_stats_wilcoxon data zero alternative method continuity scratch',
 );
 
-for my $row (@table) {
-    my ( $name, $cname, @args ) = split /\s+/xms, $row;
-    for my $single ( 0, 1 ) {
-        my $public = $name . ( $single ? '_f32' : '' );
-        push @EXPORT_OK, $public;
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public functions.
-        my $bound;
-        *{$public} = sub {
-            $bound //= Math::RiceMath::Stats::FFI::binding( $cname . ( $single ? '_f32' : '' ),
-                \@args, $single );
-            return $bound->(@_);
-        };
+sub _install_table {
+    for my $row (@table) {
+        my ( $name, $cname, @args ) = split /\s+/xms, $row;
+        for my $single ( 0, 1 ) {
+            my $public = $name . ( $single ? '_f32' : '' );
+            push @EXPORT_OK, $public;
+            no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public functions.
+            my $bound;
+            *{$public} = sub {
+                $bound //= Math::RiceMath::Stats::FFI::binding( $cname . ( $single ? '_f32' : '' ),
+                    \@args, $single );
+                return $bound->(@_);
+            };
+        }
     }
+    return;
 }
+
+sub _reexport {
+    my ($module) = @_;
+    for my $public ( $module->names() ) {
+        push @EXPORT_OK, $public;
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Re-export the functions of a module.
+        *{$public} = \&{ $module . '::' . $public };
+    }
+    return;
+}
+
+_install_table();
 require Math::RiceMath::Stats::Analysis;
-for my $public ( Math::RiceMath::Stats::Analysis::names() ) {
-    push @EXPORT_OK, $public;
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Re-export the analysis functions.
-    *{$public} = \&{ 'Math::RiceMath::Stats::Analysis::' . $public };
-}
-
+_reexport('Math::RiceMath::Stats::Analysis');
 require Math::RiceMath::Stats::Counts;
-for my $public ( Math::RiceMath::Stats::Counts::names() ) {
-    push @EXPORT_OK, $public;
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Re-export the count functions.
-    *{$public} = \&{ 'Math::RiceMath::Stats::Counts::' . $public };
-}
-
+_reexport('Math::RiceMath::Stats::Counts');
 require Math::RiceMath::Stats::Streaming;
 require Math::RiceMath::Stats::Samples;
-for my $public ( Math::RiceMath::Stats::Samples::names() ) {
-    push @EXPORT_OK, $public;
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Re-export the sample-test functions.
-    *{$public} = \&{ 'Math::RiceMath::Stats::Samples::' . $public };
-}
-
+_reexport('Math::RiceMath::Stats::Samples');
 require Math::RiceMath::Stats::Ratio;
-for my $public ( Math::RiceMath::Stats::Ratio::names() ) {
-    push @EXPORT_OK, $public;
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Re-export the ratio functions.
-    *{$public} = \&{ 'Math::RiceMath::Stats::Ratio::' . $public };
-}
+_reexport('Math::RiceMath::Stats::Ratio');
 
 sub library_names {
     my ($os) = @_;
