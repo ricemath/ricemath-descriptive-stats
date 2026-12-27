@@ -111,7 +111,8 @@ fn old_named_lists_workflow() -> String {
 #[test]
 fn a_new_test_file_in_neither_place_fails() {
     let stems = vec!["brand_new_check".to_string()];
-    let err = check(&stems, &old_named_lists_workflow()).expect_err("new file must fail");
+    let w = old_named_lists_workflow(); for j in JOBS { eprintln!("DBG {j} whole={} named={}", runs_whole_package(job_text(&w, j)), names_test(job_text(&w, j), "brand_new_check")); } eprintln!("DBG exc={:?}", exceptions(&w));
+    let err = check(&stems, &w).expect_err("new file must fail");
     assert!(err.contains("brand_new_check"), "{err}");
 }
 
