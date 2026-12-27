@@ -3,3 +3,4 @@ read register/tool; precedent: via requestnote (works nisthandbook). Next: edit 
 tests written; next run cargo test --test citation_values then edit toml/md
 tests pass (11); now writing /tmp/edit.py for toml+md
 md methods edited; now toml/works/missing
+all checks pass; committing; final
