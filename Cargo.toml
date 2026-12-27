@@ -14,7 +14,7 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/doc_examples.rs", "!/tests/lint_standard.rs", "!/tests/python_replay.rs",
-    "!/tests/wheels_manylinux.rs",
+    "!/tests/wheels_manylinux.rs", "!/tests/capi_jobs_cover_tests.rs",
     "!/examples/validation_report.rs",
     # Tests of the repository itself: they read documents, tools and other language folders, or start
     # python3, node or perl. They run in tools/gate.sh and not from the package.
