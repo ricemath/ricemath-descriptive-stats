@@ -27,8 +27,9 @@ sub nums {
     return [ map { $_ + 0 } split /,/xms, $t ];
 }
 
-my %seen;
-for my $f (@rows) {
+sub check_rows {
+    my %seen;
+    for my $f (@rows) {
     my ( $name, $xs, $ys, $var, $conf, $kind, $ratio, $df, $t, $a, $b ) = @{$f};
     my $v = $var eq 'welch' ? 1 : 0;
     my $got;
@@ -56,8 +57,12 @@ for my $f (@rows) {
         ok( abs( $got->{ $present[0] } - $a ) <= 1e-9 * $scale, "$name $kind first limit" );
         ok( abs( $got->{ $present[1] } - $b ) <= 1e-9 * $scale, "$name $kind second limit" );
     }
+    }
+    return \%seen;
 }
-ok( $seen{unlimited} && $seen{bounded} && $seen{outside}, 'every kind has rows' );
+
+my $seen = check_rows();
+ok( $seen->{unlimited} && $seen{bounded} && $seen{outside}, 'every kind has rows' );
 
 # Given the single-precision form, when called, then the kind is the same.
 my $one = Math::RiceMath::Stats::ratio_of_means_f32(
