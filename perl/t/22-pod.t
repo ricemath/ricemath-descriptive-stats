@@ -65,9 +65,8 @@ unlike(
     'Given the synopsis, it does not just print the version'
 );
 like( $script, qr/use[ ]Math::RiceMath::Stats/xms, 'Given the synopsis, it loads the module' );
-my $has_library = $loaded && eval { Math::RiceMath::Stats::library_path(); 1 };
 SKIP: {
-    skip 'native library not present', 2 if !$has_library;
+    skip library_skip_reason(), 2 if library_skip_reason();
     my $file = File::Spec->catfile( File::Spec->tmpdir, "synopsis-$$.pl" );
     open my $out, '>', $file or croak "Cannot write $file: $!";
     print {$out} $script or croak "Cannot print: $!";

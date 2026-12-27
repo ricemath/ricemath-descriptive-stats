@@ -2,8 +2,12 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+use FindBin ();
+use lib "$FindBin::RealBin/lib";
+use RiceMathLibrary qw(library_skip_reason);
 use Carp qw(croak);
 use Test2::V0;
+plan skip_all => library_skip_reason() if library_skip_reason();
 
 # Function numbers 18 to 35 follow the C export order, as in the replay of the Rust core.
 use File::Spec;
