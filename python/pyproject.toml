@@ -9,7 +9,7 @@ version = "0.1.2"
 description = "Find typical values, spread, percentiles, rank tests and correlations of your numbers in Python."
 keywords = ["statistics", "descriptive statistics", "quantile", "percentile", "median", "variance", "correlation", "rank test", "mann-whitney", "wilcoxon", "fisher exact", "robust statistics"]
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []

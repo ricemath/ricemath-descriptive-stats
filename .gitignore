@@ -18,3 +18,7 @@ __pycache__/
 # Local run output, never committed.
 .scratch/
 mutants.out/
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
+/python/NOTICE
+/wasm/js/NOTICE
