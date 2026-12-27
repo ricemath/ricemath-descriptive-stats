@@ -5,7 +5,7 @@ use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/lib";
 use RiceMathLibrary qw(library_skip_reason);
-use Carp qw(croak);
+use Carp            qw(croak);
 use Test2::V0;
 BEGIN { plan skip_all => library_skip_reason() if library_skip_reason(); }
 use File::Spec;
