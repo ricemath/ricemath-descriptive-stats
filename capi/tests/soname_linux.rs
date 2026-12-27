@@ -11,17 +11,23 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-/// Returns the built library, or an empty path when it is not built.
+/// Builds the library now (cargo test does not build a cdylib), then returns its path, or an
+/// empty path when the build or the file is missing. An old file in target/ is never used.
 fn find_library() -> PathBuf {
+    let built = Command::new(env!("CARGO"))
+        .args(["build", "--offline", "-p", env!("CARGO_PKG_NAME")])
+        .current_dir(root())
+        .status()
+        .is_ok_and(|s| s.success());
+    if !built {
+        return PathBuf::new();
+    }
     let target = match std::env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => PathBuf::from(dir),
         None => root().join("target"),
     };
-    ["debug", "release"]
-        .iter()
-        .map(|profile| target.join(profile).join(SHORT))
-        .find(|p| p.exists())
-        .unwrap_or_default()
+    let path = target.join("debug").join(SHORT);
+    if path.exists() { path } else { PathBuf::new() }
 }
 
 fn readelf(path: &Path) -> String {
@@ -78,6 +84,7 @@ fn program_linked_by_full_path_needs_short_name() {
         .args(["-std=c99", "-I"])
         .arg(root().join("capi/include"))
         .arg(root().join("capi/tests/smoke.c"))
+        .arg("-Wl,--no-as-needed")
         .arg(&lib)
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&exe)
