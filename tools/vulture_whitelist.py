@@ -2,23 +2,52 @@
 
 Each name below is part of the public surface of pyrmathstats (kept by the type-completeness
 task), so vulture must not report it. Run: vulture python/pyrmathstats tools/vulture_whitelist.py
+
+Each name is read as an attribute of ``_``, the vulture whitelist form. The names are not
+defined here: the attribute reads only mark them as used.
 """
 
+from typing import Any
+
+
+class _Sink:
+    """Accepts any attribute read; the reads exist only for vulture."""
+
+    def __getattr__(self, name: str) -> Any:
+        return None
+
+
+_ = _Sink()
+
 # _errors.py: fields set on the exception and read by user code.
-position  # set in StatsError.__init__, read by callers
+_position = (_.position,)  # set in StatsError.__init__, read by callers
 # _functions.py: result fields and enum members exported through __init__.pyi.
-statistic, p_value, lower, upper  # TestResult and Interval fields
-TWO_SIDED, LESS, GREATER  # Alternative members
-BIASED, CORRECTED  # Bias members
-EXACT, ASYMPTOTIC  # Method members
+_result_fields = (_.statistic, _.p_value, _.lower, _.upper)  # TestResult and Interval fields
+_alternative = (_.TWO_SIDED, _.LESS, _.GREATER)  # Alternative members
+_bias = (_.BIASED, _.CORRECTED)  # Bias members
+_method = (_.EXACT, _.ASYMPTOTIC)  # Method members
 # _samples.py: enum members and the generated public tables.
-RIGHT, LEFT, LOGRANK, GEHAN  # Censoring and CensoredWeight members
-RECORDS, SAMPLES  # tables merged into the public namespace
-__name__, __doc__, __annotations__, __signature__  # set on generated public functions
+_censoring = (_.RIGHT, _.LEFT, _.LOGRANK, _.GEHAN)  # Censoring and CensoredWeight members
+_tables = (_.RECORDS, _.SAMPLES)  # tables merged into the public namespace
+_dunders = (_.__name__, _.__doc__, _.__annotations__, _.__signature__)  # set on generated public functions
 # Enum classes exported through __init__.pyi.
-Alternative, Bias, Method
+_enums = (_.Alternative, _.Bias, _.Method)
 # _Sample methods reached through getattr in _make and the SAMPLES table.
-kolmogorov_sf, kolmogorov_exact_sf, anderson_darling_sf, anderson_darling_sf_at
-kuiper_one_sample, anderson_darling_one_sample, ks_one_sample, ks_two_sample
-kuiper_two_sample, anderson_darling_k_sample, kaplan_meier, kaplan_meier_quantile
-kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
+_sample_methods = (
+    _.kolmogorov_sf,
+    _.kolmogorov_exact_sf,
+    _.anderson_darling_sf,
+    _.anderson_darling_sf_at,
+    _.kuiper_one_sample,
+    _.anderson_darling_one_sample,
+    _.ks_one_sample,
+    _.ks_two_sample,
+    _.kuiper_two_sample,
+    _.anderson_darling_k_sample,
+    _.kaplan_meier,
+    _.kaplan_meier_quantile,
+    _.kaplan_meier_mean,
+    _.kaplan_meier_interval,
+    _.logrank_test,
+    _.generalized_kendall,
+)
