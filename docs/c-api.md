@@ -47,6 +47,8 @@ cc -std=c99 -I capi/include my_program.c \
 
 Set the runtime search path to your installed library directory when you give an application to other people.
 
+The shared library names itself `lib<name>.so` (Linux SONAME) or `@rpath/lib<name>.dylib` (macOS install name), not the build folder. A program finds it through the rpath above or through a standard library folder.
+
 ## Prebuilt archives
 
 Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemath-descriptive-stats/releases).
