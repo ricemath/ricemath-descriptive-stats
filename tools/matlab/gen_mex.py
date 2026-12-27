@@ -402,6 +402,9 @@ SPECIAL: dict[str, Entry] = {
 }
 
 
+WIDE_FIELDS: set[tuple[str, str]] = set()
+
+
 def read_header() -> tuple[dict[str, Entry], dict[str, list[str]]]:
     """Read the functions and the struct fields of the C header."""
     funcs: dict[str, Entry] = {}
@@ -409,6 +412,9 @@ def read_header() -> tuple[dict[str, Entry], dict[str, list[str]]]:
     for line in HEADER.read_text().splitlines():
         if m := STRUCT.match(line):
             structs[m[1]] = [f.strip().split()[-1] for f in m[2].split(";") if f.strip()]
+            for f in m[2].split(";"):
+                if f.strip() and f.strip().split()[0] in ("uint64_t", "int64_t", "size_t"):
+                    WIDE_FIELDS.add((m[1], f.strip().split()[-1]))
         if (m := FUNC.match(line)) and m[1] not in ("error_kind", "error_kind_name", "version"):
             params = [PARAM.match(raw.strip()) for raw in m[2].split(",")]
             ok = all(params)
@@ -598,7 +604,10 @@ def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx
             "}",
         ]
     else:
-        body += [f"o[{i}] = {cast}r.{f};" for i, f in enumerate(names)] or [f"o[0] = {cast}r;"]
+        body += [
+            f"o[{i}] = {'(double)' if (out, f) in WIDE_FIELDS else cast}r.{f};"
+            for i, f in enumerate(names)
+        ] or [f"o[0] = {cast}r;"]
     body += [f"mxFree({n});" for n in buffers]
     return ["        " + line for line in body]
 

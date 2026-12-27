@@ -971,6 +971,30 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **Method:** The same method as the Rust function `bartlett_from_summary`; see the function reference.
 
+### RatioOfMeans
+
+`Ratio RatioOfMeans(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int variances, double confidence)`
+
+**In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
+
+**Result:** A `Ratio` with `ratio`, `df`, `tQuantile`, `lower`, `upper`, `upTo`, `from` and `kind` (`0` bounded, `1` outside, `2` at most, `3` at least, `4` unlimited). The methods `lowerLimit()`, `upperLimit()`, `upToLimit()` and `fromLimit()` return an `OptionalDouble`: empty when the limit does not exist, never NaN. The `float` overload gives a `RatioF32`.
+
+### RatioOfMeansFromSummary
+
+`Ratio RatioOfMeansFromSummary(double mean1, double sd1, nuint n1, double mean2, double sd2, nuint n2, int variances, double confidence)`
+
+**In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Result:** A `Ratio` with `ratio`, `df`, `tQuantile`, `lower`, `upper`, `upTo`, `from` and `kind` (`0` bounded, `1` outside, `2` at most, `3` at least, `4` unlimited). The methods `lowerLimit()`, `upperLimit()`, `upToLimit()` and `fromLimit()` return an `OptionalDouble`: empty when the limit does not exist, never NaN. The `float` overload gives a `RatioF32`.
+
+### RatioOfMeansPaired
+
+`Ratio RatioOfMeansPaired(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)`
+
+**In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
+
+**Result:** A `Ratio` with `ratio`, `df`, `tQuantile`, `lower`, `upper`, `upTo`, `from` and `kind` (`0` bounded, `1` outside, `2` at most, `3` at least, `4` unlimited). The methods `lowerLimit()`, `upperLimit()`, `upToLimit()` and `fromLimit()` return an `OptionalDouble`: empty when the limit does not exist, never NaN. The `float` overload gives a `RatioF32`.
+
 ### LinearFit
 
 `LineFit LinearFit(ReadOnlySpan<double> x, ReadOnlySpan<double> y)` Straight-line fit of y on x: slope, intercept, errors, r squared and slope test. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
@@ -1229,23 +1253,23 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
 
-### RatioOfMeans
+### DescribeSample
 
-`Ratio RatioOfMeans(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int variances, double confidence)` Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+`SampleSummary DescribeSample(ReadOnlySpan<double> data, double confidence, Span<double> work)` Describe one sample in one record; work has the length of data or more; confidence is a fraction. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
-**In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
+**In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape.
 
-### RatioOfMeansFromSummary
+### CompareTwoGroups
 
-`Ratio RatioOfMeansFromSummary(double mean1, double sd1, nuint n1, double mean2, double sd2, nuint n2, int variances, double confidence)` Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+`GroupComparison CompareTwoGroups(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)` Compare two independent groups in one record (Welch); confidence is a fraction. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
-**In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+**In plain words:** Compare the means of two groups with the Welch test, with the effect sizes of Cohen and Hedges.
 
-### RatioOfMeansPaired
+### ComparePaired
 
-`Ratio RatioOfMeansPaired(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)` Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+`PairedComparison ComparePaired(ReadOnlySpan<double> before, ReadOnlySpan<double> after, double confidence)` Compare paired values (before, after) in one record; confidence is a fraction. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
-**In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
+**In plain words:** Compare before and after values of the same items in one record.
 
 ### ChiSquareGof
 
@@ -1638,6 +1662,12 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_ratio_of_means_from_summary_f32` | `RatioOfMeansFromSummary` |
 | `rm_stats_ratio_of_means_paired` | `RatioOfMeansPaired` |
 | `rm_stats_ratio_of_means_paired_f32` | `RatioOfMeansPaired` |
+| `rm_stats_describe_sample` | `DescribeSample` |
+| `rm_stats_describe_sample_f32` | `DescribeSample` |
+| `rm_stats_compare_two_groups` | `CompareTwoGroups` |
+| `rm_stats_compare_two_groups_f32` | `CompareTwoGroups` |
+| `rm_stats_compare_paired` | `ComparePaired` |
+| `rm_stats_compare_paired_f32` | `ComparePaired` |
 | `rm_stats_chi_square_gof` | `ChiSquareGof` |
 | `rm_stats_chi_square_gof_f32` | `ChiSquareGof` (`float` overload) |
 | `rm_stats_chi_square_gof_uniform` | `ChiSquareGofUniform` |

@@ -786,6 +786,30 @@ internal static partial class Native
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int RatioOfMeansPaired(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, float confidence, out RatioF32 result, ref ErrorDetail detail);
 
+    [LibraryImport(Lib, EntryPoint = "rm_stats_describe_sample")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int DescribeSample(ReadOnlySpan<double> data, nuint data_len, double confidence, Span<double> work, nuint work_len, out SampleSummary result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_describe_sample_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int DescribeSample(ReadOnlySpan<float> data, nuint data_len, float confidence, Span<float> work, nuint work_len, out SampleSummaryF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_compare_two_groups")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int CompareTwoGroups(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, double confidence, out GroupComparison result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_compare_two_groups_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int CompareTwoGroups(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, float confidence, out GroupComparisonF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_compare_paired")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ComparePaired(ReadOnlySpan<double> before, nuint before_len, ReadOnlySpan<double> after, nuint after_len, double confidence, out PairedComparison result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_compare_paired_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ComparePaired(ReadOnlySpan<float> before, nuint before_len, ReadOnlySpan<float> after, nuint after_len, float confidence, out PairedComparisonF32 result, ref ErrorDetail detail);
+
     [LibraryImport(Lib, EntryPoint = "rm_stats_error_kind")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int ErrorKind(int code);

@@ -686,6 +686,7 @@ cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --exa
 node wasm/tests/replay.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm target/wasm/fixture_results.tsv
 node wasm/tests/sample-tests.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
 node wasm/tests/ratio.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
+node wasm/tests/whole.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
 node wasm/tests/inference.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
 node wasm/tests/streaming.mjs
 node wasm/tests/streaming_quantiles.mjs

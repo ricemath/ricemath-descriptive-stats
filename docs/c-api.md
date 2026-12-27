@@ -253,6 +253,9 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`ratio_of_means`](#ratio_of_means) | `rm_stats_ratio_of_means` | `rm_stats_ratio_of_means_f32` |
 | [`ratio_of_means_from_summary`](#ratio_of_means_from_summary) | `rm_stats_ratio_of_means_from_summary` | `rm_stats_ratio_of_means_from_summary_f32` |
 | [`ratio_of_means_paired`](#ratio_of_means_paired) | `rm_stats_ratio_of_means_paired` | `rm_stats_ratio_of_means_paired_f32` |
+| [`describe_sample`](#describe_sample) | `rm_stats_describe_sample` | `rm_stats_describe_sample_f32` |
+| [`compare_two_groups`](#compare_two_groups) | `rm_stats_compare_two_groups` | `rm_stats_compare_two_groups_f32` |
+| [`compare_paired`](#compare_paired) | `rm_stats_compare_paired` | `rm_stats_compare_paired_f32` |
 
 ### `sort_values`
 
@@ -2952,9 +2955,138 @@ The three helper functions have no `detail` parameter:
 
 - **Method:** Fieller's method: the limits are the ratios r for which the t test of mean(x) - r mean(y) = 0 is not refused.
 
+### `describe_sample`
+
+- **In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape.
+
+- **Call:** `int32_t rm_stats_describe_sample(const double *data, size_t data_len, double confidence, double *work, size_t work_len, RmStatsSampleSummary *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_describe_sample_f32`. It uses `float` for data, scalars and numeric results. A measured input needs no other form: the record has the standard error and the intervals.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | U | The measured values. | Not null. At least 2 finite values. The caller owns it. |
+  | `data_len` | `size_t` | count | The number of values in `data`. | At least 2. |
+  | `confidence` | `double` | none | The level of the intervals. | finite, above 0 and below 1 |
+  | `work` | `double *` | U | Work memory for a sorted copy. | Not null. The caller owns it. |
+  | `work_len` | `size_t` | count | The number of values in `work`. | At least `data_len`. |
+  | `out` | `RmStatsSampleSummary *` | see Result | Receives the record. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the record `RmStatsSampleSummary`. Fields: `count` (`uint64_t`), then `mean`, `variance`, `std_dev`, `std_error`, `mean_low`, `mean_high`, `smallest`, `q1`, `median`, `q3`, `largest`, `iqr` (`double`; unit U, `variance` unit U squared). `skewness` and `kurtosis` (`double`, no unit) are NaN when absent, and `has_skewness` and `has_kurtosis` (`int32_t`) are 1 when the value exists and 0 when it does not.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT` or 3 `RM_STATS_NULL_POINTER`. Cause: `data` is too short or has a value that is not finite, `confidence` is not above 0 and below 1, `work` is shorter than `data`, or a pointer is null. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+      const double data[] = {2, 4, 4, 4, 5, 5, 7, 9};
+      double work[8];
+      RmStatsSampleSummary out;
+      RmStatsErrorDetail detail = {0};
+      int32_t code = rm_stats_describe_sample(data, 8, 0.95, work, 8, &out, &detail);
+      if (code == RM_STATS_OK) {
+          printf("%llu %.15g %.15g %d\n", (unsigned long long)out.count, out.mean, out.skewness, (int)out.has_skewness);
+      }
+  ```
+
+  The program prints:
+
+  ```text
+  8 5 0.8184875533568 1
+  ```
+
+- **Method:** Moments, the t interval of the mean, quartiles of type 7 and the standard shape measures.
+
+### `compare_two_groups`
+
+- **In plain words:** Compare two independent groups in one record: the Welch test, the interval of the difference and the effect sizes.
+
+- **Call:** `int32_t rm_stats_compare_two_groups(const double *x, size_t x_len, const double *y, size_t y_len, double confidence, RmStatsGroupComparison *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_compare_two_groups_f32`. It uses `float` for data, scalars and numeric results. A measured input needs no other form: the record has the standard error and the intervals.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `const double *` | U | The first group. | Not null. At least 2 finite values. The caller owns it. |
+  | `x_len` | `size_t` | count | The number of values in `x`. | At least 2. |
+  | `y` | `const double *` | U | The second group. | Not null. At least 2 finite values. The caller owns it. |
+  | `y_len` | `size_t` | count | The number of values in `y`. | At least 2. |
+  | `confidence` | `double` | none | The level of the intervals. | finite, above 0 and below 1 |
+  | `out` | `RmStatsGroupComparison *` | see Result | Receives the record. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the record `RmStatsGroupComparison`. Fields: `count_x` and `count_y` (`uint64_t`), then `mean_x`, `mean_y`, `difference` (x minus y; unit U), `t`, `df`, `p_two_sided`, `difference_low`, `difference_high` (unit U), `cohen_d`, `hedges_g`, `g_low` and `g_high` (`double`, no unit).
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT` or 3 `RM_STATS_NULL_POINTER`. Cause: A group is too short or has a value that is not finite, `confidence` is not above 0 and below 1, or a pointer is null. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+      const double x[] = {5.1, 4.9, 5.6, 5.8, 6.0};
+      const double y[] = {4.2, 4.4, 4.8, 4.1, 4.6, 4.5};
+      RmStatsGroupComparison out;
+      RmStatsErrorDetail detail = {0};
+      int32_t code = rm_stats_compare_two_groups(x, 5, y, 6, 0.95, &out, &detail);
+      if (code == RM_STATS_OK) {
+          printf("%.15g %.15g %.15g\n", out.difference, out.p_two_sided, out.hedges_g);
+      }
+  ```
+
+  The program prints:
+
+  ```text
+  1.04666666666667 0.00418611475896202 2.61926728302242
+  ```
+
+- **Method:** Welch t test, Cohen d, Hedges g and a large-sample interval of g.
+
+### `compare_paired`
+
+- **In plain words:** Compare paired values (before and after) in one record: the mean change, the t test, the interval and the effect size dz.
+
+- **Call:** `int32_t rm_stats_compare_paired(const double *before, size_t before_len, const double *after, size_t after_len, double confidence, RmStatsPairedComparison *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_compare_paired_f32`. It uses `float` for data, scalars and numeric results. A measured input needs no other form: the record has the standard error and the intervals.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `before` | `const double *` | U | The first value of each pair. | Not null. At least 2 finite values. The caller owns it. |
+  | `before_len` | `size_t` | count | The number of values in `before`. | At least 2. |
+  | `after` | `const double *` | U | The second value of each pair. | Not null. At least 2 finite values. The caller owns it. |
+  | `after_len` | `size_t` | count | The number of values in `after`. | Equal to `before_len`. |
+  | `confidence` | `double` | none | The level of the intervals. | finite, above 0 and below 1 |
+  | `out` | `RmStatsPairedComparison *` | see Result | Receives the record. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the record `RmStatsPairedComparison`. Fields: `count` (`uint64_t`), then `mean_difference` (after minus before; unit U), `sd_difference` (unit U), `t`, `df`, `p_two_sided`, `difference_low`, `difference_high` (unit U), `effect_dz`, `dz_low` and `dz_high` (`double`, no unit).
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT` or 3 `RM_STATS_NULL_POINTER`. Cause: A list is too short or has a value that is not finite, the lists differ in length, `confidence` is not above 0 and below 1, or a pointer is null. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+      const double before[] = {120, 132, 128, 141, 135};
+      const double after[] = {115, 128, 127, 133, 130};
+      RmStatsPairedComparison out;
+      RmStatsErrorDetail detail = {0};
+      int32_t code = rm_stats_compare_paired(before, 5, after, 5, 0.95, &out, &detail);
+      if (code == RM_STATS_OK) {
+          printf("%.15g %.15g %.15g\n", out.mean_difference, out.t, out.effect_dz);
+      }
+  ```
+
+  The program prints:
+
+  ```text
+  -4.6 -4.09800570932384 -1.83268386764607
+  ```
+
+- **Method:** Paired t test of the changes and the effect size dz.
+
 ## Errors
 
-The 72 statistical entry points return an `int32_t` code. Zero (`RM_STATS_OK`)
+The 78 statistical entry points return an `int32_t` code. Zero (`RM_STATS_OK`)
 means success. For an error, the low 8 bits are the kind; when associated with a
 parameter at zero-based position `p` in the C signature, the code is
 `kind + 256 * (p + 1)`. Thus `code / 256 - 1` recovers its position; -1 means no

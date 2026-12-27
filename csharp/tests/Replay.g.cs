@@ -751,6 +751,12 @@ internal static partial class Replay
         "ratio_of_means_from_summary_f32",
         "ratio_of_means_paired",
         "ratio_of_means_paired_f32",
+        "describe_sample",
+        "describe_sample_f32",
+        "compare_two_groups",
+        "compare_two_groups_f32",
+        "compare_paired",
+        "compare_paired_f32",
     ];
 
     internal static readonly string[] Methods =
@@ -949,5 +955,11 @@ internal static partial class Replay
         "RatioOfMeansFromSummary",
         "RatioOfMeansPaired",
         "RatioOfMeansPaired",
+        "DescribeSample",
+        "DescribeSample",
+        "CompareTwoGroups",
+        "CompareTwoGroups",
+        "ComparePaired",
+        "ComparePaired",
     ];
 }

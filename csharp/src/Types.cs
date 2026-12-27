@@ -357,3 +357,27 @@ public readonly record struct BartlettResult(double Statistic, double Df, double
 /// <summary>Result of BartlettResult, single precision. Fields are in the order of the C struct.</summary>
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct BartlettResultF32(float Statistic, float Df, float P);
+
+/// <summary>Result of SampleSummary, double precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct SampleSummary(ulong Count, double Mean, double Variance, double StdDev, double StdError, double MeanLow, double MeanHigh, double Smallest, double Q1, double Median, double Q3, double Largest, double Iqr, double Skewness, int HasSkewness, double Kurtosis, int HasKurtosis);
+
+/// <summary>Result of SampleSummary, single precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct SampleSummaryF32(ulong Count, float Mean, float Variance, float StdDev, float StdError, float MeanLow, float MeanHigh, float Smallest, float Q1, float Median, float Q3, float Largest, float Iqr, float Skewness, int HasSkewness, float Kurtosis, int HasKurtosis);
+
+/// <summary>Result of GroupComparison, double precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct GroupComparison(ulong CountX, ulong CountY, double MeanX, double MeanY, double Difference, double T, double Df, double PTwoSided, double DifferenceLow, double DifferenceHigh, double CohenD, double HedgesG, double GLow, double GHigh);
+
+/// <summary>Result of GroupComparison, single precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct GroupComparisonF32(ulong CountX, ulong CountY, float MeanX, float MeanY, float Difference, float T, float Df, float PTwoSided, float DifferenceLow, float DifferenceHigh, float CohenD, float HedgesG, float GLow, float GHigh);
+
+/// <summary>Result of PairedComparison, double precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct PairedComparison(ulong Count, double MeanDifference, double SdDifference, double T, double Df, double PTwoSided, double DifferenceLow, double DifferenceHigh, double EffectDz, double DzLow, double DzHigh);
+
+/// <summary>Result of PairedComparison, single precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct PairedComparisonF32(ulong Count, float MeanDifference, float SdDifference, float T, float Df, float PTwoSided, float DifferenceLow, float DifferenceHigh, float EffectDz, float DzLow, float DzHigh);

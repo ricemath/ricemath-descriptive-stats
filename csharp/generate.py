@@ -41,7 +41,17 @@ SCALARS = {
     "double": "double",
     "size_t": "nuint",
 }
-NEW_STRUCTS = ("AdK", "KaplanMeier", "KaplanMeierMean", "Logrank", "CensoredKendall", "Ratio")
+NEW_STRUCTS = (
+    "AdK",
+    "KaplanMeier",
+    "KaplanMeierMean",
+    "Logrank",
+    "CensoredKendall",
+    "Ratio",
+    "SampleSummary",
+    "GroupComparison",
+    "PairedComparison",
+)
 STRUCTS = {
     **{f"RmStats{n}{s}": n + s for n in NEW_STRUCTS for s in ("", "F32")},
     "RmStatsTestResult": "TestResult",
@@ -99,6 +109,9 @@ SAMPLE_REPLAY = (
     "logrank_",
     "generalized_kendall",
     "ratio_of_means",
+    "describe_sample",
+    "compare_two_groups",
+    "compare_paired",
 )
 EXC_DOC = '    /// <exception cref="StatsException">The library rejects the call.</exception>'
 READ_OUT = "                return f => output[int.Parse(f, CultureInfo.InvariantCulture)];"

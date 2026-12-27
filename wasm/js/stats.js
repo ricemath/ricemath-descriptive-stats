@@ -158,6 +158,9 @@ const extras = [
   ["mcnemar", "mcnemar", a => [Number(a[0]), Number(a[1]), Number(a[2])], v => record(v, ["statistic", "p_value"])],
   ["pAdjust", "p_adjust", a => [...withLength(list(a[0], "p")), Number(a[1])], v => v],
   ["reject", "reject", a => [...withLength(list(a[0], "p")), Number(a[1]), Number(a[2])], v => Object.freeze({count: v[0], rejected: v.slice(1).map(f => f === 1)})],
+  ["describeSample", "describe_sample", a => [...withLength(list(a[0], "data")), Number(a[1])], describeResult],
+  ["compareTwoGroups", "compare_two_groups", a => [...withLength(list(a[0], "x")), ...withLength(list(a[1], "y")), Number(a[2])], groupsResult],
+  ["comparePaired", "compare_paired", a => [...withLength(list(a[0], "before")), ...withLength(list(a[1], "after")), Number(a[2])], pairedResult],
 ];
 /** Variances code: 0 pooled, 1 welch (a name is accepted). @param {unknown} v */
 /** The group count, the sizes, then all values. @param {unknown} g @returns {number[]} */
@@ -172,6 +175,17 @@ function centreCode(c) { return c === "mean" ? 0 : c === "median" ? 1 : c === "t
 function tResult(v) { return record(v, ["statistic", "df", "p_two_sided", "p_less", "p_greater", "estimate", "standard_error", "ci_low", "ci_high"]); }
 /** @param {number[]} v */
 function anovaResult(v) { return record(v, ["ss_between", "ss_within", "ss_total", "df_between", "df_within", "ms_between", "ms_within", "f", "p_value", "eta_squared", "omega_squared"]); }
+/** An absent value comes as NaN from the module; the record shows it as null. @param {number} x */
+const orNull = x => (Number.isNaN(x) ? null : x);
+/** @param {number[]} v */
+function describeResult(v) {
+  return Object.freeze({...record(v.slice(0, 13), ["count", "mean", "variance", "std_dev", "std_error", "mean_low", "mean_high", "smallest", "q1", "median", "q3", "largest", "iqr"]),
+    skewness: orNull(v[13]), kurtosis: orNull(v[14])});
+}
+/** @param {number[]} v */
+function groupsResult(v) { return record(v, ["count_x", "count_y", "mean_x", "mean_y", "difference", "t", "df", "p_two_sided", "difference_low", "difference_high", "cohen_d", "hedges_g", "g_low", "g_high"]); }
+/** @param {number[]} v */
+function pairedResult(v) { return record(v, ["count", "mean_difference", "sd_difference", "t", "df", "p_two_sided", "difference_low", "difference_high", "effect_dz", "dz_low", "dz_high"]); }
 /** @param {unknown} v */
 const variancesCode = v => (v === "pooled" ? 0 : v === "welch" ? 1 : Number(v));
 /** Kind names of the ratio result, in the order of the module's kind codes. */

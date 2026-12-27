@@ -42,7 +42,9 @@ test_that("every function of the header has an R function", {
   pending <- c(
     "chi_square_gof", "chi_square_gof_uniform", "chi_square_independence", "cramers_v",
     "expected_counts", "g_test_gof", "g_test_independence", "mcnemar", "p_adjust",
-    "phi_coefficient", "reject"
+    "phi_coefficient", "reject",
+    # It gives a record of several results; the single functions that it joins are in this language.
+    "describe_sample", "compare_two_groups", "compare_paired"
   )
   names <- setdiff(names, pending)
   expect_gt(length(names), 30)

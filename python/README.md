@@ -93,6 +93,7 @@ The unit `U` means the unit of your data, for example seconds. A table gives the
 
 - Order and ranks: [`sort_values`](#sort_values), [`median`](#median), [`rank`](#rank)
 - Quantiles and middle spread: [`quantile`](#quantile), [`quantile_sorted`](#quantile_sorted), [`iqr`](#iqr), [`weighted_quantile`](#weighted_quantile), [`weighted_quantile_sorted`](#weighted_quantile_sorted), [`weighted_median`](#weighted_median)
+- One call for a whole task: [`describe_sample`](#describe_sample), [`compare_two_groups`](#compare_two_groups), [`compare_paired`](#compare_paired)
 - Ratio of two means: [`ratio_of_means`](#ratio_of_means), [`ratio_of_means_from_summary`](#ratio_of_means_from_summary), [`ratio_of_means_paired`](#ratio_of_means_paired)
 - Means and moments: [`mean`](#mean), [`variance`](#variance), [`skewness`](#skewness), [`kurtosis`](#kurtosis), [`weighted_mean`](#weighted_mean), [`weighted_variance`](#weighted_variance), [`weighted_variance_frequency`](#weighted_variance_frequency), [`weighted_variance_reliability`](#weighted_variance_reliability)
 - Typical values with less influence from extremes: [`trimmed_mean`](#trimmed_mean), [`winsorized_mean`](#winsorized_mean), [`hodges_lehmann`](#hodges_lehmann), [`hodges_lehmann_shift`](#hodges_lehmann_shift)
@@ -3732,6 +3733,112 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 - **Method:** Fieller's method: the limits are the ratios r for which the t test of mean(x) - r mean(y) = 0 is not refused.
 - **Twin:** `stats.ratio_of_means_paired_f32` takes the same arguments.
+
+### `describe_sample`
+
+- **In plain words:** Describe one sample in one call: count, mean, spread, the interval of the mean, the quartiles and the shape. Use it when you want the whole answer in one record. A measured input needs no other form: the record itself has the standard error and the intervals.
+
+- **Call:** `stats.describe_sample(data: Sequence[float], confidence: float) -> SampleSummary`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Sequence[float]` | U | The measured values. | finite values, at least 2 |
+  | `confidence` | `float` | none | The level of the intervals. | finite, above 0 and below 1 |
+
+- **Result:** `SampleSummary` with `count`, `mean`, `variance`, `std_dev`, `std_error`, `mean_low`, `mean_high`, `smallest`, `q1`, `median`, `q3`, `largest`, `iqr`, `skewness` and `kurtosis`. Unit: U, except `count`, `skewness` and `kurtosis` (none) and `variance` (U squared). `skewness` and `kurtosis` are `None` when the sample is too small or has no spread.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `data` has fewer than 2 values or a value that is not finite, or `confidence` is not above 0 and below 1. Correct it: Pass valid inputs; the error names the field.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.describe_sample(data=[2, 4, 4, 4, 5, 5, 7, 9], confidence=0.95))
+  ```
+
+  The program prints:
+
+  ```text
+  SampleSummary(count=8, mean=5.0, variance=4.571428571428571, std_dev=2.138089935299395, std_error=0.7559289460184544, mean_low=3.2125120817637898, mean_high=6.78748791823621, smallest=2.0, q1=4.0, median=4.5, q3=5.5, largest=9.0, iqr=1.5, skewness=0.8184875533567997, kurtosis=0.940625)
+  ```
+
+- **Method:** Moments, the t interval of the mean, quartiles of type 7 and the standard shape measures; the method page is `docs/methods/whole_task.md#describe_sample`.
+- **Twin:** `stats.describe_sample_f32` takes the same arguments.
+
+### `compare_two_groups`
+
+- **In plain words:** Compare two independent groups in one call: the difference of the means, the Welch t test, the interval and the effect size with its interval. Use it when you want the whole answer in one record. A measured input needs no other form: the record itself has the standard error and the intervals.
+
+- **Call:** `stats.compare_two_groups(x: Sequence[float], y: Sequence[float], confidence: float) -> GroupComparison`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `Sequence[float]` | U | The first group. | finite values, at least 2 |
+  | `y` | `Sequence[float]` | U | The second group. | finite values, at least 2 |
+  | `confidence` | `float` | none | The level of the intervals. | finite, above 0 and below 1 |
+
+- **Result:** `GroupComparison` with `count_x`, `count_y`, `mean_x`, `mean_y`, `difference`, `t`, `df`, `p_two_sided`, `difference_low`, `difference_high`, `cohen_d`, `hedges_g`, `g_low` and `g_high`. Unit: U for the means and the difference; the rest has none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): A group has fewer than 2 values or a value that is not finite, or `confidence` is not above 0 and below 1. Correct it: Pass valid inputs; the error names the field.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(
+      stats.compare_two_groups(
+          x=[5.1, 4.9, 5.6, 5.8, 6.0], y=[4.2, 4.4, 4.8, 4.1, 4.6, 4.5], confidence=0.95
+      )
+  )
+  ```
+
+  The program prints:
+
+  ```text
+  GroupComparison(count_x=5, count_y=6, mean_x=5.4799999999999995, mean_y=4.433333333333334, difference=1.046666666666666, t=4.482970449621655, df=5.995910028600902, p_two_sided=0.004186114758962022, difference_low=0.475276639536823, difference_high=1.6180566937965088, cohen_d=2.8648235908057735, hedges_g=2.6192672830224213, g_low=1.004810848006253, g_high=4.23372371803859)
+  ```
+
+- **Method:** Welch t test, Cohen d, Hedges g and a large-sample interval of g; the method page is `docs/methods/whole_task.md#compare_two_groups`.
+- **Twin:** `stats.compare_two_groups_f32` takes the same arguments.
+
+### `compare_paired`
+
+- **In plain words:** Compare paired values (before and after) in one call: the mean change, the t test of the changes, the interval and the effect size dz with its interval. Use it when each before value pairs with one after value. A measured input needs no other form: the record itself has the standard error and the intervals.
+
+- **Call:** `stats.compare_paired(before: Sequence[float], after: Sequence[float], confidence: float) -> PairedComparison`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `before` | `Sequence[float]` | U | The first value of each pair. | finite values, at least 2 |
+  | `after` | `Sequence[float]` | U | The second value of each pair. | as many finite values as `before` |
+  | `confidence` | `float` | none | The level of the intervals. | finite, above 0 and below 1 |
+
+- **Result:** `PairedComparison` with `count`, `mean_difference` (after minus before), `sd_difference`, `t`, `df`, `p_two_sided`, `difference_low`, `difference_high`, `effect_dz`, `dz_low` and `dz_high`. Unit: U for the mean and the spread of the changes; the rest has none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): A list has fewer than 2 values or a value that is not finite, the lists differ in length, or `confidence` is not above 0 and below 1. Correct it: Pass valid inputs; the error names the field.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(
+      stats.compare_paired(
+          before=[120, 132, 128, 141, 135], after=[115, 128, 127, 133, 130], confidence=0.95
+      )
+  )
+  ```
+
+  The program prints:
+
+  ```text
+  PairedComparison(count=5, mean_difference=-4.6, sd_difference=2.5099800796022267, t=-4.09800570932384, df=4.0, p_two_sided=0.0148772915627785, difference_low=-7.716551901050703, difference_high=-1.4834480989492964, effect_dz=-1.8326838676460702, dz_low=-3.2674431239665718, dz_high=-0.39792461132556856)
+  ```
+
+- **Method:** Paired t test of the changes and the effect size dz; the method page is `docs/methods/whole_task.md#compare_paired`.
+- **Twin:** `stats.compare_paired_f32` takes the same arguments.
 
 ### `generalized_kendall`
 

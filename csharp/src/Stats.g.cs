@@ -2197,4 +2197,76 @@ public static partial class Stats
     /// <exception cref="StatsException">The library rejects the call.</exception>
     public static RatioF32 RatioOfMeansPaired(float[] x, float[] y, float confidence) => RatioOfMeansPaired((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, confidence);
 
+    /// <summary>Describe one sample in one record; work has the length of data or more; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static SampleSummary DescribeSample(ReadOnlySpan<double> data, double confidence, Span<double> work)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.DescribeSample(Nn(data), (nuint)data.Length, confidence, NnW(work), (nuint)work.Length, out SampleSummary result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Describe one sample in one record; work has the length of data or more; confidence is a fraction. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static SampleSummary DescribeSample(double[] data, double confidence, double[] work) => DescribeSample((ReadOnlySpan<double>)data, confidence, (Span<double>)work);
+
+    /// <summary>Describe one sample in one record; work has the length of data or more; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static SampleSummaryF32 DescribeSample(ReadOnlySpan<float> data, float confidence, Span<float> work)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.DescribeSample(Nn(data), (nuint)data.Length, confidence, NnW(work), (nuint)work.Length, out SampleSummaryF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Describe one sample in one record; work has the length of data or more; confidence is a fraction. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static SampleSummaryF32 DescribeSample(float[] data, float confidence, float[] work) => DescribeSample((ReadOnlySpan<float>)data, confidence, (Span<float>)work);
+
+    /// <summary>Compare two independent groups in one record (Welch); confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static GroupComparison CompareTwoGroups(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.CompareTwoGroups(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, confidence, out GroupComparison result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Compare two independent groups in one record (Welch); confidence is a fraction. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static GroupComparison CompareTwoGroups(double[] x, double[] y, double confidence) => CompareTwoGroups((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, confidence);
+
+    /// <summary>Compare two independent groups in one record (Welch); confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static GroupComparisonF32 CompareTwoGroups(ReadOnlySpan<float> x, ReadOnlySpan<float> y, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.CompareTwoGroups(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, confidence, out GroupComparisonF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Compare two independent groups in one record (Welch); confidence is a fraction. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static GroupComparisonF32 CompareTwoGroups(float[] x, float[] y, float confidence) => CompareTwoGroups((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, confidence);
+
+    /// <summary>Compare paired values (before, after) in one record; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static PairedComparison ComparePaired(ReadOnlySpan<double> before, ReadOnlySpan<double> after, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ComparePaired(Nn(before), (nuint)before.Length, Nn(after), (nuint)after.Length, confidence, out PairedComparison result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Compare paired values (before, after) in one record; confidence is a fraction. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static PairedComparison ComparePaired(double[] before, double[] after, double confidence) => ComparePaired((ReadOnlySpan<double>)before, (ReadOnlySpan<double>)after, confidence);
+
+    /// <summary>Compare paired values (before, after) in one record; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static PairedComparisonF32 ComparePaired(ReadOnlySpan<float> before, ReadOnlySpan<float> after, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ComparePaired(Nn(before), (nuint)before.Length, Nn(after), (nuint)after.Length, confidence, out PairedComparisonF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Compare paired values (before, after) in one record; confidence is a fraction. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static PairedComparisonF32 ComparePaired(float[] before, float[] after, float confidence) => ComparePaired((ReadOnlySpan<float>)before, (ReadOnlySpan<float>)after, confidence);
+
 }

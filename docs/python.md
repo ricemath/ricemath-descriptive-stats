@@ -107,6 +107,9 @@ suffix as its Python function.
 
 | Python functions | C functions | Result |
 |---|---|---|
+| `describe_sample` / `describe_sample_f32` | `rm_stats_describe_sample` / `rm_stats_describe_sample_f32` | `SampleSummary` |
+| `compare_two_groups` / `compare_two_groups_f32` | `rm_stats_compare_two_groups` / `rm_stats_compare_two_groups_f32` | `GroupComparison` |
+| `compare_paired` / `compare_paired_f32` | `rm_stats_compare_paired` / `rm_stats_compare_paired_f32` | `PairedComparison` |
 | `pearson_test` / `pearson_test_f32` | `rm_stats_pearson_test` / `rm_stats_pearson_test_f32` | `TestResult` |
 | `spearman_test` / `spearman_test_f32` | `rm_stats_spearman_test` / `rm_stats_spearman_test_f32` | `TestResult` |
 | `pearson` / `pearson_f32` | `rm_stats_pearson` / `rm_stats_pearson_f32` | `float` |

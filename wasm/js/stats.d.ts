@@ -29,7 +29,10 @@ export type KruskalWallisResult = Readonly<{ h: number; df: number; p_value: num
 export type FTestResult = Readonly<{ statistic: number; df1: number; df2: number; p_less: number; p_greater: number; p_two_sided: number }>;
 export type LeveneResult = Readonly<{ statistic: number; df1: number; df2: number; p: number }>;
 export type BartlettResult = Readonly<{ statistic: number; df: number; p: number }>;
-export type Result = number | number[] | TTestResult | AnovaResult | KruskalWallisResult | FTestResult | LeveneResult | BartlettResult | TestResult | Interval | KaplanMeier | KaplanMeierMean | CensoredInterval | RatioOfMeansResult | CategoricalTest | RejectResult | LogrankResult | CensoredKendall | AdKSampleResult | LineFit | OriginFit | Band | Fit | TheilSen | Counts | Sums;
+export type SampleSummary = Readonly<{ count: number; mean: number; variance: number; std_dev: number; std_error: number; mean_low: number; mean_high: number; smallest: number; q1: number; median: number; q3: number; largest: number; iqr: number; skewness: number | null; kurtosis: number | null }>;
+export type GroupComparison = Readonly<{ count_x: number; count_y: number; mean_x: number; mean_y: number; difference: number; t: number; df: number; p_two_sided: number; difference_low: number; difference_high: number; cohen_d: number; hedges_g: number; g_low: number; g_high: number }>;
+export type PairedComparison = Readonly<{ count: number; mean_difference: number; sd_difference: number; t: number; df: number; p_two_sided: number; difference_low: number; difference_high: number; effect_dz: number; dz_low: number; dz_high: number }>;
+export type Result = number | number[] | SampleSummary | GroupComparison | PairedComparison | TTestResult | AnovaResult | KruskalWallisResult | FTestResult | LeveneResult | BartlettResult | TestResult | Interval | KaplanMeier | KaplanMeierMean | CensoredInterval | RatioOfMeansResult | CategoricalTest | RejectResult | LogrankResult | CensoredKendall | AdKSampleResult | LineFit | OriginFit | Band | Fit | TheilSen | Counts | Sums;
 export type ErrorDetail = Readonly<{ code: number; set: number; field: string; reason: string;
   expected?: bigint; found?: bigint; index?: bigint; expected_value?: number; found_value?: number }>;
 export const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NULL_POINTER: 3;
@@ -102,6 +105,9 @@ export interface Functions {
   ratioOfMeans(x: Slice, y: Slice, variances: "pooled" | "welch" | number, confidence: number): RatioOfMeansResult;
   ratioOfMeansFromSummary(mean1: number, sd1: number, n1: number, mean2: number, sd2: number, n2: number, variances: "pooled" | "welch" | number, confidence: number): RatioOfMeansResult;
   ratioOfMeansPaired(x: Slice, y: Slice, confidence: number): RatioOfMeansResult;
+  describeSample(data: Slice, confidence: number): SampleSummary;
+  compareTwoGroups(x: Slice, y: Slice, confidence: number): GroupComparison;
+  comparePaired(before: Slice, after: Slice, confidence: number): PairedComparison;
   tTestOneSample(x: Slice, mu0: number, confidence: number): TTestResult;
   tTestTwoSample(x: Slice, y: Slice, variances: "pooled" | "welch" | number, confidence: number): TTestResult;
   tTestPaired(x: Slice, y: Slice, confidence: number): TTestResult;
