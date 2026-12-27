@@ -827,7 +827,50 @@ cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --exa
 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 step "Perl: standalone CPAN tarball smoke test"
-GATE_CPAN_PLACEHOLDER
+python3 - <<'PYTHON'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+# The package is built once per pass: with no C library, and with the library of target/release.
+# Each pass unpacks the package outside the repository and runs make test there.
+root = Path.cwd()
+names = ("libricemath_descriptive_stats_capi.so", "libricemath_descriptive_stats_capi.dylib",
+         "ricemath_descriptive_stats_capi.dll", "libricemath_descriptive_stats_capi.dll")
+library = next(path for name in names if (path := root / "target/release" / name).is_file())
+base = {key: value for key, value in os.environ.items()
+        if not (key.startswith("RICEMATH_") and (key.endswith("_RESULTS") or key == "RICEMATH_STATS_LIB"))}
+reason = "C library not present"
+passes = (("no C library", base), ("with the C library", dict(base, RICEMATH_STATS_LIB=str(library))))
+for label, env in passes:
+    print(f"CPAN package, {label}")
+    with tempfile.TemporaryDirectory(prefix="stats-cpan-", dir="/tmp") as build_dir, \
+            tempfile.TemporaryDirectory(prefix="stats-cpan-test-", dir="/tmp") as test_dir:
+        build = Path(build_dir) / "perl"
+        shutil.copytree(root / "perl", build)
+        for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+            subprocess.run(command, cwd=build, env=env, check=True, timeout=55)
+        archive = build / "Math-RiceMath-Stats-v0.1.2.tar.gz"
+        with tarfile.open(archive) as package:
+            package.extractall(test_dir, filter="data")
+        unpacked = Path(test_dir) / "Math-RiceMath-Stats-v0.1.2"
+        for command in (["perl", "Makefile.PL"], ["make"]):
+            subprocess.run(command, cwd=unpacked, env=env, check=True, timeout=55)
+        result = subprocess.run(["make", "test"], cwd=unpacked, env=env, capture_output=True,
+                                text=True, timeout=120)
+        output = result.stdout + result.stderr
+        if result.returncode:
+            print(output)
+            raise SystemExit(f"make test failed {label}")
+        skipped = output.count(reason)
+        print(f"make test passed {label}; tests skipped for '{reason}': {skipped}")
+        if env is not base and skipped:
+            print(output)
+            raise SystemExit("with the C library no test may be skipped for the missing library")
+PYTHON
 
 matlab_start=$SECONDS
 step "MATLAB: generated files match the C header"
