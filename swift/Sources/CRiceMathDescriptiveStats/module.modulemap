@@ -1,0 +1,5 @@
+module CRiceMathDescriptiveStats [system] {
+    header "../../../capi/include/ricemath_descriptive_stats.h"
+    link "ricemath_descriptive_stats_capi"
+    export *
+}

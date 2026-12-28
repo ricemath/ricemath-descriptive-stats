@@ -63,6 +63,7 @@ NOT_HERE = {
     "rm_stats_theil_sen_work_len": "the package sizes the work buffers by itself",
     "rm_stats_ks_one_sample_work_len": "the package sizes the work buffers by itself",
 }
+BUFFERED = ("running_histogram_", "running_sketch_")
 HISTORY_REASON = "the state keeps pointers to buffers of the caller; the package has no safe call"
 CALL = re.compile(r"^int32_t (rm_stats_\w+)\(([^)]*)\);(?: /\* (.*?) \*/)?$", re.MULTILINE)
 STRUCT = re.compile(r"typedef struct (\w+) \{ (.*?) \} (\w+);")
@@ -628,7 +629,7 @@ def function_groups(funcs: list[Fn]) -> dict[str, dict[bool, Shape]]:
     """Group the free functions by base name."""
     groups: dict[str, dict[bool, Shape]] = {}
     for fn in funcs:
-        if state_class(fn) or fn.name in NOT_HERE:
+        if state_class(fn) or fn.name in NOT_HERE or fn.base.startswith(BUFFERED):
             continue
         groups.setdefault(fn.base, {})[fn.f32] = shape_of(fn)
     return groups

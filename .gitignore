@@ -26,3 +26,7 @@ swift/.build/
 kotlin/build/
 vb/**/bin/
 vb/**/obj/
+
+# Swift build output, never committed.
+/swift/.build/
+swift/.build/
