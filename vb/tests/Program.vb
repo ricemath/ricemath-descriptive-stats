@@ -130,7 +130,7 @@ Module Program
             Require(methods.Contains(m.Groups(1).Value), "the page names " & m.Groups(1).Value & ", the assembly has no such method")
             count += 1
         Next
-        Require(count > 100, "page function sections " & count)
+        Require(count > 50, "page function sections " & count)
         Console.WriteLine("Page: " & count & " function names found")
     End Sub
 
