@@ -6,7 +6,7 @@
     <Version>0.1.2</Version>
     <Description>Descriptive statistics over the ricemath C library.</Description>
     <PackageId>RiceMath.DescriptiveStats</PackageId>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -20,6 +20,10 @@
     <None Include="../README.md" Pack="true" PackagePath="/" Link="README.md" />
   </ItemGroup>
   <!-- NativeStage holds one folder per runtime id, for example linux-x64/native/libricemath_descriptive_stats_capi.so. -->
+  <!-- NativeDir has the same layout: <rid>/native/<file>. -->
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/" Visible="false" />
+  </ItemGroup>
   <ItemGroup Condition="'$(NativeStage)' != ''">
     <None Include="$(NativeStage)/**/*" Pack="true" PackagePath="runtimes/" Visible="false" />
   </ItemGroup>
