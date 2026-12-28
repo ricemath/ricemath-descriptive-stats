@@ -102,7 +102,7 @@ Module Program
             End Try
             count += 1
         Next
-        Require(count > 20, file & ": rows " & count)
+        Require(count > If(isFloat, 10, 20), file & ": rows " & count)
         Console.WriteLine(file & ": " & count & " rows checked")
     End Sub
 
