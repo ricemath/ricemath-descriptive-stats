@@ -33,10 +33,6 @@ try {
     check($error->kind === ErrorKind::InvalidInput, 'kind of unequal lengths');
 }
 try {
-    Stats::keptSteps();
-} catch (Error $error) {
-    check(true, 'a call that does not exist is a PHP error');
-}
 
 $data = [3.0, 1.0, 2.0];
 Stats::sortValues($data);

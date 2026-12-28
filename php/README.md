@@ -45,7 +45,7 @@ Each function has a `float` form with the suffix `F32`; it takes `float` data an
 | `Stats::weightedVarianceReliability(array $data, array $weights): float`<br>`weightedVarianceReliabilityF32` for `float` | `rm_stats_weighted_variance_reliability`<br>`rm_stats_weighted_variance_reliability_f32` | Reliability-weighted variance, in the squared unit of the data. |
 | `Stats::sortValues(array &$data): void`<br>`sortValuesF32` for `float` | `rm_stats_sort_values`<br>`rm_stats_sort_values_f32` | Sort the values in place, ascending. |
 | `Stats::median(array &$data): float`<br>`medianF32` for `float` | `rm_stats_median`<br>`rm_stats_median_f32` | Median, in the unit of the data; sorts the data in place. |
-| `Stats::rank(array $data, int $method, array &$order): float`<br>`rankF32` for `float` | `rm_stats_rank`<br>`rm_stats_rank_f32` | Ranks of the data; the order buffer and the output both hold one value per datum. |
+| `Stats::rank(array $data, int $method, array &$order, array &$out): void`<br>`rankF32` for `float` | `rm_stats_rank`<br>`rm_stats_rank_f32` | Ranks of the data; the order buffer and the output both hold one value per datum. |
 | `Stats::trimmedMean(array &$data, float $proportion): float`<br>`trimmedMeanF32` for `float` | `rm_stats_trimmed_mean`<br>`rm_stats_trimmed_mean_f32` | Trimmed mean, in the unit of the data; sorts the data in place. |
 | `Stats::winsorizedMean(array &$data, float $proportion): float`<br>`winsorizedMeanF32` for `float` | `rm_stats_winsorized_mean`<br>`rm_stats_winsorized_mean_f32` | Winsorized mean, in the unit of the data; sorts the data in place. |
 | `Stats::hodgesLehmann(array $data, array &$scratch): float`<br>`hodgesLehmannF32` for `float` | `rm_stats_hodges_lehmann`<br>`rm_stats_hodges_lehmann_f32` | Hodges-Lehmann location, in the unit of the data. |
@@ -432,7 +432,7 @@ Median, in the unit of the data; sorts the data in place.
 
 ### rank
 
-`Stats::rank(array $data, int $method, array &$order): float`
+`Stats::rank(array $data, int $method, array &$order, array &$out): void`
 
 **In plain words:** Find where each measurement stands in a sorted list. Choose how equal values share their positions.
 

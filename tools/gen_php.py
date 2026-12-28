@@ -103,31 +103,34 @@ def class_name(ctype: str) -> str:
 
 
 def spec_tokens(fn: Fn) -> list[str]:
-    """Return one marshalling token for each C parameter before the detail."""
+    """Return one marshalling token for each C parameter."""
+    names = [p.name for p in fn.params]
     tokens: list[str] = []
     pending: list[int] = []
     for pos, p in enumerate(fn.params):
         if p.name == "detail":
             tokens.append("D")
         elif p.name.endswith("_len") or p.name == "group_count":
-            tokens.append(("L:" if p.name.endswith("_len") else "G:") + "+".join(map(str, pending)))
-            pending = []
+            own = names.index(p.name[:-4]) if p.name[:-4] in names else -1
+            refs = [own] if own >= 0 else pending
+            tokens.append(("L:" if p.name.endswith("_len") else "G:") + "+".join(map(str, refs)))
+            pending = [] if own < 0 else pending
         elif p.pointer and p.ctype.startswith("RmStats"):
             tokens.append(struct_token(fn, p, pos))
-        elif p.pointer and p.name == "out" and not is_buffer(fn, pos):
+        elif p.pointer and p.name == "out" and not has_length(fn, p):
             tokens.append(f"O:{p.ctype}")
         elif p.pointer:
             tokens.append(f"{'in' if p.const else 'io'}:{p.ctype}:{p.name}")
-            pending.append(pos)
+            if f"{p.name}_len" not in names:
+                pending.append(pos)
         else:
             tokens.append("s")
     return tokens
 
 
-def is_buffer(fn: Fn, pos: int) -> bool:
-    """Return True when the parameter after position pos is its length."""
-    nxt = fn.params[pos + 1] if pos + 1 < len(fn.params) else None
-    return nxt is not None and nxt.name.endswith("_len")
+def has_length(fn: Fn, p: Param) -> bool:
+    """Return True when the function has a length parameter for the buffer p."""
+    return any(q.name == f"{p.name}_len" for q in fn.params)
 
 
 def struct_token(fn: Fn, p: Param, pos: int) -> str:

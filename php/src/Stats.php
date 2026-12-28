@@ -68,14 +68,14 @@ final class Stats
     public static function expectedCounts(array $table, int $rows, int $cols, array &$out): void
     {
         $args = [$table, $rows, $cols, &$out];
-        Native::call('rm_stats_expected_counts', 'in:uint64_t:table s s io:double:out L:0+3 D', $args);
+        Native::call('rm_stats_expected_counts', 'in:uint64_t:table s s io:double:out L:3 D', $args);
     }
 
     /** Expected counts of a row-major table; out holds rows times cols values. */
     public static function expectedCountsF32(array $table, int $rows, int $cols, array &$out): void
     {
         $args = [$table, $rows, $cols, &$out];
-        Native::call('rm_stats_expected_counts_f32', 'in:uint64_t:table s s io:float:out L:0+3 D', $args);
+        Native::call('rm_stats_expected_counts_f32', 'in:uint64_t:table s s io:float:out L:3 D', $args);
     }
 
     /** G test of goodness of fit of counts to expected counts. */
@@ -443,17 +443,17 @@ final class Stats
     }
 
     /** Ranks of the data; the order buffer and the output both hold one value per datum. */
-    public static function rank(array $data, int $method, array &$order): float
+    public static function rank(array $data, int $method, array &$order, array &$out): void
     {
-        $args = [$data, $method, &$order];
-        return Native::call('rm_stats_rank', 'in:double:data L:0 s io:size_t:order L:3 L: O:double D', $args);
+        $args = [$data, $method, &$order, &$out];
+        Native::call('rm_stats_rank', 'in:double:data L:0 s io:size_t:order L:3 L:6 io:double:out D', $args);
     }
 
     /** Ranks of the data; the order buffer and the output both hold one value per datum. */
-    public static function rankF32(array $data, int $method, array &$order): float
+    public static function rankF32(array $data, int $method, array &$order, array &$out): void
     {
-        $args = [$data, $method, &$order];
-        return Native::call('rm_stats_rank_f32', 'in:float:data L:0 s io:size_t:order L:3 L: O:float D', $args);
+        $args = [$data, $method, &$order, &$out];
+        Native::call('rm_stats_rank_f32', 'in:float:data L:0 s io:size_t:order L:3 L:6 io:float:out D', $args);
     }
 
     /** Trimmed mean, in the unit of the data; sorts the data in place. */
@@ -2056,14 +2056,14 @@ final class Stats
     public static function kaplanMeier(array $values, array $detected, int $censoring, array &$order, array &$outValues, array &$outCdf, array &$outVariance): KaplanMeier
     {
         $args = [$values, $detected, $censoring, &$order, &$outValues, &$outCdf, &$outVariance];
-        return Native::call('rm_stats_kaplan_meier', 'in:double:values L:0 in:uint8_t:detected s io:size_t:order L:2+4 io:double:out_values io:double:out_cdf io:double:out_variance L:6+7+8 S:KaplanMeier D', $args);
+        return Native::call('rm_stats_kaplan_meier', 'in:double:values L:0 in:uint8_t:detected s io:size_t:order L:4 io:double:out_values io:double:out_cdf io:double:out_variance L:10 S:KaplanMeier D', $args);
     }
 
     /** Product-limit estimate: steps written to the three output buffers and a summary. */
     public static function kaplanMeierF32(array $values, array $detected, int $censoring, array &$order, array &$outValues, array &$outCdf, array &$outVariance): KaplanMeierF32
     {
         $args = [$values, $detected, $censoring, &$order, &$outValues, &$outCdf, &$outVariance];
-        return Native::call('rm_stats_kaplan_meier_f32', 'in:float:values L:0 in:uint8_t:detected s io:size_t:order L:2+4 io:float:out_values io:float:out_cdf io:float:out_variance L:6+7+8 S:KaplanMeierF32 D', $args);
+        return Native::call('rm_stats_kaplan_meier_f32', 'in:float:values L:0 in:uint8_t:detected s io:size_t:order L:4 io:float:out_values io:float:out_cdf io:float:out_variance L:10 S:KaplanMeierF32 D', $args);
     }
 
     /** Product-limit estimate of P(X < t), unitless. */
@@ -2098,14 +2098,14 @@ final class Stats
     public static function kaplanMeierMean(array $values, array $detected, int $censoring, array &$order): KaplanMeierMean
     {
         $args = [$values, $detected, $censoring, &$order];
-        return Native::call('rm_stats_kaplan_meier_mean', 'in:double:values L:0 in:uint8_t:detected s io:size_t:order L:2+4 S:KaplanMeierMean D', $args);
+        return Native::call('rm_stats_kaplan_meier_mean', 'in:double:values L:0 in:uint8_t:detected s io:size_t:order L:4 S:KaplanMeierMean D', $args);
     }
 
     /** Mean of the product-limit estimate and the variance of the mean. */
     public static function kaplanMeierMeanF32(array $values, array $detected, int $censoring, array &$order): KaplanMeierMeanF32
     {
         $args = [$values, $detected, $censoring, &$order];
-        return Native::call('rm_stats_kaplan_meier_mean_f32', 'in:float:values L:0 in:uint8_t:detected s io:size_t:order L:2+4 S:KaplanMeierMeanF32 D', $args);
+        return Native::call('rm_stats_kaplan_meier_mean_f32', 'in:float:values L:0 in:uint8_t:detected s io:size_t:order L:4 S:KaplanMeierMeanF32 D', $args);
     }
 
     /** Confidence interval of a product-limit value, unitless. */
@@ -2126,28 +2126,28 @@ final class Stats
     public static function logrankTest(array $x, array $xDetected, array $y, array $yDetected, int $censoring, int $weight, int $alternative, array &$order): Logrank
     {
         $args = [$x, $xDetected, $y, $yDetected, $censoring, $weight, $alternative, &$order];
-        return Native::call('rm_stats_logrank_test', 'in:double:x L:0 in:uint8_t:x_detected in:double:y L:2+3 in:uint8_t:y_detected s s s io:size_t:order L:5+9 S:Logrank D', $args);
+        return Native::call('rm_stats_logrank_test', 'in:double:x L:0 in:uint8_t:x_detected in:double:y L:3 in:uint8_t:y_detected s s s io:size_t:order L:9 S:Logrank D', $args);
     }
 
     /** Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value. */
     public static function logrankTestF32(array $x, array $xDetected, array $y, array $yDetected, int $censoring, int $weight, int $alternative, array &$order): LogrankF32
     {
         $args = [$x, $xDetected, $y, $yDetected, $censoring, $weight, $alternative, &$order];
-        return Native::call('rm_stats_logrank_test_f32', 'in:float:x L:0 in:uint8_t:x_detected in:float:y L:2+3 in:uint8_t:y_detected s s s io:size_t:order L:5+9 S:LogrankF32 D', $args);
+        return Native::call('rm_stats_logrank_test_f32', 'in:float:x L:0 in:uint8_t:x_detected in:float:y L:3 in:uint8_t:y_detected s s s io:size_t:order L:9 S:LogrankF32 D', $args);
     }
 
     /** Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. */
     public static function generalizedKendall(array $x, array $xDetected, int $xCensoring, array $y, array $yDetected, int $yCensoring, int $alternative): CensoredKendall
     {
         $args = [$x, $xDetected, $xCensoring, $y, $yDetected, $yCensoring, $alternative];
-        return Native::call('rm_stats_generalized_kendall', 'in:double:x L:0 in:uint8_t:x_detected s in:double:y L:2+4 in:uint8_t:y_detected s s S:CensoredKendall D', $args);
+        return Native::call('rm_stats_generalized_kendall', 'in:double:x L:0 in:uint8_t:x_detected s in:double:y L:4 in:uint8_t:y_detected s s S:CensoredKendall D', $args);
     }
 
     /** Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. */
     public static function generalizedKendallF32(array $x, array $xDetected, int $xCensoring, array $y, array $yDetected, int $yCensoring, int $alternative): CensoredKendallF32
     {
         $args = [$x, $xDetected, $xCensoring, $y, $yDetected, $yCensoring, $alternative];
-        return Native::call('rm_stats_generalized_kendall_f32', 'in:float:x L:0 in:uint8_t:x_detected s in:float:y L:2+4 in:uint8_t:y_detected s s S:CensoredKendallF32 D', $args);
+        return Native::call('rm_stats_generalized_kendall_f32', 'in:float:x L:0 in:uint8_t:x_detected s in:float:y L:4 in:uint8_t:y_detected s s S:CensoredKendallF32 D', $args);
     }
 
     /** Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which. */

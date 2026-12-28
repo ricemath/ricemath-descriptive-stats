@@ -24,10 +24,19 @@ final class Native
         $detail = null;
         foreach ($tokens as $pos => $token) {
             $kind = explode(':', $token);
+            if ($kind[0] === 'in' || $kind[0] === 'io') {
+                $buffers[$pos] = [self::fill($ffi, $kind[1], $args[$next]), $next, $kind[0] === 'io', $kind[2], count($args[$next])];
+                $next++;
+            } elseif ($kind[0] === 's' || $kind[0] === 'st') {
+                $next++;
+            }
+        }
+        $next = 0;
+        foreach ($tokens as $pos => $token) {
+            $kind = explode(':', $token);
             switch ($kind[0]) {
                 case 'in':
                 case 'io':
-                    $buffers[$pos] = [self::fill($ffi, $kind[1], $args[$next]), $next, $kind[0] === 'io', $kind[2], count($args[$next])];
                     $c[$pos] = $buffers[$pos][0];
                     $next++;
                     break;
