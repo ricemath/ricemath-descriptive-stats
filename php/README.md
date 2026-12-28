@@ -80,7 +80,7 @@ Output:
 ```text
 mean: 2.5
 quantile: 3.25
-correlation: 0.9386
+correlation: 0.9648
 INVALID_INPUT: data: has too few values
 ```
 

@@ -32,7 +32,6 @@ try {
 } catch (StatsException $error) {
     check($error->kind === ErrorKind::InvalidInput, 'kind of unequal lengths');
 }
-try {
 
 $data = [3.0, 1.0, 2.0];
 Stats::sortValues($data);
