@@ -28,7 +28,7 @@ When the package is on NuGet, this command installs it:
 dotnet add package RiceMath.DescriptiveStats
 ```
 
-The package is not on NuGet yet.
+The package is not on NuGet yet. `bash csharp/pack.sh` builds and tests it from a local folder.
 
 The package holds the C library for these platforms, in `runtimes/<rid>/native/`:
 linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
