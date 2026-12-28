@@ -352,7 +352,7 @@ def result_items(shape: Shape) -> list[tuple[str, str, str]]:
         role = shape.roles[p.name]
         var = camel(p.name)
         et = elem(p.ctype, shape.fn.f32)
-        label = "value" if p.name == "out" else camel(p.name)
+        label = "result" if p.name == "out" else camel(p.name)
         if role == "outstruct":
             kind = swift_struct(p.ctype)
             items.append((label, kind, f"{kind}({var})"))

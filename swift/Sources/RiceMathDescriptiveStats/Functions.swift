@@ -1500,7 +1500,7 @@ rm_stats_histogram_equal_density_f32(ptr_data, cnt_data, lo, hi, bins, ptr_count
 
 /// Weighted histogram sums; the result is the total weight inside the edges.
 /// C function: `rm_stats_histogram_weighted`
-public func histogramWeighted(data: [Double], weights: [Double], edges: [Double]) throws -> (sums: [Double], value: Double) {
+public func histogramWeighted(data: [Double], weights: [Double], edges: [Double]) throws -> (sums: [Double], result: Double) {
     var sums = [Double](repeating: 0, count: Swift.max(edges.count - 1, 0))
     var out: Double = 0
     var workLens = [Int](repeating: Swift.max(16, data.count + weights.count + edges.count), count: 0)
@@ -1519,12 +1519,12 @@ rm_stats_histogram_weighted(ptr_data, cnt_data, ptr_weights, cnt_weights, ptr_ed
 }
     } while code != 0 && growWork(code, detail, [], &workLens)
     try check(code, detail)
-    return (sums: sums, value: out)
+    return (sums: sums, result: out)
 }
 
 /// Weighted histogram sums; the result is the total weight inside the edges.
 /// C function: `rm_stats_histogram_weighted_f32`
-public func histogramWeighted(data: [Float], weights: [Float], edges: [Float]) throws -> (sums: [Float], value: Float) {
+public func histogramWeighted(data: [Float], weights: [Float], edges: [Float]) throws -> (sums: [Float], result: Float) {
     var sums = [Float](repeating: 0, count: Swift.max(edges.count - 1, 0))
     var out: Float = 0
     var workLens = [Int](repeating: Swift.max(16, data.count + weights.count + edges.count), count: 0)
@@ -1543,7 +1543,7 @@ rm_stats_histogram_weighted_f32(ptr_data, cnt_data, ptr_weights, cnt_weights, pt
 }
     } while code != 0 && growWork(code, detail, [], &workLens)
     try check(code, detail)
-    return (sums: sums, value: out)
+    return (sums: sums, result: out)
 }
 
 /// Weighted histogram density for the bin edges, in 1 per unit of the data.
@@ -1714,7 +1714,7 @@ rm_stats_iqr_f32(ptr_data, cnt_data, kind, &out, &detail)
 
 /// Product-limit estimate: steps written to the three output buffers and a summary.
 /// C function: `rm_stats_kaplan_meier`
-public func kaplanMeier(values: [Double], detected: [Bool], censoring: Int32) throws -> (outValues: [Double], outCdf: [Double], outVariance: [Double], value: KaplanMeier) {
+public func kaplanMeier(values: [Double], detected: [Bool], censoring: Int32) throws -> (outValues: [Double], outCdf: [Double], outVariance: [Double], result: KaplanMeier) {
     let detectedRaw: [UInt8] = detected.map { $0 ? 1 : 0 }
     var outValues = [Double](repeating: 0, count: Swift.max(values.count, 0))
     var outCdf = [Double](repeating: 0, count: Swift.max(values.count, 0))
@@ -1742,12 +1742,12 @@ rm_stats_kaplan_meier(ptr_values, cnt_values, ptr_detected, censoring, ptr_order
 }
     } while code != 0 && growWork(code, detail, ["order"], &workLens)
     try check(code, detail)
-    return (outValues: Array(outValues.prefix(out.steps)), outCdf: Array(outCdf.prefix(out.steps)), outVariance: Array(outVariance.prefix(out.steps)), value: KaplanMeier(out))
+    return (outValues: Array(outValues.prefix(out.steps)), outCdf: Array(outCdf.prefix(out.steps)), outVariance: Array(outVariance.prefix(out.steps)), result: KaplanMeier(out))
 }
 
 /// Product-limit estimate: steps written to the three output buffers and a summary.
 /// C function: `rm_stats_kaplan_meier_f32`
-public func kaplanMeier(values: [Float], detected: [Bool], censoring: Int32) throws -> (outValues: [Float], outCdf: [Float], outVariance: [Float], value: KaplanMeierF32) {
+public func kaplanMeier(values: [Float], detected: [Bool], censoring: Int32) throws -> (outValues: [Float], outCdf: [Float], outVariance: [Float], result: KaplanMeierF32) {
     let detectedRaw: [UInt8] = detected.map { $0 ? 1 : 0 }
     var outValues = [Float](repeating: 0, count: Swift.max(values.count, 0))
     var outCdf = [Float](repeating: 0, count: Swift.max(values.count, 0))
@@ -1775,7 +1775,7 @@ rm_stats_kaplan_meier_f32(ptr_values, cnt_values, ptr_detected, censoring, ptr_o
 }
     } while code != 0 && growWork(code, detail, ["order"], &workLens)
     try check(code, detail)
-    return (outValues: Array(outValues.prefix(out.steps)), outCdf: Array(outCdf.prefix(out.steps)), outVariance: Array(outVariance.prefix(out.steps)), value: KaplanMeierF32(out))
+    return (outValues: Array(outValues.prefix(out.steps)), outCdf: Array(outCdf.prefix(out.steps)), outVariance: Array(outVariance.prefix(out.steps)), result: KaplanMeierF32(out))
 }
 
 /// Product-limit estimate of P(X < t), unitless.
@@ -2956,7 +2956,7 @@ rm_stats_median_f32(ptr_data, cnt_data, &out, &detail)
 
 /// Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.
 /// C function: `rm_stats_multi_fit`
-public func multiFit(design: [Double], columns: Int, y: [Double]) throws -> (coef: [Double], se: [Double], value: FitSummary) {
+public func multiFit(design: [Double], columns: Int, y: [Double]) throws -> (coef: [Double], se: [Double], result: FitSummary) {
     var coef = [Double](repeating: 0, count: Swift.max(columns, 0))
     var se = [Double](repeating: 0, count: Swift.max(columns, 0))
     var out = RmStatsFitSummary()
@@ -2979,12 +2979,12 @@ rm_stats_multi_fit(ptr_design, cnt_design, columns, ptr_y, cnt_y, ptr_work, cnt_
 }
     } while code != 0 && growWork(code, detail, ["work"], &workLens)
     try check(code, detail)
-    return (coef: coef, se: se, value: FitSummary(out))
+    return (coef: coef, se: se, result: FitSummary(out))
 }
 
 /// Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.
 /// C function: `rm_stats_multi_fit_f32`
-public func multiFit(design: [Float], columns: Int, y: [Float]) throws -> (coef: [Float], se: [Float], value: FitSummaryF32) {
+public func multiFit(design: [Float], columns: Int, y: [Float]) throws -> (coef: [Float], se: [Float], result: FitSummaryF32) {
     var coef = [Float](repeating: 0, count: Swift.max(columns, 0))
     var se = [Float](repeating: 0, count: Swift.max(columns, 0))
     var out = RmStatsFitSummaryF32()
@@ -3007,7 +3007,7 @@ rm_stats_multi_fit_f32(ptr_design, cnt_design, columns, ptr_y, cnt_y, ptr_work, 
 }
     } while code != 0 && growWork(code, detail, ["work"], &workLens)
     try check(code, detail)
-    return (coef: coef, se: se, value: FitSummaryF32(out))
+    return (coef: coef, se: se, result: FitSummaryF32(out))
 }
 
 /// Adjusted p-values; method is a code 0 to 6: bonferroni, sidak, holm, holm-sidak, hochberg, bh, by.
@@ -3162,7 +3162,7 @@ public func phiCoefficientF32(a: UInt64, b: UInt64, c: UInt64, d: UInt64) throws
 
 /// Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.
 /// C function: `rm_stats_poly_fit`
-public func polyFit(x: [Double], y: [Double], degree: Int, center: Double) throws -> (coef: [Double], se: [Double], value: FitSummary) {
+public func polyFit(x: [Double], y: [Double], degree: Int, center: Double) throws -> (coef: [Double], se: [Double], result: FitSummary) {
     var coef = [Double](repeating: 0, count: Swift.max(degree + 1, 0))
     var se = [Double](repeating: 0, count: Swift.max(degree + 1, 0))
     var out = RmStatsFitSummary()
@@ -3185,12 +3185,12 @@ rm_stats_poly_fit(ptr_x, cnt_x, ptr_y, cnt_y, degree, center, ptr_work, cnt_work
 }
     } while code != 0 && growWork(code, detail, ["work"], &workLens)
     try check(code, detail)
-    return (coef: coef, se: se, value: FitSummary(out))
+    return (coef: coef, se: se, result: FitSummary(out))
 }
 
 /// Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.
 /// C function: `rm_stats_poly_fit_f32`
-public func polyFit(x: [Float], y: [Float], degree: Int, center: Float) throws -> (coef: [Float], se: [Float], value: FitSummaryF32) {
+public func polyFit(x: [Float], y: [Float], degree: Int, center: Float) throws -> (coef: [Float], se: [Float], result: FitSummaryF32) {
     var coef = [Float](repeating: 0, count: Swift.max(degree + 1, 0))
     var se = [Float](repeating: 0, count: Swift.max(degree + 1, 0))
     var out = RmStatsFitSummaryF32()
@@ -3213,7 +3213,7 @@ rm_stats_poly_fit_f32(ptr_x, cnt_x, ptr_y, cnt_y, degree, center, ptr_work, cnt_
 }
     } while code != 0 && growWork(code, detail, ["work"], &workLens)
     try check(code, detail)
-    return (coef: coef, se: se, value: FitSummaryF32(out))
+    return (coef: coef, se: se, result: FitSummaryF32(out))
 }
 
 /// Qn scale, in the unit of the data.
