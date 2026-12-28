@@ -163,7 +163,6 @@ def state_class(fn: Fn) -> str | None:
 def shape_of(fn: Fn) -> Shape:
     """Decide the role of each parameter."""
     shape = Shape(fn)
-    names = {p.name for p in fn.params}
     for p in fn.params:
         if p.name.endswith("_len") and not p.ptr:
             stem = p.name[:-4]
@@ -174,11 +173,11 @@ def shape_of(fn: Fn) -> Shape:
     shape.bound["group_count"] = [q.name for q in fn.params if q.ptr and q.name in GROUPS]
     counted = {a for arrays in shape.bound.values() for a in arrays}
     for p in fn.params:
-        shape.roles[p.name] = role_of(p, counted, names)
+        shape.roles[p.name] = role_of(p, counted)
     return shape
 
 
-def role_of(p: Param, counted: set[str], names: set[str]) -> str:
+def role_of(p: Param, counted: set[str]) -> str:
     """Return the role of one parameter."""
     if p.ctype == "RmStatsErrorDetail":
         return "detail"
@@ -190,15 +189,20 @@ def role_of(p: Param, counted: set[str], names: set[str]) -> str:
         return "other" if p.const else "outstruct"
     lenless = p.name == "table" or p.name.endswith("detected")
     if p.name in counted or lenless:
-        if p.name in WORK:
-            return "work"
-        if p.name in OUTARR and not p.const and "out_len" in names | {"out_len"}:
-            return "outarr"
-        return "in" if p.const or lenless else "mutin"
+        return array_role(p, lenless=lenless)
     return "outscalar"
 
 
-def elem(ctype: str, f32: bool) -> str:
+def array_role(p: Param, *, lenless: bool) -> str:
+    """Return the role of an array parameter."""
+    if p.name in WORK:
+        return "work"
+    if p.name in OUTARR and not p.const:
+        return "outarr"
+    return "in" if p.const or lenless else "mutin"
+
+
+def elem(ctype: str, *, f32: bool) -> str:
     """Return the Swift element type of a C type."""
     if ctype in SCALARS:
         return SCALARS[ctype]
@@ -215,7 +219,7 @@ def public_params(shape: Shape) -> list[tuple[Param, str]]:
     out = []
     for p in shape.fn.params:
         role = shape.roles[p.name]
-        base = elem(p.ctype, shape.fn.f32)
+        base = elem(p.ctype, f32=shape.fn.f32)
         if role in ("in", "mutin"):
             out.append((p, "[Bool]" if p.name.endswith("detected") else f"[{base}]"))
         elif role == "scalar":
@@ -241,20 +245,17 @@ def length_of(shape: Shape, p: Param) -> str:
 def arg_for(shape: Shape, p: Param) -> str:
     """Return the Swift argument of one C parameter in the call."""
     role = shape.roles[p.name]
-    if role == "detail":
-        return "&detail"
+    fixed = {"detail": "&detail", "state": "&state", "other": f"&{camel(p.name)}State"}
+    if role in fixed:
+        return fixed[role]
     if role == "len":
         arrays = shape.bound[p.name]
         return f"cnt_{arrays[0]}" if arrays else "0"
-    if role in ("outstruct", "outscalar", "state"):
-        return "&state" if role == "state" else f"&{camel(p.name)}"
-    if role == "other":
-        return f"&{camel(p.name)}State"
+    if role in ("outstruct", "outscalar"):
+        return f"&{camel(p.name)}"
     if role in ("in", "mutin", "work", "outarr"):
         return f"ptr_{p.name}"
-    if p.name in BOOLS:
-        return f"({camel(p.name)} ? 1 : 0)"
-    return camel(p.name)
+    return f"({camel(p.name)} ? 1 : 0)" if p.name in BOOLS else camel(p.name)
 
 
 def wrapper_lines(shape: Shape) -> list[tuple[str, str]]:
@@ -263,7 +264,7 @@ def wrapper_lines(shape: Shape) -> list[tuple[str, str]]:
     pairs = []
     for p in shape.fn.params:
         role = shape.roles[p.name]
-        et = elem(p.ctype, f32)
+        et = elem(p.ctype, f32=f32)
         var = camel(p.name) + ("Raw" if p.name.endswith("detected") else "")
         if role == "in":
             const = "UnsafePointer"
@@ -297,7 +298,7 @@ def prologue(shape: Shape) -> list[str]:
     lines = []
     for p in shape.fn.params:
         role = shape.roles[p.name]
-        et = elem(p.ctype, shape.fn.f32)
+        et = elem(p.ctype, f32=shape.fn.f32)
         var = camel(p.name)
         if role == "mutin":
             lines.append(f"var {var} = {var}")
@@ -320,20 +321,21 @@ def length_checks(shape: Shape) -> list[str]:
     """Return the lines that check that arrays of one group have one length."""
     lines = []
     fn = shape.fn
-    for name, arrays in shape.bound.items():
+    for arrays in shape.bound.values():
         ins = [a for a in arrays if shape.roles[a] in ("in", "mutin")]
-        for other in ins[1:]:
-            lines.append(
-                f'try requireLength({camel(other)}.count, {camel(ins[0])}.count, "{other}")'
-            )
-        _ = name
+        lines.extend(
+            f'try requireLength({camel(other)}.count, {camel(ins[0])}.count, "{other}")'
+            for other in ins[1:]
+        )
     names = shape.roles
     for p in fn.params:
         if p.name == "detected":
             lines.append(f'try requireLength(detected.count, {camel("values")}.count, "detected")')
         elif p.name.endswith("_detected"):
             base = p.name[: -len("_detected")]
-            lines.append(f'try requireLength({camel(p.name)}.count, {camel(base)}.count, "{p.name}")')
+            lines.append(
+                f'try requireLength({camel(p.name)}.count, {camel(base)}.count, "{p.name}")'
+            )
         elif p.name == "table":
             size = "rows * cols" if "rows" in names else "4"
             lines.append(f'try requireLength(table.count, {size}, "table")')
@@ -351,7 +353,7 @@ def result_items(shape: Shape) -> list[tuple[str, str, str]]:
     for p in shape.fn.params:
         role = shape.roles[p.name]
         var = camel(p.name)
-        et = elem(p.ctype, shape.fn.f32)
+        et = elem(p.ctype, f32=shape.fn.f32)
         label = "result" if p.name == "out" else camel(p.name)
         if role == "outstruct":
             kind = swift_struct(p.ctype)
@@ -367,7 +369,7 @@ def result_items(shape: Shape) -> list[tuple[str, str, str]]:
                 items.append((label, f"[{et}]", var))
     if not items:
         items.extend(
-            (camel(p.name), f"[{elem(p.ctype, shape.fn.f32)}]", camel(p.name))
+            (camel(p.name), f"[{elem(p.ctype, f32=shape.fn.f32)}]", camel(p.name))
             for p in shape.fn.params if shape.roles[p.name] == "mutin"
         )
     return items
@@ -399,7 +401,7 @@ def body_lines(shape: Shape, indent: str) -> list[str]:
     lines.append("detail = RmStatsErrorDetail()")
     for i, w in enumerate(works):
         p = next(q for q in shape.fn.params if q.name == w)
-        lines.append(f"var {camel(w)} = [{elem(p.ctype, shape.fn.f32)}](repeating: 0, "
+        lines.append(f"var {camel(w)} = [{elem(p.ctype, f32=shape.fn.f32)}](repeating: 0, "
                      f"count: workLens[{i}])")
     lines.append(f"code = {call_text(shape)}")
     names = ", ".join(f'"{w}"' for w in works)
@@ -459,8 +461,10 @@ def render_class(cls: str, shapes: list[Shape], c_type: str) -> str:
     """Return the Swift text of one state class."""
     lines = [
         BANNER, "import CRiceMathDescriptiveStats\n",
-        f"/// A running calculation. Use one value in one thread at a time.\n"
-        f"public final class {cls} {{",
+        (
+            "/// A running calculation. Use one value in one thread at a time.\n"
+            f"public final class {cls} {{"
+        ),
         f"    var state = {c_type}()\n",
     ]
     for shape in shapes:
@@ -475,9 +479,9 @@ def render_class(cls: str, shapes: list[Shape], c_type: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def swift_type_of(c: str, f32: bool) -> str:
+def swift_type_of(c: str, *, f32: bool) -> str:
     """Return the Swift type of a struct field."""
-    return SCALARS.get(c) or elem(c, f32)
+    return SCALARS.get(c) or elem(c, f32=f32)
 
 
 def render_types(structs: dict[str, list[tuple[str, str]]]) -> str:
@@ -488,7 +492,7 @@ def render_types(structs: dict[str, list[tuple[str, str]]]) -> str:
         f32 = name.endswith("F32")
         lines.append(f"/// The result `{name}` of the C struct `{c_name}`.")
         lines.append(f"public struct {name}: Sendable, Equatable {{")
-        lines.extend(f"    public let {camel(n)}: {swift_type_of(t, f32)}" for t, n in fields)
+        lines.extend(f"    public let {camel(n)}: {swift_type_of(t, f32=f32)}" for t, n in fields)
         lines.append(f"    init(_ c: {c_name}) {{")
         lines.extend(f"        {camel(n)} = c.{n}" for _, n in fields)
         lines.append("    }\n}\n")
@@ -500,7 +504,7 @@ def render_runtime() -> str:
     return BANNER + RUNTIME
 
 
-RUNTIME = '''
+RUNTIME = """
 import CRiceMathDescriptiveStats
 
 /// The kind of an error of the C library.
@@ -618,7 +622,7 @@ func withMut<E, R>(_ array: inout [E], _ body: (UnsafeMutablePointer<E>, Int) ->
     }
     return array.withUnsafeMutableBufferPointer { body($0.baseAddress!, $0.count) }
 }
-'''
+"""
 
 
 def signature_key(shape: Shape) -> str:
@@ -707,47 +711,39 @@ def render_tsv(covered: set[str]) -> str:
     return "".join(rows)
 
 
+def replay_arg(p: Param, t: str, bits: str) -> str | None:
+    """Return the reader call for one parameter of a replay, or None."""
+    simple = {
+        "Bool": "r.bool()", "Double": f"r.real{bits}()", "Float": f"r.real{bits}()",
+        "UInt64": "r.uint64()", "Int": "r.int()", "Int32": f"r.int32({p.name == 'kind'})".lower(),
+    }
+    if p.name == "table":
+        return "r.table()"
+    if t.startswith("["):
+        return f"r.slice{bits}()" if t in ("[Double]", "[Float]") else None
+    return simple.get(t)
+
+
 def replay_call(shape: Shape, name: str) -> str | None:
     """Return the Swift closure that replays one function, or None."""
-    f32 = shape.fn.f32
-    bits = "32" if f32 else "64"
+    bits = "32" if shape.fn.f32 else "64"
     args = []
     for p, t in public_params(shape):
-        label = camel(p.name)
-        if t.startswith("[") and t != f"[{elem('double', f32)}]" and p.name != "table":
+        call = replay_arg(p, t, bits)
+        if call is None:
             return None
-        if p.name == "table":
-            call = "r.table()"
-        elif t.startswith("["):
-            call = f"r.slice{bits}()"
-        elif t == "Bool":
-            call = "r.bool()"
-        elif t in ("Double", "Float"):
-            call = f"r.real{bits}()"
-        elif t == "Int32":
-            call = f"r.int32({'true' if p.name == 'kind' else 'false'})"
-        elif t == "UInt64":
-            call = "r.uint64()"
-        elif t == "Int":
-            call = "r.int()"
-        else:
-            return None
-        args.append(f"{label}: {call}")
+        args.append(f"{camel(p.name)}: {call}")
     items = result_items(shape)
     if len(items) != 1:
         return None
     kind = items[0][1]
     call = f"{name}({', '.join(args)})"
+    head = f'    "{shape.fn.base}": {{ r in '
     if kind in ("Double", "Float"):
-        wrap = f".scalar(Double(try {call}))"
-    elif kind.startswith("["):
-        wrap = f".vector(try {call}.map {{ Double($0) }})"
-    else:
-        return (
-            f'    "{shape.fn.base}": {{ r in let v = try {call}; '
-            "return .fields { v.replayValue($0) } },"
-        )
-    return f'    "{shape.fn.base}": {{ r in {wrap} }},'
+        return f"{head}.scalar(Double(try {call})) }},"
+    if kind.startswith("["):
+        return f"{head}.vector(try {call}.map {{ Double($0) }}) }},"
+    return f"{head}let v = try {call}; return .fields {{ v.replayValue($0) }} }},"
 
 
 def render_replay(
