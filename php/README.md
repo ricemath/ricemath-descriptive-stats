@@ -2,9 +2,114 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/vb/README.md)
 
-<!-- package: in preparation -->
-The PHP package is in preparation. A PHP program can call the C library of this project now with the FFI extension of PHP.
-Use the page [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) now.
+This package lets a PHP program find typical values, spread, ranks, correlations and test probabilities of sets of numbers.
+It calls the C library of this project with the FFI extension of PHP.
+The namespace is `RiceMath\DescriptiveStats`. Each C function has one static method of the class `Stats`.
+
+## Install
+
+Use PHP 8.2 or later with the extension `ffi`. The package has no other PHP dependency.
+The package is not on Packagist. Install it from the source:
+
+1. Copy the `php/` folder of this repository into your project.
+2. Build the C library with cargo, in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-descriptive-stats-capi
+```
+
+3. Put the built file `target/release/libricemath_descriptive_stats_capi.so` (`.dylib` on macOS, `.dll` on Windows) in `php/lib/`, or set the variable `RICEMATH_DESCRIPTIVE_STATS_LIB` to its full path.
+4. Use a Composer path repository in the `composer.json` of your project:
+
+```json
+{
+    "repositories": [{"type": "path", "url": "php"}],
+    "require": {"ricemath/descriptive-stats": "*@dev"}
+}
+```
+
+Without Composer, load the package with `require 'php/src/autoload.php';`.
+
+The loader tries these places in this order: the variable `RICEMATH_DESCRIPTIVE_STATS_LIB`, the folder `php/lib/`, then the system search of the operating system.
+When no place has the library, the exception names each place that it tried.
+
+### The setting ffi.enable
+
+The PHP setting `ffi.enable` has the default value `preload`. With this value, FFI works in a command-line program, but not in a web server.
+Use one of these two ways for a web server:
+
+- Set `ffi.enable=1` in `php.ini`. All scripts can then use FFI.
+- Keep `ffi.enable=preload` and preload the package with `opcache.preload`. The preload file must only load `php/src/autoload.php` and call `RiceMath\DescriptiveStats\Library::ffi()`.
+
+For a command-line program you can also use `php -d ffi.enable=1 script.php`.
+
+## Complete example
+
+Save this as `example.php` in the root of your project. The example uses the `php/` folder of this repository:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'php/src/autoload.php';
+
+use RiceMath\DescriptiveStats\Stats;
+use RiceMath\DescriptiveStats\StatsException;
+
+$data = [4.0, 1.0, 3.0, 2.0];
+echo 'mean: ', Stats::mean($data), "\n";
+echo 'quantile: ', Stats::quantile($data, 0.75, 6), "\n";
+$result = Stats::pearsonTest([1.0, 2.0, 3.0, 4.0], [2.0, 4.0, 5.0, 9.0], 0);
+echo 'correlation: ', round($result->statistic, 4), "\n";
+try {
+    Stats::mean([]);
+} catch (StatsException $error) {
+    echo $error->kind->label(), ': ', $error->field, ': ', $error->reason, "\n";
+}
+```
+
+Run it with the library path set:
+
+```sh
+RICEMATH_DESCRIPTIVE_STATS_LIB=/absolute/path/to/libricemath_descriptive_stats_capi.so php -d ffi.enable=1 example.php
+```
+
+Output:
+
+```text
+mean: 2.5
+quantile: 3.25
+correlation: 0.9386
+INVALID_INPUT: data: has too few values
+```
+
+## Errors
+
+A failed call throws `StatsException`. It has these fields:
+
+- `kind`: an `ErrorKind` value: `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError` or `LibraryNotLoaded`. Use `$error->kind->label()` for a name such as `INVALID_INPUT`.
+- `field`: the name of the argument that the library rejected.
+- `reason`: the cause, in words.
+- `detailCode`: the code of the C library.
+- `set`: bits 1, 2, 4, 8 and 16 show which of `expected`, `found`, `index`, `expectedValue` and `foundValue` hold a value. The other fields are zero.
+
+A method that has no valid result for the input throws with the kind `NoValue`.
+A failed call does not change your arrays.
+
+## Arrays and results
+
+- Give data as a PHP array of numbers. Each method has a `float` form with the suffix `F32`, for example `pearsonTestF32`; it uses single precision.
+- A buffer that the library writes (`scratch`, `order`, `out`, and the data of a call that sorts) is a variable that you pass by reference. The library writes it only when the call succeeds.
+- A table of counts is an array of integers in row order.
+- A result with several numbers is an object with read-only properties. The names are the C field names in camelCase: `$result->pValue`.
+- A running calculation has a `State` object. The `...Init` call returns it, and you give it to the next calls.
+
+### A result with a standard deviation and a note
+
+`describeSample` gives one `SampleSummary` object. It has `stdDev`, the sample standard deviation in the unit of the data, and `stdError`, the standard error of the mean.
+The fields `skewness` and `kurtosis` come with a note: `hasSkewness` and `hasKurtosis`. The note is 1 when the library could compute the value.
+When the note is 0, the value is NaN: do not use it.
 
 ## Functions
 

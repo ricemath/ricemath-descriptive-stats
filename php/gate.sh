@@ -28,6 +28,6 @@ for file in php/src/*.php php/tests/*.php; do
 done
 for test in coverage errors loader replay page; do
     echo "PHP test: $test"
-    php -d ffi.enable=1 "php/tests/$test.php" | tee "target/php/$test.out" | grep -v '^no replay data:'
+    php -d ffi.enable=1 "php/tests/$test.php" | tee "target/php/$test.out" | { grep -v "^no replay data:" || true; }
 done
 echo "PHP package tests passed"

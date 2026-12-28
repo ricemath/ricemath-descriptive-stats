@@ -9,8 +9,8 @@ import importlib.util
 import re
 import sys
 from dataclasses import dataclass
-from types import ModuleType
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = ROOT / "capi/include/ricemath_descriptive_stats.h"
