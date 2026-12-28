@@ -9,7 +9,7 @@ public final class RunningCovariance {
     /// Start a running covariance and correlation of pairs. Call it before the first push.
     /// C function: `rm_stats_running_covariance_init`
     public init() throws {
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -22,7 +22,7 @@ public final class RunningCovariance {
     /// Add one pair of finite values.
     /// C function: `rm_stats_running_covariance_push`
     public func push(x: Double, y: Double) throws {
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -35,7 +35,7 @@ public final class RunningCovariance {
     /// Add `x_len` pairs; the two lengths must be equal.
     /// C function: `rm_stats_running_covariance_push_array`
     public func pushArray(x: [Double], y: [Double]) throws {
-        var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -53,7 +53,7 @@ rm_stats_running_covariance_push_array(&state, ptr_x, cnt_x, ptr_y, cnt_y, &deta
     /// C function: `rm_stats_running_covariance_merge`
     public func merge(other: RunningCovariance) throws {
         var otherState = other.state
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -67,7 +67,7 @@ rm_stats_running_covariance_push_array(&state, ptr_x, cnt_x, ptr_y, cnt_y, &deta
     /// C function: `rm_stats_running_covariance_count`
     public func count() throws -> UInt64 {
         var out: UInt64 = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -82,7 +82,7 @@ rm_stats_running_covariance_push_array(&state, ptr_x, cnt_x, ptr_y, cnt_y, &deta
     /// C function: `rm_stats_running_covariance_covariance`
     public func covariance() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -97,7 +97,7 @@ rm_stats_running_covariance_push_array(&state, ptr_x, cnt_x, ptr_y, cnt_y, &deta
     /// C function: `rm_stats_running_covariance_correlation`
     public func correlation() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -112,7 +112,7 @@ rm_stats_running_covariance_push_array(&state, ptr_x, cnt_x, ptr_y, cnt_y, &deta
     /// C function: `rm_stats_running_covariance_slope`
     public func slope() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -127,7 +127,7 @@ rm_stats_running_covariance_push_array(&state, ptr_x, cnt_x, ptr_y, cnt_y, &deta
     /// C function: `rm_stats_running_covariance_intercept`
     public func intercept() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {

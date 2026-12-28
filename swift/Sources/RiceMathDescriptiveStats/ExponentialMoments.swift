@@ -9,7 +9,7 @@ public final class ExponentialMoments {
     /// Start an exponentially weighted mean and variance with the smoothing factor `alpha`, above 0 and at most 1.
     /// C function: `rm_stats_exponential_moments_init`
     public init(alpha: Double) throws {
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -22,7 +22,7 @@ public final class ExponentialMoments {
     /// Add one finite value.
     /// C function: `rm_stats_exponential_moments_push`
     public func push(x: Double) throws {
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -35,7 +35,7 @@ public final class ExponentialMoments {
     /// Add `data_len` finite values in order.
     /// C function: `rm_stats_exponential_moments_push_array`
     public func pushArray(data: [Double]) throws {
-        var workLens = [Int](repeating: max(16, data.count), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -51,7 +51,7 @@ rm_stats_exponential_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_exponential_moments_count`
     public func count() throws -> UInt64 {
         var out: UInt64 = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -66,7 +66,7 @@ rm_stats_exponential_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_exponential_moments_mean`
     public func mean() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -81,7 +81,7 @@ rm_stats_exponential_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_exponential_moments_variance`
     public func variance() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -96,7 +96,7 @@ rm_stats_exponential_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_exponential_moments_standard_deviation`
     public func standardDeviation() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {

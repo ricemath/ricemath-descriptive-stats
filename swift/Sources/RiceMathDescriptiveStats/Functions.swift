@@ -6,7 +6,7 @@ import CRiceMathDescriptiveStats
 /// C function: `rm_stats_anderson_darling_k_sample`
 public func andersonDarlingKSample(data: [Double], sizes: [Int]) throws -> AdK {
     var out = RmStatsAdK()
-    var workLens = [Int](repeating: max(16, data.count + sizes.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count + sizes.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -28,7 +28,7 @@ rm_stats_anderson_darling_k_sample(ptr_data, cnt_data, ptr_sizes, cnt_sizes, ptr
 /// C function: `rm_stats_anderson_darling_k_sample_f32`
 public func andersonDarlingKSample(data: [Float], sizes: [Int]) throws -> AdKF32 {
     var out = RmStatsAdKF32()
-    var workLens = [Int](repeating: max(16, data.count + sizes.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count + sizes.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -51,7 +51,7 @@ rm_stats_anderson_darling_k_sample_f32(ptr_data, cnt_data, ptr_sizes, cnt_sizes,
 public func andersonDarlingOneSample(cdfValues: [Double]) throws -> TestResult {
     var cdfValues = cdfValues
     var out = RmStatsTestResult()
-    var workLens = [Int](repeating: max(16, cdfValues.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, cdfValues.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -69,7 +69,7 @@ rm_stats_anderson_darling_one_sample(ptr_cdf_values, cnt_cdf_values, &out, &deta
 public func andersonDarlingOneSample(cdfValues: [Float]) throws -> TestResultF32 {
     var cdfValues = cdfValues
     var out = RmStatsTestResultF32()
-    var workLens = [Int](repeating: max(16, cdfValues.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, cdfValues.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -86,7 +86,7 @@ rm_stats_anderson_darling_one_sample_f32(ptr_cdf_values, cnt_cdf_values, &out, &
 /// C function: `rm_stats_anderson_darling_sf`
 public func andersonDarlingSf(x: Double, copies: Int) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -101,7 +101,7 @@ public func andersonDarlingSf(x: Double, copies: Int) throws -> Double {
 /// C function: `rm_stats_anderson_darling_sf_f32`
 public func andersonDarlingSf(x: Float, copies: Int) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -116,7 +116,7 @@ public func andersonDarlingSf(x: Float, copies: Int) throws -> Float {
 /// C function: `rm_stats_anderson_darling_sf_at`
 public func andersonDarlingSfAt(x: Double, copies: Int, c: Double) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -131,7 +131,7 @@ public func andersonDarlingSfAt(x: Double, copies: Int, c: Double) throws -> Dou
 /// C function: `rm_stats_anderson_darling_sf_at_f32`
 public func andersonDarlingSfAt(x: Float, copies: Int, c: Float) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -146,7 +146,7 @@ public func andersonDarlingSfAt(x: Float, copies: Int, c: Float) throws -> Float
 /// C function: `rm_stats_anova_one_way`
 public func anovaOneWay(values: [Double], sizes: [Int]) throws -> AnovaResult {
     var out = RmStatsAnovaResult()
-    var workLens = [Int](repeating: max(16, values.count + sizes.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, values.count + sizes.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -165,7 +165,7 @@ rm_stats_anova_one_way(ptr_values, cnt_values, ptr_sizes, cnt_sizes, &out, &deta
 /// C function: `rm_stats_anova_one_way_f32`
 public func anovaOneWay(values: [Float], sizes: [Int]) throws -> AnovaResultF32 {
     var out = RmStatsAnovaResultF32()
-    var workLens = [Int](repeating: max(16, values.count + sizes.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, values.count + sizes.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -186,7 +186,7 @@ public func anovaOneWayFromSummary(n: [Int], mean: [Double], sd: [Double]) throw
     var out = RmStatsAnovaResult()
     try requireLength(mean.count, n.count, "mean")
     try requireLength(sd.count, n.count, "sd")
-    var workLens = [Int](repeating: max(16, n.count + mean.count + sd.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, n.count + mean.count + sd.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -209,7 +209,7 @@ public func anovaOneWayFromSummary(n: [Int], mean: [Float], sd: [Float]) throws 
     var out = RmStatsAnovaResultF32()
     try requireLength(mean.count, n.count, "mean")
     try requireLength(sd.count, n.count, "sd")
-    var workLens = [Int](repeating: max(16, n.count + mean.count + sd.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, n.count + mean.count + sd.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -229,8 +229,8 @@ rm_stats_anova_one_way_from_summary_f32(ptr_n, ptr_mean, ptr_sd, cnt_n, &out, &d
 /// Biased autocorrelation for lags 0 to `max_lag`, unitless.
 /// C function: `rm_stats_autocorrelation_biased`
 public func autocorrelationBiased(data: [Double], maxLag: Int) throws -> [Double] {
-    var out = [Double](repeating: 0, count: max(maxLag + 1, 0))
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var out = [Double](repeating: 0, count: Swift.max(maxLag + 1, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -248,8 +248,8 @@ rm_stats_autocorrelation_biased(ptr_data, cnt_data, maxLag, ptr_out, cnt_out, &d
 /// Biased autocorrelation for lags 0 to `max_lag`, unitless.
 /// C function: `rm_stats_autocorrelation_biased_f32`
 public func autocorrelationBiased(data: [Float], maxLag: Int) throws -> [Float] {
-    var out = [Float](repeating: 0, count: max(maxLag + 1, 0))
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var out = [Float](repeating: 0, count: Swift.max(maxLag + 1, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -267,8 +267,8 @@ rm_stats_autocorrelation_biased_f32(ptr_data, cnt_data, maxLag, ptr_out, cnt_out
 /// Unbiased autocorrelation for lags 0 to `max_lag`, unitless.
 /// C function: `rm_stats_autocorrelation_unbiased`
 public func autocorrelationUnbiased(data: [Double], maxLag: Int) throws -> [Double] {
-    var out = [Double](repeating: 0, count: max(maxLag + 1, 0))
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var out = [Double](repeating: 0, count: Swift.max(maxLag + 1, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -286,8 +286,8 @@ rm_stats_autocorrelation_unbiased(ptr_data, cnt_data, maxLag, ptr_out, cnt_out, 
 /// Unbiased autocorrelation for lags 0 to `max_lag`, unitless.
 /// C function: `rm_stats_autocorrelation_unbiased_f32`
 public func autocorrelationUnbiased(data: [Float], maxLag: Int) throws -> [Float] {
-    var out = [Float](repeating: 0, count: max(maxLag + 1, 0))
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var out = [Float](repeating: 0, count: Swift.max(maxLag + 1, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -305,8 +305,8 @@ rm_stats_autocorrelation_unbiased_f32(ptr_data, cnt_data, maxLag, ptr_out, cnt_o
 /// Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.
 /// C function: `rm_stats_autocovariance_biased`
 public func autocovarianceBiased(data: [Double], maxLag: Int) throws -> [Double] {
-    var out = [Double](repeating: 0, count: max(maxLag + 1, 0))
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var out = [Double](repeating: 0, count: Swift.max(maxLag + 1, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -324,8 +324,8 @@ rm_stats_autocovariance_biased(ptr_data, cnt_data, maxLag, ptr_out, cnt_out, &de
 /// Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.
 /// C function: `rm_stats_autocovariance_biased_f32`
 public func autocovarianceBiased(data: [Float], maxLag: Int) throws -> [Float] {
-    var out = [Float](repeating: 0, count: max(maxLag + 1, 0))
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var out = [Float](repeating: 0, count: Swift.max(maxLag + 1, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -343,8 +343,8 @@ rm_stats_autocovariance_biased_f32(ptr_data, cnt_data, maxLag, ptr_out, cnt_out,
 /// Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.
 /// C function: `rm_stats_autocovariance_unbiased`
 public func autocovarianceUnbiased(data: [Double], maxLag: Int) throws -> [Double] {
-    var out = [Double](repeating: 0, count: max(maxLag + 1, 0))
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var out = [Double](repeating: 0, count: Swift.max(maxLag + 1, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -362,8 +362,8 @@ rm_stats_autocovariance_unbiased(ptr_data, cnt_data, maxLag, ptr_out, cnt_out, &
 /// Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.
 /// C function: `rm_stats_autocovariance_unbiased_f32`
 public func autocovarianceUnbiased(data: [Float], maxLag: Int) throws -> [Float] {
-    var out = [Float](repeating: 0, count: max(maxLag + 1, 0))
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var out = [Float](repeating: 0, count: Swift.max(maxLag + 1, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -382,7 +382,7 @@ rm_stats_autocovariance_unbiased_f32(ptr_data, cnt_data, maxLag, ptr_out, cnt_ou
 /// C function: `rm_stats_bandwidth_scott`
 public func bandwidthScott(data: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -399,7 +399,7 @@ rm_stats_bandwidth_scott(ptr_data, cnt_data, &out, &detail)
 /// C function: `rm_stats_bandwidth_scott_f32`
 public func bandwidthScott(data: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -416,7 +416,7 @@ rm_stats_bandwidth_scott_f32(ptr_data, cnt_data, &out, &detail)
 /// C function: `rm_stats_bandwidth_silverman`
 public func bandwidthSilverman(data: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -433,7 +433,7 @@ rm_stats_bandwidth_silverman(ptr_data, cnt_data, &out, &detail)
 /// C function: `rm_stats_bandwidth_silverman_f32`
 public func bandwidthSilverman(data: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -450,7 +450,7 @@ rm_stats_bandwidth_silverman_f32(ptr_data, cnt_data, &out, &detail)
 /// C function: `rm_stats_bartlett`
 public func bartlett(values: [Double], sizes: [Int]) throws -> BartlettResult {
     var out = RmStatsBartlettResult()
-    var workLens = [Int](repeating: max(16, values.count + sizes.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, values.count + sizes.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -469,7 +469,7 @@ rm_stats_bartlett(ptr_values, cnt_values, ptr_sizes, cnt_sizes, &out, &detail)
 /// C function: `rm_stats_bartlett_f32`
 public func bartlett(values: [Float], sizes: [Int]) throws -> BartlettResultF32 {
     var out = RmStatsBartlettResultF32()
-    var workLens = [Int](repeating: max(16, values.count + sizes.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, values.count + sizes.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -489,7 +489,7 @@ rm_stats_bartlett_f32(ptr_values, cnt_values, ptr_sizes, cnt_sizes, &out, &detai
 public func bartlettFromSummary(n: [Int], variance: [Double]) throws -> BartlettResult {
     var out = RmStatsBartlettResult()
     try requireLength(variance.count, n.count, "variance")
-    var workLens = [Int](repeating: max(16, n.count + variance.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, n.count + variance.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -509,7 +509,7 @@ rm_stats_bartlett_from_summary(ptr_n, ptr_variance, cnt_n, &out, &detail)
 public func bartlettFromSummary(n: [Int], variance: [Float]) throws -> BartlettResultF32 {
     var out = RmStatsBartlettResultF32()
     try requireLength(variance.count, n.count, "variance")
-    var workLens = [Int](repeating: max(16, n.count + variance.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, n.count + variance.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -529,7 +529,7 @@ rm_stats_bartlett_from_summary_f32(ptr_n, ptr_variance, cnt_n, &out, &detail)
 public func binWidthFreedmanDiaconis(data: [Double]) throws -> Double {
     var data = data
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -547,7 +547,7 @@ rm_stats_bin_width_freedman_diaconis(ptr_data, cnt_data, &out, &detail)
 public func binWidthFreedmanDiaconis(data: [Float]) throws -> Float {
     var data = data
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -564,7 +564,7 @@ rm_stats_bin_width_freedman_diaconis_f32(ptr_data, cnt_data, &out, &detail)
 /// C function: `rm_stats_bin_width_scott`
 public func binWidthScott(data: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -581,7 +581,7 @@ rm_stats_bin_width_scott(ptr_data, cnt_data, &out, &detail)
 /// C function: `rm_stats_bin_width_scott_f32`
 public func binWidthScott(data: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -598,7 +598,7 @@ rm_stats_bin_width_scott_f32(ptr_data, cnt_data, &out, &detail)
 /// C function: `rm_stats_bin_width_sturges`
 public func binWidthSturges(data: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -615,7 +615,7 @@ rm_stats_bin_width_sturges(ptr_data, cnt_data, &out, &detail)
 /// C function: `rm_stats_bin_width_sturges_f32`
 public func binWidthSturges(data: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -632,7 +632,7 @@ rm_stats_bin_width_sturges_f32(ptr_data, cnt_data, &out, &detail)
 /// C function: `rm_stats_brown_forsythe`
 public func brownForsythe(values: [Double], sizes: [Int]) throws -> LeveneResult {
     var out = RmStatsLeveneResult()
-    var workLens = [Int](repeating: max(16, values.count + sizes.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, values.count + sizes.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -654,7 +654,7 @@ rm_stats_brown_forsythe(ptr_values, cnt_values, ptr_sizes, cnt_sizes, ptr_work, 
 /// C function: `rm_stats_brown_forsythe_f32`
 public func brownForsythe(values: [Float], sizes: [Int]) throws -> LeveneResultF32 {
     var out = RmStatsLeveneResultF32()
-    var workLens = [Int](repeating: max(16, values.count + sizes.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, values.count + sizes.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -676,7 +676,7 @@ rm_stats_brown_forsythe_f32(ptr_values, cnt_values, ptr_sizes, cnt_sizes, ptr_wo
 /// C function: `rm_stats_chi_square_gof`
 public func chiSquareGof(observed: [UInt64], expected: [Double], estimatedParameters: Int) throws -> Categorical {
     var out = RmStatsCategorical()
-    var workLens = [Int](repeating: max(16, observed.count + expected.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, observed.count + expected.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -695,7 +695,7 @@ rm_stats_chi_square_gof(ptr_observed, cnt_observed, ptr_expected, cnt_expected, 
 /// C function: `rm_stats_chi_square_gof_f32`
 public func chiSquareGof(observed: [UInt64], expected: [Float], estimatedParameters: Int) throws -> CategoricalF32 {
     var out = RmStatsCategoricalF32()
-    var workLens = [Int](repeating: max(16, observed.count + expected.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, observed.count + expected.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -714,7 +714,7 @@ rm_stats_chi_square_gof_f32(ptr_observed, cnt_observed, ptr_expected, cnt_expect
 /// C function: `rm_stats_chi_square_gof_uniform`
 public func chiSquareGofUniform(observed: [UInt64]) throws -> Categorical {
     var out = RmStatsCategorical()
-    var workLens = [Int](repeating: max(16, observed.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, observed.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -731,7 +731,7 @@ rm_stats_chi_square_gof_uniform(ptr_observed, cnt_observed, &out, &detail)
 /// C function: `rm_stats_chi_square_gof_uniform_f32`
 public func chiSquareGofUniformF32(observed: [UInt64]) throws -> CategoricalF32 {
     var out = RmStatsCategoricalF32()
-    var workLens = [Int](repeating: max(16, observed.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, observed.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -749,7 +749,7 @@ rm_stats_chi_square_gof_uniform_f32(ptr_observed, cnt_observed, &out, &detail)
 public func chiSquareIndependence(table: [UInt64], rows: Int, cols: Int, yates: Bool) throws -> Categorical {
     var out = RmStatsCategorical()
     try requireLength(table.count, rows * cols, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -767,7 +767,7 @@ rm_stats_chi_square_independence(ptr_table, rows, cols, (yates ? 1 : 0), &out, &
 public func chiSquareIndependenceF32(table: [UInt64], rows: Int, cols: Int, yates: Bool) throws -> CategoricalF32 {
     var out = RmStatsCategoricalF32()
     try requireLength(table.count, rows * cols, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -784,7 +784,7 @@ rm_stats_chi_square_independence_f32(ptr_table, rows, cols, (yates ? 1 : 0), &ou
 /// C function: `rm_stats_cohen_d`
 public func cohenD(x: [Double], y: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -803,7 +803,7 @@ rm_stats_cohen_d(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 /// C function: `rm_stats_cohen_d_f32`
 public func cohenD(x: [Float], y: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -822,7 +822,7 @@ rm_stats_cohen_d_f32(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 /// C function: `rm_stats_compare_paired`
 public func comparePaired(before: [Double], after: [Double], confidence: Double) throws -> PairedComparison {
     var out = RmStatsPairedComparison()
-    var workLens = [Int](repeating: max(16, before.count + after.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, before.count + after.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -841,7 +841,7 @@ rm_stats_compare_paired(ptr_before, cnt_before, ptr_after, cnt_after, confidence
 /// C function: `rm_stats_compare_paired_f32`
 public func comparePaired(before: [Float], after: [Float], confidence: Float) throws -> PairedComparisonF32 {
     var out = RmStatsPairedComparisonF32()
-    var workLens = [Int](repeating: max(16, before.count + after.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, before.count + after.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -860,7 +860,7 @@ rm_stats_compare_paired_f32(ptr_before, cnt_before, ptr_after, cnt_after, confid
 /// C function: `rm_stats_compare_two_groups`
 public func compareTwoGroups(x: [Double], y: [Double], confidence: Double) throws -> GroupComparison {
     var out = RmStatsGroupComparison()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -879,7 +879,7 @@ rm_stats_compare_two_groups(ptr_x, cnt_x, ptr_y, cnt_y, confidence, &out, &detai
 /// C function: `rm_stats_compare_two_groups_f32`
 public func compareTwoGroups(x: [Float], y: [Float], confidence: Float) throws -> GroupComparisonF32 {
     var out = RmStatsGroupComparisonF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -899,7 +899,7 @@ rm_stats_compare_two_groups_f32(ptr_x, cnt_x, ptr_y, cnt_y, confidence, &out, &d
 public func cramersV(table: [UInt64], rows: Int, cols: Int) throws -> Double {
     var out: Double = 0
     try requireLength(table.count, rows * cols, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -917,7 +917,7 @@ rm_stats_cramers_v(ptr_table, rows, cols, &out, &detail)
 public func cramersVF32(table: [UInt64], rows: Int, cols: Int) throws -> Float {
     var out: Float = 0
     try requireLength(table.count, rows * cols, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -934,7 +934,7 @@ rm_stats_cramers_v_f32(ptr_table, rows, cols, &out, &detail)
 /// C function: `rm_stats_describe_sample`
 public func describeSample(data: [Double], confidence: Double) throws -> SampleSummary {
     var out = RmStatsSampleSummary()
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -954,7 +954,7 @@ rm_stats_describe_sample(ptr_data, cnt_data, confidence, ptr_work, cnt_work, &ou
 /// C function: `rm_stats_describe_sample_f32`
 public func describeSample(data: [Float], confidence: Float) throws -> SampleSummaryF32 {
     var out = RmStatsSampleSummaryF32()
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -973,9 +973,9 @@ rm_stats_describe_sample_f32(ptr_data, cnt_data, confidence, ptr_work, cnt_work,
 /// Expected counts of a row-major table; out holds rows times cols values.
 /// C function: `rm_stats_expected_counts`
 public func expectedCounts(table: [UInt64], rows: Int, cols: Int) throws -> [Double] {
-    var out = [Double](repeating: 0, count: max(rows * cols, 0))
+    var out = [Double](repeating: 0, count: Swift.max(rows * cols, 0))
     try requireLength(table.count, rows * cols, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -993,9 +993,9 @@ rm_stats_expected_counts(ptr_table, rows, cols, ptr_out, cnt_out, &detail)
 /// Expected counts of a row-major table; out holds rows times cols values.
 /// C function: `rm_stats_expected_counts_f32`
 public func expectedCountsF32(table: [UInt64], rows: Int, cols: Int) throws -> [Float] {
-    var out = [Float](repeating: 0, count: max(rows * cols, 0))
+    var out = [Float](repeating: 0, count: Swift.max(rows * cols, 0))
     try requireLength(table.count, rows * cols, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1014,7 +1014,7 @@ rm_stats_expected_counts_f32(ptr_table, rows, cols, ptr_out, cnt_out, &detail)
 /// C function: `rm_stats_f_test_variances`
 public func fTestVariances(x: [Double], y: [Double]) throws -> FTestResult {
     var out = RmStatsFTestResult()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1033,7 +1033,7 @@ rm_stats_f_test_variances(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 /// C function: `rm_stats_f_test_variances_f32`
 public func fTestVariances(x: [Float], y: [Float]) throws -> FTestResultF32 {
     var out = RmStatsFTestResultF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1053,7 +1053,7 @@ rm_stats_f_test_variances_f32(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 public func fisherConditionalOddsRatio(table: [UInt64]) throws -> Double {
     var out: Double = 0
     try requireLength(table.count, 4, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1071,7 +1071,7 @@ rm_stats_fisher_conditional_odds_ratio(ptr_table, &out, &detail)
 public func fisherConditionalOddsRatioF32(table: [UInt64]) throws -> Float {
     var out: Float = 0
     try requireLength(table.count, 4, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1089,7 +1089,7 @@ rm_stats_fisher_conditional_odds_ratio_f32(ptr_table, &out, &detail)
 public func fisherExact(table: [UInt64], alternative: Int32) throws -> TestResult {
     var out = RmStatsTestResult()
     try requireLength(table.count, 4, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1107,7 +1107,7 @@ rm_stats_fisher_exact(ptr_table, alternative, &out, &detail)
 public func fisherExactF32(table: [UInt64], alternative: Int32) throws -> TestResultF32 {
     var out = RmStatsTestResultF32()
     try requireLength(table.count, 4, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1125,7 +1125,7 @@ rm_stats_fisher_exact_f32(ptr_table, alternative, &out, &detail)
 public func fisherOddsRatioInterval(table: [UInt64], confidence: Double, alternative: Int32) throws -> Interval {
     var out = RmStatsInterval()
     try requireLength(table.count, 4, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1143,7 +1143,7 @@ rm_stats_fisher_odds_ratio_interval(ptr_table, confidence, alternative, &out, &d
 public func fisherOddsRatioInterval(table: [UInt64], confidence: Float, alternative: Int32) throws -> IntervalF32 {
     var out = RmStatsIntervalF32()
     try requireLength(table.count, 4, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1160,7 +1160,7 @@ rm_stats_fisher_odds_ratio_interval_f32(ptr_table, confidence, alternative, &out
 /// C function: `rm_stats_g_test_gof`
 public func gTestGof(observed: [UInt64], expected: [Double], estimatedParameters: Int) throws -> Categorical {
     var out = RmStatsCategorical()
-    var workLens = [Int](repeating: max(16, observed.count + expected.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, observed.count + expected.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1179,7 +1179,7 @@ rm_stats_g_test_gof(ptr_observed, cnt_observed, ptr_expected, cnt_expected, esti
 /// C function: `rm_stats_g_test_gof_f32`
 public func gTestGof(observed: [UInt64], expected: [Float], estimatedParameters: Int) throws -> CategoricalF32 {
     var out = RmStatsCategoricalF32()
-    var workLens = [Int](repeating: max(16, observed.count + expected.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, observed.count + expected.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1199,7 +1199,7 @@ rm_stats_g_test_gof_f32(ptr_observed, cnt_observed, ptr_expected, cnt_expected, 
 public func gTestIndependence(table: [UInt64], rows: Int, cols: Int) throws -> Categorical {
     var out = RmStatsCategorical()
     try requireLength(table.count, rows * cols, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1217,7 +1217,7 @@ rm_stats_g_test_independence(ptr_table, rows, cols, &out, &detail)
 public func gTestIndependenceF32(table: [UInt64], rows: Int, cols: Int) throws -> CategoricalF32 {
     var out = RmStatsCategoricalF32()
     try requireLength(table.count, rows * cols, "table")
-    var workLens = [Int](repeating: max(16, table.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, table.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1238,7 +1238,7 @@ public func generalizedKendall(x: [Double], xDetected: [Bool], xCensoring: Int32
     var out = RmStatsCensoredKendall()
     try requireLength(xDetected.count, x.count, "x_detected")
     try requireLength(yDetected.count, y.count, "y_detected")
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1265,7 +1265,7 @@ public func generalizedKendall(x: [Float], xDetected: [Bool], xCensoring: Int32,
     var out = RmStatsCensoredKendallF32()
     try requireLength(xDetected.count, x.count, "x_detected")
     try requireLength(yDetected.count, y.count, "y_detected")
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1288,7 +1288,7 @@ rm_stats_generalized_kendall_f32(ptr_x, cnt_x, ptr_x_detected, xCensoring, ptr_y
 /// C function: `rm_stats_hedges_g`
 public func hedgesG(x: [Double], y: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1307,7 +1307,7 @@ rm_stats_hedges_g(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 /// C function: `rm_stats_hedges_g_f32`
 public func hedgesG(x: [Float], y: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1325,9 +1325,9 @@ rm_stats_hedges_g_f32(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 /// Histogram counts for the bin edges; inside is the number of values inside the edges.
 /// C function: `rm_stats_histogram_counts`
 public func histogramCounts(data: [Double], edges: [Double]) throws -> (counts: [Int], inside: Int) {
-    var counts = [Int](repeating: 0, count: max(edges.count - 1, 0))
+    var counts = [Int](repeating: 0, count: Swift.max(edges.count - 1, 0))
     var inside: Int = 0
-    var workLens = [Int](repeating: max(16, data.count + edges.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + edges.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1347,9 +1347,9 @@ rm_stats_histogram_counts(ptr_data, cnt_data, ptr_edges, cnt_edges, ptr_counts, 
 /// Histogram counts for the bin edges; inside is the number of values inside the edges.
 /// C function: `rm_stats_histogram_counts_f32`
 public func histogramCounts(data: [Float], edges: [Float]) throws -> (counts: [Int], inside: Int) {
-    var counts = [Int](repeating: 0, count: max(edges.count - 1, 0))
+    var counts = [Int](repeating: 0, count: Swift.max(edges.count - 1, 0))
     var inside: Int = 0
-    var workLens = [Int](repeating: max(16, data.count + edges.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + edges.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1369,9 +1369,9 @@ rm_stats_histogram_counts_f32(ptr_data, cnt_data, ptr_edges, cnt_edges, ptr_coun
 /// Histogram density for the bin edges, in 1 per unit of the data.
 /// C function: `rm_stats_histogram_density`
 public func histogramDensity(data: [Double], edges: [Double]) throws -> (counts: [Int], density: [Double]) {
-    var counts = [Int](repeating: 0, count: max(edges.count - 1, 0))
-    var density = [Double](repeating: 0, count: max(edges.count - 1, 0))
-    var workLens = [Int](repeating: max(16, data.count + edges.count), count: 0)
+    var counts = [Int](repeating: 0, count: Swift.max(edges.count - 1, 0))
+    var density = [Double](repeating: 0, count: Swift.max(edges.count - 1, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count + edges.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1393,9 +1393,9 @@ rm_stats_histogram_density(ptr_data, cnt_data, ptr_edges, cnt_edges, ptr_counts,
 /// Histogram density for the bin edges, in 1 per unit of the data.
 /// C function: `rm_stats_histogram_density_f32`
 public func histogramDensity(data: [Float], edges: [Float]) throws -> (counts: [Int], density: [Float]) {
-    var counts = [Int](repeating: 0, count: max(edges.count - 1, 0))
-    var density = [Float](repeating: 0, count: max(edges.count - 1, 0))
-    var workLens = [Int](repeating: max(16, data.count + edges.count), count: 0)
+    var counts = [Int](repeating: 0, count: Swift.max(edges.count - 1, 0))
+    var density = [Float](repeating: 0, count: Swift.max(edges.count - 1, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count + edges.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1417,9 +1417,9 @@ rm_stats_histogram_density_f32(ptr_data, cnt_data, ptr_edges, cnt_edges, ptr_cou
 /// Histogram counts for equal bins from lo to hi; inside is the number of values inside.
 /// C function: `rm_stats_histogram_equal_counts`
 public func histogramEqualCounts(data: [Double], lo: Double, hi: Double, bins: Int) throws -> (counts: [Int], inside: Int) {
-    var counts = [Int](repeating: 0, count: max(bins, 0))
+    var counts = [Int](repeating: 0, count: Swift.max(bins, 0))
     var inside: Int = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1437,9 +1437,9 @@ rm_stats_histogram_equal_counts(ptr_data, cnt_data, lo, hi, bins, ptr_counts, cn
 /// Histogram counts for equal bins from lo to hi; inside is the number of values inside.
 /// C function: `rm_stats_histogram_equal_counts_f32`
 public func histogramEqualCounts(data: [Float], lo: Float, hi: Float, bins: Int) throws -> (counts: [Int], inside: Int) {
-    var counts = [Int](repeating: 0, count: max(bins, 0))
+    var counts = [Int](repeating: 0, count: Swift.max(bins, 0))
     var inside: Int = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1457,9 +1457,9 @@ rm_stats_histogram_equal_counts_f32(ptr_data, cnt_data, lo, hi, bins, ptr_counts
 /// Histogram density for equal bins from lo to hi, in 1 per unit of the data.
 /// C function: `rm_stats_histogram_equal_density`
 public func histogramEqualDensity(data: [Double], lo: Double, hi: Double, bins: Int) throws -> (counts: [Int], density: [Double]) {
-    var counts = [Int](repeating: 0, count: max(bins, 0))
-    var density = [Double](repeating: 0, count: max(bins, 0))
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var counts = [Int](repeating: 0, count: Swift.max(bins, 0))
+    var density = [Double](repeating: 0, count: Swift.max(bins, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1479,9 +1479,9 @@ rm_stats_histogram_equal_density(ptr_data, cnt_data, lo, hi, bins, ptr_counts, c
 /// Histogram density for equal bins from lo to hi, in 1 per unit of the data.
 /// C function: `rm_stats_histogram_equal_density_f32`
 public func histogramEqualDensity(data: [Float], lo: Float, hi: Float, bins: Int) throws -> (counts: [Int], density: [Float]) {
-    var counts = [Int](repeating: 0, count: max(bins, 0))
-    var density = [Float](repeating: 0, count: max(bins, 0))
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var counts = [Int](repeating: 0, count: Swift.max(bins, 0))
+    var density = [Float](repeating: 0, count: Swift.max(bins, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1501,9 +1501,9 @@ rm_stats_histogram_equal_density_f32(ptr_data, cnt_data, lo, hi, bins, ptr_count
 /// Weighted histogram sums; the result is the total weight inside the edges.
 /// C function: `rm_stats_histogram_weighted`
 public func histogramWeighted(data: [Double], weights: [Double], edges: [Double]) throws -> (sums: [Double], value: Double) {
-    var sums = [Double](repeating: 0, count: max(edges.count - 1, 0))
+    var sums = [Double](repeating: 0, count: Swift.max(edges.count - 1, 0))
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count + edges.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count + edges.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1525,9 +1525,9 @@ rm_stats_histogram_weighted(ptr_data, cnt_data, ptr_weights, cnt_weights, ptr_ed
 /// Weighted histogram sums; the result is the total weight inside the edges.
 /// C function: `rm_stats_histogram_weighted_f32`
 public func histogramWeighted(data: [Float], weights: [Float], edges: [Float]) throws -> (sums: [Float], value: Float) {
-    var sums = [Float](repeating: 0, count: max(edges.count - 1, 0))
+    var sums = [Float](repeating: 0, count: Swift.max(edges.count - 1, 0))
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count + edges.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count + edges.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1549,8 +1549,8 @@ rm_stats_histogram_weighted_f32(ptr_data, cnt_data, ptr_weights, cnt_weights, pt
 /// Weighted histogram density for the bin edges, in 1 per unit of the data.
 /// C function: `rm_stats_histogram_weighted_density`
 public func histogramWeightedDensity(data: [Double], weights: [Double], edges: [Double]) throws -> [Double] {
-    var density = [Double](repeating: 0, count: max(edges.count - 1, 0))
-    var workLens = [Int](repeating: max(16, data.count + weights.count + edges.count), count: 0)
+    var density = [Double](repeating: 0, count: Swift.max(edges.count - 1, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count + edges.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1572,8 +1572,8 @@ rm_stats_histogram_weighted_density(ptr_data, cnt_data, ptr_weights, cnt_weights
 /// Weighted histogram density for the bin edges, in 1 per unit of the data.
 /// C function: `rm_stats_histogram_weighted_density_f32`
 public func histogramWeightedDensity(data: [Float], weights: [Float], edges: [Float]) throws -> [Float] {
-    var density = [Float](repeating: 0, count: max(edges.count - 1, 0))
-    var workLens = [Int](repeating: max(16, data.count + weights.count + edges.count), count: 0)
+    var density = [Float](repeating: 0, count: Swift.max(edges.count - 1, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count + edges.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1596,7 +1596,7 @@ rm_stats_histogram_weighted_density_f32(ptr_data, cnt_data, ptr_weights, cnt_wei
 /// C function: `rm_stats_hodges_lehmann`
 public func hodgesLehmann(data: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1616,7 +1616,7 @@ rm_stats_hodges_lehmann(ptr_data, cnt_data, ptr_scratch, cnt_scratch, &out, &det
 /// C function: `rm_stats_hodges_lehmann_f32`
 public func hodgesLehmann(data: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1636,7 +1636,7 @@ rm_stats_hodges_lehmann_f32(ptr_data, cnt_data, ptr_scratch, cnt_scratch, &out, 
 /// C function: `rm_stats_hodges_lehmann_shift`
 public func hodgesLehmannShift(x: [Double], y: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1658,7 +1658,7 @@ rm_stats_hodges_lehmann_shift(ptr_x, cnt_x, ptr_y, cnt_y, ptr_scratch, cnt_scrat
 /// C function: `rm_stats_hodges_lehmann_shift_f32`
 public func hodgesLehmannShift(x: [Float], y: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1681,7 +1681,7 @@ rm_stats_hodges_lehmann_shift_f32(ptr_x, cnt_x, ptr_y, cnt_y, ptr_scratch, cnt_s
 public func iqr(data: [Double], kind: Int32) throws -> Double {
     var data = data
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1699,7 +1699,7 @@ rm_stats_iqr(ptr_data, cnt_data, kind, &out, &detail)
 public func iqr(data: [Float], kind: Int32) throws -> Float {
     var data = data
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1714,14 +1714,14 @@ rm_stats_iqr_f32(ptr_data, cnt_data, kind, &out, &detail)
 
 /// Product-limit estimate: steps written to the three output buffers and a summary.
 /// C function: `rm_stats_kaplan_meier`
-public func kaplanMeier(values: [Double], detected: [Bool], censoring: Int32) throws -> (outValues: Double, outCdf: Double, outVariance: Double, value: KaplanMeier) {
+public func kaplanMeier(values: [Double], detected: [Bool], censoring: Int32) throws -> (outValues: [Double], outCdf: [Double], outVariance: [Double], value: KaplanMeier) {
     let detectedRaw: [UInt8] = detected.map { $0 ? 1 : 0 }
-    var outValues: Double = 0
-    var outCdf: Double = 0
-    var outVariance: Double = 0
+    var outValues = [Double](repeating: 0, count: Swift.max(values.count, 0))
+    var outCdf = [Double](repeating: 0, count: Swift.max(values.count, 0))
+    var outVariance = [Double](repeating: 0, count: Swift.max(values.count, 0))
     var out = RmStatsKaplanMeier()
     try requireLength(detected.count, values.count, "detected")
-    var workLens = [Int](repeating: max(16, values.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, values.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1730,25 +1730,31 @@ public func kaplanMeier(values: [Double], detected: [Bool], censoring: Int32) th
     code = withIn(values) { (ptr_values: UnsafePointer<Double>, cnt_values: Int) -> Int32 in
 withIn(detectedRaw) { (ptr_detected: UnsafePointer<UInt8>, cnt_detected: Int) -> Int32 in
 withMut(&order) { (ptr_order: UnsafeMutablePointer<Int>, cnt_order: Int) -> Int32 in
-rm_stats_kaplan_meier(ptr_values, cnt_values, ptr_detected, censoring, ptr_order, cnt_order, &outValues, &outCdf, &outVariance, cnt_out, &out, &detail)
+withMut(&outValues) { (ptr_out_values: UnsafeMutablePointer<Double>, cnt_out_values: Int) -> Int32 in
+withMut(&outCdf) { (ptr_out_cdf: UnsafeMutablePointer<Double>, cnt_out_cdf: Int) -> Int32 in
+withMut(&outVariance) { (ptr_out_variance: UnsafeMutablePointer<Double>, cnt_out_variance: Int) -> Int32 in
+rm_stats_kaplan_meier(ptr_values, cnt_values, ptr_detected, censoring, ptr_order, cnt_order, ptr_out_values, ptr_out_cdf, ptr_out_variance, cnt_out_values, &out, &detail)
+}
+}
+}
 }
 }
 }
     } while code != 0 && growWork(code, detail, ["order"], &workLens)
     try check(code, detail)
-    return (outValues: outValues, outCdf: outCdf, outVariance: outVariance, value: KaplanMeier(out))
+    return (outValues: Array(outValues.prefix(out.steps)), outCdf: Array(outCdf.prefix(out.steps)), outVariance: Array(outVariance.prefix(out.steps)), value: KaplanMeier(out))
 }
 
 /// Product-limit estimate: steps written to the three output buffers and a summary.
 /// C function: `rm_stats_kaplan_meier_f32`
-public func kaplanMeier(values: [Float], detected: [Bool], censoring: Int32) throws -> (outValues: Float, outCdf: Float, outVariance: Float, value: KaplanMeierF32) {
+public func kaplanMeier(values: [Float], detected: [Bool], censoring: Int32) throws -> (outValues: [Float], outCdf: [Float], outVariance: [Float], value: KaplanMeierF32) {
     let detectedRaw: [UInt8] = detected.map { $0 ? 1 : 0 }
-    var outValues: Float = 0
-    var outCdf: Float = 0
-    var outVariance: Float = 0
+    var outValues = [Float](repeating: 0, count: Swift.max(values.count, 0))
+    var outCdf = [Float](repeating: 0, count: Swift.max(values.count, 0))
+    var outVariance = [Float](repeating: 0, count: Swift.max(values.count, 0))
     var out = RmStatsKaplanMeierF32()
     try requireLength(detected.count, values.count, "detected")
-    var workLens = [Int](repeating: max(16, values.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, values.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1757,13 +1763,19 @@ public func kaplanMeier(values: [Float], detected: [Bool], censoring: Int32) thr
     code = withIn(values) { (ptr_values: UnsafePointer<Float>, cnt_values: Int) -> Int32 in
 withIn(detectedRaw) { (ptr_detected: UnsafePointer<UInt8>, cnt_detected: Int) -> Int32 in
 withMut(&order) { (ptr_order: UnsafeMutablePointer<Int>, cnt_order: Int) -> Int32 in
-rm_stats_kaplan_meier_f32(ptr_values, cnt_values, ptr_detected, censoring, ptr_order, cnt_order, &outValues, &outCdf, &outVariance, cnt_out, &out, &detail)
+withMut(&outValues) { (ptr_out_values: UnsafeMutablePointer<Float>, cnt_out_values: Int) -> Int32 in
+withMut(&outCdf) { (ptr_out_cdf: UnsafeMutablePointer<Float>, cnt_out_cdf: Int) -> Int32 in
+withMut(&outVariance) { (ptr_out_variance: UnsafeMutablePointer<Float>, cnt_out_variance: Int) -> Int32 in
+rm_stats_kaplan_meier_f32(ptr_values, cnt_values, ptr_detected, censoring, ptr_order, cnt_order, ptr_out_values, ptr_out_cdf, ptr_out_variance, cnt_out_values, &out, &detail)
+}
+}
+}
 }
 }
 }
     } while code != 0 && growWork(code, detail, ["order"], &workLens)
     try check(code, detail)
-    return (outValues: outValues, outCdf: outCdf, outVariance: outVariance, value: KaplanMeierF32(out))
+    return (outValues: Array(outValues.prefix(out.steps)), outCdf: Array(outCdf.prefix(out.steps)), outVariance: Array(outVariance.prefix(out.steps)), value: KaplanMeierF32(out))
 }
 
 /// Product-limit estimate of P(X < t), unitless.
@@ -1771,7 +1783,7 @@ rm_stats_kaplan_meier_f32(ptr_values, cnt_values, ptr_detected, censoring, ptr_o
 public func kaplanMeierAt(t: Double, stepsValues: [Double], stepsCdf: [Double], belowFirst: Double) throws -> Double {
     var out: Double = 0
     try requireLength(stepsCdf.count, stepsValues.count, "steps_cdf")
-    var workLens = [Int](repeating: max(16, stepsValues.count + stepsCdf.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, stepsValues.count + stepsCdf.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1791,7 +1803,7 @@ rm_stats_kaplan_meier_at(t, ptr_steps_values, ptr_steps_cdf, cnt_steps_values, b
 public func kaplanMeierAt(t: Float, stepsValues: [Float], stepsCdf: [Float], belowFirst: Float) throws -> Float {
     var out: Float = 0
     try requireLength(stepsCdf.count, stepsValues.count, "steps_cdf")
-    var workLens = [Int](repeating: max(16, stepsValues.count + stepsCdf.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, stepsValues.count + stepsCdf.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1810,7 +1822,7 @@ rm_stats_kaplan_meier_at_f32(t, ptr_steps_values, ptr_steps_cdf, cnt_steps_value
 /// C function: `rm_stats_kaplan_meier_interval`
 public func kaplanMeierInterval(cdf: Double, variance: Double, censoring: Int32, level: Double) throws -> Interval {
     var out = RmStatsInterval()
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1825,7 +1837,7 @@ public func kaplanMeierInterval(cdf: Double, variance: Double, censoring: Int32,
 /// C function: `rm_stats_kaplan_meier_interval_f32`
 public func kaplanMeierInterval(cdf: Float, variance: Float, censoring: Int32, level: Float) throws -> IntervalF32 {
     var out = RmStatsIntervalF32()
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1842,7 +1854,7 @@ public func kaplanMeierMean(values: [Double], detected: [Bool], censoring: Int32
     let detectedRaw: [UInt8] = detected.map { $0 ? 1 : 0 }
     var out = RmStatsKaplanMeierMean()
     try requireLength(detected.count, values.count, "detected")
-    var workLens = [Int](repeating: max(16, values.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, values.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1866,7 +1878,7 @@ public func kaplanMeierMean(values: [Float], detected: [Bool], censoring: Int32)
     let detectedRaw: [UInt8] = detected.map { $0 ? 1 : 0 }
     var out = RmStatsKaplanMeierMeanF32()
     try requireLength(detected.count, values.count, "detected")
-    var workLens = [Int](repeating: max(16, values.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, values.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1889,7 +1901,7 @@ rm_stats_kaplan_meier_mean_f32(ptr_values, cnt_values, ptr_detected, censoring, 
 public func kaplanMeierQuantile(p: Double, stepsValues: [Double], stepsCdf: [Double], belowFirst: Double) throws -> Double {
     var out: Double = 0
     try requireLength(stepsCdf.count, stepsValues.count, "steps_cdf")
-    var workLens = [Int](repeating: max(16, stepsValues.count + stepsCdf.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, stepsValues.count + stepsCdf.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1909,7 +1921,7 @@ rm_stats_kaplan_meier_quantile(p, ptr_steps_values, ptr_steps_cdf, cnt_steps_val
 public func kaplanMeierQuantile(p: Float, stepsValues: [Float], stepsCdf: [Float], belowFirst: Float) throws -> Float {
     var out: Float = 0
     try requireLength(stepsCdf.count, stepsValues.count, "steps_cdf")
-    var workLens = [Int](repeating: max(16, stepsValues.count + stepsCdf.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, stepsValues.count + stepsCdf.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1928,7 +1940,7 @@ rm_stats_kaplan_meier_quantile_f32(p, ptr_steps_values, ptr_steps_cdf, cnt_steps
 /// C function: `rm_stats_kde_gaussian`
 public func kdeGaussian(data: [Double], bandwidth: Double, at: Double) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1945,7 +1957,7 @@ rm_stats_kde_gaussian(ptr_data, cnt_data, bandwidth, at, &out, &detail)
 /// C function: `rm_stats_kde_gaussian_f32`
 public func kdeGaussian(data: [Float], bandwidth: Float, at: Float) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1962,7 +1974,7 @@ rm_stats_kde_gaussian_f32(ptr_data, cnt_data, bandwidth, at, &out, &detail)
 /// C function: `rm_stats_kde_gaussian_cdf`
 public func kdeGaussianCdf(data: [Double], bandwidth: Double, at: Double) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1979,7 +1991,7 @@ rm_stats_kde_gaussian_cdf(ptr_data, cnt_data, bandwidth, at, &out, &detail)
 /// C function: `rm_stats_kde_gaussian_cdf_f32`
 public func kdeGaussianCdf(data: [Float], bandwidth: Float, at: Float) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -1996,7 +2008,7 @@ rm_stats_kde_gaussian_cdf_f32(ptr_data, cnt_data, bandwidth, at, &out, &detail)
 /// C function: `rm_stats_kendall_tau_b`
 public func kendallTauB(x: [Double], y: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2015,7 +2027,7 @@ rm_stats_kendall_tau_b(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 /// C function: `rm_stats_kendall_tau_b_f32`
 public func kendallTauB(x: [Float], y: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2034,7 +2046,7 @@ rm_stats_kendall_tau_b_f32(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 /// C function: `rm_stats_kendall_tau_b_merge`
 public func kendallTauBMerge(x: [Double], y: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2056,7 +2068,7 @@ rm_stats_kendall_tau_b_merge(ptr_x, cnt_x, ptr_y, cnt_y, ptr_scratch, cnt_scratc
 /// C function: `rm_stats_kendall_tau_b_merge_f32`
 public func kendallTauBMerge(x: [Float], y: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2078,7 +2090,7 @@ rm_stats_kendall_tau_b_merge_f32(ptr_x, cnt_x, ptr_y, cnt_y, ptr_scratch, cnt_sc
 /// C function: `rm_stats_kolmogorov_exact_sf`
 public func kolmogorovExactSf(n: Int, d: Double) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, 0), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2096,7 +2108,7 @@ rm_stats_kolmogorov_exact_sf(n, d, ptr_scratch, cnt_scratch, &out, &detail)
 /// C function: `rm_stats_kolmogorov_exact_sf_f32`
 public func kolmogorovExactSf(n: Int, d: Float) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, 0), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2114,7 +2126,7 @@ rm_stats_kolmogorov_exact_sf_f32(n, d, ptr_scratch, cnt_scratch, &out, &detail)
 /// C function: `rm_stats_kolmogorov_sf`
 public func kolmogorovSf(x: Double) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2129,7 +2141,7 @@ public func kolmogorovSf(x: Double) throws -> Double {
 /// C function: `rm_stats_kolmogorov_sf_f32`
 public func kolmogorovSf(x: Float) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2144,7 +2156,7 @@ public func kolmogorovSf(x: Float) throws -> Float {
 /// C function: `rm_stats_kruskal_wallis`
 public func kruskalWallis(values: [Double], sizes: [Int]) throws -> KruskalWallisResult {
     var out = RmStatsKruskalWallisResult()
-    var workLens = [Int](repeating: max(16, values.count + sizes.count), count: 2)
+    var workLens = [Int](repeating: Swift.max(16, values.count + sizes.count), count: 2)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2169,7 +2181,7 @@ rm_stats_kruskal_wallis(ptr_values, cnt_values, ptr_sizes, cnt_sizes, ptr_scratc
 /// C function: `rm_stats_kruskal_wallis_f32`
 public func kruskalWallis(values: [Float], sizes: [Int]) throws -> KruskalWallisResultF32 {
     var out = RmStatsKruskalWallisResultF32()
-    var workLens = [Int](repeating: max(16, values.count + sizes.count), count: 2)
+    var workLens = [Int](repeating: Swift.max(16, values.count + sizes.count), count: 2)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2195,7 +2207,7 @@ rm_stats_kruskal_wallis_f32(ptr_values, cnt_values, ptr_sizes, cnt_sizes, ptr_sc
 public func ksOneSample(cdfValues: [Double], method: Int32) throws -> TestResult {
     var cdfValues = cdfValues
     var out = RmStatsTestResult()
-    var workLens = [Int](repeating: max(16, cdfValues.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, cdfValues.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2216,7 +2228,7 @@ rm_stats_ks_one_sample(ptr_cdf_values, cnt_cdf_values, method, ptr_scratch, cnt_
 public func ksOneSample(cdfValues: [Float], method: Int32) throws -> TestResultF32 {
     var cdfValues = cdfValues
     var out = RmStatsTestResultF32()
-    var workLens = [Int](repeating: max(16, cdfValues.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, cdfValues.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2236,7 +2248,7 @@ rm_stats_ks_one_sample_f32(ptr_cdf_values, cnt_cdf_values, method, ptr_scratch, 
 /// C function: `rm_stats_ks_two_sample`
 public func ksTwoSample(x: [Double], y: [Double], method: Int32) throws -> TestResult {
     var out = RmStatsTestResult()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2258,7 +2270,7 @@ rm_stats_ks_two_sample(ptr_x, cnt_x, ptr_y, cnt_y, method, ptr_scratch, cnt_scra
 /// C function: `rm_stats_ks_two_sample_f32`
 public func ksTwoSample(x: [Float], y: [Float], method: Int32) throws -> TestResultF32 {
     var out = RmStatsTestResultF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2281,7 +2293,7 @@ rm_stats_ks_two_sample_f32(ptr_x, cnt_x, ptr_y, cnt_y, method, ptr_scratch, cnt_
 public func kuiperOneSample(cdfValues: [Double]) throws -> TestResult {
     var cdfValues = cdfValues
     var out = RmStatsTestResult()
-    var workLens = [Int](repeating: max(16, cdfValues.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, cdfValues.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2299,7 +2311,7 @@ rm_stats_kuiper_one_sample(ptr_cdf_values, cnt_cdf_values, &out, &detail)
 public func kuiperOneSample(cdfValues: [Float]) throws -> TestResultF32 {
     var cdfValues = cdfValues
     var out = RmStatsTestResultF32()
-    var workLens = [Int](repeating: max(16, cdfValues.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, cdfValues.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2316,7 +2328,7 @@ rm_stats_kuiper_one_sample_f32(ptr_cdf_values, cnt_cdf_values, &out, &detail)
 /// C function: `rm_stats_kuiper_sf`
 public func kuiperSf(x: Double) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2331,7 +2343,7 @@ public func kuiperSf(x: Double) throws -> Double {
 /// C function: `rm_stats_kuiper_sf_f32`
 public func kuiperSf(x: Float) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2346,7 +2358,7 @@ public func kuiperSf(x: Float) throws -> Float {
 /// C function: `rm_stats_kuiper_two_sample`
 public func kuiperTwoSample(x: [Double], y: [Double]) throws -> TestResult {
     var out = RmStatsTestResult()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2368,7 +2380,7 @@ rm_stats_kuiper_two_sample(ptr_x, cnt_x, ptr_y, cnt_y, ptr_scratch, cnt_scratch,
 /// C function: `rm_stats_kuiper_two_sample_f32`
 public func kuiperTwoSample(x: [Float], y: [Float]) throws -> TestResultF32 {
     var out = RmStatsTestResultF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2390,7 +2402,7 @@ rm_stats_kuiper_two_sample_f32(ptr_x, cnt_x, ptr_y, cnt_y, ptr_scratch, cnt_scra
 /// C function: `rm_stats_kurtosis`
 public func kurtosis(data: [Double], bias: Bool) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2407,7 +2419,7 @@ rm_stats_kurtosis(ptr_data, cnt_data, (bias ? 1 : 0), &out, &detail)
 /// C function: `rm_stats_kurtosis_f32`
 public func kurtosis(data: [Float], bias: Bool) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2424,7 +2436,7 @@ rm_stats_kurtosis_f32(ptr_data, cnt_data, (bias ? 1 : 0), &out, &detail)
 /// C function: `rm_stats_levene`
 public func levene(values: [Double], sizes: [Int], centre: Int32, trim: Double) throws -> LeveneResult {
     var out = RmStatsLeveneResult()
-    var workLens = [Int](repeating: max(16, values.count + sizes.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, values.count + sizes.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2446,7 +2458,7 @@ rm_stats_levene(ptr_values, cnt_values, ptr_sizes, cnt_sizes, centre, trim, ptr_
 /// C function: `rm_stats_levene_f32`
 public func levene(values: [Float], sizes: [Int], centre: Int32, trim: Float) throws -> LeveneResultF32 {
     var out = RmStatsLeveneResultF32()
-    var workLens = [Int](repeating: max(16, values.count + sizes.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, values.count + sizes.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2468,7 +2480,7 @@ rm_stats_levene_f32(ptr_values, cnt_values, ptr_sizes, cnt_sizes, centre, trim, 
 /// C function: `rm_stats_linear_band`
 public func linearBand(x: [Double], y: [Double], at: Double, level: Double) throws -> Band {
     var out = RmStatsBand()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2487,7 +2499,7 @@ rm_stats_linear_band(ptr_x, cnt_x, ptr_y, cnt_y, at, level, &out, &detail)
 /// C function: `rm_stats_linear_band_f32`
 public func linearBand(x: [Float], y: [Float], at: Float, level: Float) throws -> BandF32 {
     var out = RmStatsBandF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2506,7 +2518,7 @@ rm_stats_linear_band_f32(ptr_x, cnt_x, ptr_y, cnt_y, at, level, &out, &detail)
 /// C function: `rm_stats_linear_fit`
 public func linearFit(x: [Double], y: [Double]) throws -> LineFit {
     var out = RmStatsLineFit()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2525,7 +2537,7 @@ rm_stats_linear_fit(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 /// C function: `rm_stats_linear_fit_f32`
 public func linearFit(x: [Float], y: [Float]) throws -> LineFitF32 {
     var out = RmStatsLineFitF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2544,7 +2556,7 @@ rm_stats_linear_fit_f32(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 /// C function: `rm_stats_linear_fit_origin`
 public func linearFitOrigin(x: [Double], y: [Double]) throws -> OriginFit {
     var out = RmStatsOriginFit()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2563,7 +2575,7 @@ rm_stats_linear_fit_origin(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 /// C function: `rm_stats_linear_fit_origin_f32`
 public func linearFitOrigin(x: [Float], y: [Float]) throws -> OriginFitF32 {
     var out = RmStatsOriginFitF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2582,7 +2594,7 @@ rm_stats_linear_fit_origin_f32(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 /// C function: `rm_stats_linear_fit_weighted`
 public func linearFitWeighted(x: [Double], y: [Double], weights: [Double]) throws -> LineFit {
     var out = RmStatsLineFit()
-    var workLens = [Int](repeating: max(16, x.count + y.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2603,7 +2615,7 @@ rm_stats_linear_fit_weighted(ptr_x, cnt_x, ptr_y, cnt_y, ptr_weights, cnt_weight
 /// C function: `rm_stats_linear_fit_weighted_f32`
 public func linearFitWeighted(x: [Float], y: [Float], weights: [Float]) throws -> LineFitF32 {
     var out = RmStatsLineFitF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2624,7 +2636,7 @@ rm_stats_linear_fit_weighted_f32(ptr_x, cnt_x, ptr_y, cnt_y, ptr_weights, cnt_we
 /// C function: `rm_stats_ljung_box`
 public func ljungBox(data: [Double], maxLag: Int) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2641,7 +2653,7 @@ rm_stats_ljung_box(ptr_data, cnt_data, maxLag, &out, &detail)
 /// C function: `rm_stats_ljung_box_f32`
 public func ljungBox(data: [Float], maxLag: Int) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2662,7 +2674,7 @@ public func logrankTest(x: [Double], xDetected: [Bool], y: [Double], yDetected: 
     var out = RmStatsLogrank()
     try requireLength(xDetected.count, x.count, "x_detected")
     try requireLength(yDetected.count, y.count, "y_detected")
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2692,7 +2704,7 @@ public func logrankTest(x: [Float], xDetected: [Bool], y: [Float], yDetected: [B
     var out = RmStatsLogrankF32()
     try requireLength(xDetected.count, x.count, "x_detected")
     try requireLength(yDetected.count, y.count, "y_detected")
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2719,7 +2731,7 @@ rm_stats_logrank_test_f32(ptr_x, cnt_x, ptr_x_detected, ptr_y, cnt_y, ptr_y_dete
 public func mad(data: [Double]) throws -> Double {
     var data = data
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2740,7 +2752,7 @@ rm_stats_mad(ptr_data, cnt_data, ptr_scratch, cnt_scratch, &out, &detail)
 public func mad(data: [Float]) throws -> Float {
     var data = data
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2761,7 +2773,7 @@ rm_stats_mad_f32(ptr_data, cnt_data, ptr_scratch, cnt_scratch, &out, &detail)
 public func madNormal(data: [Double]) throws -> Double {
     var data = data
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2782,7 +2794,7 @@ rm_stats_mad_normal(ptr_data, cnt_data, ptr_scratch, cnt_scratch, &out, &detail)
 public func madNormal(data: [Float]) throws -> Float {
     var data = data
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2802,7 +2814,7 @@ rm_stats_mad_normal_f32(ptr_data, cnt_data, ptr_scratch, cnt_scratch, &out, &det
 /// C function: `rm_stats_mann_whitney`
 public func mannWhitney(x: [Double], y: [Double], alternative: Int32, method: Int32, continuity: Bool) throws -> TestResult {
     var out = RmStatsTestResult()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2824,7 +2836,7 @@ rm_stats_mann_whitney(ptr_x, cnt_x, ptr_y, cnt_y, alternative, method, (continui
 /// C function: `rm_stats_mann_whitney_f32`
 public func mannWhitney(x: [Float], y: [Float], alternative: Int32, method: Int32, continuity: Bool) throws -> TestResultF32 {
     var out = RmStatsTestResultF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2846,7 +2858,7 @@ rm_stats_mann_whitney_f32(ptr_x, cnt_x, ptr_y, cnt_y, alternative, method, (cont
 /// C function: `rm_stats_mcnemar`
 public func mcnemar(b: UInt64, c: UInt64, exact: Bool) throws -> TestResult {
     var out = RmStatsTestResult()
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2861,7 +2873,7 @@ public func mcnemar(b: UInt64, c: UInt64, exact: Bool) throws -> TestResult {
 /// C function: `rm_stats_mcnemar_f32`
 public func mcnemarF32(b: UInt64, c: UInt64, exact: Bool) throws -> TestResultF32 {
     var out = RmStatsTestResultF32()
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2876,7 +2888,7 @@ public func mcnemarF32(b: UInt64, c: UInt64, exact: Bool) throws -> TestResultF3
 /// C function: `rm_stats_mean`
 public func mean(data: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2893,7 +2905,7 @@ rm_stats_mean(ptr_data, cnt_data, &out, &detail)
 /// C function: `rm_stats_mean_f32`
 public func mean(data: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2911,7 +2923,7 @@ rm_stats_mean_f32(ptr_data, cnt_data, &out, &detail)
 public func median(data: [Double]) throws -> Double {
     var data = data
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2929,7 +2941,7 @@ rm_stats_median(ptr_data, cnt_data, &out, &detail)
 public func median(data: [Float]) throws -> Float {
     var data = data
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2945,10 +2957,10 @@ rm_stats_median_f32(ptr_data, cnt_data, &out, &detail)
 /// Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.
 /// C function: `rm_stats_multi_fit`
 public func multiFit(design: [Double], columns: Int, y: [Double]) throws -> (coef: [Double], se: [Double], value: FitSummary) {
-    var coef = [Double](repeating: 0, count: max(columns, 0))
-    var se = [Double](repeating: 0, count: max(columns, 0))
+    var coef = [Double](repeating: 0, count: Swift.max(columns, 0))
+    var se = [Double](repeating: 0, count: Swift.max(columns, 0))
     var out = RmStatsFitSummary()
-    var workLens = [Int](repeating: max(16, design.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, design.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -2973,10 +2985,10 @@ rm_stats_multi_fit(ptr_design, cnt_design, columns, ptr_y, cnt_y, ptr_work, cnt_
 /// Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.
 /// C function: `rm_stats_multi_fit_f32`
 public func multiFit(design: [Float], columns: Int, y: [Float]) throws -> (coef: [Float], se: [Float], value: FitSummaryF32) {
-    var coef = [Float](repeating: 0, count: max(columns, 0))
-    var se = [Float](repeating: 0, count: max(columns, 0))
+    var coef = [Float](repeating: 0, count: Swift.max(columns, 0))
+    var se = [Float](repeating: 0, count: Swift.max(columns, 0))
     var out = RmStatsFitSummaryF32()
-    var workLens = [Int](repeating: max(16, design.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, design.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3001,8 +3013,8 @@ rm_stats_multi_fit_f32(ptr_design, cnt_design, columns, ptr_y, cnt_y, ptr_work, 
 /// Adjusted p-values; method is a code 0 to 6: bonferroni, sidak, holm, holm-sidak, hochberg, bh, by.
 /// C function: `rm_stats_p_adjust`
 public func pAdjust(p: [Double], method: Int32) throws -> [Double] {
-    var out = [Double](repeating: 0, count: max(p.count, 0))
-    var workLens = [Int](repeating: max(16, p.count), count: 1)
+    var out = [Double](repeating: 0, count: Swift.max(p.count, 0))
+    var workLens = [Int](repeating: Swift.max(16, p.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3023,8 +3035,8 @@ rm_stats_p_adjust(ptr_p, cnt_p, method, ptr_out, cnt_out, ptr_work, cnt_work, &d
 /// Adjusted p-values; method is a code 0 to 6: bonferroni, sidak, holm, holm-sidak, hochberg, bh, by.
 /// C function: `rm_stats_p_adjust_f32`
 public func pAdjust(p: [Float], method: Int32) throws -> [Float] {
-    var out = [Float](repeating: 0, count: max(p.count, 0))
-    var workLens = [Int](repeating: max(16, p.count), count: 1)
+    var out = [Float](repeating: 0, count: Swift.max(p.count, 0))
+    var workLens = [Int](repeating: Swift.max(16, p.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3046,7 +3058,7 @@ rm_stats_p_adjust_f32(ptr_p, cnt_p, method, ptr_out, cnt_out, ptr_work, cnt_work
 /// C function: `rm_stats_pearson`
 public func pearson(x: [Double], y: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3065,7 +3077,7 @@ rm_stats_pearson(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 /// C function: `rm_stats_pearson_f32`
 public func pearson(x: [Float], y: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3084,7 +3096,7 @@ rm_stats_pearson_f32(ptr_x, cnt_x, ptr_y, cnt_y, &out, &detail)
 /// C function: `rm_stats_pearson_test`
 public func pearsonTest(x: [Double], y: [Double], alternative: Int32) throws -> TestResult {
     var out = RmStatsTestResult()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3103,7 +3115,7 @@ rm_stats_pearson_test(ptr_x, cnt_x, ptr_y, cnt_y, alternative, &out, &detail)
 /// C function: `rm_stats_pearson_test_f32`
 public func pearsonTest(x: [Float], y: [Float], alternative: Int32) throws -> TestResultF32 {
     var out = RmStatsTestResultF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3122,7 +3134,7 @@ rm_stats_pearson_test_f32(ptr_x, cnt_x, ptr_y, cnt_y, alternative, &out, &detail
 /// C function: `rm_stats_phi_coefficient`
 public func phiCoefficient(a: UInt64, b: UInt64, c: UInt64, d: UInt64) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3137,7 +3149,7 @@ public func phiCoefficient(a: UInt64, b: UInt64, c: UInt64, d: UInt64) throws ->
 /// C function: `rm_stats_phi_coefficient_f32`
 public func phiCoefficientF32(a: UInt64, b: UInt64, c: UInt64, d: UInt64) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3151,10 +3163,10 @@ public func phiCoefficientF32(a: UInt64, b: UInt64, c: UInt64, d: UInt64) throws
 /// Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.
 /// C function: `rm_stats_poly_fit`
 public func polyFit(x: [Double], y: [Double], degree: Int, center: Double) throws -> (coef: [Double], se: [Double], value: FitSummary) {
-    var coef = [Double](repeating: 0, count: max(degree + 1, 0))
-    var se = [Double](repeating: 0, count: max(degree + 1, 0))
+    var coef = [Double](repeating: 0, count: Swift.max(degree + 1, 0))
+    var se = [Double](repeating: 0, count: Swift.max(degree + 1, 0))
     var out = RmStatsFitSummary()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3179,10 +3191,10 @@ rm_stats_poly_fit(ptr_x, cnt_x, ptr_y, cnt_y, degree, center, ptr_work, cnt_work
 /// Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.
 /// C function: `rm_stats_poly_fit_f32`
 public func polyFit(x: [Float], y: [Float], degree: Int, center: Float) throws -> (coef: [Float], se: [Float], value: FitSummaryF32) {
-    var coef = [Float](repeating: 0, count: max(degree + 1, 0))
-    var se = [Float](repeating: 0, count: max(degree + 1, 0))
+    var coef = [Float](repeating: 0, count: Swift.max(degree + 1, 0))
+    var se = [Float](repeating: 0, count: Swift.max(degree + 1, 0))
     var out = RmStatsFitSummaryF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3208,7 +3220,7 @@ rm_stats_poly_fit_f32(ptr_x, cnt_x, ptr_y, cnt_y, degree, center, ptr_work, cnt_
 /// C function: `rm_stats_qn`
 public func qn(data: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3228,7 +3240,7 @@ rm_stats_qn(ptr_data, cnt_data, ptr_scratch, cnt_scratch, &out, &detail)
 /// C function: `rm_stats_qn_f32`
 public func qn(data: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3249,7 +3261,7 @@ rm_stats_qn_f32(ptr_data, cnt_data, ptr_scratch, cnt_scratch, &out, &detail)
 public func quantile(data: [Double], p: Double, kind: Int32) throws -> Double {
     var data = data
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3267,7 +3279,7 @@ rm_stats_quantile(ptr_data, cnt_data, p, kind, &out, &detail)
 public func quantile(data: [Float], p: Float, kind: Int32) throws -> Float {
     var data = data
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3284,7 +3296,7 @@ rm_stats_quantile_f32(ptr_data, cnt_data, p, kind, &out, &detail)
 /// C function: `rm_stats_quantile_sorted`
 public func quantileSorted(sorted: [Double], p: Double, kind: Int32) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, sorted.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, sorted.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3301,7 +3313,7 @@ rm_stats_quantile_sorted(ptr_sorted, cnt_sorted, p, kind, &out, &detail)
 /// C function: `rm_stats_quantile_sorted_f32`
 public func quantileSorted(sorted: [Float], p: Float, kind: Int32) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, sorted.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, sorted.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3317,8 +3329,8 @@ rm_stats_quantile_sorted_f32(ptr_sorted, cnt_sorted, p, kind, &out, &detail)
 /// Ranks of the data; the order buffer and the output both hold one value per datum.
 /// C function: `rm_stats_rank`
 public func rank(data: [Double], method: Int32) throws -> [Double] {
-    var out = [Double](repeating: 0, count: max(data.count, 0))
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var out = [Double](repeating: 0, count: Swift.max(data.count, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3339,8 +3351,8 @@ rm_stats_rank(ptr_data, cnt_data, method, ptr_order, cnt_order, cnt_out, ptr_out
 /// Ranks of the data; the order buffer and the output both hold one value per datum.
 /// C function: `rm_stats_rank_f32`
 public func rank(data: [Float], method: Int32) throws -> [Float] {
-    var out = [Float](repeating: 0, count: max(data.count, 0))
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var out = [Float](repeating: 0, count: Swift.max(data.count, 0))
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3362,7 +3374,7 @@ rm_stats_rank_f32(ptr_data, cnt_data, method, ptr_order, cnt_order, cnt_out, ptr
 /// C function: `rm_stats_ratio_of_means`
 public func ratioOfMeans(x: [Double], y: [Double], variances: Int32, confidence: Double) throws -> Ratio {
     var out = RmStatsRatio()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3381,7 +3393,7 @@ rm_stats_ratio_of_means(ptr_x, cnt_x, ptr_y, cnt_y, variances, confidence, &out,
 /// C function: `rm_stats_ratio_of_means_f32`
 public func ratioOfMeans(x: [Float], y: [Float], variances: Int32, confidence: Float) throws -> RatioF32 {
     var out = RmStatsRatioF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3400,7 +3412,7 @@ rm_stats_ratio_of_means_f32(ptr_x, cnt_x, ptr_y, cnt_y, variances, confidence, &
 /// C function: `rm_stats_ratio_of_means_from_summary`
 public func ratioOfMeansFromSummary(mean1: Double, sd1: Double, n1: Int, mean2: Double, sd2: Double, n2: Int, variances: Int32, confidence: Double) throws -> Ratio {
     var out = RmStatsRatio()
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3415,7 +3427,7 @@ public func ratioOfMeansFromSummary(mean1: Double, sd1: Double, n1: Int, mean2: 
 /// C function: `rm_stats_ratio_of_means_from_summary_f32`
 public func ratioOfMeansFromSummary(mean1: Float, sd1: Float, n1: Int, mean2: Float, sd2: Float, n2: Int, variances: Int32, confidence: Float) throws -> RatioF32 {
     var out = RmStatsRatioF32()
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3430,7 +3442,7 @@ public func ratioOfMeansFromSummary(mean1: Float, sd1: Float, n1: Int, mean2: Fl
 /// C function: `rm_stats_ratio_of_means_paired`
 public func ratioOfMeansPaired(x: [Double], y: [Double], confidence: Double) throws -> Ratio {
     var out = RmStatsRatio()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3449,7 +3461,7 @@ rm_stats_ratio_of_means_paired(ptr_x, cnt_x, ptr_y, cnt_y, confidence, &out, &de
 /// C function: `rm_stats_ratio_of_means_paired_f32`
 public func ratioOfMeansPaired(x: [Float], y: [Float], confidence: Float) throws -> RatioF32 {
     var out = RmStatsRatioF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3467,9 +3479,9 @@ rm_stats_ratio_of_means_paired_f32(ptr_x, cnt_x, ptr_y, cnt_y, confidence, &out,
 /// Rejection flags (0 or 1 bytes) at level alpha; count is the number rejected.
 /// C function: `rm_stats_reject`
 public func reject(p: [Double], alpha: Double, method: Int32) throws -> (flags: [Bool], count: Int) {
-    var flags = [UInt8](repeating: 0, count: max(p.count, 0))
+    var flags = [UInt8](repeating: 0, count: Swift.max(p.count, 0))
     var count: Int = 0
-    var workLens = [Int](repeating: max(16, p.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, p.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3490,9 +3502,9 @@ rm_stats_reject(ptr_p, cnt_p, alpha, method, ptr_flags, cnt_flags, ptr_work, cnt
 /// Rejection flags (0 or 1 bytes) at level alpha; count is the number rejected.
 /// C function: `rm_stats_reject_f32`
 public func reject(p: [Float], alpha: Float, method: Int32) throws -> (flags: [Bool], count: Int) {
-    var flags = [UInt8](repeating: 0, count: max(p.count, 0))
+    var flags = [UInt8](repeating: 0, count: Swift.max(p.count, 0))
     var count: Int = 0
-    var workLens = [Int](repeating: max(16, p.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, p.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3514,7 +3526,7 @@ rm_stats_reject_f32(ptr_p, cnt_p, alpha, method, ptr_flags, cnt_flags, ptr_work,
 /// C function: `rm_stats_skewness`
 public func skewness(data: [Double], bias: Bool) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3531,7 +3543,7 @@ rm_stats_skewness(ptr_data, cnt_data, (bias ? 1 : 0), &out, &detail)
 /// C function: `rm_stats_skewness_f32`
 public func skewness(data: [Float], bias: Bool) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3548,7 +3560,7 @@ rm_stats_skewness_f32(ptr_data, cnt_data, (bias ? 1 : 0), &out, &detail)
 /// C function: `rm_stats_sn`
 public func sn(data: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3568,7 +3580,7 @@ rm_stats_sn(ptr_data, cnt_data, ptr_scratch, cnt_scratch, &out, &detail)
 /// C function: `rm_stats_sn_f32`
 public func sn(data: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3588,7 +3600,7 @@ rm_stats_sn_f32(ptr_data, cnt_data, ptr_scratch, cnt_scratch, &out, &detail)
 /// C function: `rm_stats_sort_values`
 public func sortValues(data: [Double]) throws -> [Double] {
     var data = data
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3605,7 +3617,7 @@ rm_stats_sort_values(ptr_data, cnt_data, &detail)
 /// C function: `rm_stats_sort_values_f32`
 public func sortValues(data: [Float]) throws -> [Float] {
     var data = data
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3622,7 +3634,7 @@ rm_stats_sort_values_f32(ptr_data, cnt_data, &detail)
 /// C function: `rm_stats_spearman`
 public func spearman(x: [Double], y: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3644,7 +3656,7 @@ rm_stats_spearman(ptr_x, cnt_x, ptr_y, cnt_y, ptr_scratch, cnt_scratch, &out, &d
 /// C function: `rm_stats_spearman_f32`
 public func spearman(x: [Float], y: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3666,7 +3678,7 @@ rm_stats_spearman_f32(ptr_x, cnt_x, ptr_y, cnt_y, ptr_scratch, cnt_scratch, &out
 /// C function: `rm_stats_spearman_test`
 public func spearmanTest(x: [Double], y: [Double], alternative: Int32) throws -> TestResult {
     var out = RmStatsTestResult()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3688,7 +3700,7 @@ rm_stats_spearman_test(ptr_x, cnt_x, ptr_y, cnt_y, alternative, ptr_scratch, cnt
 /// C function: `rm_stats_spearman_test_f32`
 public func spearmanTest(x: [Float], y: [Float], alternative: Int32) throws -> TestResultF32 {
     var out = RmStatsTestResultF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3710,7 +3722,7 @@ rm_stats_spearman_test_f32(ptr_x, cnt_x, ptr_y, cnt_y, alternative, ptr_scratch,
 /// C function: `rm_stats_t_test_one_sample`
 public func tTestOneSample(x: [Double], mu0: Double, confidence: Double) throws -> TTestResult {
     var out = RmStatsTTestResult()
-    var workLens = [Int](repeating: max(16, x.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3727,7 +3739,7 @@ rm_stats_t_test_one_sample(ptr_x, cnt_x, mu0, confidence, &out, &detail)
 /// C function: `rm_stats_t_test_one_sample_f32`
 public func tTestOneSample(x: [Float], mu0: Float, confidence: Float) throws -> TTestResultF32 {
     var out = RmStatsTTestResultF32()
-    var workLens = [Int](repeating: max(16, x.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3744,7 +3756,7 @@ rm_stats_t_test_one_sample_f32(ptr_x, cnt_x, mu0, confidence, &out, &detail)
 /// C function: `rm_stats_t_test_one_sample_from_summary`
 public func tTestOneSampleFromSummary(mean: Double, sd: Double, n: Int, mu0: Double, confidence: Double) throws -> TTestResult {
     var out = RmStatsTTestResult()
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3759,7 +3771,7 @@ public func tTestOneSampleFromSummary(mean: Double, sd: Double, n: Int, mu0: Dou
 /// C function: `rm_stats_t_test_one_sample_from_summary_f32`
 public func tTestOneSampleFromSummary(mean: Float, sd: Float, n: Int, mu0: Float, confidence: Float) throws -> TTestResultF32 {
     var out = RmStatsTTestResultF32()
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3774,7 +3786,7 @@ public func tTestOneSampleFromSummary(mean: Float, sd: Float, n: Int, mu0: Float
 /// C function: `rm_stats_t_test_paired`
 public func tTestPaired(x: [Double], y: [Double], confidence: Double) throws -> TTestResult {
     var out = RmStatsTTestResult()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3793,7 +3805,7 @@ rm_stats_t_test_paired(ptr_x, cnt_x, ptr_y, cnt_y, confidence, &out, &detail)
 /// C function: `rm_stats_t_test_paired_f32`
 public func tTestPaired(x: [Float], y: [Float], confidence: Float) throws -> TTestResultF32 {
     var out = RmStatsTTestResultF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3812,7 +3824,7 @@ rm_stats_t_test_paired_f32(ptr_x, cnt_x, ptr_y, cnt_y, confidence, &out, &detail
 /// C function: `rm_stats_t_test_two_sample`
 public func tTestTwoSample(x: [Double], y: [Double], variances: Int32, confidence: Double) throws -> TTestResult {
     var out = RmStatsTTestResult()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3831,7 +3843,7 @@ rm_stats_t_test_two_sample(ptr_x, cnt_x, ptr_y, cnt_y, variances, confidence, &o
 /// C function: `rm_stats_t_test_two_sample_f32`
 public func tTestTwoSample(x: [Float], y: [Float], variances: Int32, confidence: Float) throws -> TTestResultF32 {
     var out = RmStatsTTestResultF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3850,7 +3862,7 @@ rm_stats_t_test_two_sample_f32(ptr_x, cnt_x, ptr_y, cnt_y, variances, confidence
 /// C function: `rm_stats_t_test_two_sample_from_summary`
 public func tTestTwoSampleFromSummary(mean1: Double, sd1: Double, n1: Int, mean2: Double, sd2: Double, n2: Int, variances: Int32, confidence: Double) throws -> TTestResult {
     var out = RmStatsTTestResult()
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3865,7 +3877,7 @@ public func tTestTwoSampleFromSummary(mean1: Double, sd1: Double, n1: Int, mean2
 /// C function: `rm_stats_t_test_two_sample_from_summary_f32`
 public func tTestTwoSampleFromSummary(mean1: Float, sd1: Float, n1: Int, mean2: Float, sd2: Float, n2: Int, variances: Int32, confidence: Float) throws -> TTestResultF32 {
     var out = RmStatsTTestResultF32()
-    var workLens = [Int](repeating: max(16, 0), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3880,7 +3892,7 @@ public func tTestTwoSampleFromSummary(mean1: Float, sd1: Float, n1: Int, mean2: 
 /// C function: `rm_stats_theil_sen`
 public func theilSen(x: [Double], y: [Double], level: Double) throws -> TheilSen {
     var out = RmStatsTheilSen()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3902,7 +3914,7 @@ rm_stats_theil_sen(ptr_x, cnt_x, ptr_y, cnt_y, level, ptr_work, cnt_work, &out, 
 /// C function: `rm_stats_theil_sen_f32`
 public func theilSen(x: [Float], y: [Float], level: Float) throws -> TheilSenF32 {
     var out = RmStatsTheilSenF32()
-    var workLens = [Int](repeating: max(16, x.count + y.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, x.count + y.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3925,7 +3937,7 @@ rm_stats_theil_sen_f32(ptr_x, cnt_x, ptr_y, cnt_y, level, ptr_work, cnt_work, &o
 public func trimmedMean(data: [Double], proportion: Double) throws -> Double {
     var data = data
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3943,7 +3955,7 @@ rm_stats_trimmed_mean(ptr_data, cnt_data, proportion, &out, &detail)
 public func trimmedMean(data: [Float], proportion: Float) throws -> Float {
     var data = data
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3960,7 +3972,7 @@ rm_stats_trimmed_mean_f32(ptr_data, cnt_data, proportion, &out, &detail)
 /// C function: `rm_stats_variance`
 public func variance(data: [Double], bias: Bool) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3977,7 +3989,7 @@ rm_stats_variance(ptr_data, cnt_data, (bias ? 1 : 0), &out, &detail)
 /// C function: `rm_stats_variance_f32`
 public func variance(data: [Float], bias: Bool) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -3994,7 +4006,7 @@ rm_stats_variance_f32(ptr_data, cnt_data, (bias ? 1 : 0), &out, &detail)
 /// C function: `rm_stats_weighted_mean`
 public func weightedMean(data: [Double], weights: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4013,7 +4025,7 @@ rm_stats_weighted_mean(ptr_data, cnt_data, ptr_weights, cnt_weights, &out, &deta
 /// C function: `rm_stats_weighted_mean_f32`
 public func weightedMean(data: [Float], weights: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4034,7 +4046,7 @@ public func weightedMedian(data: [Double], weights: [Double]) throws -> Double {
     var data = data
     var weights = weights
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4055,7 +4067,7 @@ public func weightedMedian(data: [Float], weights: [Float]) throws -> Float {
     var data = data
     var weights = weights
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4076,7 +4088,7 @@ public func weightedQuantile(data: [Double], weights: [Double], p: Double) throw
     var data = data
     var weights = weights
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4097,7 +4109,7 @@ public func weightedQuantile(data: [Float], weights: [Float], p: Float) throws -
     var data = data
     var weights = weights
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4116,7 +4128,7 @@ rm_stats_weighted_quantile_f32(ptr_data, cnt_data, ptr_weights, cnt_weights, p, 
 /// C function: `rm_stats_weighted_quantile_sorted`
 public func weightedQuantileSorted(sorted: [Double], weights: [Double], p: Double) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, sorted.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, sorted.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4135,7 +4147,7 @@ rm_stats_weighted_quantile_sorted(ptr_sorted, cnt_sorted, ptr_weights, cnt_weigh
 /// C function: `rm_stats_weighted_quantile_sorted_f32`
 public func weightedQuantileSorted(sorted: [Float], weights: [Float], p: Float) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, sorted.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, sorted.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4154,7 +4166,7 @@ rm_stats_weighted_quantile_sorted_f32(ptr_sorted, cnt_sorted, ptr_weights, cnt_w
 /// C function: `rm_stats_weighted_variance`
 public func weightedVariance(data: [Double], weights: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4173,7 +4185,7 @@ rm_stats_weighted_variance(ptr_data, cnt_data, ptr_weights, cnt_weights, &out, &
 /// C function: `rm_stats_weighted_variance_f32`
 public func weightedVariance(data: [Float], weights: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4192,7 +4204,7 @@ rm_stats_weighted_variance_f32(ptr_data, cnt_data, ptr_weights, cnt_weights, &ou
 /// C function: `rm_stats_weighted_variance_frequency`
 public func weightedVarianceFrequency(data: [Double], weights: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4211,7 +4223,7 @@ rm_stats_weighted_variance_frequency(ptr_data, cnt_data, ptr_weights, cnt_weight
 /// C function: `rm_stats_weighted_variance_frequency_f32`
 public func weightedVarianceFrequency(data: [Float], weights: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4230,7 +4242,7 @@ rm_stats_weighted_variance_frequency_f32(ptr_data, cnt_data, ptr_weights, cnt_we
 /// C function: `rm_stats_weighted_variance_reliability`
 public func weightedVarianceReliability(data: [Double], weights: [Double]) throws -> Double {
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4249,7 +4261,7 @@ rm_stats_weighted_variance_reliability(ptr_data, cnt_data, ptr_weights, cnt_weig
 /// C function: `rm_stats_weighted_variance_reliability_f32`
 public func weightedVarianceReliability(data: [Float], weights: [Float]) throws -> Float {
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count + weights.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count + weights.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4268,7 +4280,7 @@ rm_stats_weighted_variance_reliability_f32(ptr_data, cnt_data, ptr_weights, cnt_
 /// C function: `rm_stats_wilcoxon`
 public func wilcoxon(data: [Double], zero: Int32, alternative: Int32, method: Int32, continuity: Bool) throws -> TestResult {
     var out = RmStatsTestResult()
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4288,7 +4300,7 @@ rm_stats_wilcoxon(ptr_data, cnt_data, zero, alternative, method, (continuity ? 1
 /// C function: `rm_stats_wilcoxon_f32`
 public func wilcoxon(data: [Float], zero: Int32, alternative: Int32, method: Int32, continuity: Bool) throws -> TestResultF32 {
     var out = RmStatsTestResultF32()
-    var workLens = [Int](repeating: max(16, data.count), count: 1)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 1)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4309,7 +4321,7 @@ rm_stats_wilcoxon_f32(ptr_data, cnt_data, zero, alternative, method, (continuity
 public func winsorizedMean(data: [Double], proportion: Double) throws -> Double {
     var data = data
     var out: Double = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {
@@ -4327,7 +4339,7 @@ rm_stats_winsorized_mean(ptr_data, cnt_data, proportion, &out, &detail)
 public func winsorizedMean(data: [Float], proportion: Float) throws -> Float {
     var data = data
     var out: Float = 0
-    var workLens = [Int](repeating: max(16, data.count), count: 0)
+    var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
     var detail = RmStatsErrorDetail()
     var code: Int32 = 0
     repeat {

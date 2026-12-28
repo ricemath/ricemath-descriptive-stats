@@ -9,7 +9,7 @@ public final class RunningMoments {
     /// Start a running mean, variance, skewness and kurtosis. Call it before the first push.
     /// C function: `rm_stats_running_moments_init`
     public init() throws {
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -22,7 +22,7 @@ public final class RunningMoments {
     /// Add one finite value, in the unit of the data.
     /// C function: `rm_stats_running_moments_push`
     public func push(x: Double) throws {
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -35,7 +35,7 @@ public final class RunningMoments {
     /// Add `data_len` finite values in order. A failing value stops the call; earlier values stay in the state.
     /// C function: `rm_stats_running_moments_push_array`
     public func pushArray(data: [Double]) throws {
-        var workLens = [Int](repeating: max(16, data.count), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, data.count), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -51,7 +51,7 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_running_moments_merge`
     public func merge(other: RunningMoments) throws {
         var otherState = other.state
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -65,7 +65,7 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_running_moments_count`
     public func count() throws -> UInt64 {
         var out: UInt64 = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -80,7 +80,7 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_running_moments_mean`
     public func mean() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -95,7 +95,7 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_running_moments_variance`
     public func variance() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -110,7 +110,7 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_running_moments_variance_population`
     public func variancePopulation() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -125,7 +125,7 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_running_moments_standard_deviation`
     public func standardDeviation() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -140,7 +140,7 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_running_moments_standard_error`
     public func standardError() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -155,7 +155,7 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_running_moments_min`
     public func min() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -170,7 +170,7 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_running_moments_max`
     public func max() throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -185,7 +185,7 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_running_moments_skewness`
     public func skewness(bias: Bool) throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {
@@ -200,7 +200,7 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
     /// C function: `rm_stats_running_moments_kurtosis`
     public func kurtosis(bias: Bool) throws -> Double {
         var out: Double = 0
-        var workLens = [Int](repeating: max(16, 0), count: 0)
+        var workLens = [Int](repeating: Swift.max(16, 0), count: 0)
         var detail = RmStatsErrorDetail()
         var code: Int32 = 0
         repeat {

@@ -167,8 +167,9 @@ def shape_of(fn: Fn) -> Shape:
     for p in fn.params:
         if p.name.endswith("_len") and not p.ptr:
             stem = p.name[:-4]
-            shape.bound[p.name] = [q.name for q in fn.params if q.ptr and q.name == stem] or [
-                q.name for q in fn.params if q.ptr and q.name.startswith(stem + "_")
+            arrays = [q for q in fn.params if q.ptr and not q.ctype.startswith("RmStats")]
+            shape.bound[p.name] = [q.name for q in arrays if q.name == stem] or [
+                q.name for q in arrays if q.name.startswith(stem + "_")
             ]
     shape.bound["group_count"] = [q.name for q in fn.params if q.ptr and q.name in GROUPS]
     counted = {a for arrays in shape.bound.values() for a in arrays}
@@ -304,7 +305,7 @@ def prologue(shape: Shape) -> list[str]:
             lines.append(f"let {var}Raw: [UInt8] = {var}.map {{ $0 ? 1 : 0 }}")
         elif role == "outarr":
             size = length_of(shape, p)
-            lines.append(f"var {var} = [{et}](repeating: 0, count: max({size}, 0))")
+            lines.append(f"var {var} = [{et}](repeating: 0, count: Swift.max({size}, 0))")
         elif role == "outstruct":
             lines.append(f"var {var} = {p.ctype}()")
         elif role == "outscalar":
@@ -391,7 +392,7 @@ def body_lines(shape: Shape, indent: str) -> list[str]:
         if shape.roles[p.name] in ("in", "mutin") and not p.name.endswith("detected")
     ) or "0"
     lines = prologue(shape)
-    lines.append(f"var workLens = [Int](repeating: max(16, {sizes}), count: {len(works)})")
+    lines.append(f"var workLens = [Int](repeating: Swift.max(16, {sizes}), count: {len(works)})")
     lines.append("var detail = RmStatsErrorDetail()")
     lines.append("var code: Int32 = 0")
     lines.append("repeat {")
