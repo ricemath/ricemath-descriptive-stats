@@ -102,6 +102,28 @@ def class_name(ctype: str) -> str:
     return ctype.removeprefix("RmStats")
 
 
+def length_token(p: Param, names: list[str], pending: list[int]) -> tuple[str, list[int]]:
+    """Return the token of a length parameter and the new pending list."""
+    own = names.index(p.name[:-4]) if p.name[:-4] in names else -1
+    refs = [own] if own >= 0 else pending
+    kind = "L:" if p.name.endswith("_len") else "G:"
+    return kind + "+".join(map(str, refs)), (pending if own >= 0 else [])
+
+
+def is_length(p: Param) -> bool:
+    """Return True when p is a length or group count parameter."""
+    return p.name.endswith("_len") or p.name == "group_count"
+
+
+def pointer_token(fn: Fn, p: Param, pos: int) -> str:
+    """Return the token of a pointer parameter."""
+    if p.ctype.startswith("RmStats"):
+        return struct_token(fn, p, pos)
+    if p.name == "out" and not has_length(fn, p):
+        return f"O:{p.ctype}"
+    return f"{'in' if p.const else 'io'}:{p.ctype}:{p.name}"
+
+
 def spec_tokens(fn: Fn) -> list[str]:
     """Return one marshalling token for each C parameter."""
     names = [p.name for p in fn.params]
@@ -110,18 +132,13 @@ def spec_tokens(fn: Fn) -> list[str]:
     for pos, p in enumerate(fn.params):
         if p.name == "detail":
             tokens.append("D")
-        elif p.name.endswith("_len") or p.name == "group_count":
-            own = names.index(p.name[:-4]) if p.name[:-4] in names else -1
-            refs = [own] if own >= 0 else pending
-            tokens.append(("L:" if p.name.endswith("_len") else "G:") + "+".join(map(str, refs)))
-            pending = [] if own < 0 else pending
-        elif p.pointer and p.ctype.startswith("RmStats"):
-            tokens.append(struct_token(fn, p, pos))
-        elif p.pointer and p.name == "out" and not has_length(fn, p):
-            tokens.append(f"O:{p.ctype}")
+        elif is_length(p):
+            token, pending = length_token(p, names, pending)
+            tokens.append(token)
         elif p.pointer:
-            tokens.append(f"{'in' if p.const else 'io'}:{p.ctype}:{p.name}")
-            if f"{p.name}_len" not in names:
+            token = pointer_token(fn, p, pos)
+            tokens.append(token)
+            if token[:3] in ("in:", "io:") and f"{p.name}_len" not in names:
                 pending.append(pos)
         else:
             tokens.append("s")
