@@ -32,7 +32,6 @@ public final class RunningMoments {
         try check(code, detail)
     }
 
-}
     /// Add `data_len` finite values in order. A failing value stops the call; earlier values stay in the state.
     /// C function: `rm_stats_running_moments_push_array`
     public func pushArray(data: [Double]) throws {
@@ -48,7 +47,6 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
         try check(code, detail)
     }
 
-}
     /// Merge the state `other` into `state`, as if its values had been pushed.
     /// C function: `rm_stats_running_moments_merge`
     public func merge(other: RunningMoments) throws {
@@ -63,7 +61,6 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
         try check(code, detail)
     }
 
-}
     /// Number of values pushed.
     /// C function: `rm_stats_running_moments_count`
     public func count() throws -> UInt64 {
@@ -79,7 +76,6 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
         return out
     }
 
-}
     /// Mean, in the unit of the data.
     /// C function: `rm_stats_running_moments_mean`
     public func mean() throws -> Double {
@@ -95,7 +91,6 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
         return out
     }
 
-}
     /// Sample variance (divisor n - 1), in the squared unit.
     /// C function: `rm_stats_running_moments_variance`
     public func variance() throws -> Double {
@@ -111,7 +106,6 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
         return out
     }
 
-}
     /// Population variance (divisor n), in the squared unit.
     /// C function: `rm_stats_running_moments_variance_population`
     public func variancePopulation() throws -> Double {
@@ -127,7 +121,6 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
         return out
     }
 
-}
     /// Sample standard deviation, in the unit of the data.
     /// C function: `rm_stats_running_moments_standard_deviation`
     public func standardDeviation() throws -> Double {
@@ -143,7 +136,6 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
         return out
     }
 
-}
     /// Standard error of the mean, in the unit of the data.
     /// C function: `rm_stats_running_moments_standard_error`
     public func standardError() throws -> Double {
@@ -159,7 +151,6 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
         return out
     }
 
-}
     /// Smallest value, in the unit of the data.
     /// C function: `rm_stats_running_moments_min`
     public func min() throws -> Double {
@@ -175,7 +166,6 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
         return out
     }
 
-}
     /// Largest value, in the unit of the data.
     /// C function: `rm_stats_running_moments_max`
     public func max() throws -> Double {
@@ -191,7 +181,6 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
         return out
     }
 
-}
     /// Skewness of the stream, unitless; `bias` 0 is biased, 1 is corrected.
     /// C function: `rm_stats_running_moments_skewness`
     public func skewness(bias: Bool) throws -> Double {
@@ -207,7 +196,6 @@ rm_stats_running_moments_push_array(&state, ptr_data, cnt_data, &detail)
         return out
     }
 
-}
     /// Excess kurtosis of the stream, unitless; `bias` 0 is biased, 1 is corrected.
     /// C function: `rm_stats_running_moments_kurtosis`
     public func kurtosis(bias: Bool) throws -> Double {

@@ -498,7 +498,8 @@ def render_class(cls: str, shapes: list[Shape], c_type: str) -> str:
         if op == "init":
             lines.append(render_init(shape, cls))
         else:
-            lines.extend((render_method(shape, camel(op)), "}"))
+            lines.append(render_method(shape, camel(op)))
+    lines.append("}")
     return "\n".join(lines) + "\n"
 
 
@@ -803,7 +804,8 @@ def render_replay(
             shape = groups[base].get(f32)
             row = replay_call(shape, names[shape.fn.name]) if shape else None
             if row:
-                lines.extend((row, "]\n"))
+                lines.append(row)
+        lines.append("]\n")
     return "\n".join(lines)
 
 

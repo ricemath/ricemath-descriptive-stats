@@ -32,7 +32,6 @@ public final class RunningCovarianceF32 {
         try check(code, detail)
     }
 
-}
     /// Add `x_len` pairs; the two lengths must be equal.
     /// C function: `rm_stats_running_covariance_push_array_f32`
     public func pushArray(x: [Float], y: [Float]) throws {
@@ -50,7 +49,6 @@ rm_stats_running_covariance_push_array_f32(&state, ptr_x, cnt_x, ptr_y, cnt_y, &
         try check(code, detail)
     }
 
-}
     /// Merge the state `other` into `state`.
     /// C function: `rm_stats_running_covariance_merge_f32`
     public func merge(other: RunningCovarianceF32) throws {
@@ -65,7 +63,6 @@ rm_stats_running_covariance_push_array_f32(&state, ptr_x, cnt_x, ptr_y, cnt_y, &
         try check(code, detail)
     }
 
-}
     /// Number of pairs pushed.
     /// C function: `rm_stats_running_covariance_count_f32`
     public func count() throws -> UInt64 {
@@ -81,7 +78,6 @@ rm_stats_running_covariance_push_array_f32(&state, ptr_x, cnt_x, ptr_y, cnt_y, &
         return out
     }
 
-}
     /// Sample covariance, in the product of the units of x and y.
     /// C function: `rm_stats_running_covariance_covariance_f32`
     public func covariance() throws -> Float {
@@ -97,7 +93,6 @@ rm_stats_running_covariance_push_array_f32(&state, ptr_x, cnt_x, ptr_y, cnt_y, &
         return out
     }
 
-}
     /// Pearson correlation of the pairs, unitless.
     /// C function: `rm_stats_running_covariance_correlation_f32`
     public func correlation() throws -> Float {
@@ -113,7 +108,6 @@ rm_stats_running_covariance_push_array_f32(&state, ptr_x, cnt_x, ptr_y, cnt_y, &
         return out
     }
 
-}
     /// Least squares slope of y on x, in the unit of y per unit of x.
     /// C function: `rm_stats_running_covariance_slope_f32`
     public func slope() throws -> Float {
@@ -129,7 +123,6 @@ rm_stats_running_covariance_push_array_f32(&state, ptr_x, cnt_x, ptr_y, cnt_y, &
         return out
     }
 
-}
     /// Least squares intercept of y on x, in the unit of y.
     /// C function: `rm_stats_running_covariance_intercept_f32`
     public func intercept() throws -> Float {

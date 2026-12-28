@@ -32,7 +32,6 @@ public final class RunningCovariance {
         try check(code, detail)
     }
 
-}
     /// Add `x_len` pairs; the two lengths must be equal.
     /// C function: `rm_stats_running_covariance_push_array`
     public func pushArray(x: [Double], y: [Double]) throws {
@@ -50,7 +49,6 @@ rm_stats_running_covariance_push_array(&state, ptr_x, cnt_x, ptr_y, cnt_y, &deta
         try check(code, detail)
     }
 
-}
     /// Merge the state `other` into `state`.
     /// C function: `rm_stats_running_covariance_merge`
     public func merge(other: RunningCovariance) throws {
@@ -65,7 +63,6 @@ rm_stats_running_covariance_push_array(&state, ptr_x, cnt_x, ptr_y, cnt_y, &deta
         try check(code, detail)
     }
 
-}
     /// Number of pairs pushed.
     /// C function: `rm_stats_running_covariance_count`
     public func count() throws -> UInt64 {
@@ -81,7 +78,6 @@ rm_stats_running_covariance_push_array(&state, ptr_x, cnt_x, ptr_y, cnt_y, &deta
         return out
     }
 
-}
     /// Sample covariance, in the product of the units of x and y.
     /// C function: `rm_stats_running_covariance_covariance`
     public func covariance() throws -> Double {
@@ -97,7 +93,6 @@ rm_stats_running_covariance_push_array(&state, ptr_x, cnt_x, ptr_y, cnt_y, &deta
         return out
     }
 
-}
     /// Pearson correlation of the pairs, unitless.
     /// C function: `rm_stats_running_covariance_correlation`
     public func correlation() throws -> Double {
@@ -113,7 +108,6 @@ rm_stats_running_covariance_push_array(&state, ptr_x, cnt_x, ptr_y, cnt_y, &deta
         return out
     }
 
-}
     /// Least squares slope of y on x, in the unit of y per unit of x.
     /// C function: `rm_stats_running_covariance_slope`
     public func slope() throws -> Double {
@@ -129,7 +123,6 @@ rm_stats_running_covariance_push_array(&state, ptr_x, cnt_x, ptr_y, cnt_y, &deta
         return out
     }
 
-}
     /// Least squares intercept of y on x, in the unit of y.
     /// C function: `rm_stats_running_covariance_intercept`
     public func intercept() throws -> Double {

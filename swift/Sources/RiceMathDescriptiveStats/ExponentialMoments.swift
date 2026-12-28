@@ -32,7 +32,6 @@ public final class ExponentialMoments {
         try check(code, detail)
     }
 
-}
     /// Add `data_len` finite values in order.
     /// C function: `rm_stats_exponential_moments_push_array`
     public func pushArray(data: [Double]) throws {
@@ -48,7 +47,6 @@ rm_stats_exponential_moments_push_array(&state, ptr_data, cnt_data, &detail)
         try check(code, detail)
     }
 
-}
     /// Number of values pushed.
     /// C function: `rm_stats_exponential_moments_count`
     public func count() throws -> UInt64 {
@@ -64,7 +62,6 @@ rm_stats_exponential_moments_push_array(&state, ptr_data, cnt_data, &detail)
         return out
     }
 
-}
     /// Exponentially weighted mean, in the unit of the data.
     /// C function: `rm_stats_exponential_moments_mean`
     public func mean() throws -> Double {
@@ -80,7 +77,6 @@ rm_stats_exponential_moments_push_array(&state, ptr_data, cnt_data, &detail)
         return out
     }
 
-}
     /// Exponentially weighted variance, in the squared unit.
     /// C function: `rm_stats_exponential_moments_variance`
     public func variance() throws -> Double {
@@ -96,7 +92,6 @@ rm_stats_exponential_moments_push_array(&state, ptr_data, cnt_data, &detail)
         return out
     }
 
-}
     /// Exponentially weighted standard deviation, in the unit of the data.
     /// C function: `rm_stats_exponential_moments_standard_deviation`
     public func standardDeviation() throws -> Double {
