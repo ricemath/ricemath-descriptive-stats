@@ -914,20 +914,23 @@ def generated_files() -> dict[Path, str]:
     return files
 
 
+def _stale(path: Path, text: str) -> bool:
+    """Return True when the file on disk differs from the generated text."""
+    return not path.exists() or path.read_text(encoding="utf-8") != text
+
+
 def main() -> int:
-    """Write the files, or with --check compare them."""
-    check = "--check" in sys.argv
-    bad = []
-    for path, text in generated_files().items():
-        if check:
-            if not path.exists() or path.read_text(encoding="utf-8") != text:
-                bad.append(path.relative_to(ROOT).as_posix())
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-    if bad:
-        print("gen_swift: files differ from the generator output: " + ", ".join(bad))
-        return 1
+    """Write the Swift files, or with --check list the files that differ."""
+    files = generated_files()
+    if "--check" in sys.argv[1:]:
+        bad = [p.relative_to(ROOT).as_posix() for p, t in files.items() if _stale(p, t)]
+        if bad:
+            print("gen_swift: files differ from the generator output: " + ", ".join(bad))
+            return 1
+        return 0
+    for path, text in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
     return 0
 
 
