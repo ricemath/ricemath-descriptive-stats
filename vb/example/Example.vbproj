@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Example</AssemblyName>
+    <ExampleSource>Program.vb</ExampleSource>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(ExampleSource)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../csharp/src/RiceMath.DescriptiveStats.csproj" />
+  </ItemGroup>
+</Project>
