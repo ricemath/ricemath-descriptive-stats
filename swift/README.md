@@ -760,7 +760,9 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 ## Release notes
 
-No release yet.
+Version 0.1.2 is the first Swift package. It covers the functions of the table above for Swift 6 on Linux.
+The parts for iPhone and Mac are not in this release.
+The package is not on a package index: use it as a path dependency.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
