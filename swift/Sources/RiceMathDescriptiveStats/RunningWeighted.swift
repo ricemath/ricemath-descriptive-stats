@@ -32,6 +32,7 @@ public final class RunningWeighted {
         try check(code, detail)
     }
 
+}
     /// Add `x_len` values with their weights; the two lengths must be equal.
     /// C function: `rm_stats_running_weighted_push_array`
     public func pushArray(x: [Double], w: [Double]) throws {
@@ -49,6 +50,7 @@ rm_stats_running_weighted_push_array(&state, ptr_x, cnt_x, ptr_w, cnt_w, &detail
         try check(code, detail)
     }
 
+}
     /// Merge the state `other` into `state`.
     /// C function: `rm_stats_running_weighted_merge`
     public func merge(other: RunningWeighted) throws {
@@ -63,6 +65,7 @@ rm_stats_running_weighted_push_array(&state, ptr_x, cnt_x, ptr_w, cnt_w, &detail
         try check(code, detail)
     }
 
+}
     /// Number of values pushed.
     /// C function: `rm_stats_running_weighted_count`
     public func count() throws -> UInt64 {
@@ -78,6 +81,7 @@ rm_stats_running_weighted_push_array(&state, ptr_x, cnt_x, ptr_w, cnt_w, &detail
         return out
     }
 
+}
     /// Sum of the weights.
     /// C function: `rm_stats_running_weighted_sum_of_weights`
     public func sumOfWeights() throws -> Double {
@@ -93,6 +97,7 @@ rm_stats_running_weighted_push_array(&state, ptr_x, cnt_x, ptr_w, cnt_w, &detail
         return out
     }
 
+}
     /// Weighted mean, in the unit of the data.
     /// C function: `rm_stats_running_weighted_mean`
     public func mean() throws -> Double {
@@ -108,6 +113,7 @@ rm_stats_running_weighted_push_array(&state, ptr_x, cnt_x, ptr_w, cnt_w, &detail
         return out
     }
 
+}
     /// Weighted variance (weighted sum divided by the sum of weights), in the squared unit.
     /// C function: `rm_stats_running_weighted_variance`
     public func variance() throws -> Double {

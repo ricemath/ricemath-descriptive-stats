@@ -6,15 +6,18 @@ disk and the generated text is an error.
 
 from __future__ import annotations
 
-import importlib.util
 import re
 import sys
 from dataclasses import dataclass, field
+from itertools import chain
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from types import ModuleType
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_kotlin import load_pages
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = ROOT / "capi/include/ricemath_descriptive_stats.h"
@@ -27,20 +30,35 @@ BEGIN = "<!-- functions:begin -->"
 END = "<!-- functions:end -->"
 BANNER = "// DO NOT EDIT: written by tools/gen_swift.py from the C header.\n"
 SCALARS = {
-    "int32_t": "Int32", "uint64_t": "UInt64", "size_t": "Int", "uint8_t": "UInt8",
+    "int32_t": "Int32",
+    "uint64_t": "UInt64",
+    "size_t": "Int",
+    "uint8_t": "UInt8",
 }
 BOOLS = frozenset(("bias", "yates", "exact", "continuity"))
 WORK = frozenset(("scratch", "work", "order"))
-OUTARR = frozenset((
-    "out", "out_values", "out_cdf", "out_variance", "counts", "density", "sums", "coef", "se",
-    "flags",
-))
+OUTARR = frozenset(
+    (
+        "out",
+        "out_values",
+        "out_cdf",
+        "out_variance",
+        "counts",
+        "density",
+        "sums",
+        "coef",
+        "se",
+        "flags",
+    )
+)
 GROUPS = frozenset(("sizes", "n", "mean", "sd", "variance"))
 KEYWORDS = frozenset(("in", "is", "as", "default", "repeat", "init", "self", "case", "func"))
 OUT_LEN = {
     ("expected_counts", "out"): "rows * cols",
-    ("poly_fit", "coef"): "degree + 1", ("poly_fit", "se"): "degree + 1",
-    ("multi_fit", "coef"): "columns", ("multi_fit", "se"): "columns",
+    ("poly_fit", "coef"): "degree + 1",
+    ("poly_fit", "se"): "degree + 1",
+    ("multi_fit", "coef"): "columns",
+    ("multi_fit", "se"): "columns",
     ("histogram_counts", "counts"): "edges.count - 1",
     ("histogram_density", "counts"): "edges.count - 1",
     ("histogram_density", "density"): "edges.count - 1",
@@ -50,11 +68,17 @@ OUT_LEN = {
     ("histogram_weighted", "sums"): "edges.count - 1",
     ("histogram_weighted_density", "density"): "edges.count - 1",
 }
-LAG_FUNCTIONS = ("autocovariance_biased", "autocovariance_unbiased",
-                 "autocorrelation_biased", "autocorrelation_unbiased")
+LAG_FUNCTIONS = (
+    "autocovariance_biased",
+    "autocovariance_unbiased",
+    "autocorrelation_biased",
+    "autocorrelation_unbiased",
+)
 STATES = {
-    "running_moments": "RunningMoments", "running_weighted": "RunningWeighted",
-    "running_covariance": "RunningCovariance", "exponential_moments": "ExponentialMoments",
+    "running_moments": "RunningMoments",
+    "running_weighted": "RunningWeighted",
+    "running_covariance": "RunningCovariance",
+    "exponential_moments": "ExponentialMoments",
 }
 NOT_HERE = {
     "rm_stats_error_kind": "the package reads the kind from the code of each error",
@@ -109,14 +133,8 @@ class Shape:
 
 def camel(name: str) -> str:
     """Return the Swift spelling of a C name."""
-    parts = name.split("_")
-    text = parts[0] + "".join(p[:1].upper() + p[1:] for p in parts[1:])
+    text = re.sub(r"_(.)", lambda m: m[1].upper(), name)
     return f"`{text}`" if text in KEYWORDS else text
-
-
-def upper_camel(name: str) -> str:
-    """Return the Swift type spelling of a C name."""
-    return "".join(p[:1].upper() + p[1:] for p in name.split("_"))
 
 
 def parse_param(text: str) -> Param:
@@ -139,9 +157,7 @@ def read_header() -> tuple[list[Fn], dict[str, list[tuple[str, str]]]]:
     for m in STRUCT.finditer(text):
         if m[3] == "RmStatsErrorDetail" or "words[" in m[2]:
             continue
-        fields = [
-            tuple(f.strip().rsplit(" ", 1)) for f in m[2].split(";") if f.strip()
-        ]
+        fields = [tuple(f.strip().rsplit(" ", 1)) for f in m[2].split(";") if f.strip()]
         structs[m[3]] = [(t, n) for t, n in fields]
     return funcs, structs
 
@@ -171,7 +187,7 @@ def shape_of(fn: Fn) -> Shape:
                 q.name for q in arrays if q.name.startswith(stem + "_")
             ]
     shape.bound["group_count"] = [q.name for q in fn.params if q.ptr and q.name in GROUPS]
-    counted = {a for arrays in shape.bound.values() for a in arrays}
+    counted = set(chain.from_iterable(shape.bound.values()))
     for p in fn.params:
         shape.roles[p.name] = role_of(p, counted)
     return shape
@@ -370,7 +386,8 @@ def result_items(shape: Shape) -> list[tuple[str, str, str]]:
     if not items:
         items.extend(
             (camel(p.name), f"[{elem(p.ctype, f32=shape.fn.f32)}]", camel(p.name))
-            for p in shape.fn.params if shape.roles[p.name] == "mutin"
+            for p in shape.fn.params
+            if shape.roles[p.name] == "mutin"
         )
     return items
 
@@ -389,24 +406,37 @@ def return_parts(items: list[tuple[str, str, str]]) -> tuple[str, str]:
 def body_lines(shape: Shape, indent: str) -> list[str]:
     """Return the body statements of a wrapper, without the return."""
     works = work_names(shape)
-    sizes = " + ".join(
-        f"{camel(p.name)}.count" for p in shape.fn.params
-        if shape.roles[p.name] in ("in", "mutin") and not p.name.endswith("detected")
-    ) or "0"
+    sizes = (
+        " + ".join(
+            f"{camel(p.name)}.count"
+            for p in shape.fn.params
+            if shape.roles[p.name] in ("in", "mutin") and not p.name.endswith("detected")
+        )
+        or "0"
+    )
     lines = prologue(shape)
-    lines.append(f"var workLens = [Int](repeating: Swift.max(16, {sizes}), count: {len(works)})")
-    lines.append("var detail = RmStatsErrorDetail()")
-    lines.append("var code: Int32 = 0")
-    lines.append("repeat {")
+    lines.extend(
+        (
+            f"var workLens = [Int](repeating: Swift.max(16, {sizes}), count: {len(works)})",
+            "var detail = RmStatsErrorDetail()",
+        )
+    )
+    lines.extend(("var code: Int32 = 0", "repeat {"))
     lines.append("detail = RmStatsErrorDetail()")
     for i, w in enumerate(works):
         p = next(q for q in shape.fn.params if q.name == w)
-        lines.append(f"var {camel(w)} = [{elem(p.ctype, f32=shape.fn.f32)}](repeating: 0, "
-                     f"count: workLens[{i}])")
+        lines.append(
+            f"var {camel(w)} = [{elem(p.ctype, f32=shape.fn.f32)}](repeating: 0, "
+            f"count: workLens[{i}])"
+        )
     lines.append(f"code = {call_text(shape)}")
     names = ", ".join(f'"{w}"' for w in works)
-    lines.append(f"}} while code != 0 && growWork(code, detail, [{names}], &workLens)")
-    lines.append("try check(code, detail)")
+    lines.extend(
+        (
+            f"}} while code != 0 && growWork(code, detail, [{names}], &workLens)",
+            "try check(code, detail)",
+        )
+    )
     return [indent + ln for ln in lines]
 
 
@@ -421,30 +451,17 @@ def doc_lines(shape: Shape, indent: str) -> str:
     return f"{indent}/// {text}\n{indent}/// C function: `{shape.fn.name}`\n"
 
 
-def render_function(shape: Shape, name: str) -> str:
-    """Return the Swift text of one free function."""
-    items = result_items(shape)
-    ret, stmt = return_parts(items)
-    body = body_lines(shape, "    ")
+def render_method(shape: Shape, name: str, outer: str = "    ") -> str:
+    """Return the Swift text of one function; outer is "" for a free function."""
+    ret, stmt = return_parts(result_items(shape))
+    body = body_lines(shape, outer + "    ")
     if stmt:
-        body.append("    " + stmt)
+        body.append(outer + "    " + stmt)
     return (
-        doc_lines(shape, "")
-        + f"public func {name}({signature(shape)}) throws{ret} {{\n" + "\n".join(body) + "\n}\n"
-    )
-
-
-def render_method(shape: Shape, name: str) -> str:
-    """Return the Swift text of one method of a state class."""
-    items = result_items(shape)
-    ret, stmt = return_parts(items)
-    body = body_lines(shape, "        ")
-    if stmt:
-        body.append("        " + stmt)
-    return (
-        doc_lines(shape, "    ")
-        + f"    public func {name}({signature(shape)}) throws{ret} {{\n" + "\n".join(body)
-        + "\n    }\n"
+        doc_lines(shape, outer)
+        + f"{outer}public func {name}({signature(shape)}) throws{ret} {{\n"
+        + "\n".join(body)
+        + f"\n{outer}}}\n"
     )
 
 
@@ -452,15 +469,22 @@ def render_init(shape: Shape, cls: str) -> str:
     """Return the Swift text of the initializer of a state class."""
     body = body_lines(shape, "        ")
     return (
-        doc_lines(shape, "    ")
-        + f"    public init({signature(shape)}) throws {{\n" + "\n".join(body) + "\n    }\n"
-    ).replace("&state", "&self.state") if cls else ""
+        (
+            doc_lines(shape, "    ")
+            + f"    public init({signature(shape)}) throws {{\n"
+            + "\n".join(body)
+            + "\n    }\n"
+        ).replace("&state", "&self.state")
+        if cls
+        else ""
+    )
 
 
 def render_class(cls: str, shapes: list[Shape], c_type: str) -> str:
     """Return the Swift text of one state class."""
     lines = [
-        BANNER, "import CRiceMathDescriptiveStats\n",
+        BANNER,
+        "import CRiceMathDescriptiveStats\n",
         (
             "/// A running calculation. Use one value in one thread at a time.\n"
             f"public final class {cls} {{"
@@ -474,8 +498,7 @@ def render_class(cls: str, shapes: list[Shape], c_type: str) -> str:
         if op == "init":
             lines.append(render_init(shape, cls))
         else:
-            lines.append(render_method(shape, camel(op)))
-    lines.append("}")
+            lines.extend((render_method(shape, camel(op)), "}"))
     return "\n".join(lines) + "\n"
 
 
@@ -490,8 +513,12 @@ def render_types(structs: dict[str, list[tuple[str, str]]]) -> str:
     for c_name, fields in structs.items():
         name = swift_struct(c_name)
         f32 = name.endswith("F32")
-        lines.append(f"/// The result `{name}` of the C struct `{c_name}`.")
-        lines.append(f"public struct {name}: Sendable, Equatable {{")
+        lines.extend(
+            (
+                f"/// The result `{name}` of the C struct `{c_name}`.",
+                f"public struct {name}: Sendable, Equatable {{",
+            )
+        )
         lines.extend(f"    public let {camel(n)}: {swift_type_of(t, f32=f32)}" for t, n in fields)
         lines.append(f"    init(_ c: {c_name}) {{")
         lines.extend(f"        {camel(n)} = c.{n}" for _, n in fields)
@@ -625,11 +652,6 @@ func withMut<E, R>(_ array: inout [E], _ body: (UnsafeMutablePointer<E>, Int) ->
 """
 
 
-def signature_key(shape: Shape) -> str:
-    """Return the public signature without the result."""
-    return signature(shape).replace("Float", "Double")
-
-
 def function_groups(funcs: list[Fn]) -> dict[str, dict[bool, Shape]]:
     """Group the free functions by base name."""
     groups: dict[str, dict[bool, Shape]] = {}
@@ -646,13 +668,14 @@ def swift_names(groups: dict[str, dict[bool, Shape]]) -> dict[str, str]:
     for base, forms in groups.items():
         for f32, shape in forms.items():
             plain = camel(base)
-            clash = (not f32) or False
-            if f32 and False in forms and signature(shape) == signature(forms[False]).replace(
-                "Double", "Float"
-            ) and "Float" not in signature(shape):
+            if (
+                f32
+                and False in forms
+                and signature(shape) == signature(forms[False]).replace("Double", "Float")
+                and "Float" not in signature(shape)
+            ):
                 plain += "F32"
             names[shape.fn.name] = plain
-            _ = clash
     return names
 
 
@@ -663,7 +686,7 @@ def render_functions(groups: dict[str, dict[bool, Shape]], names: dict[str, str]
         for f32 in (False, True):
             shape = groups[base].get(f32)
             if shape:
-                parts.append(render_function(shape, names[shape.fn.name]))
+                parts.append(render_method(shape, names[shape.fn.name], ""))
     return "\n".join(parts)
 
 
@@ -685,8 +708,12 @@ def state_c_type(shapes: list[Shape]) -> str:
 
 def usable_class(shapes: list[Shape]) -> bool:
     """Return True when the class can be written (no pointer to a buffer of the caller)."""
-    return not any(p.ptr and p.name in ("counts", "pos", "neg", "edges") for s in shapes
-                   for p in s.fn.params if s.fn.base.endswith("_init"))
+    return not any(
+        p.ptr and p.name in ("counts", "pos", "neg", "edges")
+        for s in shapes
+        for p in s.fn.params
+        if s.fn.base.endswith("_init")
+    )
 
 
 def covered_names(funcs: list[Fn], groups: dict[str, dict[bool, Shape]]) -> set[str]:
@@ -714,8 +741,12 @@ def render_tsv(covered: set[str]) -> str:
 def replay_arg(p: Param, t: str, bits: str) -> str | None:
     """Return the reader call for one parameter of a replay, or None."""
     simple = {
-        "Bool": "r.bool()", "Double": f"r.real{bits}()", "Float": f"r.real{bits}()",
-        "UInt64": "r.uint64()", "Int": "r.int()", "Int32": f"r.int32({p.name == 'kind'})".lower(),
+        "Bool": "r.bool()",
+        "Double": f"r.real{bits}()",
+        "Float": f"r.real{bits}()",
+        "UInt64": "r.uint64()",
+        "Int": "r.int()",
+        "Int32": f"r.int32({p.name == 'kind'})".lower(),
     }
     if p.name == "table":
         return "r.table()"
@@ -747,20 +778,22 @@ def replay_call(shape: Shape, name: str) -> str | None:
 
 
 def render_replay(
-    groups: dict[str, dict[bool, Shape]], names: dict[str, str],
+    groups: dict[str, dict[bool, Shape]],
+    names: dict[str, str],
     structs: dict[str, list[tuple[str, str]]],
 ) -> str:
     """Return the text of the replay table of the tests."""
     lines = [BANNER, "@testable import RiceMathDescriptiveStats\n"]
     for c_name, fields in structs.items():
-        lines.append(f"extension {swift_struct(c_name)} {{")
-        lines.append("    func replayValue(_ name: String) -> Double? {")
-        lines.append("        switch name {")
         lines.extend(
-            f'        case "{n}": return Double({camel(n)})' for _, n in fields
+            (
+                f"extension {swift_struct(c_name)} {{",
+                "    func replayValue(_ name: String) -> Double? {",
+            )
         )
-        lines.append("        default: return nil")
-        lines.append("        }\n    }\n}\n")
+        lines.append("        switch name {")
+        lines.extend(f'        case "{n}": return Double({camel(n)})' for _, n in fields)
+        lines.extend(("        default: return nil", "        }\n    }\n}\n"))
     for f32 in (False, True):
         lines.append(
             f"let replayTable{'32' if f32 else '64'}: [String: @Sendable (ReplayRow) throws -> "
@@ -770,21 +803,8 @@ def render_replay(
             shape = groups[base].get(f32)
             row = replay_call(shape, names[shape.fn.name]) if shape else None
             if row:
-                lines.append(row)
-        lines.append("]\n")
+                lines.extend((row, "]\n"))
     return "\n".join(lines)
-
-
-def load_pages() -> ModuleType:
-    """Load tools/check_pages.py as a module."""
-    spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools/check_pages.py")
-    if spec is None or spec.loader is None:
-        message = "tools/check_pages.py cannot be loaded"
-        raise ImportError(message)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules["check_pages"] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def short_doc(fn: Fn) -> str:
@@ -855,11 +875,16 @@ def render_region(
     """Return the generated part of the page, with the markers."""
     secs, missing = section_texts(groups, names, load_pages())
     head = [
-        BEGIN, "", "## Functions", "",
+        BEGIN,
+        "",
+        "## Functions",
+        "",
         "Each function has a `Float` form with the same name and `[Float]` or `Float` inputs.",
         "When the two forms have the same inputs, the `Float` form has the suffix `F32`.",
-        "`U` means the unit of your data. The C function names show which library call runs.", "",
-        "| Function | Inputs | Result | C functions |", "| --- | --- | --- | --- |",
+        "`U` means the unit of your data. The C function names show which library call runs.",
+        "",
+        "| Function | Inputs | Result | C functions |",
+        "| --- | --- | --- | --- |",
     ]
     head.extend(table_rows(groups, names, funcs))
     head.extend(("", "Not in this language: " + ", ".join(missing), ""))
