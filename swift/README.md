@@ -2,7 +2,122 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/vb/README.md)
 
-PLACEHOLDER
+This library helps programs describe a set of numbers and compare two sets.
+It finds typical values, spread, ranks, correlations and test probabilities.
+The Swift package is `RiceMathDescriptiveStats`. It is a thin layer over the C library of this project.
+It does the calculations in the C library, not in Swift.
+
+The package is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
+No package index holds this package. Use it as a path dependency.
+
+## Install
+
+You need Swift 6 or later, Rust with `cargo`, and a copy of this repository. Run this step in the copy:
+
+```sh
+cargo build --release -p ricemath-descriptive-stats-capi
+```
+
+This makes `target/release/libricemath_descriptive_stats_capi.so`.
+Then add the `swift/` folder of the copy as a path dependency. The package name that you use in
+`.product(name:package:)` is `swift`, the name of that folder.
+When you build, tell the linker where the C library is, and put the same folder in the run path:
+
+```sh
+swift build -Xlinker -L/path/to/ricemath-descriptive-stats/target/release -Xlinker -rpath -Xlinker /path/to/ricemath-descriptive-stats/target/release
+```
+
+## Complete example
+
+Save this as `Package.swift`:
+
+```swift
+// swift-tools-version:6.0
+import PackageDescription
+
+let package = Package(
+    name: "Example",
+    dependencies: [.package(path: "/path/to/ricemath-descriptive-stats/swift")],
+    targets: [
+        .executableTarget(
+            name: "Example",
+            dependencies: [.product(name: "RiceMathDescriptiveStats", package: "swift")]),
+    ],
+    swiftLanguageModes: [.v6]
+)
+```
+
+Save this as `Sources/Example/main.swift`:
+
+```swift
+import RiceMathDescriptiveStats
+
+let data: [Double] = [4, 1, 3, 2]
+print("mean: \(try mean(data: data))")
+print("quantile: \(try quantile(data: data, p: 0.75, kind: 6))")
+do {
+    _ = try mean(data: [Double]())
+} catch let error as StatsError {
+    print("\(error.kind): \(error.field): \(error.reason)")
+}
+```
+
+Build and run it on Linux with the build command of the Install section, then run `.build/debug/Example`.
+
+Output:
+
+```text
+mean: 2.5
+quantile: 3.25
+invalidInput: data: has too few values
+```
+
+## Errors
+
+Each function that can fail has the keyword `throws`. A failed calculation throws a `StatsError`.
+Its `kind` is a `StatsErrorKind`: `invalidInput`, `noValue`, `nullPointer`, `panic` or `unknownError`.
+`invalidInput` means that an input is not valid. `noValue` means that the inputs are valid but
+the calculation has no value, for example a correlation of data that do not change.
+`field` names the input and `reason` explains the failure in plain words.
+`position` is the place of the failing input in the C call, from 1, or 0.
+`expected`, `found`, `index`, `expectedValue` and `foundValue` hold more detail when the
+library gives it. Each is `nil` when it has no value.
+
+```swift
+do {
+    _ = try pearson(x: [1, 1, 1] as [Double], y: [1, 2, 3] as [Double])
+} catch let error as StatsError {
+    print(error.kind == .noValue)
+}
+```
+
+## Results with a standard deviation
+
+`describeSample` returns a `SampleSummary`. It holds the count, the mean, the variance,
+`stdDev` (the standard deviation), `stdError` (the standard error of the mean), the interval
+of the mean, the five-number summary, `skewness` and `kurtosis`.
+Each value has the unit of your data, except the count.
+Read the note of the shape fields: the value of `skewness` is NaN when `hasSkewness` is 0,
+and the value of `kurtosis` is NaN when `hasKurtosis` is 0. Test the flag before you use the value.
+
+## Types, units and codes
+
+- Each function has a `Float` form with `[Float]` or `Float` inputs and results. When the `Double`
+  and `Float` forms have the same inputs, the name of the `Float` form ends with `F32`.
+- A result is a `Sendable` struct, for example `TestResult` with `statistic` and `pValue`, and
+  `Interval` with `lower` and `upper`. The `Float` forms end with `F32`.
+- A function with more than one result gives a named tuple, for example `histogramCounts` gives
+  `(counts: [Int], inside: Int)`.
+- `sortValues` returns the sorted copy of the data. The input stays unchanged.
+- A count is an `Int` or a `UInt64`. A flag that is 0 or 1 in C is a `Bool`.
+- The work buffers that some C calls need are made inside the package.
+- `alternative`: 0 two-sided, 1 less, 2 greater. Rank `method`: 0 average, 1 min, 2 max, 3 dense, 4 ordinal.
+  Test `method`: 0 exact, 1 asymptotic. `zero`: 0 Wilcox, 1 Pratt, 2 split. `kind`: 0 through 8
+  select the quantile types 1 through 9.
+- `bias`: `false` gives the biased value, `true` gives the corrected value.
+- A running calculation is a class, for example `RunningMoments`. Use one value in one thread at a time.
+  Different values and the plain functions are safe in different threads.
+- NaN and infinity in the data are rejected.
 
 <!-- functions:begin -->
 
