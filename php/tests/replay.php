@@ -50,7 +50,7 @@ function samples(string $fixtures): array
 }
 
 /** Build the arguments of one row from the parameters of the PHP call. */
-function arguments(ReflectionMethod $method, array $row, array $samples, array &$buffers): array
+function arguments(ReflectionMethod $method, array $row, array $samples, array &$buffers, ?int &$vector): array
 {
     $slices = [];
     $variant = explode('/', $row[1]);
@@ -79,9 +79,11 @@ function arguments(ReflectionMethod $method, array $row, array $samples, array &
             $length = $name === 'out' ? $size : $size * $size + 3 * $size + 8;
             $buffers[$i] = array_fill(0, $length, 0.0);
             $args[$i] = &$buffers[$i];
+            $vector = $name === 'out' ? $i : $vector;
         } elseif ($type === 'array') {
             $buffers[$i] = array_shift($slices);
             $args[$i] = &$buffers[$i];
+            $vector = $method->getName() === 'sortValues' || $method->getName() === 'sortValuesF32' ? $i : $vector;
         } elseif ($type === 'int') {
             $args[$i] = (int) array_shift($options) - ($name === 'kind' ? 1 : 0);
         } else {
@@ -113,15 +115,15 @@ function replay(string $fixtures, bool $float, array $samples): array
         check(method_exists(Stats::class, $name), "$file: no PHP call $name");
         $method = new ReflectionMethod(Stats::class, $name);
         $buffers = [];
-        $args = arguments($method, $row, $samples, $buffers);
+        $vector = null;
+        $args = arguments($method, $row, $samples, $buffers, $vector);
         $at = $file . ': ' . implode(' ', $row);
         $variant = explode('/', $row[1]);
         try {
             $result = $method->invokeArgs(null, $args);
             check($row[7] === '-', "$at expected an error");
-            $vector = $buffers[array_key_last($buffers)] ?? null;
             $actual = match (true) {
-                $row[0] === 'sort_values', $vector !== null && $result === null => (float) $buffers[array_key_last($buffers)][(int) $variant[1]],
+                $vector !== null => (float) $buffers[$vector][(int) $variant[1]],
                 is_int($result) || is_float($result) => (float) $result,
                 default => (float) $result->{camel($variant[1])},
             };
