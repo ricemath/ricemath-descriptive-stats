@@ -743,7 +743,10 @@ def replay_call(shape: Shape, name: str) -> str | None:
     elif kind.startswith("["):
         wrap = f".vector(try {call}.map {{ Double($0) }})"
     else:
-        wrap = f"{{ let v = try {call}; return .fields {{ v.replayValue($0) }} }}()"
+        return (
+            f'    "{shape.fn.base}": {{ r in let v = try {call}; '
+            "return .fields { v.replayValue($0) } },"
+        )
     return f'    "{shape.fn.base}": {{ r in {wrap} }},'
 
 
