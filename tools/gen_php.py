@@ -9,6 +9,7 @@ import importlib.util
 import re
 import sys
 from dataclasses import dataclass
+from types import ModuleType
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -143,13 +144,13 @@ def php_params(fn: Fn) -> list[str]:
     out = []
     for p, tok in zip(fn.params, spec_tokens(fn), strict=True):
         if tok.startswith("in:"):
-            out.append(f"array ${p.name}")
+            out.append(f"array ${camel(p.name)}")
         elif tok.startswith("io:"):
-            out.append(f"array &${p.name}")
+            out.append(f"array &${camel(p.name)}")
         elif tok == "s":
-            out.append(f"{SCALARS.get(p.ctype, 'int')} ${p.name}")
+            out.append(f"{SCALARS.get(p.ctype, 'int')} ${camel(p.name)}")
         elif tok == "st":
-            out.append(f"State ${p.name}")
+            out.append(f"State ${camel(p.name)}")
     return out
 
 
@@ -171,7 +172,7 @@ def method_text(fn: Fn) -> str:
     """Return the PHP source of one wrapper method."""
     spec = " ".join(spec_tokens(fn))
     args = ", ".join(
-        ("&" if t.startswith("io:") else "") + "$" + p.name
+        ("&" if t.startswith("io:") else "") + "$" + camel(p.name)
         for p, t in zip(fn.params, spec_tokens(fn), strict=True)
         if t.startswith(("in:", "io:")) or t in ("s", "st")
     )
@@ -215,7 +216,7 @@ def results_php(structs: dict[str, list[tuple[str, str]]]) -> str:
     return "\n".join(out)
 
 
-def load_pages() -> object:
+def load_pages() -> ModuleType:
     """Load tools/check_pages.py as a module."""
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools/check_pages.py")
     if spec is None or spec.loader is None:

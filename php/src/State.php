@@ -13,12 +13,12 @@ final class State
     /**
      * @param \FFI\CData $data The state struct.
      * @param array<string, \FFI\CData> $buffers The buffers that the state keeps.
-     * @param array<string, string> $types The C element type of each buffer.
+     * @param array<string, int> $counts The length of each buffer.
      */
     public function __construct(
         public readonly \FFI\CData $data,
         array $buffers = [],
-        private readonly array $types = [],
+        private readonly array $counts = [],
     ) {
         $this->buffers = $buffers;
     }
@@ -30,8 +30,7 @@ final class State
             throw StatsException::argument($name, 'the state has no such buffer');
         }
         $out = [];
-        $count = \FFI::sizeof($this->buffers[$name]) / \FFI::sizeof(\FFI::type($this->types[$name]));
-        for ($i = 0; $i < $count; $i++) {
+        for ($i = 0; $i < $this->counts[$name]; $i++) {
             $out[] = $this->buffers[$name][$i];
         }
         return $out;
