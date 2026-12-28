@@ -63,6 +63,12 @@ final class BehaviourTests: XCTestCase {
         XCTAssertEqual(try state.count(), 16)
     }
 
+    func testBiasFlag() throws {
+        let data: [Double] = [1, 2, 3, 4]
+        XCTAssertEqual(try variance(data: data, bias: false), 1.25, accuracy: 1e-12)
+        XCTAssertEqual(try variance(data: data, bias: true), 5.0 / 3.0, accuracy: 1e-12)
+    }
+
     func testVersion() {
         XCTAssertFalse(libraryVersion().isEmpty)
     }
