@@ -44,18 +44,18 @@ Module Program
         Samples("empty") = New Double() {}
     End Sub
 
-    Private Function Bound(row As String(), single As Boolean) As Double
-        Return Number(row(11)) * Math.ScaleB(1.0, If(single, -23, -52)) * Number(row(10))
+    Private Function Bound(row As String(), isFloat As Boolean) As Double
+        Return Number(row(11)) * Math.ScaleB(1.0, If(isFloat, -23, -52)) * Number(row(10))
     End Function
 
-    Private Function Close(actual As Double, row As String(), single As Boolean) As Boolean
+    Private Function Close(actual As Double, row As String(), isFloat As Boolean) As Boolean
         Dim oracle As Double = Number(row(8))
-        Return actual = oracle OrElse (Double.IsNaN(actual) AndAlso Double.IsNaN(oracle)) OrElse Math.Abs(actual - oracle) <= Bound(row, single)
+        Return actual = oracle OrElse (Double.IsNaN(actual) AndAlso Double.IsNaN(oracle)) OrElse Math.Abs(actual - oracle) <= Bound(row, isFloat)
     End Function
 
     Private Function Slices(row As String()) As List(Of Double())
-        Dim variant As String = row(1).Split("/"c)(0)
-        Return variant.Split("+"c).Select(Function(n) Samples(n)).ToList()
+        Dim names As String = row(1).Split("/"c)(0)
+        Return names.Split("+"c).Select(Function(n) Samples(n)).ToList()
     End Function
 
     Private Function Field(row As String()) As String
@@ -67,17 +67,17 @@ Module Program
     End Function
 
     ' Form 1: numbers only (Double). Form 2: Single. Form 3: array result. Form 4: structure. Form 5: rejected input.
-    Private Sub Replay(file As String, single As Boolean)
+    Private Sub Replay(file As String, isFloat As Boolean)
         Dim count As Integer = 0
         For Each row In Rows("tests/fixtures/" & file)
             Dim name As String = row(0)
             If name <> "mean" AndAlso name <> "rank" AndAlso name <> "mann_whitney" Then Continue For
-            If single AndAlso name <> "mean" Then Continue For
+            If isFloat AndAlso name <> "mean" Then Continue For
             Dim at As String = file & ": " & String.Join(" ", row)
             Dim data As List(Of Double()) = Slices(row)
             Try
                 Dim actual As Double
-                If name = "mean" AndAlso single Then
+                If name = "mean" AndAlso isFloat Then
                     actual = Stats.Mean(data(0).Select(Function(v) CSng(v)).ToArray())
                 ElseIf name = "mean" Then
                     actual = Stats.Mean(CType(data(0).Clone(), Double()))
@@ -94,7 +94,7 @@ Module Program
                     actual = If(Field(row) = "statistic", result.Statistic, result.PValue)
                 End If
                 Require(row(7) = "-", at & " expected an error")
-                Require(Close(actual, row, single), at & " got " & actual.ToString(CultureInfo.InvariantCulture))
+                Require(Close(actual, row, isFloat), at & " got " & actual.ToString(CultureInfo.InvariantCulture))
             Catch failure As StatsException
                 Dim expected As String = If(failure.Kind = StatsErrorKind.InvalidInput, "InvalidInput:" & failure.Field, If(failure.Kind = StatsErrorKind.NoValue, "NoValue", "other"))
                 Require(row(7) = expected, at & " got " & failure.Message)
