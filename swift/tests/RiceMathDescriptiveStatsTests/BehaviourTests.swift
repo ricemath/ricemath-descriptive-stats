@@ -6,12 +6,12 @@ import XCTest
 
 final class BehaviourTests: XCTestCase {
     func testMeanAndFloatForm() throws {
-        XCTAssertEqual(try mean(data: [1, 2, 3, 6]), 3.0)
+        XCTAssertEqual(try mean(data: [1, 2, 3, 6] as [Double]), 3.0)
         XCTAssertEqual(try mean(data: [Float(1), 2, 3, 6]), Float(3.0))
     }
 
     func testEmptyInputIsAnError() {
-        XCTAssertThrowsError(try mean(data: [])) { error in
+        XCTAssertThrowsError(try mean(data: [] as [Double])) { error in
             guard let e = error as? StatsError else { return XCTFail("wrong error type") }
             XCTAssertEqual(e.kind, .invalidInput)
             XCTAssertEqual(e.field, "data")
@@ -21,13 +21,13 @@ final class BehaviourTests: XCTestCase {
     }
 
     func testNoValueKind() {
-        XCTAssertThrowsError(try pearson(x: [1, 1, 1], y: [1, 2, 3])) { error in
+        XCTAssertThrowsError(try pearson(x: [1, 1, 1] as [Double], y: [1, 2, 3] as [Double])) { error in
             XCTAssertEqual((error as? StatsError)?.kind, .noValue)
         }
     }
 
     func testLengthMismatchOfFlagsIsAnError() {
-        XCTAssertThrowsError(try kaplanMeier(values: [1, 2, 3], detected: [true], censoring: 0)) { error in
+        XCTAssertThrowsError(try kaplanMeier(values: [1, 2, 3] as [Double], detected: [true], censoring: 0)) { error in
             XCTAssertEqual((error as? StatsError)?.field, "detected")
         }
     }
@@ -40,12 +40,12 @@ final class BehaviourTests: XCTestCase {
     }
 
     func testSortAndRank() throws {
-        XCTAssertEqual(try sortValues(data: [3, 1, 2]), [1, 2, 3])
-        XCTAssertEqual(try rank(data: [10, 30, 20], method: 0), [1, 3, 2])
+        XCTAssertEqual(try sortValues(data: [3, 1, 2] as [Double]), [1, 2, 3])
+        XCTAssertEqual(try rank(data: [10, 30, 20] as [Double], method: 0), [1, 3, 2])
     }
 
     func testFitReturnsCoefficients() throws {
-        let fit = try polyFit(x: [0, 1, 2, 3, 4], y: [1, 3, 5, 7, 9], degree: 1, center: 0)
+        let fit = try polyFit(x: [0, 1, 2, 3, 4] as [Double], y: [1, 3, 5, 7, 9] as [Double], degree: 1, center: 0)
         XCTAssertEqual(fit.coef.count, 2)
         XCTAssertEqual(fit.coef[0], 1.0, accuracy: 1e-9)
         XCTAssertEqual(fit.coef[1], 2.0, accuracy: 1e-9)
@@ -76,7 +76,7 @@ final class BehaviourTests: XCTestCase {
             for _ in 0..<200 {
                 let ok = (try? mean(data: data)) == want
                     && (try? variance(data: data, bias: false)) == wantVariance
-                    && (try? mean(data: [])) == nil
+                    && (try? mean(data: [] as [Double])) == nil
                 if !ok { failures.add() }
             }
         }
