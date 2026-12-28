@@ -1,0 +1,25 @@
+rm_stats_error_kind	the package reads the kind from the code of each error
+rm_stats_error_kind_name	the package names the kind with its own enum
+rm_stats_fit_work_len	the package sizes the work buffers by itself
+rm_stats_ks_one_sample_work_len	the package sizes the work buffers by itself
+rm_stats_running_histogram_init	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_histogram_init_f32	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_histogram_merge	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_histogram_merge_f32	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_histogram_push_array	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_histogram_push_array_f32	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_histogram_push_array_skipping	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_histogram_push_array_skipping_f32	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_histogram_quantile_bins	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_histogram_quantile_bins_f32	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_sketch_init	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_sketch_init_f32	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_sketch_merge	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_sketch_merge_f32	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_sketch_push_array	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_sketch_push_array_f32	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_sketch_push_array_skipping	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_sketch_push_array_skipping_f32	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_sketch_quantile	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_running_sketch_quantile_f32	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_theil_sen_work_len	the package sizes the work buffers by itself
