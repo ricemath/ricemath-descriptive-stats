@@ -6,3 +6,5 @@ Leave the full gate to the factory under this session's explicit time restrictio
 Confirmed the listed reassignment in the pinned base; changed only its if initializer to a local err binding. The Go file has no entry in the Rust exception baseline, so no baseline count can be reduced. Next: run the Go gate steps and lint checks.
 Lint standard v1 passed with 7 existing exceptions; the pinned baseline already contains no Go entries. Go build/vet/tests and workspace Clippy are running; no test or source changes beyond the single initializer are needed.
 Formatting (gofmt, gofumpt, goimports), lint checker/self-test, fixture integrity, and diff whitespace checks passed. Waiting for Go verification and Clippy; public API files and baseline are byte-identical to the pinned base.
+Workspace cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings passed. Go command chain is still running; no failures have been reported.
+Go build, vet, and go test ./... passed (package tests: 65.420s); existing tests cover histogram counts, density, quantile success, and invalid probabilities. Staticcheck and golangci-lint remain in progress.
