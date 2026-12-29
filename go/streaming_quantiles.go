@@ -248,9 +248,9 @@ func (h *RunningHistogram[T]) Density() ([]T, error) {
 	}
 	out := make([]T, len(h.counts))
 	for i, c := range h.counts {
-		cf, err := countFloat[T](c)
-		if err != nil {
-			return nil, err
+		cf, countErr := countFloat[T](c)
+		if countErr != nil {
+			return nil, countErr
 		}
 		out[i] = T(cf / T(nf*T(h.edges[i+1]-h.edges[i])))
 	}
