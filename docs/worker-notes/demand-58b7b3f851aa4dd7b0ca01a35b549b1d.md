@@ -8,3 +8,4 @@ Lint standard v1 passed with 7 existing exceptions; the pinned baseline already 
 Formatting (gofmt, gofumpt, goimports), lint checker/self-test, fixture integrity, and diff whitespace checks passed. Waiting for Go verification and Clippy; public API files and baseline are byte-identical to the pinned base.
 Workspace cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings passed. Go command chain is still running; no failures have been reported.
 Go build, vet, and go test ./... passed (package tests: 65.420s); existing tests cover histogram counts, density, quantile success, and invalid probabilities. Staticcheck and golangci-lint remain in progress.
+Staticcheck failed only because its default cache is read-only; rerunning Staticcheck and golangci-lint with XDG_CACHE_HOME and their caches under /tmp. No code change is needed for the environment issue.
