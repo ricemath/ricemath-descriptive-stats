@@ -68,6 +68,10 @@ python3 -I tools/check_exact_numbers.py
 step "bibliography: every public function has an entry or a gap line"
 python3 -I tools/bibliography.py --check
 
+step "basics: files, one version, workflows, links, words, package (standard-library check)"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
 # pin-check: start
 # A uses line is pinned only as: uses: OWNER/REPO[/PATH]@<40 hex> # TAG
 check_workflow_action_pins() {
@@ -586,6 +590,19 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-descriptive-stats-capi
 mkdir -p target/capi
+step "C library: parts list (SBOM) and pkg-config file of the C archive"
+CAPI_PKG=ricemath-descriptive-stats-capi
+CAPI_LIB=ricemath_descriptive_stats_capi
+python3 -I tools/make_sbom.py "$CAPI_PKG" target/capi/sbom.cdx.json
+python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["bomFormat"]=="CycloneDX" and d["metadata"]["component"]["name"]==sys.argv[2]' target/capi/sbom.cdx.json "$CAPI_PKG"
+mkdir -p target/capi/pkg/include target/capi/pkg/lib
+cp capi/include/ricemath_descriptive_stats.h target/capi/pkg/include/
+cp target/release/lib${CAPI_LIB}.so target/capi/pkg/lib/
+python3 -I tools/c_pkg_config.py target/capi/pkg "$CAPI_LIB"
+command -v pkg-config > /dev/null
+PKG_CONFIG_PATH="$PWD/target/capi/pkg/lib/pkgconfig" cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c $(PKG_CONFIG_PATH="$PWD/target/capi/pkg/lib/pkgconfig" pkg-config --cflags --libs "$CAPI_LIB") -Wl,-rpath,"$PWD/target/capi/pkg/lib" -o target/capi/example-pkgconfig
+target/capi/example-pkgconfig > target/capi/example-pkgconfig.txt
+test -s target/capi/example-pkgconfig.txt
 step "Fortran: build and run all tests of fortran/ against the C library (fpm)"
 bash fortran/test/run.sh
 step "COBOL: build and run all tests of cobol/ against the C library (cobc)"
