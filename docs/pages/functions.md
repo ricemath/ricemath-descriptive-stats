@@ -37,6 +37,7 @@ Terms such as <abbr title="the middle value of a sorted list">median</abbr> and 
 - Group comparison: the [Mann-Whitney U test](https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test) compares two groups.
 - Counts and odds: [Fisher's exact test](https://en.wikipedia.org/wiki/Fisher%27s_exact_test) tests a table of counts.
 - Association: [<abbr title="a measure of how two measurements vary together">correlation</abbr>](https://en.wikipedia.org/wiki/Correlation) measures how two things vary together.
+- Uncertainty: [numbers with an uncertainty](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md) says that no function of this library takes one.
 
 ### Worked example
 
