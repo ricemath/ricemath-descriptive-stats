@@ -215,20 +215,50 @@ fn p_values_and_distribution_tests() {
     sweeps! {
         p_adjust(a = 0.01, b = 0.03, c = 0.2) => { let (mut o, mut w) = ([0.0; 3], [0; 3]); p_adjust(&[a, b, c], AdjustMethod::Holm, &mut o, &mut w).map(|()| o) };
         reject(a = 0.01, b = 0.03, c = 0.2, al = 0.05) => { let (mut o, mut w) = ([false; 3], [0; 3]); reject(&[a, b, c], al, AdjustMethod::BenjaminiHochberg, &mut o, &mut w).map(|k| (k, o)) };
+    }
+}
+
+#[test]
+fn distribution_functions() {
+    sweeps! {
         kolmogorov_sf(x = 0.7) => kolmogorov_sf(x);
         kuiper_sf(x = 0.7) => kuiper_sf(x);
         kolmogorov_exact_sf(d = 0.4) => kolmogorov_exact_sf(5, d, &mut [0.0; 400]);
+    }
+}
+
+#[test]
+fn ks_one_edges() {
+    sweeps! {
         ks_one_sample(a = 0.1, b = 0.4, c = 0.9) => ks_one_sample(&mut [a, b, c], Method::Asymptotic, &mut [0.0; 20]);
         ks_two_sample(a = 1.0, b = 2.0, c = 4.0, d = 1.5, e = 2.5, f = 5.5) => ks_two_sample(&[a, b, c], &[d, e, f], Method::Exact, &mut [0.0; 40]);
         kuiper_one_sample(a = 0.1, b = 0.4, c = 0.9) => kuiper_one_sample(&mut [a, b, c]);
         kuiper_two_sample(a = 1.0, b = 2.0, c = 4.0, d = 1.5, e = 2.5, f = 5.5) => kuiper_two_sample(&[a, b, c], &[d, e, f], &mut [0.0; 40]);
+    }
+}
+
+#[test]
+fn ad_sf_edges() {
+    sweeps! {
         anderson_darling_sf(x = 0.7) => anderson_darling_sf(x, 1);
         anderson_darling_sf_at(x = 0.7, c = 0.5) => anderson_darling_sf_at(x, 2, c);
         anderson_darling_one_sample(a = 0.1, b = 0.4, c = 0.9) => anderson_darling_one_sample(&mut [a, b, c]);
         anderson_darling_k_sample(a = 1.0, b = 2.0, c = 4.0, d = 1.5, e = 2.5, f = 5.5) => anderson_darling_k_sample(&[a, b, c, d, e, f], &[3, 3], &mut [0.0; 40]);
+    }
+}
+
+#[test]
+fn chi_edges() {
+    sweeps! {
         fisher_odds_ratio_interval(cl = 0.95) => fisher_odds_ratio_interval([[3, 1], [2, 4]], cl, Alternative::TwoSided);
         chi_square_gof(a = 5.0, b = 6.0, c = 7.0) => chi_square_gof(&[5, 6, 7], &[a, b, c], 0);
         g_test_gof(a = 5.0, b = 6.0, c = 7.0) => g_test_gof(&[5, 6, 7], &[a, b, c], 0);
+    }
+}
+
+#[test]
+fn censored_edges() {
+    sweeps! {
         kaplan_meier_at(t = 2.0, a = 1.0, b = 3.0, c = 0.5, d = 0.9) => kaplan_meier_at(t, &[a, b], &[c, d], 0.0);
         kaplan_meier_quantile(p = 0.5, a = 1.0, b = 3.0, c = 0.5, d = 0.9) => kaplan_meier_quantile(p, &[a, b], &[c, d], 0.0);
         kaplan_meier_interval(c = 0.5, v = 0.02, l = 0.95) => kaplan_meier_interval(c, v, Censoring::Right, l);

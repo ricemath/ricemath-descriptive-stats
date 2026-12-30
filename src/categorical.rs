@@ -412,6 +412,9 @@ pub fn chi_square_gof<T: Float>(
         sum.add(d * d / e);
     }
     let statistic = sum.value();
+    if !statistic.is_finite() {
+        return Err(no_value("the statistic is not a finite value of the type"));
+    }
     Ok(CategoricalTest {
         statistic,
         df,
@@ -450,6 +453,9 @@ pub fn chi_square_gof_uniform<T: Float>(observed: &[u64]) -> Result<CategoricalT
     }
     let df = count_of::<T>(observed.len() - 1).ok_or_else(|| invalid("observed", "too long"))?;
     let statistic = sum.value();
+    if !statistic.is_finite() {
+        return Err(no_value("the statistic is not a finite value of the type"));
+    }
     Ok(CategoricalTest {
         statistic,
         df,
