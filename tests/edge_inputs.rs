@@ -241,8 +241,26 @@ fn ks_one_edges() {
 fn ad_sf_edges() {
     sweeps! {
         anderson_darling_sf(x = 0.7) => anderson_darling_sf(x, 1);
+    }
+}
+
+#[test]
+fn ad_part_0() {
+    sweeps! {
         anderson_darling_sf_at(x = 0.7, c = 0.5) => anderson_darling_sf_at(x, 2, c);
+    }
+}
+
+#[test]
+fn ad_part_1() {
+    sweeps! {
         anderson_darling_one_sample(a = 0.1, b = 0.4, c = 0.9) => anderson_darling_one_sample(&mut [a, b, c]);
+    }
+}
+
+#[test]
+fn ad_part_2() {
+    sweeps! {
         anderson_darling_k_sample(a = 1.0, b = 2.0, c = 4.0, d = 1.5, e = 2.5, f = 5.5) => anderson_darling_k_sample(&[a, b, c, d, e, f], &[3, 3], &mut [0.0; 40]);
     }
 }
