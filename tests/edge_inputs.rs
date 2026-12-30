@@ -1,6 +1,8 @@
 //! Edge inputs: NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function,
 //! and wrong lengths. The result is an error or a value without NaN, never a panic. The message names the function.
 
+// not here: batch_kernel: gives a text that names the kernel of this processor
+// not here: force_scalar_kernel: sets a global switch that other tests read, so a test that sets it is a race
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_descriptive_stats::histogram::*;

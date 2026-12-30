@@ -2,6 +2,8 @@
 //! `{:?}` of a float is the shortest text that gives the same bits. The gate runs this test on x86-64 and on
 //! ARM64, so the file also proves the same bits on both. After a wanted change run it with `WRITE_PINS=1`.
 
+// not here: batch_kernel: gives a text that names the kernel of this processor
+// not here: force_scalar_kernel: sets a global switch that other tests read, so a test that sets it is a race
 use core::fmt::Debug;
 use ricemath_descriptive_stats::histogram::*;
 use ricemath_descriptive_stats::regression::*;

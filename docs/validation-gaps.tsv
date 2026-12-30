@@ -1,0 +1,25 @@
+# function, tab, reason: a public function that has no row in docs/validation-report.json
+batch_kernel	gives a text that names the kernel of this processor
+force_scalar_kernel	sets a switch for the kernel and gives nothing back
+anderson_darling_k_sample	no reference rows: checked by properties and error cases
+anderson_darling_one_sample	no reference rows: checked by properties and error cases
+chi_square_gof_uniform	no reference rows: equals chi_square_gof with equal expected counts
+compare_paired	no reference rows: checked by worked examples and by equality with the direct calls
+compare_two_groups	no reference rows: checked by worked examples and by equality with the direct calls
+describe_sample	no reference rows: checked by worked examples and by equality with the direct calls
+expected_counts	no reference rows: checked by the row and column sums
+fit_work_len	helper: returns a buffer length, no reference values
+from_number	exact whole numbers: pinned bit for bit in tests/plain_api.rs
+kaplan_meier_quantile	no reference rows: checked by hand cases on the estimate
+kolmogorov_sf	no reference rows: checked against direct series sums in the test
+ks_one_sample	no reference rows: checked by exact cases and enumeration
+ks_one_sample_work_len	helper: returns a buffer length, no reference values
+ks_two_sample	no reference rows: checked by enumeration of all orders
+kuiper_one_sample	no reference rows: checked by phase invariance and exact cases
+kuiper_sf	no reference rows: checked against direct series sums in the test
+kuiper_two_sample	no reference rows: checked by enumeration and ties
+number	exact whole numbers: pinned bit for bit in tests/plain_api.rs
+ratio_of_means	not in the report: checked by oracle rows in tests/data/ratio.tsv and by seeded coverage
+ratio_of_means_from_summary	not in the report: checked by oracle rows in tests/data/ratio.tsv and by seeded coverage
+ratio_of_means_paired	not in the report: checked by oracle rows in tests/data/ratio.tsv and by seeded coverage
+theil_sen_work_len	helper: returns a buffer length, no reference values
