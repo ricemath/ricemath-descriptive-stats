@@ -3,16 +3,23 @@
 import json
 import sys
 
+LOCKED, FREE, UNKNOWN = "locked", "free", "unknown"  # the GIL state; also the kind of Python
 
-def state() -> bool | None:
-    """Return the GIL state, or None when this Python cannot tell."""
+
+def state() -> str:
+    """Return `locked` or `free`, or `unknown` when this Python cannot tell."""
     probe = getattr(sys, "_is_gil_enabled", None)
-    return None if probe is None else bool(probe())
+    if probe is None:
+        return UNKNOWN
+    return LOCKED if probe() else FREE
 
 
-def compare(before: bool | None, after: bool | None, free_threaded: bool) -> str | None:
-    """Return the fault of a pair of states, or None when the pair is right."""
-    if free_threaded and (before is not False or after is not False):
+def compare(before: str, after: str, build: str) -> str | None:
+    """Return the fault of a pair of states, or None when the pair is right.
+
+    `build` is `free` for a free-threaded Python and `locked` for a Python with a lock.
+    """
+    if build == FREE and (before, after) != (FREE, FREE):
         return f"free-threaded Python: the lock is on ({before}, {after})"
     if before != after:
         return f"the import changed the lock ({before}, {after})"
