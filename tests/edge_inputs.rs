@@ -247,7 +247,8 @@ fn ad_sf_edges() {
 #[test]
 fn ad_part_0() {
     sweeps! {
-        anderson_darling_sf_at(x = 0.7, c = 0.5) => anderson_darling_sf_at(x, 2, c);
+        anderson_darling_sf_at_x(x = 0.7) => anderson_darling_sf_at(x, 2, 0.5);
+        anderson_darling_sf_at_c(c = 0.5) => anderson_darling_sf_at(0.7, 2, c);
     }
 }
 
