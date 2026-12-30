@@ -7,7 +7,7 @@
 //! The result holds the standard error and the confidence interval, so these functions have
 //! no `_u` form. The functions are generic over `f32` and `f64`; nothing is allocated.
 
-use crate::error::{Error, check_data, invalid, no_value};
+use crate::error::{Error, check_data, invalid, no_value, value};
 use crate::float::Float;
 use crate::regression::{student_quantile, student_two_sided_p};
 use crate::support::{Sum, count_of};
@@ -383,7 +383,7 @@ fn pooled_parts<T: Float>(x: &[T], y: &[T]) -> Result<(T, T, T, T), Error> {
     if sp2 <= T::ZERO {
         return Err(no_value("the pooled standard deviation is zero"));
     }
-    Ok((m1 - m2, sp2.sqrt(), n1, n2))
+    Ok((value(m1 - m2)?, value(sp2.sqrt())?, n1, n2))
 }
 
 /// Cohen's d: `(mean(x) - mean(y)) / sp` with the pooled standard deviation `sp`. Use it to report how large a difference of two groups is.
@@ -412,7 +412,7 @@ fn pooled_parts<T: Float>(x: &[T], y: &[T]) -> Result<(T, T, T, T), Error> {
 /// Method: `docs/methods/t_tests.md#cohen_d`.
 pub fn cohen_d<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     let (diff, sp, _, _) = pooled_parts(x, y)?;
-    Ok(diff / sp)
+    value(diff / sp)
 }
 
 /// Hedges' g: `cohen_d * (1 - 3 / (4 (n1 + n2) - 9))`. Use it instead of `cohen_d` for small groups.
@@ -443,5 +443,5 @@ pub fn hedges_g<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     let four = T::from_f64(4.0);
     let nine = T::from_f64(9.0);
     let three = T::from_f64(3.0);
-    Ok(diff / sp * (T::ONE - three / (four * (n1 + n2) - nine)))
+    value(diff / sp * (T::ONE - three / (four * (n1 + n2) - nine)))
 }

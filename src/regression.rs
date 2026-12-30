@@ -589,7 +589,7 @@ pub fn linear_band<T: Float>(x: &[T], y: &[T], at: T, level: T) -> Result<Band<T
 pub fn fit_work_len(n: usize, p: usize) -> usize {
     n.checked_mul(p)
         .and_then(|v| v.checked_add(n))
-        .and_then(|v| v.checked_add(3 * p))
+        .and_then(|v| v.checked_add(p.checked_mul(3)?))
         .unwrap_or(usize::MAX)
 }
 
