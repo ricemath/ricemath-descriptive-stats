@@ -1,0 +1,252 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+anderson_darling_k_sample: ada
+anderson_darling_k_sample_f32: ada cobol excel excel-xll go matlab r wasm
+anderson_darling_one_sample: ada
+anderson_darling_one_sample_f32: ada cobol excel excel-xll go matlab r wasm
+anderson_darling_sf: ada
+anderson_darling_sf_at: ada
+anderson_darling_sf_at_f32: ada cobol excel excel-xll go matlab r wasm
+anderson_darling_sf_f32: ada cobol excel excel-xll go matlab r wasm
+anova_one_way: excel-xll fortran matlab perl
+anova_one_way_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+anova_one_way_from_summary: excel-xll fortran matlab perl
+anova_one_way_from_summary_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+autocorrelation_biased_f32: ada cobol excel excel-xll go matlab r wasm
+autocorrelation_unbiased_f32: ada cobol excel excel-xll go matlab r wasm
+autocovariance_biased_f32: ada cobol excel excel-xll go matlab r wasm
+autocovariance_unbiased_f32: ada cobol excel excel-xll go matlab r wasm
+bandwidth_scott_f32: ada cobol excel excel-xll go matlab r wasm
+bandwidth_silverman_f32: ada cobol excel excel-xll go matlab r wasm
+bartlett: excel-xll fortran matlab perl
+bartlett_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+bartlett_from_summary: excel-xll fortran matlab perl
+bartlett_from_summary_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+bin_width_freedman_diaconis_f32: ada cobol excel excel-xll go matlab r wasm
+bin_width_scott_f32: ada cobol excel excel-xll go matlab r wasm
+bin_width_sturges_f32: ada cobol excel excel-xll go matlab r wasm
+brown_forsythe: ada excel-xll fortran matlab perl
+brown_forsythe_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+chi_square_gof: excel-xll matlab r
+chi_square_gof_f32: ada cobol excel excel-xll go matlab r wasm
+chi_square_gof_uniform: excel-xll matlab r
+chi_square_gof_uniform_f32: ada cobol excel excel-xll go matlab r wasm
+chi_square_independence: excel-xll matlab r
+chi_square_independence_f32: ada cobol excel excel-xll go matlab r wasm
+cohen_d: excel-xll fortran perl
+cohen_d_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+compare_paired: ada cobol excel excel-xll fortran go java perl r
+compare_paired_f32: ada cobol excel excel-xll fortran go java matlab perl r wasm
+compare_two_groups: ada cobol excel excel-xll fortran go java perl r
+compare_two_groups_f32: ada cobol excel excel-xll fortran go java matlab perl r wasm
+cramers_v: excel-xll matlab r
+cramers_v_f32: ada cobol excel excel-xll go matlab r wasm
+describe_sample: ada cobol excel excel-xll fortran go java matlab perl r
+describe_sample_f32: ada cobol excel excel-xll fortran go java matlab perl r wasm
+expected_counts: excel-xll matlab r
+expected_counts_f32: ada cobol excel excel-xll go matlab r wasm
+exponential_moments_count: ada cobol excel excel-xll go matlab perl r wasm
+exponential_moments_count_f32: ada cobol excel excel-xll go matlab perl r wasm
+exponential_moments_init: ada cobol excel excel-xll go matlab perl r wasm
+exponential_moments_init_f32: ada cobol excel excel-xll go matlab perl r wasm
+exponential_moments_mean: ada cobol excel excel-xll go matlab perl r wasm
+exponential_moments_mean_f32: ada cobol excel excel-xll go matlab perl r wasm
+exponential_moments_push: ada cobol excel excel-xll go matlab perl r wasm
+exponential_moments_push_array: ada cobol excel excel-xll go matlab perl r wasm
+exponential_moments_push_array_f32: ada cobol excel excel-xll go matlab perl r wasm
+exponential_moments_push_f32: ada cobol excel excel-xll go matlab perl r wasm
+exponential_moments_standard_deviation: ada cobol excel excel-xll go matlab perl r wasm
+exponential_moments_standard_deviation_f32: ada cobol excel excel-xll go matlab perl r wasm
+exponential_moments_variance: ada cobol excel excel-xll go matlab perl r wasm
+exponential_moments_variance_f32: ada cobol excel excel-xll go matlab perl r wasm
+f_test_variances: excel-xll fortran perl
+f_test_variances_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+fisher_conditional_odds_ratio_f32: ada cobol excel excel-xll go matlab r wasm
+fisher_exact_f32: ada cobol excel excel-xll go matlab r wasm
+fisher_odds_ratio_interval_f32: ada cobol excel excel-xll go matlab r wasm
+fit_work_len: ada excel matlab perl
+g_test_gof: excel-xll matlab r
+g_test_gof_f32: ada cobol excel excel-xll go matlab r wasm
+g_test_independence: excel-xll matlab r
+g_test_independence_f32: ada cobol excel excel-xll go matlab r wasm
+generalized_kendall_f32: ada cobol excel excel-xll go matlab r wasm
+hedges_g: excel-xll fortran perl
+hedges_g_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+histogram_counts_f32: ada cobol excel excel-xll go matlab r wasm
+histogram_density_f32: ada cobol excel excel-xll go matlab r wasm
+histogram_equal_counts_f32: ada cobol excel excel-xll go matlab r wasm
+histogram_equal_density_f32: ada cobol excel excel-xll go matlab r wasm
+histogram_weighted_density_f32: ada cobol excel excel-xll go matlab r wasm
+histogram_weighted_f32: ada cobol excel excel-xll go matlab r wasm
+hodges_lehmann_f32: ada cobol excel excel-xll go matlab r wasm
+hodges_lehmann_shift_f32: ada cobol excel excel-xll go matlab r wasm
+iqr_f32: ada cobol excel excel-xll go matlab r wasm
+kaplan_meier_at_f32: ada cobol excel excel-xll go matlab r wasm
+kaplan_meier_f32: ada cobol excel excel-xll go matlab r wasm
+kaplan_meier_interval_f32: ada cobol excel excel-xll go matlab r wasm
+kaplan_meier_mean_f32: ada cobol excel excel-xll go matlab r wasm
+kaplan_meier_quantile_f32: ada cobol excel excel-xll go matlab r wasm
+kde_gaussian_cdf_f32: ada cobol excel excel-xll go matlab r wasm
+kde_gaussian_f32: ada cobol excel excel-xll go matlab r wasm
+kendall_tau_b_f32: ada cobol excel excel-xll go matlab r wasm
+kendall_tau_b_merge_f32: ada cobol excel excel-xll go matlab r wasm
+kolmogorov_exact_sf_f32: ada cobol excel excel-xll go matlab r wasm
+kolmogorov_sf_f32: ada cobol excel excel-xll go matlab r wasm
+kruskal_wallis: ada excel-xll fortran matlab perl
+kruskal_wallis_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+ks_one_sample_f32: ada cobol excel excel-xll go matlab r wasm
+ks_one_sample_work_len: excel matlab
+ks_two_sample_f32: ada cobol excel excel-xll go matlab r wasm
+kuiper_one_sample_f32: ada cobol excel excel-xll go matlab r wasm
+kuiper_sf_f32: ada cobol excel excel-xll go matlab r wasm
+kuiper_two_sample_f32: ada cobol excel excel-xll go matlab r wasm
+kurtosis_f32: ada cobol excel excel-xll go matlab r wasm
+levene: ada excel-xll fortran matlab perl
+levene_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+linear_band: ada
+linear_band_f32: ada cobol excel excel-xll go matlab r wasm
+linear_fit: ada
+linear_fit_f32: ada cobol excel excel-xll go matlab r wasm
+linear_fit_origin: ada
+linear_fit_origin_f32: ada cobol excel excel-xll go matlab r wasm
+linear_fit_weighted: ada
+linear_fit_weighted_f32: ada cobol excel excel-xll go matlab r wasm
+ljung_box_f32: ada cobol excel excel-xll go matlab r wasm
+logrank_test_f32: ada cobol excel excel-xll go matlab r wasm
+mad_f32: ada cobol excel excel-xll go matlab r wasm
+mad_normal_f32: ada cobol excel excel-xll go matlab r wasm
+mann_whitney_f32: ada cobol excel excel-xll go matlab r wasm
+mcnemar: excel-xll matlab r
+mcnemar_f32: ada cobol excel excel-xll go matlab r wasm
+mean_f32: ada cobol excel excel-xll go matlab r wasm
+median_f32: ada cobol excel excel-xll go matlab r wasm
+multi_fit: ada
+multi_fit_f32: ada cobol excel excel-xll go matlab r wasm
+p_adjust: excel-xll matlab r
+p_adjust_f32: ada cobol excel excel-xll go matlab r wasm
+pearson_f32: ada cobol excel excel-xll go matlab r wasm
+pearson_test_f32: ada cobol excel excel-xll go matlab r wasm
+phi_coefficient: excel-xll matlab r
+phi_coefficient_f32: ada cobol excel excel-xll go matlab r wasm
+poly_fit: ada
+poly_fit_f32: ada cobol excel excel-xll go matlab r wasm
+qn_f32: ada cobol excel excel-xll go matlab r wasm
+quantile_f32: ada cobol excel excel-xll go matlab wasm
+quantile_sorted_f32: ada cobol excel excel-xll go matlab r wasm
+rank_f32: ada cobol excel excel-xll go matlab r wasm
+ratio_of_means_f32: ada cobol excel excel-xll go matlab r wasm
+ratio_of_means_from_summary_f32: ada cobol excel excel-xll go matlab r wasm
+ratio_of_means_paired_f32: ada cobol excel excel-xll go matlab r wasm
+reject: excel-xll matlab r
+reject_f32: ada cobol excel excel-xll go matlab r wasm
+running_covariance_correlation: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_correlation_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_count: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_count_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_covariance: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_covariance_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_init: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_init_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_intercept: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_intercept_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_merge: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_merge_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_push: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_push_array: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_push_array_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_push_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_slope: ada cobol excel excel-xll go matlab perl r wasm
+running_covariance_slope_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_histogram_init: ada cobol excel excel-xll go java perl wasm
+running_histogram_init_f32: ada cobol excel excel-xll go java matlab perl wasm
+running_histogram_merge: ada cobol excel excel-xll go java perl wasm
+running_histogram_merge_f32: ada cobol excel excel-xll go java matlab perl wasm
+running_histogram_push_array: ada cobol excel excel-xll go java perl wasm
+running_histogram_push_array_f32: ada cobol excel excel-xll go java matlab perl wasm
+running_histogram_push_array_skipping: ada cobol excel excel-xll go java perl wasm
+running_histogram_push_array_skipping_f32: ada cobol excel excel-xll go java matlab perl wasm
+running_histogram_quantile_bins: ada cobol excel excel-xll go java perl wasm
+running_histogram_quantile_bins_f32: ada cobol excel excel-xll go java matlab perl wasm
+running_moments_count: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_count_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_init: ada excel excel-xll go matlab perl r wasm
+running_moments_init_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_kurtosis: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_kurtosis_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_max: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_max_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_mean: ada excel excel-xll go matlab perl r wasm
+running_moments_mean_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_merge: ada excel excel-xll go matlab perl r wasm
+running_moments_merge_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_min: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_min_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_push: ada excel excel-xll go matlab perl r wasm
+running_moments_push_array: ada excel excel-xll go matlab perl r wasm
+running_moments_push_array_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_push_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_skewness: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_skewness_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_standard_deviation: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_standard_deviation_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_standard_error: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_standard_error_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_variance: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_variance_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_variance_population: ada cobol excel excel-xll go matlab perl r wasm
+running_moments_variance_population_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_sketch_init: ada cobol excel excel-xll go java perl wasm
+running_sketch_init_f32: ada cobol excel excel-xll go java matlab perl wasm
+running_sketch_merge: ada cobol excel excel-xll go java perl wasm
+running_sketch_merge_f32: ada cobol excel excel-xll go java matlab perl wasm
+running_sketch_push_array: ada cobol excel excel-xll go java perl wasm
+running_sketch_push_array_f32: ada cobol excel excel-xll go java matlab perl wasm
+running_sketch_push_array_skipping: ada cobol excel excel-xll go java perl wasm
+running_sketch_push_array_skipping_f32: ada cobol excel excel-xll go java matlab perl wasm
+running_sketch_quantile: ada cobol excel excel-xll go java perl wasm
+running_sketch_quantile_f32: ada cobol excel excel-xll go java matlab perl wasm
+running_weighted_count: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_count_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_init: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_init_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_mean: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_mean_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_merge: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_merge_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_push: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_push_array: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_push_array_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_push_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_sum_of_weights: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_sum_of_weights_f32: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_variance: ada cobol excel excel-xll go matlab perl r wasm
+running_weighted_variance_f32: ada cobol excel excel-xll go matlab perl r wasm
+skewness_f32: ada cobol excel excel-xll go matlab r wasm
+sn_f32: ada cobol excel excel-xll go matlab r wasm
+sort_values_f32: ada cobol excel excel-xll go matlab r wasm
+spearman_f32: ada cobol excel excel-xll go matlab r wasm
+spearman_test_f32: ada cobol excel excel-xll go matlab r wasm
+t_test_one_sample: excel-xll fortran perl
+t_test_one_sample_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+t_test_one_sample_from_summary: excel-xll fortran perl
+t_test_one_sample_from_summary_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+t_test_paired: excel-xll fortran perl
+t_test_paired_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+t_test_two_sample: excel-xll fortran perl
+t_test_two_sample_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+t_test_two_sample_from_summary: excel-xll fortran perl
+t_test_two_sample_from_summary_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+theil_sen: ada
+theil_sen_f32: ada cobol excel excel-xll go matlab r wasm
+theil_sen_work_len: ada excel matlab perl
+trimmed_mean_f32: ada cobol excel excel-xll go matlab r wasm
+variance_f32: ada cobol excel excel-xll go matlab r wasm
+version: cobol excel-xll
+weighted_mean_f32: ada cobol excel excel-xll go matlab r wasm
+weighted_median_f32: ada cobol excel excel-xll go matlab r wasm
+weighted_quantile_f32: ada cobol excel excel-xll go matlab r wasm
+weighted_quantile_sorted_f32: ada cobol excel excel-xll go matlab r wasm
+weighted_variance_f32: ada cobol excel excel-xll go matlab r wasm
+weighted_variance_frequency_f32: ada cobol excel excel-xll go matlab r wasm
+weighted_variance_reliability_f32: ada cobol excel excel-xll go matlab r wasm
+wilcoxon_f32: ada cobol excel excel-xll go matlab r wasm
+winsorized_mean_f32: ada cobol excel excel-xll go matlab r wasm
