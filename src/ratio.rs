@@ -321,7 +321,9 @@ pub fn ratio_of_means_from_summary<T: Float>(
     check_confidence(confidence)?;
     let result = summary_core((mean1, sd1, a), (mean2, sd2, b), variances, confidence)?;
     if !result.df.is_finite() {
-        return Err(no_value("the degrees of freedom are not a finite value of the type"));
+        return Err(no_value(
+            "the degrees of freedom are not a finite value of the type",
+        ));
     }
     Ok(result)
 }

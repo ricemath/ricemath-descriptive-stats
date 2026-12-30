@@ -628,9 +628,14 @@ pub fn phi_coefficient<T: Float>(a: u64, b: u64, c: u64, d: u64) -> Result<T, Er
     }
     let top = i128::try_from(a * d).map_err(|_| invalid("table", "too large"))?
         - i128::try_from(b * c).map_err(|_| invalid("table", "too large"))?;
-    let den = match (margins[0].checked_mul(margins[1]), margins[2].checked_mul(margins[3])) {
+    let den = match (
+        margins[0].checked_mul(margins[1]),
+        margins[2].checked_mul(margins[3]),
+    ) {
         (Some(p), Some(q)) => to_t::<T>(p).sqrt() * to_t::<T>(q).sqrt(),
-        _ => margins.iter().fold(T::ONE, |acc, &m| acc * to_t::<T>(m).sqrt()),
+        _ => margins
+            .iter()
+            .fold(T::ONE, |acc, &m| acc * to_t::<T>(m).sqrt()),
     };
     Ok((signed_to_t::<T>(top) / den).max(-T::ONE).min(T::ONE))
 }

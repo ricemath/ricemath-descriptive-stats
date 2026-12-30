@@ -794,7 +794,12 @@ pub fn poly_fit<T: Float>(
         .checked_add(1)
         .ok_or_else(|| invalid("degree", "is too large"))?;
     let n = x.len();
-    check_pair(x, y, p.checked_add(1).ok_or_else(|| invalid("degree", "is too large"))?)?;
+    check_pair(
+        x,
+        y,
+        p.checked_add(1)
+            .ok_or_else(|| invalid("degree", "is too large"))?,
+    )?;
     if !center.is_finite() {
         return Err(invalid("center", "must be finite"));
     }
@@ -855,7 +860,12 @@ pub fn multi_fit<T: Float>(
     se: &mut [T],
 ) -> Result<FitSummary<T>, Error> {
     let (n, p) = (y.len(), columns);
-    check_data("y", y, p.checked_add(1).ok_or_else(|| invalid("columns", "is too large"))?)?;
+    check_data(
+        "y",
+        y,
+        p.checked_add(1)
+            .ok_or_else(|| invalid("columns", "is too large"))?,
+    )?;
     if p == 0 || design.len() != n.saturating_mul(p) {
         return Err(invalid("design", "must hold n * columns values"));
     }

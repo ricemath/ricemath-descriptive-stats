@@ -239,7 +239,9 @@ pub fn ljung_box<T: Float>(data: &[T], max_lag: usize) -> Result<T, Error> {
         check_data("data", data, 1)?;
         return Err(invalid("max_lag", "must be at least 1"));
     }
-    let need = max_lag.checked_add(1).ok_or_else(|| invalid("max_lag", "is too large"))?;
+    let need = max_lag
+        .checked_add(1)
+        .ok_or_else(|| invalid("max_lag", "is too large"))?;
     let (m, n) = prepare(data, max_lag, need)?;
     let c0 = lag_sum(data, m, 0);
     if c0 <= 0.0 {

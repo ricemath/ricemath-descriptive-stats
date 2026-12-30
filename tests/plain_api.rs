@@ -115,8 +115,8 @@ fn running_histogram() -> impl Debug {
 }
 
 fn quantile_sketch() -> impl Debug {
-    let (mut p, mut n) = ([0u64; 4096], [0u64; 4096]);
-    let mut s = QuantileSketch::new(0.01, 1.0e-6, &mut p, &mut n).unwrap();
+    let (mut p, mut n) = (vec![0u64; 4096], vec![0u64; 4096]);
+    let mut s = QuantileSketch::new(0.01, 1.0e-6, &mut p[..], &mut n[..]).unwrap();
     s.push_slice(&[0.3, 1.7, -2.9, 2.2]).unwrap();
     (
         s.count(),

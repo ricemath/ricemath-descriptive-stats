@@ -407,8 +407,8 @@ fn streaming_types() {
             RunningHistogram::new(&[a, b, c, d], &mut c1).map(|h| h.count())
         };
         quantile_sketch(rel = 0.01, min = 1.0e-6, a = 0.5, q = 0.5) => {
-            let (mut p, mut n) = ([0u64; 4096], [0u64; 4096]);
-            let mut s = QuantileSketch::new(rel, min, &mut p, &mut n)?;
+            let (mut p, mut n) = (vec![0u64; 4096], vec![0u64; 4096]);
+            let mut s = QuantileSketch::new(rel, min, &mut p[..], &mut n[..])?;
             s.push(a)?;
             s.push_slice(&[a, -a])?;
             let k = s.push_slice_skipping(&[a, f64::NAN])?;
