@@ -146,12 +146,17 @@ fn missing_heading_fails() {
 }
 
 #[test]
-fn written_file_that_differs_fails() {
+fn check_writes_the_files_that_are_not_in_git() {
     let root = ready("differs");
-    append(root.join("docs/pages/bibliography.md"), "hand edit\n");
+    let page = root.join("docs/pages/bibliography.md");
+    let good = fs::read_to_string(&page).unwrap();
+    append(page.clone(), "hand edit\n");
     let (ok, out) = run(&root, "--check");
-    assert!(!ok);
-    assert!(out.contains("docs/pages/bibliography.md: differs"), "{out}");
+    assert!(ok, "{out}");
+    assert_eq!(fs::read_to_string(&page).unwrap(), good);
+    fs::remove_file(&page).unwrap();
+    assert!(run(&root, "--check").0);
+    assert!(page.is_file());
 }
 
 #[test]

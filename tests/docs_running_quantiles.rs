@@ -6,6 +6,15 @@ use std::fs;
 const NAMES: [&str; 3] = ["RunningHistogram", "QuantileSketch", "push_slice_skipping"];
 
 fn read(path: &str) -> String {
+    if path == "CHANGELOG.md" {
+        let out = std::process::Command::new("python3")
+            .args(["-I", "tools/parts.py", "--show", path])
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "parts.py --show {path}");
+        return String::from_utf8(out.stdout).unwrap();
+    }
     fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 

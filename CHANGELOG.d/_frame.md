@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+<!-- parts -->
 - Pages for Kotlin, PHP, Swift and Visual Basic (package in preparation), their links in every Languages line, and one gate step for each.
 - C library: the shared library no longer carries the build folder. On Linux it is named `libricemath_descriptive_stats_capi.so`, on macOS `@rpath/lib...dylib`, so a program linked with it starts on another machine. The release workflow checks the names and runs the library from a new folder.
 - Release wheels: each step of `.github/workflows/wheels.yml` that runs `maturin build` copies LICENSE-MIT, LICENSE-APACHE and NOTICE into python/ first (`tools/python/stage_licences.sh`, which stops when one is missing in the root), and each wheel job checks its wheels before the upload (`tools/python/check_wheel_licences.py FOLDER`: every `*.dist-info/licenses/` file equals the root file). The gate runs the same script on its wheel. `tests/wheel_licences.rs` refuses a workflow with a build step that does not stage, or a wheel job that does not check.

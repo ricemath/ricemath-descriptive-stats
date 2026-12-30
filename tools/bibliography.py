@@ -1,8 +1,9 @@
 """Source register check and writer (standard library only).
 
-python3 -I tools/bibliography.py --check   fails with a name and what to write
+python3 -I tools/bibliography.py --check   fails with a name and what to write; it writes
+                                           works.bib and docs/pages/bibliography.md (not in git)
 python3 -I tools/bibliography.py --write   writes works.bib, docs/pages/bibliography.md,
-                                           the "# References" part of rustdoc, one README line
+                                           the "# References" part of rustdoc
 Optional second argument: a root folder (used by the tests on a small sample).
 """
 
@@ -27,7 +28,7 @@ KINDS = (
 )
 RANK = {"none": 0, "via": 1, "direct": 2}
 FN_RE = re.compile(r"^pub fn (\w+)", re.MULTILINE)
-README_MARK = "<!-- bibliography-line -->"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def load(root: Path) -> tuple[Dict, Dict, dict[str, str], set[str]]:
@@ -246,7 +247,9 @@ def check(root: Path) -> list[str]:
     faults += spec_citation_faults(root, works)
     for rel, text in generated(root, works, funcs).items():
         p = root / rel
-        if not p.is_file() or p.read_text() != text:
+        if rel in MADE:
+            p.write_text(text)
+        elif not p.is_file() or p.read_text() != text:
             faults.append(
                 f"{rel}: differs from the output of --write; run tools/bibliography.py --write"
             )
@@ -418,40 +421,11 @@ def generated(root: Path, works: Dict, funcs: Dict) -> dict[str, str]:
     return out
 
 
-def counts(root: Path) -> tuple[int, int, int, int]:
-    """Return the counts of public functions, complete, gaps and works."""
-    works, _funcs, gaps, _ = load(root)
-    pub = public_functions(root)
-    return len(pub), len(pub) - len(gaps), len(gaps), len(works)
-
-
-def readme_line(root: Path) -> str:
-    """Return the README line."""
-    total, done, gap, nworks = counts(root)
-    base = "https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/"
-    return (
-        f"Sources: {done} of {total} public functions show a complete source and method; "
-        f"{gap} are in [docs/missing-citations.txt]({base}missing-citations.txt); "
-        f"{nworks} works are listed in [docs/pages/bibliography.md]({base}pages/bibliography.md)."
-    )
-
-
 def write(root: Path) -> None:
     """Write the generated files."""
     works, funcs, _gaps, _ = load(root)
     for rel, text in generated(root, works, funcs).items():
         (root / rel).write_text(text)
-    readme = root / "README.md"
-    if readme.is_file():
-        t = readme.read_text()
-        line = f"{README_MARK}\n{readme_line(root)}\n"
-        if README_MARK in t:
-            t = re.sub(re.escape(README_MARK) + r"\n[^\n]*\n", lambda _m: line, t)
-        else:
-            cut = t.rfind("---\n**[justanyone.com]")
-            cut = len(t) if cut < 0 else cut
-            t = t[:cut] + line + "\n" + t[cut:]
-        readme.write_text(t)
 
 
 def main(argv: list[str]) -> int:
