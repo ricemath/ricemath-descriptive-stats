@@ -216,6 +216,7 @@ These guides show which function answers which question:
 - [Compare samples with Mann-Whitney U and Wilcoxon signed-rank tests](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/mann-whitney-and-wilcoxon-tests.md).
 - [Test contingency tables with Fisher's exact test](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/fisher-exact-test.md).
 - [Calculate Pearson, Spearman and Kendall tau-b correlations](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/pearson-spearman-kendall-correlations.md).
+- [Numbers with an uncertainty](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md)
 
 The [guide index](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/index.md) shows the page for each question. For details of every function, see the [specifications](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/spec/).
 

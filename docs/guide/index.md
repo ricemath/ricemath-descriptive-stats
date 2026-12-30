@@ -24,6 +24,10 @@ Tests:
 - [Test contingency tables with Fisher's exact test](fisher-exact-test.md): odds ratio and p-value of a 2x2 table.
 - [Give honest limits for the ratio of two means](ratio-of-means.md): treated against control, with limits that can be two half-lines or have no end.
 
+Numbers with an uncertainty:
+
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): this library has no call that takes an uncertainty.
+
 Correlation:
 
 - [Compute Pearson, Spearman and Kendall tau-b correlations](pearson-spearman-kendall-correlations.md): linear and rank correlation of paired samples.
