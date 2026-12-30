@@ -80,8 +80,8 @@ fn sweep<X: Edge, const N: usize, R: Debug, E: Debug>(
     good: [X; N],
     call: impl Fn([X; N]) -> Result<R, E>,
 ) {
-    if call(good).is_err() {
-        FAULTS.with(|f| f.borrow_mut().push(format!("{name}: the good input fails")));
+    if let Err(error) = call(good) {
+        FAULTS.with(|f| f.borrow_mut().push(format!("{name}: the good input fails: {error:?}")));
         return;
     }
     for i in 0..N {
@@ -218,7 +218,6 @@ fn p_values_and_distribution_tests() {
         anderson_darling_one_sample(a = 0.1, b = 0.4, c = 0.9) => anderson_darling_one_sample(&mut [a, b, c]);
         anderson_darling_k_sample(a = 1.0, b = 2.0, c = 4.0, d = 1.5, e = 2.5, f = 5.5) => anderson_darling_k_sample(&[a, b, c, d, e, f], &[3, 3], &mut [0.0; 40]);
         fisher_odds_ratio_interval(cl = 0.95) => fisher_odds_ratio_interval([[3, 1], [2, 4]], cl, Alternative::TwoSided);
-        expected_counts_unused(a = 1.0) => Ok::<_, ()>(a);
         chi_square_gof(a = 1.0, b = 2.0, c = 3.0) => chi_square_gof(&[5, 6, 7], &[a, b, c], 0);
         g_test_gof(a = 1.0, b = 2.0, c = 3.0) => g_test_gof(&[5, 6, 7], &[a, b, c], 0);
         kaplan_meier_at(t = 2.0, a = 1.0, b = 3.0, c = 0.5, d = 0.9) => kaplan_meier_at(t, &[a, b], &[c, d], 0.0);
