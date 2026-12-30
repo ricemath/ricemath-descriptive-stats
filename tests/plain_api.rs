@@ -10,8 +10,8 @@ use ricemath_descriptive_stats::regression::*;
 use ricemath_descriptive_stats::streaming::*;
 use ricemath_descriptive_stats::variance_tests::Centre;
 use ricemath_descriptive_stats::{
-    autocorr::*, batch::*, ecdf_tests::*, whole_task::*, AdjustMethod, Alternative, Bias, CensoredWeight, Censoring,
-    Method, QuantileType, TieMethod, Variances, ZeroMethod, *,
+    AdjustMethod, Alternative, Bias, CensoredWeight, Censoring, Method, QuantileType, TieMethod,
+    Variances, ZeroMethod, autocorr::*, batch::*, ecdf_tests::*, whole_task::*, *,
 };
 use std::collections::BTreeMap;
 
@@ -56,8 +56,16 @@ fn running_moments() -> impl Debug {
     n.push(7.9).unwrap();
     m.merge(&n).unwrap();
     (
-        m.count(), m.mean(), m.variance(), m.variance_population(), m.standard_deviation(), m.standard_error(),
-        m.skewness(Bias::Corrected), m.kurtosis(Bias::Biased), m.min(), m.max(),
+        m.count(),
+        m.mean(),
+        m.variance(),
+        m.variance_population(),
+        m.standard_deviation(),
+        m.standard_error(),
+        m.skewness(Bias::Corrected),
+        m.kurtosis(Bias::Biased),
+        m.min(),
+        m.max(),
     )
 }
 
@@ -73,7 +81,13 @@ fn running_covariance() -> impl Debug {
     for (x, y) in [(1.3, 1.9), (2.7, 2.2), (4.1, 5.3), (7.9, 6.1)] {
         m.push(x, y).unwrap();
     }
-    (m.count(), m.covariance(), m.correlation(), m.slope(), m.intercept())
+    (
+        m.count(),
+        m.covariance(),
+        m.correlation(),
+        m.slope(),
+        m.intercept(),
+    )
 }
 
 fn exponential_moments() -> impl Debug {
@@ -90,14 +104,27 @@ fn running_histogram() -> impl Debug {
     h.push_slice(&[0.3, 1.7, 2.9, 2.2]).unwrap();
     let mut d = [0.0; 3];
     h.density(&mut d).unwrap();
-    (h.count(), h.below(), h.above(), h.counts().to_vec(), d, h.quantile_bins(0.5))
+    (
+        h.count(),
+        h.below(),
+        h.above(),
+        h.counts().to_vec(),
+        d,
+        h.quantile_bins(0.5),
+    )
 }
 
 fn quantile_sketch() -> impl Debug {
     let (mut p, mut n) = ([0u64; 4096], [0u64; 4096]);
     let mut s = QuantileSketch::new(0.01, 1.0e-6, &mut p, &mut n).unwrap();
     s.push_slice(&[0.3, 1.7, -2.9, 2.2]).unwrap();
-    (s.count(), s.relative_error(), s.covered_range(), s.outside_count(), s.quantile(0.5))
+    (
+        s.count(),
+        s.relative_error(),
+        s.covered_range(),
+        s.outside_count(),
+        s.quantile(0.5),
+    )
 }
 
 fn quantile_type_numbers() -> impl Debug {

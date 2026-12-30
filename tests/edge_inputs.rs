@@ -10,8 +10,8 @@ use ricemath_descriptive_stats::regression::*;
 use ricemath_descriptive_stats::streaming::*;
 use ricemath_descriptive_stats::variance_tests::Centre;
 use ricemath_descriptive_stats::{
-    autocorr::*, batch::*, ecdf_tests::*, whole_task::*, AdjustMethod, Alternative, Bias, CensoredWeight, Censoring,
-    Error, Method, QuantileType, TieMethod, Variances, ZeroMethod, *,
+    AdjustMethod, Alternative, Bias, CensoredWeight, Censoring, Error, Method, QuantileType,
+    TieMethod, Variances, ZeroMethod, autocorr::*, batch::*, ecdf_tests::*, whole_task::*, *,
 };
 use std::panic::catch_unwind;
 
@@ -62,8 +62,14 @@ fn report() {
 }
 
 /// Runs the call; a panic gives the name of the function.
-fn run<X: Debug, R: Debug, E: Debug>(name: &str, a: &[X], nan_result: bool, call: impl FnOnce() -> Result<R, E>) -> Result<(), String> {
-    let result = catch_unwind(AssertUnwindSafe(call)).map_err(|_| format!("panic in {name}{a:?}"))?;
+fn run<X: Debug, R: Debug, E: Debug>(
+    name: &str,
+    a: &[X],
+    nan_result: bool,
+    call: impl FnOnce() -> Result<R, E>,
+) -> Result<(), String> {
+    let result =
+        catch_unwind(AssertUnwindSafe(call)).map_err(|_| format!("panic in {name}{a:?}"))?;
     if let Ok(value) = result {
         if format!("{a:?}").contains("NaN") {
             return Err(format!("{name}{a:?}: NaN was accepted"));
@@ -84,7 +90,10 @@ fn sweep<X: Edge, const N: usize, R: Debug, E: Debug>(
     nan_result: bool,
 ) {
     if let Err(error) = call(good) {
-        FAULTS.with(|f| f.borrow_mut().push(format!("{name}: the good input fails: {error:?}")));
+        FAULTS.with(|f| {
+            f.borrow_mut()
+                .push(format!("{name}: the good input fails: {error:?}"))
+        });
         return;
     }
     for i in 0..N {
@@ -440,7 +449,8 @@ fn streaming_types() {
 #[test]
 fn quantile_type_numbers() {
     for n in 0..12 {
-        let _ = catch_unwind(|| QuantileType::from_number(n)).unwrap_or_else(|_| panic!("panic in from_number({n})"));
+        let _ = catch_unwind(|| QuantileType::from_number(n))
+            .unwrap_or_else(|_| panic!("panic in from_number({n})"));
     }
     for kind in [QuantileType::Type1, QuantileType::Type9] {
         let _ = kind.number();
@@ -466,23 +476,67 @@ fn empty_lists_and_wrong_lengths() {
     call("mad", &|| mad(&mut [1.0, 2.0], &mut []));
     call("sn", &|| sn(&[1.0, 2.0, 3.0], &mut [0.0]));
     call("qn", &|| qn(&[1.0, 2.0, 3.0], &mut []));
-    call("spearman", &|| spearman(&[1.0, 2.0, 3.0], &[1.0, 2.0, 3.0], &mut []));
+    call("spearman", &|| {
+        spearman(&[1.0, 2.0, 3.0], &[1.0, 2.0, 3.0], &mut [])
+    });
     call("kendall_tau_b", &|| kendall_tau_b(&[1.0, 2.0, 3.0], &[1.0]));
-    call("kendall_tau_b_merge", &|| kendall_tau_b_merge(&[1.0, 2.0, 3.0], &[1.0, 2.0, 3.0], &mut []));
-    call("linear_fit", &|| linear_fit(&[1.0, 2.0, 3.0], &[1.0]).map(|f| f.slope));
-    call("theil_sen", &|| theil_sen(&[1.0, 2.0, 3.0], &[1.0, 2.0, 3.0], 0.9, &mut []).map(|f| f.slope));
-    call("t_test_one_sample", &|| t_test_one_sample(&[], 0.0, 0.95).map(|r| r.statistic));
-    call("hodges_lehmann_shift", &|| hodges_lehmann_shift(&[1.0], &[], &mut []));
-    call("weighted_quantile", &|| weighted_quantile(&mut [1.0, 2.0], &mut [1.0], 0.5));
+    call("kendall_tau_b_merge", &|| {
+        kendall_tau_b_merge(&[1.0, 2.0, 3.0], &[1.0, 2.0, 3.0], &mut [])
+    });
+    call("linear_fit", &|| {
+        linear_fit(&[1.0, 2.0, 3.0], &[1.0]).map(|f| f.slope)
+    });
+    call("theil_sen", &|| {
+        theil_sen(&[1.0, 2.0, 3.0], &[1.0, 2.0, 3.0], 0.9, &mut []).map(|f| f.slope)
+    });
+    call("t_test_one_sample", &|| {
+        t_test_one_sample(&[], 0.0, 0.95).map(|r| r.statistic)
+    });
+    call("hodges_lehmann_shift", &|| {
+        hodges_lehmann_shift(&[1.0], &[], &mut [])
+    });
+    call("weighted_quantile", &|| {
+        weighted_quantile(&mut [1.0, 2.0], &mut [1.0], 0.5)
+    });
     call("iqr", &|| iqr(&mut [], QuantileType::Type7));
     call("ljung_box", &|| ljung_box(&[], 1));
-    call("rank", &|| rank(&[1.0, 2.0], TieMethod::Min, &mut [], &mut []).map(|()| 0.0));
-    call("p_adjust", &|| p_adjust(&[0.5], AdjustMethod::Holm, &mut [], &mut []).map(|()| 0.0));
-    call("kaplan_meier_mean", &|| kaplan_meier_mean(&[1.0], &[], Censoring::Right, &mut []).map(|_| 0.0));
+    call("rank", &|| {
+        rank(&[1.0, 2.0], TieMethod::Min, &mut [], &mut []).map(|()| 0.0)
+    });
+    call("p_adjust", &|| {
+        p_adjust(&[0.5], AdjustMethod::Holm, &mut [], &mut []).map(|()| 0.0)
+    });
+    call("kaplan_meier_mean", &|| {
+        kaplan_meier_mean(&[1.0], &[], Censoring::Right, &mut []).map(|_| 0.0)
+    });
     call("anova_one_way", &|| anova_one_way(&[]).map(|r| r.f));
-    call("levene", &|| levene(&[&[1.0]], Centre::Mean, &mut []).map(|r| r.statistic));
-    call("bartlett", &|| bartlett(&[&[1.0], &[]]).map(|r| r.statistic));
-    call("mann_whitney", &|| mann_whitney(&[], &[1.0], Alternative::Less, Method::Exact, false, &mut []).map(|r| r.statistic));
-    call("wilcoxon", &|| wilcoxon(&[], ZeroMethod::Pratt, Alternative::Less, Method::Exact, false, &mut []).map(|r| r.statistic));
+    call("levene", &|| {
+        levene(&[&[1.0]], Centre::Mean, &mut []).map(|r| r.statistic)
+    });
+    call("bartlett", &|| {
+        bartlett(&[&[1.0], &[]]).map(|r| r.statistic)
+    });
+    call("mann_whitney", &|| {
+        mann_whitney(
+            &[],
+            &[1.0],
+            Alternative::Less,
+            Method::Exact,
+            false,
+            &mut [],
+        )
+        .map(|r| r.statistic)
+    });
+    call("wilcoxon", &|| {
+        wilcoxon(
+            &[],
+            ZeroMethod::Pratt,
+            Alternative::Less,
+            Method::Exact,
+            false,
+            &mut [],
+        )
+        .map(|r| r.statistic)
+    });
     report();
 }
