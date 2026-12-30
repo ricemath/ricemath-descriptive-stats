@@ -52,12 +52,12 @@ fn size(x: u64) -> usize {
 
 std::thread_local! {
     /// The first fault of each function, in this test.
-    static FAULTS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    static FAULTS: core::cell::RefCell<Vec<String>> = const { core::cell::RefCell::new(Vec::new()) };
 }
 
 /// Fails when a function of this test had a fault.
 fn report() {
-    let faults = FAULTS.with(|f| f.take());
+    let faults = FAULTS.with(core::cell::RefCell::take);
     assert!(faults.is_empty(), "{}", faults.join("\n"));
 }
 
@@ -92,7 +92,7 @@ fn sweep<X: Edge, const N: usize, R: Debug, E: Debug>(
     if let Err(error) = call(good) {
         FAULTS.with(|f| {
             f.borrow_mut()
-                .push(format!("{name}: the good input fails: {error:?}"))
+                .push(format!("{name}: the good input fails: {error:?}"));
         });
         return;
     }
@@ -322,7 +322,7 @@ fn whole_number_arguments() {
         mean_batch(row = 2u64) => { let mut o = [Ok(0.0), Ok(0.0)]; mean_batch(&[1.0, 2.0, 4.0, 3.0], size(row), &mut o).map(|()| o) };
         weighted_mean_batch(row = 2u64) => { let mut o = [Ok(0.0), Ok(0.0)]; weighted_mean_batch(&[1.0, 2.0, 4.0, 3.0], &[1.0, 2.0, 1.0, 1.0], size(row), &mut o).map(|()| o) };
         pearson_batch(row = 2u64) => { let mut o = [Ok(0.0), Ok(0.0)]; pearson_batch(&[1.0, 2.0, 4.0, 3.0], &[2.0, 1.0, 4.0, 5.0], size(row), &mut o).map(|()| o) };
-        histogram_counts(bins = 3u64) => { let mut c = [0usize; 3]; histogram_counts(&[0.5, 1.5, 2.5], &[0.0, 1.0, 2.0, 3.0][..size(bins).min(3) + 1], &mut c) };
+        histogram_counts(bins = 3u64) => { let mut c = [0usize; 3]; histogram_counts(&[0.5, 1.5, 2.5], &[0.0, 1.0, 2.0, 3.0][..=size(bins).min(3)], &mut c) };
         histogram_equal_counts(bins = 3u64) => { let mut c = [0usize; 3]; histogram_equal_counts(&[0.5, 1.5, 2.5], 0.0, 3.0, size(bins), &mut c) };
         histogram_equal_density(bins = 3u64) => { let (mut c, mut d) = ([0usize; 3], [0.0; 3]); histogram_equal_density(&[0.5, 1.5, 2.5], 0.0, 3.0, size(bins), &mut c, &mut d).map(|()| d) };
         anderson_darling_sf_copies(k = 2u64) => anderson_darling_sf(0.7_f64, size(k));
@@ -414,6 +414,12 @@ fn streaming_types() {
             let k = s.push_slice_skipping(&[a, f64::NAN])?;
             Ok::<_, Error>((s.count(), s.relative_error(), s.covered_range()?, s.outside_count(), s.quantile(q)?, k))
         };
+    }
+}
+
+#[test]
+fn streaming_histograms() {
+    sweeps! {
         histogram_functions(a = 0.5, b = 1.5, c = 2.5, lo = 0.0, hi = 3.0) => {
             let (mut k, mut d) = ([0usize; 3], [0.0; 3]);
             let one = histogram_equal_counts(&[a, b, c], lo, hi, 3, &mut k)?;
