@@ -264,7 +264,7 @@ func (h *RunningHistogram[T]) QuantileBins(q T) (lo, hi T, err error) {
 		return 0, 0, invalid("q", "must be in [0, 1]")
 	}
 	n := h.Count()
-	if err := need(n, 1); err != nil {
+	if err = need(n, 1); err != nil {
 		return 0, 0, err
 	}
 	nf, err := countFloat[T](n)
