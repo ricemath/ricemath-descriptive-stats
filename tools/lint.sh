@@ -107,7 +107,7 @@ lint_matlab() {
 lint_excel() {
     type_check excel || return 1
     if [ -f excel/eslint.config.mjs ]; then
-        (cd excel && node "$JS/eslint/bin/eslint.js" .)
+        (cd excel && node "$JS/eslint/bin/eslint.js" src tests)
     fi
 }
 
