@@ -589,7 +589,7 @@ pub fn linear_band<T: Float>(x: &[T], y: &[T], at: T, level: T) -> Result<Band<T
 pub fn fit_work_len(n: usize, p: usize) -> usize {
     n.checked_mul(p)
         .and_then(|v| v.checked_add(n))
-        .and_then(|v| v.checked_add(3 * p))
+        .and_then(|v| v.checked_add(p.checked_mul(3)?))
         .unwrap_or(usize::MAX)
 }
 
@@ -794,7 +794,12 @@ pub fn poly_fit<T: Float>(
         .checked_add(1)
         .ok_or_else(|| invalid("degree", "is too large"))?;
     let n = x.len();
-    check_pair(x, y, p + 1)?;
+    check_pair(
+        x,
+        y,
+        p.checked_add(1)
+            .ok_or_else(|| invalid("degree", "is too large"))?,
+    )?;
     if !center.is_finite() {
         return Err(invalid("center", "must be finite"));
     }
@@ -855,7 +860,12 @@ pub fn multi_fit<T: Float>(
     se: &mut [T],
 ) -> Result<FitSummary<T>, Error> {
     let (n, p) = (y.len(), columns);
-    check_data("y", y, p + 1)?;
+    check_data(
+        "y",
+        y,
+        p.checked_add(1)
+            .ok_or_else(|| invalid("columns", "is too large"))?,
+    )?;
     if p == 0 || design.len() != n.saturating_mul(p) {
         return Err(invalid("design", "must hold n * columns values"));
     }

@@ -1,0 +1,2 @@
+- The gate checks the small rules of the repository (files, one version, workflows, links, words, package) with `tools/check_basics.py`.
+- The Fortran and R packages have the version of the crate, and the release workflows write a parts list (SBOM) and a build proof; the C archives have a pkg-config file.
