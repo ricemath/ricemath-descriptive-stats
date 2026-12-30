@@ -352,7 +352,7 @@ fn streaming_types() {
             s.push(a)?;
             s.push_slice(&[a, -a])?;
             let k = s.push_slice_skipping(&[a, f64::NAN])?;
-            Ok::<_, Error>((s.count(), s.relative_error(), s.covered_range(), s.outside_count(), s.quantile(q), k))
+            Ok::<_, Error>((s.count(), s.relative_error(), s.covered_range()?, s.outside_count(), s.quantile(q)?, k))
         };
         histogram_functions(a = 0.5, b = 1.5, c = 2.5, lo = 0.0, hi = 3.0) => {
             let (mut k, mut d) = ([0usize; 3], [0.0; 3]);

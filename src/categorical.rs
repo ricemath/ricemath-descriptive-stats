@@ -282,6 +282,9 @@ pub fn chi_square_independence<T: Float>(
         sum.add(q * q / e);
     });
     let statistic = sum.value();
+    if !statistic.is_finite() {
+        return Err(no_value("the statistic is not a finite value of the type"));
+    }
     Ok(CategoricalTest {
         statistic,
         df,

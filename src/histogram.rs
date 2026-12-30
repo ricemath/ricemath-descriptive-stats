@@ -115,6 +115,9 @@ fn density_from_counts<T: Float>(
     for (i, (d, &c)) in density.iter_mut().zip(counts).enumerate() {
         let width = edge(i + 1) - edge(i);
         *d = T::from_f64(num(c) / (total * width));
+        if !d.is_finite() {
+            return Err(no_value("a density is not a finite value of the type"));
+        }
     }
     Ok(())
 }
