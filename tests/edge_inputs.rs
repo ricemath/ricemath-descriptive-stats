@@ -32,7 +32,7 @@ const SPECIAL: [f64; 12] = [
 const WHOLE: [u64; 7] = [0, 1, 2, u64::MAX / 2, u64::MAX - 1, u64::MAX, 1 << 63];
 
 /// A type with edge values.
-trait Edge: Copy + Debug {
+trait Edge: Copy + Debug + 'static {
     const ALL: &'static [Self];
 }
 
@@ -48,18 +48,30 @@ fn size(x: u64) -> usize {
     usize::try_from(x).unwrap_or(usize::MAX)
 }
 
+std::thread_local! {
+    /// The first fault of each function, in this test.
+    static FAULTS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Fails when a function of this test had a fault.
+fn report() {
+    let faults = FAULTS.with(|f| f.take());
+    assert!(faults.is_empty(), "{}", faults.join("\n"));
+}
+
 /// Runs the call; a panic gives the name of the function.
-fn run<X: Debug, R: Debug, E: Debug>(name: &str, a: &[X], call: impl FnOnce() -> Result<R, E>) {
-    let result = catch_unwind(AssertUnwindSafe(call));
-    let result = result.unwrap_or_else(|_| panic!("panic in {name}{a:?}"));
+fn run<X: Debug, R: Debug, E: Debug>(name: &str, a: &[X], call: impl FnOnce() -> Result<R, E>) -> Result<(), String> {
+    let result = catch_unwind(AssertUnwindSafe(call)).map_err(|_| format!("panic in {name}{a:?}"))?;
     if let Ok(value) = result {
-        assert!(
-            !format!("{a:?}").contains("NaN"),
-            "{name}{a:?}: NaN was accepted"
-        );
+        if format!("{a:?}").contains("NaN") {
+            return Err(format!("{name}{a:?}: NaN was accepted"));
+        }
         let text = format!("{value:?}");
-        assert!(!text.contains("NaN"), "{name}{a:?} gave {text}");
+        if text.contains("NaN") {
+            return Err(format!("{name}{a:?} gave {text}"));
+        }
     }
+    Ok(())
 }
 
 /// Puts each special value in each argument, alone and in two arguments at the same time.
@@ -68,7 +80,10 @@ fn sweep<X: Edge, const N: usize, R: Debug, E: Debug>(
     good: [X; N],
     call: impl Fn([X; N]) -> Result<R, E>,
 ) {
-    assert!(call(good).is_ok(), "{name}: the good input fails");
+    if call(good).is_err() {
+        FAULTS.with(|f| f.borrow_mut().push(format!("{name}: the good input fails")));
+        return;
+    }
     for i in 0..N {
         for j in i..N {
             for &x in X::ALL {
@@ -76,7 +91,10 @@ fn sweep<X: Edge, const N: usize, R: Debug, E: Debug>(
                     let mut a = good;
                     a[j] = y;
                     a[i] = x;
-                    run(name, &a, || call(a));
+                    if let Err(fault) = run(name, &a, || call(a)) {
+                        FAULTS.with(|f| f.borrow_mut().push(fault));
+                        return;
+                    }
                 }
             }
         }
@@ -86,6 +104,7 @@ fn sweep<X: Edge, const N: usize, R: Debug, E: Debug>(
 macro_rules! sweeps {
     ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
         $(sweep(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
+        report();
     };
 }
 
@@ -364,7 +383,11 @@ fn quantile_type_numbers() {
 #[test]
 fn empty_lists_and_wrong_lengths() {
     let none: [f64; 0] = [];
-    let call = |name: &str, f: &dyn Fn() -> Result<f64, Error>| run(name, &none, f);
+    let call = |name: &str, f: &dyn Fn() -> Result<f64, Error>| {
+        if let Err(fault) = run(name, &none, f) {
+            FAULTS.with(|v| v.borrow_mut().push(fault));
+        }
+    };
     call("mean", &|| mean(&none));
     call("variance", &|| variance(&none, Bias::Corrected));
     call("median", &|| median(&mut []));
@@ -381,7 +404,7 @@ fn empty_lists_and_wrong_lengths() {
     call("kendall_tau_b_merge", &|| kendall_tau_b_merge(&[1.0, 2.0, 3.0], &[1.0, 2.0, 3.0], &mut []));
     call("linear_fit", &|| linear_fit(&[1.0, 2.0, 3.0], &[1.0]).map(|f| f.slope));
     call("theil_sen", &|| theil_sen(&[1.0, 2.0, 3.0], &[1.0, 2.0, 3.0], 0.9, &mut []).map(|f| f.slope));
-    call("t_test_one_sample", &|| t_test_one_sample(&[], 0.0, 0.95).map(|r| r.p_value));
+    call("t_test_one_sample", &|| t_test_one_sample(&[], 0.0, 0.95).map(|r| r.statistic));
     call("hodges_lehmann_shift", &|| hodges_lehmann_shift(&[1.0], &[], &mut []));
     call("weighted_quantile", &|| weighted_quantile(&mut [1.0, 2.0], &mut [1.0], 0.5));
     call("iqr", &|| iqr(&mut [], QuantileType::Type7));
@@ -394,4 +417,5 @@ fn empty_lists_and_wrong_lengths() {
     call("bartlett", &|| bartlett(&[&[1.0], &[]]).map(|r| r.statistic));
     call("mann_whitney", &|| mann_whitney(&[], &[1.0], Alternative::Less, Method::Exact, false, &mut []).map(|r| r.statistic));
     call("wilcoxon", &|| wilcoxon(&[], ZeroMethod::Pratt, Alternative::Less, Method::Exact, false, &mut []).map(|r| r.statistic));
+    report();
 }
