@@ -17,15 +17,24 @@ fn ada_alire_author_fields_are_fixed() {
     }
     let text = fs::read_to_string(dir.join("alire.toml")).expect("ada/alire.toml is readable");
     let lines: Vec<&str> = text.lines().map(str::trim).collect();
-    assert!(lines.contains(&AUTHORS), "ada/alire.toml must contain exactly: {AUTHORS}");
-    assert!(lines.contains(&MAINTAINERS), "ada/alire.toml must contain exactly: {MAINTAINERS}");
+    assert!(
+        lines.contains(&AUTHORS),
+        "ada/alire.toml must contain exactly: {AUTHORS}"
+    );
+    assert!(
+        lines.contains(&MAINTAINERS),
+        "ada/alire.toml must contain exactly: {MAINTAINERS}"
+    );
     assert_eq!(
         lines.iter().filter(|l| l.starts_with("authors")).count(),
         1,
         "exactly one authors line"
     );
     assert_eq!(
-        lines.iter().filter(|l| l.starts_with("maintainers =")).count(),
+        lines
+            .iter()
+            .filter(|l| l.starts_with("maintainers ="))
+            .count(),
         1,
         "exactly one maintainers line"
     );
