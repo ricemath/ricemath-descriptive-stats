@@ -60,14 +60,14 @@ fn report() {
 }
 
 /// Runs the call; a panic gives the name of the function.
-fn run<X: Debug, R: Debug, E: Debug>(name: &str, a: &[X], call: impl FnOnce() -> Result<R, E>) -> Result<(), String> {
+fn run<X: Debug, R: Debug, E: Debug>(name: &str, a: &[X], nan_result: bool, call: impl FnOnce() -> Result<R, E>) -> Result<(), String> {
     let result = catch_unwind(AssertUnwindSafe(call)).map_err(|_| format!("panic in {name}{a:?}"))?;
     if let Ok(value) = result {
         if format!("{a:?}").contains("NaN") {
             return Err(format!("{name}{a:?}: NaN was accepted"));
         }
         let text = format!("{value:?}");
-        if text.contains("NaN") {
+        if !nan_result && text.contains("NaN") {
             return Err(format!("{name}{a:?} gave {text}"));
         }
     }
@@ -79,6 +79,7 @@ fn sweep<X: Edge, const N: usize, R: Debug, E: Debug>(
     name: &str,
     good: [X; N],
     call: impl Fn([X; N]) -> Result<R, E>,
+    nan_result: bool,
 ) {
     if let Err(error) = call(good) {
         FAULTS.with(|f| f.borrow_mut().push(format!("{name}: the good input fails: {error:?}")));
@@ -91,7 +92,7 @@ fn sweep<X: Edge, const N: usize, R: Debug, E: Debug>(
                     let mut a = good;
                     a[j] = y;
                     a[i] = x;
-                    if let Err(fault) = run(name, &a, || call(a)) {
+                    if let Err(fault) = run(name, &a, nan_result, || call(a)) {
                         FAULTS.with(|f| f.borrow_mut().push(fault));
                         return;
                     }
@@ -103,7 +104,15 @@ fn sweep<X: Edge, const N: usize, R: Debug, E: Debug>(
 
 macro_rules! sweeps {
     ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
-        $(sweep(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
+        $(sweep(stringify!($name), [$($good),+], |[$($a),+]| $call, false);)+
+        report();
+    };
+}
+
+/// The same, for functions whose documentation gives NaN as a result (a permitted result of the function).
+macro_rules! sweeps_nan {
+    ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
+        $(sweep(stringify!($name), [$($good),+], |[$($a),+]| $call, true);)+
         report();
     };
 }
@@ -189,7 +198,7 @@ fn tests_of_location_and_scale() {
         bartlett_from_summary(a = 1.0, b = 2.0) => bartlett_from_summary(&[5, 6], &[a, b]);
         anova_one_way(a = 1.0, b = 2.0, c = 4.0, d = 1.5, e = 2.0, f = 5.5) => anova_one_way(&[&[a, b, c], &[d, e, f]]);
         anova_one_way_from_summary(a = 1.0, b = 2.0, c = 0.5, d = 1.5) => anova_one_way_from_summary(&[5, 6], &[a, b], &[c, d]);
-        kruskal_wallis(a = 1.0, b = 2.0, c = 4.0, d = 1.5, e = 2.5, f = 5.5) => kruskal_wallis(&[&[a, b, c], &[d, e, f]], &mut [0.0; 6], &mut [0; 6]);
+        kruskal_wallis(a = 1.0, b = 2.0, c = 4.0, d = 1.5, e = 2.5, f = 5.5) => kruskal_wallis(&[&[a, b, c], &[d, e, f]], &mut [0.0; 60], &mut [0; 60]);
         mann_whitney(a = 1.0, b = 2.0, c = 4.0, d = 1.5, e = 2.5, f = 5.5) => mann_whitney(&[a, b, c], &[d, e, f], Alternative::TwoSided, Method::Asymptotic, true, &mut [0.0; 12]);
         wilcoxon(a = 1.0, b = -2.0, c = 4.0, d = 1.5, e = -2.5, f = 5.5) => wilcoxon(&[a, b, c, d, e, f], ZeroMethod::Wilcox, Alternative::TwoSided, Method::Asymptotic, true, &mut [0.0; 18]);
         ratio_of_means(a = 1.0, b = 2.0, c = 4.0, d = 1.5, e = 2.5, f = 5.5, cl = 0.95) => ratio_of_means(&[a, b, c], &[d, e, f], Variances::Welch, cl);
@@ -208,18 +217,18 @@ fn p_values_and_distribution_tests() {
         reject(a = 0.01, b = 0.03, c = 0.2, al = 0.05) => { let (mut o, mut w) = ([false; 3], [0; 3]); reject(&[a, b, c], al, AdjustMethod::BenjaminiHochberg, &mut o, &mut w).map(|k| (k, o)) };
         kolmogorov_sf(x = 0.7) => kolmogorov_sf(x);
         kuiper_sf(x = 0.7) => kuiper_sf(x);
-        kolmogorov_exact_sf(d = 0.4) => kolmogorov_exact_sf(5, d, &mut [0.0; 40]);
+        kolmogorov_exact_sf(d = 0.4) => kolmogorov_exact_sf(5, d, &mut [0.0; 400]);
         ks_one_sample(a = 0.1, b = 0.4, c = 0.9) => ks_one_sample(&mut [a, b, c], Method::Asymptotic, &mut [0.0; 20]);
         ks_two_sample(a = 1.0, b = 2.0, c = 4.0, d = 1.5, e = 2.5, f = 5.5) => ks_two_sample(&[a, b, c], &[d, e, f], Method::Exact, &mut [0.0; 40]);
         kuiper_one_sample(a = 0.1, b = 0.4, c = 0.9) => kuiper_one_sample(&mut [a, b, c]);
         kuiper_two_sample(a = 1.0, b = 2.0, c = 4.0, d = 1.5, e = 2.5, f = 5.5) => kuiper_two_sample(&[a, b, c], &[d, e, f], &mut [0.0; 40]);
         anderson_darling_sf(x = 0.7) => anderson_darling_sf(x, 1);
-        anderson_darling_sf_at(x = 0.7, c = 1.0) => anderson_darling_sf_at(x, 2, c);
+        anderson_darling_sf_at(x = 0.7, c = 0.5) => anderson_darling_sf_at(x, 2, c);
         anderson_darling_one_sample(a = 0.1, b = 0.4, c = 0.9) => anderson_darling_one_sample(&mut [a, b, c]);
         anderson_darling_k_sample(a = 1.0, b = 2.0, c = 4.0, d = 1.5, e = 2.5, f = 5.5) => anderson_darling_k_sample(&[a, b, c, d, e, f], &[3, 3], &mut [0.0; 40]);
         fisher_odds_ratio_interval(cl = 0.95) => fisher_odds_ratio_interval([[3, 1], [2, 4]], cl, Alternative::TwoSided);
-        chi_square_gof(a = 1.0, b = 2.0, c = 3.0) => chi_square_gof(&[5, 6, 7], &[a, b, c], 0);
-        g_test_gof(a = 1.0, b = 2.0, c = 3.0) => g_test_gof(&[5, 6, 7], &[a, b, c], 0);
+        chi_square_gof(a = 5.0, b = 6.0, c = 7.0) => chi_square_gof(&[5, 6, 7], &[a, b, c], 0);
+        g_test_gof(a = 5.0, b = 6.0, c = 7.0) => g_test_gof(&[5, 6, 7], &[a, b, c], 0);
         kaplan_meier_at(t = 2.0, a = 1.0, b = 3.0, c = 0.5, d = 0.9) => kaplan_meier_at(t, &[a, b], &[c, d], 0.0);
         kaplan_meier_quantile(p = 0.5, a = 1.0, b = 3.0, c = 0.5, d = 0.9) => kaplan_meier_quantile(p, &[a, b], &[c, d], 0.0);
         kaplan_meier_interval(c = 0.5, v = 0.02, l = 0.95) => kaplan_meier_interval(c, v, Censoring::Right, l);
@@ -244,8 +253,6 @@ fn whole_number_arguments() {
         phi_coefficient(a = 5u64, b = 6u64, c = 7u64, d = 9u64) => phi_coefficient::<f64>(a, b, c, d);
         mcnemar(b = 5u64, c = 7u64) => mcnemar::<f64>(b, c, true);
         mcnemar_exact(b = 5u64, c = 7u64) => mcnemar::<f64>(b, c, false);
-        fisher_exact(a = 3u64, b = 1u64, c = 2u64, d = 4u64) => fisher_exact::<f64>([[a, b], [c, d]], Alternative::TwoSided);
-        fisher_conditional_odds_ratio(a = 3u64, b = 1u64, c = 2u64, d = 4u64) => fisher_conditional_odds_ratio::<f64>([[a, b], [c, d]]);
         fisher_odds_ratio_interval_counts(a = 3u64, b = 1u64, c = 2u64, d = 4u64) => fisher_odds_ratio_interval::<f64>([[a, b], [c, d]], 0.95, Alternative::Less);
         autocovariance_biased(lag = 2u64, n = 6u64) => { let mut o = [0.0; 3]; autocovariance_biased(&[1.0, 2.0, 4.0, 3.0, 5.0, 4.5][..size(n).min(6)], size(lag), &mut o).map(|()| o) };
         autocovariance_unbiased(lag = 2u64, n = 6u64) => { let mut o = [0.0; 3]; autocovariance_unbiased(&[1.0, 2.0, 4.0, 3.0, 5.0, 4.5][..size(n).min(6)], size(lag), &mut o).map(|()| o) };
@@ -259,8 +266,8 @@ fn whole_number_arguments() {
         histogram_equal_counts(bins = 3u64) => { let mut c = [0usize; 3]; histogram_equal_counts(&[0.5, 1.5, 2.5], 0.0, 3.0, size(bins), &mut c) };
         histogram_equal_density(bins = 3u64) => { let (mut c, mut d) = ([0usize; 3], [0.0; 3]); histogram_equal_density(&[0.5, 1.5, 2.5], 0.0, 3.0, size(bins), &mut c, &mut d).map(|()| d) };
         anderson_darling_sf_copies(k = 2u64) => anderson_darling_sf(0.7_f64, size(k));
-        anderson_darling_sf_at_copies(k = 2u64) => anderson_darling_sf_at(0.7_f64, size(k), 1.0);
-        kolmogorov_exact_sf_len(n = 5u64) => kolmogorov_exact_sf(size(n), 0.4_f64, &mut [0.0; 40]);
+        anderson_darling_sf_at_copies(k = 2u64) => anderson_darling_sf_at(0.7_f64, size(k), 0.5);
+        kolmogorov_exact_sf_len(n = 5u64) => kolmogorov_exact_sf(size(n), 0.4_f64, &mut [0.0; 400]);
         ks_one_sample_scratch(n = 5u64) => Ok::<_, ()>(ks_one_sample_work_len(size(n)));
         poly_fit_degree(deg = 1u64) => { let (mut co, mut se) = ([0.0; 2], [0.0; 2]); poly_fit(&[1.0, 2.0, 4.0, 7.0], &[1.5, 2.0, 5.0, 6.0], size(deg), 1.0_f64, &mut [0.0; 200], &mut co, &mut se).map(|s| (s, co, se)) };
         multi_fit_columns(col = 2u64) => { let (mut co, mut se) = ([0.0; 2], [0.0; 2]); multi_fit(&[1.0, 1.0, 1.0, 2.0, 1.0, 3.0, 1.0, 4.5], size(col), &[1.5, 2.0, 5.0, 6.0], &mut [0.0; 200], &mut co, &mut se).map(|s| (s, co, se)) };
@@ -270,6 +277,16 @@ fn whole_number_arguments() {
         t2_summary_n(a = 5u64, b = 6u64) => t_test_two_sample_from_summary(3.0, 1.0, size(a), 4.0, 2.0, size(b), Variances::Welch, 0.95);
         ratio_summary_n(a = 5u64, b = 6u64) => ratio_of_means_from_summary(3.0, 1.0, size(a), 4.0, 2.0, size(b), Variances::Welch, 0.95);
         anderson_k_sizes(a = 3u64, b = 3u64) => anderson_darling_k_sample(&[1.0, 2.0, 4.0, 1.5, 2.5, 5.5], &[a, b].map(size), &mut [0.0; 40]);
+    }
+}
+
+#[test]
+fn documented_nan_results() {
+    // The statistic of `fisher_exact` is NaN when both products of the table are 0, and the odds ratio has no value
+    // when the margins fix the cell: the documentation of each function says so.
+    sweeps_nan! {
+        fisher_exact(a = 3u64, b = 1u64, c = 2u64, d = 4u64) => fisher_exact::<f64>([[a, b], [c, d]], Alternative::TwoSided);
+        fisher_conditional_odds_ratio(a = 3u64, b = 1u64, c = 2u64, d = 4u64) => fisher_conditional_odds_ratio::<f64>([[a, b], [c, d]]);
     }
 }
 
@@ -285,7 +302,7 @@ fn streaming_types() {
             n.push(b)?;
             m.merge(&n)?;
             let k = m.push_slice_skipping(&[a, f64::NAN])?;
-            Ok::<_, Error>((m.count(), m.mean(), m.variance(), m.variance_population(), m.standard_deviation(), m.standard_error(), m.skewness(Bias::Corrected), m.kurtosis(Bias::Biased), m.min(), m.max(), k))
+            Ok::<_, Error>((m.count(), m.mean()?, m.variance()?, m.variance_population()?, m.standard_deviation()?, m.standard_error()?, m.skewness(Bias::Corrected)?, m.kurtosis(Bias::Biased)?, m.min()?, m.max()?, k))
         };
         running_weighted(a = 1.0, b = 2.0, w = 1.5, v = 2.5) => {
             let mut m = RunningWeighted::<f64>::new();
@@ -295,7 +312,7 @@ fn streaming_types() {
             n.push(b, w)?;
             m.merge(&n)?;
             let k = m.push_slice_skipping(&[a, b], &[w, f64::NAN])?;
-            Ok::<_, Error>((m.count(), m.sum_of_weights(), m.mean(), m.variance(), k))
+            Ok::<_, Error>((m.count(), m.sum_of_weights(), m.mean()?, m.variance()?, k))
         };
         running_covariance(a = 1.0, b = 2.0, c = 4.5, d = 3.0) => {
             let mut m = RunningCovariance::<f64>::new();
@@ -306,14 +323,14 @@ fn streaming_types() {
             n.push(c, a)?;
             m.merge(&n)?;
             let k = m.push_slice_skipping(&[a, b], &[c, f64::NAN])?;
-            Ok::<_, Error>((m.count(), m.covariance(), m.correlation(), m.slope(), m.intercept(), k))
+            Ok::<_, Error>((m.count(), m.covariance()?, m.correlation()?, m.slope()?, m.intercept()?, k))
         };
         exponential_moments(alpha = 0.3, a = 1.0, b = 2.0) => {
             let mut m = ExponentialMoments::<f64>::new(alpha)?;
             m.push(a)?;
             m.push(b)?;
             let k = m.push_slice_skipping(&[a, f64::NAN])?;
-            Ok::<_, Error>((m.count(), m.mean(), m.variance(), m.standard_deviation(), k))
+            Ok::<_, Error>((m.count(), m.mean()?, m.variance()?, m.standard_deviation()?, k))
         };
         running_histogram(a = 0.5, b = 1.5, q = 0.5) => {
             let mut c = [0u64; 3];
@@ -323,7 +340,7 @@ fn streaming_types() {
             let k = h.push_slice_skipping(&[a, f64::NAN])?;
             let mut d = [0.0; 3];
             h.density(&mut d)?;
-            Ok::<_, Error>((h.count(), h.below(), h.above(), h.counts().to_vec(), d, h.quantile_bins(q), k))
+            Ok::<_, Error>((h.count(), h.below(), h.above(), h.counts().to_vec(), d, h.quantile_bins(q)?, k))
         };
         running_histogram_edges(a = 0.0, b = 1.0, c = 2.0, d = 3.0) => {
             let mut c1 = [0u64; 3];
@@ -383,7 +400,7 @@ fn quantile_type_numbers() {
 fn empty_lists_and_wrong_lengths() {
     let none: [f64; 0] = [];
     let call = |name: &str, f: &dyn Fn() -> Result<f64, Error>| {
-        if let Err(fault) = run(name, &none, f) {
+        if let Err(fault) = run(name, &none, false, f) {
             FAULTS.with(|v| v.borrow_mut().push(fault));
         }
     };
