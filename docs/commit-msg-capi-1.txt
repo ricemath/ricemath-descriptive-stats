@@ -1,3 +1,0 @@
-STATS-CAPI-MUTANTS-1-TEXT: tests for the text copy helper
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

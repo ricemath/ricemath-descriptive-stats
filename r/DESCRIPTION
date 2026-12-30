@@ -1,7 +1,7 @@
 Package: ricemath
 Type: Package
 Title: Descriptive Statistics, Rank Tests and Robust Estimates
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "noreply@ricemath.com")
 Description: Averages, spread, quantiles, correlation, robust estimates and
     two-group tests, computed by the ricemath C library.

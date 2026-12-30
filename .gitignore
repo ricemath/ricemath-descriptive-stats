@@ -39,3 +39,11 @@ swift/.build/
 /tools/lint/baseline.txt
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
+
+# Left-over files, never committed.
+/docs/commit-msg-capi-1.txt
+/docs/commit-msg.txt
+/docs/mutants/commit-msg.txt
+/docs/scratch/commit-msg-move.txt
+/docs/scratch/commit-msg-running-quantiles.txt
+/docs/scratch/octave-workspace
