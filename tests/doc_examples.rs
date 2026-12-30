@@ -311,6 +311,15 @@ fn fisher_exact_test_block_1() -> Result<(), ricemath_descriptive_stats::Error> 
     Ok(())
 }
 
+// Given the uncertainty page, when its plain call runs, then the mean is 2.5.
+#[test]
+fn numbers_with_an_uncertainty_block_1() -> Result<(), ricemath_descriptive_stats::Error> {
+    use ricemath_descriptive_stats::mean;
+    let m = mean(&[1.0_f64, 2.0, 3.0, 4.0])?;
+    assert_eq!(m, 2.5);
+    Ok(())
+}
+
 // Given the ratio of means page, when its block runs, then its assertions pass.
 #[test]
 fn ratio_of_means_block_1() -> Result<(), ricemath_descriptive_stats::Error> {
