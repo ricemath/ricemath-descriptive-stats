@@ -1,5 +1,6 @@
 """Print the GIL state before and after the import of the package, as JSON, in a fresh process."""
 
+import importlib
 import json
 import sys
 
@@ -29,7 +30,7 @@ def compare(before: str, after: str, build: str) -> str | None:
 def main() -> None:
     """Read the state, import the package, read the state again."""
     before = state()
-    import pyrmathstats  # noqa: F401, PLC0415 (the import is the thing under test)
+    importlib.import_module("pyrmathstats")  # the import is the thing under test
 
     print(json.dumps({"before": before, "after": state()}))
 
