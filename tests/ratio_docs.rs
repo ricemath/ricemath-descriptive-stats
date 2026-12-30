@@ -4,6 +4,15 @@ use std::fs;
 use std::path::Path;
 
 fn read(p: &str) -> String {
+    if p == "CHANGELOG.md" {
+        let out = std::process::Command::new("python3")
+            .args(["-I", "tools/parts.py", "--show", p])
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "parts.py --show {p}");
+        return String::from_utf8(out.stdout).unwrap();
+    }
     fs::read_to_string(p).unwrap_or_else(|_| panic!("read {p}"))
 }
 
