@@ -1,0 +1,4 @@
+- cpan.yml: each job that calls `cpanm` installs it first and sets PERL5LIB and PATH; the tag step strips `v` from both sides and uses `basename`.
+- maven.yml: each Java job uses `actions/setup-java` (Temurin 25); the machine-specific `JAVA_HOME_*` names are gone.
+- release.yml, npm.yml, wheels.yml, nuget.yml, c-release.yml: read for the same faults; none found.
+- New test `tests/workflow_checks.rs` checks `LIB_` names, `cpanm`, `pytest`, setup-java and the tag step.
