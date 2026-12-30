@@ -1,0 +1,1 @@
+- The Ada package names its authors and maintainers in fixed fields, and a test checks them when the ada folder is present.
