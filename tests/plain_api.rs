@@ -166,7 +166,7 @@ fn other_calls() -> Vec<(&'static str, String)> {
         bartlett_from_summary(&[7, 9], &[1.3, 2.9]);
         anova_one_way(&[&[1.3, 2.7, 4.1, 7.9, 3.3, 5.6], &[1.9, 2.2, 5.3, 6.1, 3.7, 4.4]]);
         anova_one_way_from_summary(&[7, 9], &[1.3, 2.9], &[0.7, 1.9]);
-        kruskal_wallis(&[&[1.3, 2.7, 4.1, 7.9, 3.3, 5.6], &[1.9, 2.2, 5.3, 6.1, 3.7, 4.4]], &mut [0.0; 12], &mut [0; 12]);
+        kruskal_wallis(&[&[1.3, 2.7, 4.1, 7.9, 3.3, 5.6], &[1.9, 2.2, 5.3, 6.1, 3.7, 4.4]], &mut [0.0; 60], &mut [0; 60]);
         mann_whitney(&[1.3, 2.7, 4.1, 7.9, 3.3, 5.6], &[1.9, 2.2, 5.3, 6.1, 3.7, 4.4], Alternative::TwoSided, Method::Asymptotic, true, &mut [0.0; 12]);
         wilcoxon(&[1.3, -2.7, 4.1, 0.9, -3.3, 5.6], ZeroMethod::Wilcox, Alternative::TwoSided, Method::Exact, false, &mut [0.0; 18]);
         ratio_of_means(&[1.3, 2.7, 4.1, 7.9, 3.3, 5.6], &[1.9, 2.2, 5.3, 6.1, 3.7, 4.4], Variances::Welch, 0.93);
@@ -193,9 +193,9 @@ fn more_calls() -> Vec<(&'static str, String)> {
     pins! {
         chi_square_independence::<f64>(&[12, 7, 9, 15], 2, 2, true);
         with(&[0.0; 4], |o| expected_counts(&[12, 7, 9, 15], 2, 2, o));
-        chi_square_gof(&[12, 7, 9], &[9.7, 8.3, 9.99_f64], 0);
+        chi_square_gof(&[12, 7, 9], &[9.7, 8.4, 9.9_f64], 0);
         chi_square_gof_uniform::<f64>(&[12, 7, 9]);
-        g_test_gof(&[12, 7, 9], &[9.7, 8.3, 9.99_f64], 0);
+        g_test_gof(&[12, 7, 9], &[9.7, 8.4, 9.9_f64], 0);
         g_test_independence::<f64>(&[12, 7, 9, 15], 2, 2);
         cramers_v::<f64>(&[12, 7, 9, 15], 2, 2);
         phi_coefficient::<f64>(12, 7, 9, 15);
