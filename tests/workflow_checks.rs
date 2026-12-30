@@ -51,9 +51,13 @@ fn undefined_lib_names(text: &str) -> Vec<String> {
     let b = text.as_bytes();
     let mut i = 0;
     while i + 4 <= b.len() {
-        if &b[i..i + 4] == b"LIB_" && (i == 0 || !(b[i - 1].is_ascii_alphanumeric() || b[i - 1] == b'_')) {
+        if &b[i..i + 4] == b"LIB_"
+            && (i == 0 || !(b[i - 1].is_ascii_alphanumeric() || b[i - 1] == b'_'))
+        {
             let mut j = i + 4;
-            while j < b.len() && (b[j].is_ascii_uppercase() || b[j].is_ascii_digit() || b[j] == b'_') {
+            while j < b.len()
+                && (b[j].is_ascii_uppercase() || b[j].is_ascii_digit() || b[j] == b'_')
+            {
                 j += 1;
             }
             used.push(text[i..j].to_string());
@@ -65,7 +69,11 @@ fn undefined_lib_names(text: &str) -> Vec<String> {
     used.sort();
     used.dedup();
     used.into_iter()
-        .filter(|n| !text.lines().any(|l| l.trim_start().starts_with(&format!("{n}:"))))
+        .filter(|n| {
+            !text
+                .lines()
+                .any(|l| l.trim_start().starts_with(&format!("{n}:")))
+        })
         .collect()
 }
 
@@ -124,7 +132,7 @@ fn tools_are_installed_before_use() {
                     t.starts_with("javac ") || t.starts_with("java ") || t.starts_with("mvn ")
                 });
                 let first_off: usize = body.lines().take(first.unwrap()).map(|l| l.len() + 1).sum();
-                if pos.map_or(true, |p| p > first_off) {
+                if pos.is_none_or(|p| p > first_off) {
                     bad.push(format!("{file}/{job}: no setup-java before Java use"));
                 }
             }
@@ -138,7 +146,10 @@ fn no_machine_specific_java_home() {
     let Some(files) = workflows() else { return };
     for (file, text) in &files {
         if file == "maven.yml" {
-            assert!(!text.contains("JAVA_HOME_"), "maven.yml names a machine JAVA_HOME");
+            assert!(
+                !text.contains("JAVA_HOME_"),
+                "maven.yml names a machine JAVA_HOME"
+            );
         }
     }
 }
@@ -180,8 +191,7 @@ fn run_tag_step(tag: &str, script: &str) -> bool {
         .env("TAG_REF", tag)
         .env("GITHUB_ENV", &env_file)
         .status()
-        .map(|s| s.success())
-        .unwrap_or(false);
+        .is_ok_and(|s| s.success());
     let _ = fs::remove_dir_all(&tmp);
     ok
 }
@@ -189,7 +199,10 @@ fn run_tag_step(tag: &str, script: &str) -> bool {
 #[test]
 fn cpan_tag_step_compares_versions() {
     let Some(files) = workflows() else { return };
-    let (_, text) = files.iter().find(|(n, _)| n == "cpan.yml").expect("cpan.yml");
+    let (_, text) = files
+        .iter()
+        .find(|(n, _)| n == "cpan.yml")
+        .expect("cpan.yml");
     let script = step_run(text, "Verify the tag matches the tarball version");
     assert!(run_tag_step("v0.2.0", &script));
     assert!(run_tag_step("perl-v0.2.0", &script));
