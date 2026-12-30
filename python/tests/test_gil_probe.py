@@ -11,11 +11,9 @@ from gil_probe import FREE, LOCKED, UNKNOWN, compare
 
 def test_probe_in_fresh_process() -> None:
     """Given a fresh process, when the probe imports the package, then the two states are right."""
-    here = Path(__file__).parent
+    probe = Path(__file__).with_name("gil_probe.py")
     out = subprocess.check_output(
-        [sys.executable, "-m", "gil_probe"],
-        cwd=here,
-        text=True,
+        [sys.executable, "-"], input=probe.read_text(encoding="utf-8"), text=True
     )
     seen = json.loads(out)
     build = FREE if sysconfig.get_config_var("Py_GIL_DISABLED") else LOCKED
