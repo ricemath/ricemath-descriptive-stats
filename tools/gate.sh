@@ -599,13 +599,10 @@ mkdir -p target/capi/pkg/include target/capi/pkg/lib
 cp capi/include/ricemath_descriptive_stats.h target/capi/pkg/include/
 cp target/release/lib${CAPI_LIB}.so target/capi/pkg/lib/
 python3 -I tools/c_pkg_config.py target/capi/pkg "$CAPI_LIB"
-if command -v pkg-config > /dev/null 2>&1; then
-  PKG_CONFIG_PATH="$PWD/target/capi/pkg/lib/pkgconfig" cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c $(PKG_CONFIG_PATH="$PWD/target/capi/pkg/lib/pkgconfig" pkg-config --cflags --libs "$CAPI_LIB") -Wl,-rpath,"$PWD/target/capi/pkg/lib" -o target/capi/example-pkgconfig
-  target/capi/example-pkgconfig > target/capi/example-pkgconfig.txt
-  test -s target/capi/example-pkgconfig.txt
-else
-  echo "SKIPPED: pkg-config is not installed"
-fi
+command -v pkg-config > /dev/null
+PKG_CONFIG_PATH="$PWD/target/capi/pkg/lib/pkgconfig" cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c $(PKG_CONFIG_PATH="$PWD/target/capi/pkg/lib/pkgconfig" pkg-config --cflags --libs "$CAPI_LIB") -Wl,-rpath,"$PWD/target/capi/pkg/lib" -o target/capi/example-pkgconfig
+target/capi/example-pkgconfig > target/capi/example-pkgconfig.txt
+test -s target/capi/example-pkgconfig.txt
 step "Fortran: build and run all tests of fortran/ against the C library (fpm)"
 bash fortran/test/run.sh
 step "COBOL: build and run all tests of cobol/ against the C library (cobc)"
