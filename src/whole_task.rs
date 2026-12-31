@@ -344,3 +344,8 @@ pub fn compare_paired<T: Float>(
         dz_high: dz + hw,
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/whole_task.rs"]
+mod forms;
+pub use forms::*;

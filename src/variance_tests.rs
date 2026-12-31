@@ -417,3 +417,8 @@ pub fn bartlett_from_summary<T: Float>(
         Ok((ni, vi))
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/variance_tests.rs"]
+mod forms;
+pub use forms::*;

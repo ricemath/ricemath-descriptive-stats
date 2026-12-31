@@ -445,3 +445,8 @@ pub fn hedges_g<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     let three = T::from_f64(3.0);
     value(diff / sp * (T::ONE - three / (four * (n1 + n2) - nine)))
 }
+
+#[rustfmt::skip]
+#[path = "generated/t_tests.rs"]
+mod forms;
+pub use forms::*;

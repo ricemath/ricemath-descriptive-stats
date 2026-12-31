@@ -254,6 +254,11 @@ fn approximate<T: Float>(
     })
 }
 
+#[rustfmt::skip]
+#[path = "generated/wilcoxon.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::cdf;
