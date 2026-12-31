@@ -86,11 +86,13 @@ jobs:
         with:
           pattern: lib-*
           path: libs
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Compile, check the pom and pack one jar with every platform
         run: |
-          # The runner JDK 25 compiles for release 22.
-          export JAVA_HOME="${JAVA_HOME_25_X64:?JDK 25 is missing on the runner}"
-          export PATH="$JAVA_HOME/bin:$PATH"
+          # JDK 25 from setup-java compiles for release 22.
           mkdir -p target/java/classes dist
           javac --release 22 -Xlint:all -Werror -parameters -d target/java/classes $(find java/src -name '*.java' | sort)
           java -cp target/java/classes com.ricemath.descriptivestats.PomCheck java/pom.xml Cargo.toml
@@ -114,15 +116,10 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            java_home: JAVA_HOME_25_X64
           - os: ubuntu-24.04-arm
-            java_home: JAVA_HOME_25_arm64
           - os: macos-15-intel
-            java_home: JAVA_HOME_25_X64
           - os: macos-15
-            java_home: JAVA_HOME_25_arm64
           - os: windows-2025
-            java_home: JAVA_HOME_25_X64
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -132,11 +129,12 @@ jobs:
         with:
           name: replay-jar
           path: dist
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Run the Java replay from the jar, with no library property and no library path
         run: |
-          java_home="${{ matrix.java_home }}"
-          export JAVA_HOME="${!java_home:?JDK 25 is missing on the runner}"
-          export PATH="$JAVA_HOME/bin:$PATH"
           unset RICEMATH_DESCRIPTIVE_STATS_LIB
           java --enable-native-access=ALL-UNNAMED -cp dist/ricemath-replay.jar com.ricemath.descriptivestats.LoaderTest
           java --enable-native-access=ALL-UNNAMED -cp dist/ricemath-replay.jar com.ricemath.descriptivestats.BindingTest
@@ -179,11 +177,14 @@ jobs:
         with:
           pattern: lib-*
           path: libs
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+        if: env.SKIP != 'true'
       - name: Build, sign and publish
         if: env.SKIP != 'true'
         run: |
-          export JAVA_HOME="${JAVA_HOME_25_X64:?JDK 25 is missing on the runner}"
-          export PATH="$JAVA_HOME/bin:$PATH"
           for dir in libs/lib-*; do
             platform="${dir#libs/lib-}"
             mkdir -p "java/src/main/resources/native/$platform"
