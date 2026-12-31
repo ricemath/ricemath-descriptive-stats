@@ -361,3 +361,8 @@ fn table_total(table: [[u64; 2]; 2]) -> Result<u64, Error> {
             .ok_or_else(|| invalid("table", "the total overflows u64"))
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/fisher.rs"]
+mod forms;
+pub use forms::*;

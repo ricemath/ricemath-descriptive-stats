@@ -337,3 +337,8 @@ fn corrected_weighted_variance<T: Float>(
     }
     value(sum.value() / denominator)
 }
+
+#[rustfmt::skip]
+#[path = "generated/moments.rs"]
+mod forms;
+pub use forms::*;

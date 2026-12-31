@@ -287,3 +287,8 @@ pub fn reject<T: Float>(
     }
     Ok(count)
 }
+
+#[rustfmt::skip]
+#[path = "generated/p_adjust.rs"]
+mod forms;
+pub use forms::*;
