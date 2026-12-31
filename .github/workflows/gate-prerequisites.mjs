@@ -15,6 +15,8 @@ const tools = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go', 'gofumpt',
   'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'nm', 'node',
   'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc',
+  'gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'qemu-aarch64', 'aarch64-linux-gnu-gcc',
+  'x86_64-w64-mingw32-gcc', 'wine', 'pyright', 'maturin', 'pkg-config',
 ];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 
@@ -58,7 +60,7 @@ function check(result, message) {
   assert.equal(result.signal, null);
   assert.equal(result.status, 1);
   const output = `${result.stdout}${result.stderr}`;
-  assert.ok(output.includes(`gate: ERROR: ${message}`), output);
+  assert.ok(output.includes(message), output);
   assert.doesNotMatch(output, /SKIPPED/);
   assert.doesNotMatch(output, /GATE GREEN/);
   assert.doesNotMatch(output, /unexpected cargo invocation/);
@@ -66,7 +68,7 @@ function check(result, message) {
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before a build`, () => {
-    check(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
+    check(runGate({ missingTool: tool }), `MISSING TOOL: ${tool}`);
   });
 }
 
@@ -74,23 +76,31 @@ for (const target of targets) {
   test(`missing Rust target ${target} fails before a build`, () => {
     check(
       runGate({ missingTarget: target }),
-      `required Rust target ${target} is not installed (rustup target add ${target})`,
+      `MISSING TOOL: Rust target ${target}`,
     );
   });
 }
 
 test('Rust target discovery failure is diagnosed', () => {
-  check(runGate({ rustupFailure: true }), 'cannot list installed Rust targets');
+  check(runGate({ rustupFailure: true }), 'MISSING TOOL: rustup target list');
 });
 
 test('the gate requires the same tools and Rust targets', () => {
   const source = readFileSync(gate, 'utf8');
-  const toolLine = source.match(/for tool in (.+); do/);
-  const targetLine = source.match(/for target in (.+); do/);
-  assert.ok(toolLine);
-  assert.ok(targetLine);
-  assert.deepEqual(toolLine[1].trim().split(/\s+/), tools);
-  assert.deepEqual(targetLine[1].trim().split(/\s+/), targets);
+  const start = source.indexOf('\nrequire_tools pyright maturin');
+  assert.ok(start !== -1);
+  const block = source.slice(start + 1, source.indexOf('\n\n', start + 1)).replace(/\\\n/g, ' ');
+  const words = block.trim().split(/\s+/);
+  for (const name of tools) assert.ok(words.includes(name), name);
+  for (const name of targets) assert.ok(words.includes(`target:${name}`), name);
+});
+
+test('require_tools names every missing tool at one time and exits 1', () => {
+  const result = spawnSync('/bin/bash', ['-c', `GATE_FUNCTIONS_ONLY=1 source "${gate}"; require_tools nosuchtool-a nosuchtool-b`], {
+    env: { HOME: '/nonexistent', PATH: '/usr/bin:/bin' }, encoding: 'utf8',
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /MISSING TOOL: nosuchtool-a\nMISSING TOOL: nosuchtool-b/);
 });
 
 test('the setup installs no tool, language or Rust target', () => {
@@ -110,7 +120,7 @@ test('named steps do not skip a missing tool or Rust target', () => {
   assert.doesNotMatch(source, /\bhave_go\b/);
   assert.doesNotMatch(source, /\bhave\(\)/);
   const skipped = source.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.ok(skipped.length > 0);
+  assert.equal(skipped.length, 0);
   for (const line of skipped) {
     assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|\$xll_why|SKIPPED: (gprbuild|gnatformat|gnatcheck|gnatprove|qemu-aarch64)"$/);
   }

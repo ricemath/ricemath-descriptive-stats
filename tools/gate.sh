@@ -39,7 +39,7 @@ require_tools() {
 # A test may source this file with GATE_FUNCTIONS_ONLY=1 to call require_tools alone.
 if [ "${GATE_FUNCTIONS_ONLY:-}" = 1 ]; then return 0 2>/dev/null || exit 0; fi
 
-require_tools c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc \
+require_tools pyright maturin pkg-config c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc \
   gprbuild gnatformat gnatcheck gnatprove qemu-aarch64 aarch64-linux-gnu-gcc x86_64-w64-mingw32-gcc wine \
   target:thumbv7em-none-eabihf target:wasm32-unknown-unknown \
   perl:FFI::Platypus perl:Test2::V0 python:pytest cargo-component:fmt cargo-component:clippy
@@ -590,7 +590,7 @@ mkdir -p target/capi/pkg/include target/capi/pkg/lib
 cp capi/include/ricemath_descriptive_stats.h target/capi/pkg/include/
 cp target/release/lib${CAPI_LIB}.so target/capi/pkg/lib/
 python3 -I tools/c_pkg_config.py target/capi/pkg "$CAPI_LIB"
-command -v pkg-config > /dev/null
+require_tools pkg-config
 PKG_CONFIG_PATH="$PWD/target/capi/pkg/lib/pkgconfig" cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c $(PKG_CONFIG_PATH="$PWD/target/capi/pkg/lib/pkgconfig" pkg-config --cflags --libs "$CAPI_LIB") -Wl,-rpath,"$PWD/target/capi/pkg/lib" -o target/capi/example-pkgconfig
 target/capi/example-pkgconfig > target/capi/example-pkgconfig.txt
 test -s target/capi/example-pkgconfig.txt
@@ -713,7 +713,7 @@ node wasm/js/example.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm > targ
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 
 step "Excel add-in: Node tests of excel/ with the wasm build (a missing tool is an error)"
-command -v node >/dev/null 2>&1 || fail "node is not installed; the tests of excel/ cannot run"
+require_tools node
 test -f target/wasm/ricemath_descriptive_stats_wasm.wasm || fail "the wasm build is missing; the tests of excel/ need it"
 RICEMATH_STATS_RESULTS="$PWD/target/wasm/fixture_results.tsv" RICEMATH_STATS_WASM="$PWD/target/wasm/ricemath_descriptive_stats_wasm.wasm" node --test excel/tests/*.test.ts
 
@@ -731,14 +731,14 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_PYO3_LIB="$PYO3_LIB" RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: every public name of pyrmathstats has a complete type (pyright --verifytypes)"
-command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (the type-completeness step cannot run)"
+require_tools pyright
 PYTHONPATH=python pyright --verifytypes pyrmathstats --ignoreexternal || fail "pyrmathstats: public names without a complete type"
 step "Python: first-steps notebook is current and its stored outputs agree"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" python3 tools/gen_notebook.py --check
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" python3 tools/check_notebook.py
 step "Python: wheel build with maturin (pyo3 abi3), install and replay"
 # Named steps never skip a missing tool (gate-prerequisites.mjs), so maturin is required.
-command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+require_tools maturin
 {
   WHEEL_ROOT=$PWD
   rm -rf target/wheels target/wheel-venv python/pyrmathstats/_lib
