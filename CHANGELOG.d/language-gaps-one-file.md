@@ -1,0 +1,1 @@
+- Split the language gap list into one file per language so independent completions merge without conflicts; preserve all 1,914 language/function pairs and validate legacy and unknown file names.
