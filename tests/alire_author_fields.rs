@@ -27,10 +27,7 @@ fn toml_lines(text: &str) -> Vec<String> {
 fn alire_authors_field_is_exact() {
     let Some(text) = read_alire() else { return };
     let lines = toml_lines(&text);
-    let count = lines
-        .iter()
-        .filter(|l| l.starts_with("authors"))
-        .count();
+    let count = lines.iter().filter(|l| l.starts_with("authors")).count();
     assert_eq!(count, 1, "ada/alire.toml must have exactly one authors key");
     assert!(
         lines.iter().any(|l| l == r#"authors = ["Kevin J. Rice"]"#),
@@ -46,7 +43,10 @@ fn alire_maintainers_field_is_exact() {
         .iter()
         .filter(|l| l.starts_with("maintainers ") || l.starts_with("maintainers="))
         .count();
-    assert_eq!(count, 1, "ada/alire.toml must have exactly one maintainers key");
+    assert_eq!(
+        count, 1,
+        "ada/alire.toml must have exactly one maintainers key"
+    );
     assert!(
         lines
             .iter()
