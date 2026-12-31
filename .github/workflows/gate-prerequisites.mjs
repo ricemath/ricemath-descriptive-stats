@@ -51,9 +51,12 @@ function runGate({ missingTool, missingTarget, rustupFailure = false, homeGnatch
       writeStub(directory, tool, body);
     }
     const source = readFileSync(gate, 'utf8');
-    const args = preflightOnly
-      ? ['-c', `${source.slice(0, source.indexOf('\ncd "$(dirname'))}\nprintf 'PREREQUISITES OK\\n'`]
-      : [gate];
+    let args = [gate];
+    if (preflightOnly) {
+      const end = source.indexOf('\ncd "$(dirname');
+      assert.ok(end > 0, 'preflight must end before gate steps');
+      args = ['-c', `${source.slice(0, end)}\nprintf 'PREREQUISITES OK\\n'`];
+    }
     return spawnSync('/bin/bash', args, {
       cwd: root,
       env: { HOME: root, PATH: bin },
