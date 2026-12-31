@@ -79,6 +79,23 @@ fn worked_examples_run_and_match_page() -> Result<(), ricemath_descriptive_stats
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/examples.md"),
     )
     .expect("worked examples page exists");
+    for heading in [
+        "## Find a typical delivery time\n",
+        "## Estimate a usual repair time\n",
+        "## Check whether two readings rise together\n",
+    ] {
+        let section = page.split_once(heading).expect("worked example heading").1;
+        let section = section.split("\n## ").next().unwrap_or_default();
+        assert!(section.contains("```rust\n"), "{heading} lacks Rust code");
+        assert!(
+            section.contains("```python\n"),
+            "{heading} lacks Python code"
+        );
+        assert!(
+            section.contains("Printed result:"),
+            "{heading} lacks output"
+        );
+    }
     let mut minutes = [10.0_f64, 20.0, 20.0, 40.0];
     let typical = median(&mut minutes)?;
     let printed = format!("median = {typical} minutes\n");
