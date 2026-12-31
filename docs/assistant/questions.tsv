@@ -1,0 +1,40 @@
+what is the average of my numbers	mean
+what is the middle value of my measurements	median
+how do I get the 90th percentile	quantile
+how spread out are my measurements as a squared quantity	variance
+is my data lopsided to one side	skewness
+how heavy are the tails of my data	kurtosis
+average where some values count more than others	weighted_mean
+cut the extreme ends before averaging	trimmed_mean
+typical distance from the median that ignores outliers	mad
+width of the middle half of my data	iqr
+put my numbers in order smallest first	sort_values
+do two groups have different means	t_test_two_sample
+is the mean change before and after treatment not zero	t_test_paired
+compare three groups to see if their means differ	anova_one_way
+are the groups different without assuming a bell curve	kruskal_wallis
+how big is the effect between two groups in standard deviations	cohen_d
+do the rows and columns of my count table depend on each other	chi_square_independence
+exact test for a small two by two table	fisher_exact
+do my dice rolls look fair	chi_square_gof_uniform
+how strongly are two variables related along a line	pearson
+do two variables rise and fall in the same order	spearman
+fit a straight line through my points	linear_fit
+line that ignores outliers through my points	theil_sen
+count how many values fall in each bin	histogram_counts
+smooth density curve of my values at a point	kde_gaussian
+correct my p-values for many tests	p_adjust
+survival curve when some cases are only known to last longer	kaplan_meier
+do two survival curves differ	logrank_test
+is a time series correlated with its own past	ljung_box
+does my sample follow a given distribution	ks_one_sample
+do two samples come from the same distribution	ks_two_sample
+quick full summary of one sample with an interval	describe_sample
+how many times larger is one mean than another	ratio_of_means
+do several groups have the same spread	levene
+does one sample mean differ from a target value	t_test_one_sample
+how strongly are two yes or no variables linked	phi_coefficient
+did paired yes or no answers change more one way	mcnemar
+how strongly are the rows and columns of a table linked	cramers_v
+best curve of a chosen degree through my points	poly_fit
+suitable bin width for a histogram from the number of values	bin_width_sturges

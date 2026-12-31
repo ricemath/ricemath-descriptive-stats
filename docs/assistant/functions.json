@@ -120,7 +120,12 @@
       4
      ]
     },
-    "result": null
+    "result": {
+     "statistic": 1.3357142857142856,
+     "mean": 1.0,
+     "variance": 0.3718276643990916,
+     "p_value": 0.19700552182018966
+    }
    },
    "source": "derivation"
   },
@@ -162,7 +167,10 @@
       0.95
      ]
     },
-    "result": null
+    "result": {
+     "statistic": 0.15679453728566362,
+     "p_value": 0.9980308769765545
+    }
    },
    "source": "nist_handbook"
   },
@@ -203,7 +211,7 @@
      "x": 2.0,
      "copies": 1
     },
-    "result": null
+    "result": 0.09183677494125173
    },
    "source": "derivation"
   },
@@ -250,7 +258,7 @@
      "copies": 1,
      "c": 0.5
     },
-    "result": null
+    "result": 0.09183677494125186
    },
    "source": "derivation"
   },
@@ -302,7 +310,19 @@
       ]
      ]
     },
-    "result": null
+    "result": {
+     "ss_between": 13.868888888888886,
+     "ss_within": 6.253333333333336,
+     "ss_total": 20.12222222222222,
+     "df_between": 2.0,
+     "df_within": 6.0,
+     "ms_between": 6.934444444444443,
+     "ms_within": 1.0422222222222226,
+     "f": 6.653518123667373,
+     "p_value": 0.030012827723439942,
+     "eta_squared": 0.6892324682495858,
+     "omega_squared": 0.5568038639227214
+    }
    },
    "source": "nisthandbook"
   },
@@ -361,7 +381,19 @@
       1.13
      ]
     },
-    "result": null
+    "result": {
+     "ss_between": 13.58,
+     "ss_within": 6.203799999999999,
+     "ss_total": 19.7838,
+     "df_between": 2.0,
+     "df_within": 6.0,
+     "ms_between": 6.79,
+     "ms_within": 1.0339666666666665,
+     "f": 6.566942841484253,
+     "p_value": 0.03083501943090262,
+     "eta_squared": 0.6864202023878123,
+     "omega_squared": 0.5529923959182301
+    }
    },
    "source": "nisthandbook"
   },
@@ -410,7 +442,11 @@
      ],
      "max_lag": 2
     },
-    "result": null
+    "result": [
+     1.0,
+     0.3882882882882882,
+     0.03603603603603603
+    ]
    },
    "source": "definition"
   },
@@ -458,7 +494,11 @@
      ],
      "max_lag": 2
     },
-    "result": null
+    "result": [
+     1.0,
+     0.4659459459459459,
+     0.05405405405405404
+    ]
    },
    "source": "definition"
   },
@@ -506,7 +546,11 @@
      ],
      "max_lag": 2
     },
-    "result": null
+    "result": [
+     5.138888888888889,
+     1.9953703703703702,
+     0.18518518518518515
+    ]
    },
    "source": "definition"
   },
@@ -554,7 +598,11 @@
      ],
      "max_lag": 2
     },
-    "result": null
+    "result": [
+     5.138888888888889,
+     2.3944444444444444,
+     0.27777777777777773
+    ]
    },
    "source": "definition"
   },
@@ -596,7 +644,7 @@
       9.0
      ]
     },
-    "result": null
+    "result": 1.7353815935518675
    },
    "source": "derivation"
   },
@@ -638,7 +686,7 @@
       9.0
      ]
     },
-    "result": null
+    "result": 1.8381575572074176
    },
    "source": "derivation"
   },
@@ -689,7 +737,11 @@
       ]
      ]
     },
-    "result": null
+    "result": {
+     "statistic": 0.14132912378754808,
+     "df": 2.0,
+     "p": 0.9317743923500202
+    }
    },
    "source": "nist_handbook"
   },
@@ -738,7 +790,11 @@
       1.3
      ]
     },
-    "result": null
+    "result": {
+     "statistic": 0.18077828125843046,
+     "df": 2.0,
+     "p": 0.9135756067042531
+    }
    },
    "source": "derivation"
   },
@@ -780,7 +836,7 @@
       9.0
      ]
     },
-    "result": null
+    "result": 2.7516060407455223
    },
    "source": "derivation"
   },
@@ -822,7 +878,7 @@
       9.0
      ]
     },
-    "result": null
+    "result": 4.770569340579418
    },
    "source": "derivation"
   },
@@ -864,7 +920,7 @@
       9.0
      ]
     },
-    "result": null
+    "result": 1.75
    },
    "source": "derivation"
   },
@@ -915,7 +971,12 @@
       ]
      ]
     },
-    "result": null
+    "result": {
+     "statistic": 0.05440414507772018,
+     "df1": 2.0,
+     "df2": 6.0,
+     "p": 0.9475110050985317
+    }
    },
    "source": "derivation"
   },
@@ -973,7 +1034,12 @@
      ],
      "estimated_parameters": 0
     },
-    "result": null
+    "result": {
+     "statistic": 12.32,
+     "df": 3.0,
+     "p_value": 0.006363629995195268,
+     "min_expected": 25.0
+    }
    },
    "source": "definition"
   },
@@ -1013,7 +1079,12 @@
       40
      ]
     },
-    "result": null
+    "result": {
+     "statistic": 12.32,
+     "df": 3.0,
+     "p_value": 0.006363629995195268,
+     "min_expected": 25.0
+    }
    },
    "source": "definition"
   },
@@ -1066,7 +1137,12 @@
      ],
      "yates": false
     },
-    "result": null
+    "result": {
+     "statistic": 12.152777777777779,
+     "df": 2.0,
+     "p_value": 0.0022964544500850875,
+     "min_expected": 12.857142857142858
+    }
    },
    "source": "definition"
   },
@@ -1120,7 +1196,7 @@
       6.5
      ]
     },
-    "result": null
+    "result": 0.5482924094617957
    },
    "source": "derivation"
   },
@@ -1182,7 +1258,19 @@
      ],
      "confidence": 0.95
     },
-    "result": null
+    "result": {
+     "count": 6,
+     "mean_difference": -0.5,
+     "sd_difference": 0.6324555320336758,
+     "t": -1.9364916731037087,
+     "df": 5.0,
+     "p_two_sided": 0.11056669073123561,
+     "difference_low": -1.1637213759655158,
+     "difference_high": 0.16372137596551584,
+     "effect_dz": -0.790569415042095,
+     "dz_low": -1.7072586301127424,
+     "dz_high": 0.12611980002855228
+    }
    },
    "source": "definition"
   },
@@ -1243,7 +1331,22 @@
      ],
      "confidence": 0.95
     },
-    "result": null
+    "result": {
+     "count_x": 6,
+     "count_y": 5,
+     "mean_x": 5.166666666666667,
+     "mean_y": 3.9,
+     "difference": 1.266666666666667,
+     "t": 0.9219065640140649,
+     "df": 8.995496955380906,
+     "p_two_sided": 0.3806385514114481,
+     "difference_low": -1.8416936065833909,
+     "difference_high": 4.375026939916725,
+     "cohen_d": 0.5482924094617957,
+     "hedges_g": 0.5012959172222132,
+     "g_low": -0.7038656560539994,
+     "g_high": 1.7064574904984258
+    }
    },
    "source": "definition"
   },
@@ -1289,7 +1392,7 @@
       ]
      ]
     },
-    "result": null
+    "result": 0.34020690871988585
    },
    "source": "definition"
   },
@@ -1339,7 +1442,23 @@
      ],
      "confidence": 0.95
     },
-    "result": null
+    "result": {
+     "count": 6,
+     "mean": 5.166666666666667,
+     "variance": 6.166666666666667,
+     "std_dev": 2.48327740429189,
+     "std_error": 1.0137937550497034,
+     "mean_low": 2.5606268548543683,
+     "mean_high": 7.772706478478966,
+     "smallest": 2.0,
+     "q1": 4.0,
+     "median": 4.5,
+     "q3": 6.5,
+     "largest": 9.0,
+     "iqr": 2.5,
+     "skewness": 0.5398271406261986,
+     "kurtosis": -0.1481373265157034
+    }
    },
    "source": "definition"
   },
@@ -1383,7 +1502,16 @@
       ]
      ]
     },
-    "result": null
+    "result": [
+     [
+      8.793103448275861,
+      8.206896551724139
+     ],
+     [
+      6.206896551724138,
+      5.793103448275862
+     ]
+    ]
    },
    "source": "definition"
   },
@@ -1438,7 +1566,14 @@
       6.5
      ]
     },
-    "result": null
+    "result": {
+     "statistic": 1.434108527131783,
+     "df1": 5.0,
+     "df2": 4.0,
+     "p_less": 0.6256797496937766,
+     "p_greater": 0.3743202503062234,
+     "p_two_sided": 0.7486405006124468
+    }
    },
    "source": "definition"
   },
@@ -1482,7 +1617,7 @@
       ]
      ]
     },
-    "result": null
+    "result": 6.654383368205614
    },
    "source": "definition"
   },
@@ -1533,7 +1668,10 @@
      ],
      "alternative": 0
     },
-    "result": null
+    "result": {
+     "statistic": 7.2,
+     "p_value": 0.025327687033676143
+    }
    },
    "source": "fisher1922"
   },
@@ -1589,7 +1727,10 @@
      "confidence": 0.95,
      "alternative": 0
     },
-    "result": null
+    "result": {
+     "lower": 1.076118451801237,
+     "upper": 55.70560237079623
+    }
    },
    "source": "derivation"
   },
@@ -1646,7 +1787,12 @@
      ],
      "estimated_parameters": 0
     },
-    "result": null
+    "result": {
+     "statistic": 11.223733529662216,
+     "df": 3.0,
+     "p_value": 0.01057558573910494,
+     "min_expected": 25.0
+    }
    },
    "source": "definition"
   },
@@ -1692,7 +1838,12 @@
       ]
      ]
     },
-    "result": null
+    "result": {
+     "statistic": 12.429472990872595,
+     "df": 2.0,
+     "p_value": 0.0019997432224568767,
+     "min_expected": 12.857142857142858
+    }
    },
    "source": "definition"
   },
@@ -1787,7 +1938,13 @@
      "y_censoring": 0,
      "alternative": 0
     },
-    "result": null
+    "result": {
+     "tau": 0.4444444444444444,
+     "score": 8.0,
+     "variance": 59.06666666666666,
+     "statistic": 1.0409233615858853,
+     "p_value": 0.2979111183734343
+    }
    },
    "source": "derivation"
   },
@@ -1841,7 +1998,7 @@
       6.5
      ]
     },
-    "result": null
+    "result": 0.5012959172222132
    },
    "source": "derivation"
   },
@@ -1896,7 +2053,14 @@
       9.0
      ]
     },
-    "result": null
+    "result": {
+     "counts": [
+      2,
+      3,
+      2
+     ],
+     "inside": 7
+    }
    },
    "source": "definition"
   },
@@ -1950,7 +2114,18 @@
       9.0
      ]
     },
-    "result": null
+    "result": {
+     "counts": [
+      2,
+      3,
+      2
+     ],
+     "density": [
+      0.09523809523809523,
+      0.14285714285714285,
+      0.09523809523809523
+     ]
+    }
    },
    "source": "definition"
   },
@@ -2011,7 +2186,14 @@
      "hi": 9.0,
      "bins": 3
     },
-    "result": null
+    "result": {
+     "counts": [
+      2,
+      3,
+      2
+     ],
+     "inside": 7
+    }
    },
    "source": "definition"
   },
@@ -2072,7 +2254,18 @@
      "hi": 9.0,
      "bins": 3
     },
-    "result": null
+    "result": {
+     "counts": [
+      2,
+      3,
+      2
+     ],
+     "density": [
+      0.09523809523809523,
+      0.14285714285714285,
+      0.09523809523809523
+     ]
+    }
    },
    "source": "definition"
   },
@@ -2140,7 +2333,14 @@
       9.0
      ]
     },
-    "result": null
+    "result": {
+     "sums": [
+      3.0,
+      4.0,
+      2.0
+     ],
+     "total": 9.0
+    }
    },
    "source": "definition"
   },
@@ -2208,7 +2408,11 @@
       9.0
      ]
     },
-    "result": null
+    "result": [
+     0.1111111111111111,
+     0.14814814814814814,
+     0.07407407407407407
+    ]
    },
    "source": "definition"
   },
@@ -2288,7 +2492,7 @@
       0.0
      ]
     },
-    "result": null
+    "result": 5.0
    },
    "source": "hodges1963"
   },
@@ -2380,7 +2584,7 @@
       0.0
      ]
     },
-    "result": null
+    "result": 1.0
    },
    "source": "hodges1963"
   },
@@ -2429,7 +2633,7 @@
      ],
      "kind": 6
     },
-    "result": null
+    "result": 2.5
    },
    "source": "hyndman1996"
   },
@@ -2489,7 +2693,28 @@
      ],
      "censoring": 0
     },
-    "result": null
+    "result": {
+     "values": [
+      3.0,
+      5.0,
+      8.0,
+      10.0
+     ],
+     "cdf": [
+      0.19999999999999996,
+      0.3999999999999999,
+      0.7,
+      1.0
+     ],
+     "variance": [
+      0.03200000000000001,
+      0.048000000000000015,
+      0.057000000000000016,
+      0.0
+     ],
+     "below_first": 0.0,
+     "below_first_variance": 0.0
+    }
    },
    "source": "nist_handbook"
   },
@@ -2552,7 +2777,7 @@
      ],
      "below_first": 0.0
     },
-    "result": null
+    "result": 0.4
    },
    "source": "nist_handbook"
   },
@@ -2605,7 +2830,10 @@
      "censoring": 0,
      "level": 0.95
     },
-    "result": null
+    "result": {
+     "lower": 0.26766799149986875,
+     "upper": 0.7861070872149128
+    }
    },
    "source": "derivation"
   },
@@ -2664,7 +2892,11 @@
      ],
      "censoring": 0
     },
-    "result": null
+    "result": {
+     "mean": 7.0,
+     "variance": 1.4599999999999997,
+     "restricted": false
+    }
    },
    "source": "derivation"
   },
@@ -2727,7 +2959,7 @@
      ],
      "below_first": 0.0
     },
-    "result": null
+    "result": 8.0
    },
    "source": "nist_handbook"
   },
@@ -2782,7 +3014,7 @@
      "bandwidth": 1.5,
      "at": 5.0
     },
-    "result": null
+    "result": 0.14080392429545735
    },
    "source": "definition"
   },
@@ -2836,7 +3068,7 @@
      "bandwidth": 1.5,
      "at": 5.0
     },
-    "result": null
+    "result": 0.5112177322085721
    },
    "source": "definition"
   },
@@ -2891,7 +3123,7 @@
       9.0
      ]
     },
-    "result": null
+    "result": 0.5520524474738834
    },
    "source": "kendall1945"
   },
@@ -2973,7 +3205,7 @@
       0.0
      ]
     },
-    "result": null
+    "result": 0.5520524474738834
    },
    "source": "knight1966"
   },
@@ -3014,7 +3246,7 @@
      "n": 10,
      "d": 0.3
     },
-    "result": null
+    "result": 0.27053557480000145
    },
    "source": "derivation"
   },
@@ -3049,7 +3281,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.26999967167735456
    },
    "source": "derivation"
   },
@@ -3100,7 +3332,12 @@
       ]
      ]
     },
-    "result": null
+    "result": {
+     "h": 5.066666666666667,
+     "df": 2.0,
+     "p_value": 0.07939393227707817,
+     "tie_correction": 1.0
+    }
    },
    "source": "nist_handbook"
   },
@@ -3149,7 +3386,10 @@
      ],
      "method": 0
     },
-    "result": null
+    "result": {
+     "statistic": 0.13333333333333341,
+     "p_value": 0.99928
+    }
    },
    "source": "nist_handbook"
   },
@@ -3193,23 +3433,24 @@
    "example": {
     "arguments": {
      "x": [
-      2.0,
-      4.0,
-      4.0,
-      5.0,
-      7.0,
-      9.0
+      1.1,
+      2.2,
+      3.3,
+      4.4
      ],
      "y": [
-      1.0,
-      3.0,
-      4.0,
-      5.0,
-      6.5
+      2.5,
+      5.1,
+      6.2,
+      7.3,
+      8.4
      ],
      "method": 0
     },
-    "result": null
+    "result": {
+     "statistic": 0.8,
+     "p_value": 0.07936507936507936
+    }
    },
    "source": "derivation"
   },
@@ -3251,7 +3492,10 @@
       0.95
      ]
     },
-    "result": null
+    "result": {
+     "statistic": 0.25,
+     "p_value": 0.9997923860786437
+    }
    },
    "source": "derivation"
   },
@@ -3286,7 +3530,7 @@
     "arguments": {
      "x": 1.5
     },
-    "result": null
+    "result": 0.17774501071045945
    },
    "source": "derivation"
   },
@@ -3340,7 +3584,10 @@
       6.5
      ]
     },
-    "result": null
+    "result": {
+     "statistic": 0.3333333333333333,
+     "p_value": 0.9999874471804739
+    }
    },
    "source": "derivation"
   },
@@ -3389,7 +3636,7 @@
      ],
      "bias": 1
     },
-    "result": null
+    "result": -0.1481373265157034
    },
    "source": "nist_handbook"
   },
@@ -3453,7 +3700,12 @@
      "centre": "mean",
      "trim": 0.0
     },
-    "result": null
+    "result": {
+     "statistic": 0.21541501976284602,
+     "df1": 2.0,
+     "df2": 6.0,
+     "p": 0.8121806828158254
+    }
    },
    "source": "nist_handbook"
   },
@@ -3521,7 +3773,13 @@
      "at": 3.5,
      "level": 0.95
     },
-    "result": null
+    "result": {
+     "estimate": 7.05,
+     "conf_lower": 6.847237118161115,
+     "conf_upper": 7.252762881838884,
+     "pred_lower": 6.513539839539535,
+     "pred_upper": 7.586460160460464
+    }
    },
    "source": "derivation"
   },
@@ -3579,7 +3837,18 @@
       12.2
      ]
     },
-    "result": null
+    "result": {
+     "slope": 2.0199999999999996,
+     "intercept": -0.019999999999998685,
+     "slope_se": 0.042761798705987925,
+     "intercept_se": 0.1665332799572907,
+     "covariance": -0.006400000000000006,
+     "r_squared": 0.9982106661074999,
+     "residual_sd": 0.17888543819998326,
+     "t_slope": 47.23842450802098,
+     "p_slope": 1.201360256021577e-06,
+     "df": 4.0
+    }
    },
    "source": "derivation"
   },
@@ -3634,7 +3903,15 @@
       12.2
      ]
     },
-    "result": null
+    "result": {
+     "slope": 2.0153846153846153,
+     "slope_se": 0.016802769163558152,
+     "r_squared": 0.9996525719040932,
+     "residual_sd": 0.16028820197477944,
+     "t_slope": 119.94359952022562,
+     "p_slope": 7.640030402722932e-10,
+     "df": 5.0
+    }
    },
    "source": "derivation"
   },
@@ -3702,7 +3979,18 @@
       2.0
      ]
     },
-    "result": null
+    "result": {
+     "slope": 2.033333333333333,
+     "intercept": -0.09999999999999964,
+     "slope_se": 0.044577791412086454,
+     "intercept_se": 0.1801589991015297,
+     "covariance": -0.007286324786324791,
+     "r_squared": 0.9980811290389139,
+     "residual_sd": 0.22730302828309767,
+     "t_slope": 45.61314656746391,
+     "p_slope": 1.3816587926120834e-06,
+     "df": 4.0
+    }
    },
    "source": "derivation"
   },
@@ -3751,7 +4039,7 @@
      ],
      "max_lag": 2
     },
-    "result": null
+    "result": 1.4629539810080345
    },
    "source": "nist_handbook"
   },
@@ -3843,7 +4131,12 @@
      "weight": 0,
      "alternative": 0
     },
-    "result": null
+    "result": {
+     "score": -0.0047619047619046895,
+     "variance": 1.4571201814058956,
+     "statistic": 0.003944872930835147,
+     "p_value": 0.996852454957854
+    }
    },
    "source": "derivation"
   },
@@ -3899,7 +4192,7 @@
       0.0
      ]
     },
-    "result": null
+    "result": 1.5
    },
    "source": "definition"
   },
@@ -3954,7 +4247,7 @@
       0.0
      ]
     },
-    "result": null
+    "result": 2.2239033277584026
    },
    "source": "derivation"
   },
@@ -4072,7 +4365,10 @@
       0.0
      ]
     },
-    "result": null
+    "result": {
+     "statistic": 2.0,
+     "p_value": 0.06349206349206349
+    }
    },
    "source": "nist_handbook"
   },
@@ -4120,7 +4416,10 @@
      "c": 5,
      "exact": false
     },
-    "result": null
+    "result": {
+     "statistic": 2.8823529411764706,
+     "p_value": 0.08955507441364256
+    }
    },
    "source": "derivation"
   },
@@ -4163,7 +4462,7 @@
       9.0
      ]
     },
-    "result": null
+    "result": 5.166666666666667
    },
    "source": "definition"
   },
@@ -4206,7 +4505,7 @@
       9.0
      ]
     },
-    "result": null
+    "result": 4.5
    },
    "source": "definition"
   },
@@ -4224,7 +4523,7 @@
     {
      "name": "design",
      "unit": "mixed",
-     "meaning": "a list of columns of predictor values"
+     "meaning": "a list of rows, each with one value for every predictor column"
     },
     {
      "name": "y",
@@ -4248,25 +4547,31 @@
       [
        1.0,
        1.0,
-       1.0,
-       1.0,
-       1.0,
        1.0
       ],
       [
        1.0,
        2.0,
+       4.0
+      ],
+      [
+       1.0,
        3.0,
-       4.0,
-       5.0,
-       6.0
+       2.0
       ],
       [
        1.0,
        4.0,
-       2.0,
+       6.0
+      ],
+      [
+       1.0,
+       5.0,
+       3.0
+      ],
+      [
+       1.0,
        6.0,
-       3.0,
        8.0
       ]
      ],
@@ -4279,7 +4584,21 @@
       12.2
      ]
     },
-    "result": null
+    "result": {
+     "coef": [
+      -0.0003690036900372505,
+      2.070479704797048,
+      -0.049077490774907785
+     ],
+     "se": [
+      0.1628340251966513,
+      0.061588620919656965,
+      0.04418552763090871
+     ],
+     "r_squared": 0.9987320737120141,
+     "residual_sd": 0.17387841251007344,
+     "df": 3.0
+    }
    },
    "source": "derivation"
   },
@@ -4327,7 +4646,12 @@
      ],
      "method": "holm"
     },
-    "result": null
+    "result": [
+     0.04,
+     0.09,
+     0.09,
+     0.2
+    ]
    },
    "source": "derivation"
   },
@@ -4384,7 +4708,7 @@
       12.2
      ]
     },
-    "result": null
+    "result": 0.9991049324808178
    },
    "source": "definition"
   },
@@ -4446,7 +4770,10 @@
      ],
      "alternative": 0
     },
-    "result": null
+    "result": {
+     "statistic": 0.9991049324808178,
+     "p_value": 1.2013602560220829e-06
+    }
    },
    "source": "definition"
   },
@@ -4500,7 +4827,7 @@
      "c": 3,
      "d": 9
     },
-    "result": null
+    "result": 0.44932255263064746
    },
    "source": "definition"
   },
@@ -4568,7 +4895,21 @@
      "degree": 2,
      "center": 0.0
     },
-    "result": null
+    "result": {
+     "coef": [
+      0.22999999999999896,
+      1.8325000000000007,
+      0.02678571428571416
+     ],
+     "se": [
+      0.32857556933208687,
+      0.2149631158046949,
+      0.030061586445027128
+     ],
+     "r_squared": 0.9985851081887986,
+     "residual_sd": 0.18367932719306015,
+     "df": 3.0
+    }
    },
    "source": "derivation"
   },
@@ -4632,7 +4973,7 @@
       0.0
      ]
     },
-    "result": null
+    "result": 4.438288931970152
    },
    "source": "rousseeuw1993"
   },
@@ -4687,7 +5028,7 @@
      "p": 0.9,
      "kind": 6
     },
-    "result": null
+    "result": 8.0
    },
    "source": "hyndman1996"
   },
@@ -4741,7 +5082,7 @@
      "p": 0.25,
      "kind": 6
     },
-    "result": null
+    "result": 4.0
    },
    "source": "hyndman1996"
   },
@@ -4816,7 +5157,14 @@
       0.0
      ]
     },
-    "result": null
+    "result": [
+     3.0,
+     1.5,
+     4.0,
+     1.5,
+     5.0,
+     6.0
+    ]
    },
    "source": "definition"
   },
@@ -4883,7 +5231,16 @@
      "variances": 1,
      "confidence": 0.95
     },
-    "result": null
+    "result": {
+     "ratio": 1.324786324786325,
+     "df": 8.244132239796503,
+     "t_quantile": 2.2941717036987983,
+     "kind": "bounded",
+     "lower": 0.6350907449259777,
+     "upper": 3.1370362689488136,
+     "up_to": null,
+     "from_": null
+    }
    },
    "source": "fieller1954"
   },
@@ -4960,7 +5317,16 @@
      "variances": 1,
      "confidence": 0.95
     },
-    "result": null
+    "result": {
+     "ratio": 1.2682926829268295,
+     "df": 15.047162687929609,
+     "t_quantile": 2.1308678279604267,
+     "kind": "bounded",
+     "lower": 0.9160377607272602,
+     "upper": 1.8638323181953733,
+     "up_to": null,
+     "from_": null
+    }
    },
    "source": "fieller1954"
   },
@@ -5021,7 +5387,16 @@
      ],
      "confidence": 0.95
     },
-    "result": null
+    "result": {
+     "ratio": 1.1071428571428572,
+     "df": 5.0,
+     "t_quantile": 2.5705818356363146,
+     "kind": "bounded",
+     "lower": 0.9711708579882322,
+     "upper": 1.4759662933947202,
+     "up_to": null,
+     "from_": null
+    }
    },
    "source": "fieller1954"
   },
@@ -5074,7 +5449,12 @@
      "alpha": 0.05,
      "method": "holm"
     },
-    "result": null
+    "result": [
+     true,
+     false,
+     false,
+     false
+    ]
    },
    "source": "derivation"
   },
@@ -5123,7 +5503,7 @@
      ],
      "bias": 1
     },
-    "result": null
+    "result": 0.5398271406261986
    },
    "source": "nist_handbook"
   },
@@ -5184,7 +5564,7 @@
       0.0
      ]
     },
-    "result": null
+    "result": 2.385197106246417
    },
    "source": "rousseeuw1993"
   },
@@ -5227,7 +5607,14 @@
       2.0
      ]
     },
-    "result": null
+    "result": [
+     2.0,
+     4.0,
+     4.0,
+     5.0,
+     7.0,
+     9.0
+    ]
    },
    "source": "definition"
   },
@@ -5309,7 +5696,7 @@
       0.0
      ]
     },
-    "result": null
+    "result": 0.6667366910003157
    },
    "source": "definition"
   },
@@ -5397,7 +5784,10 @@
       0.0
      ]
     },
-    "result": null
+    "result": {
+     "statistic": 0.6667366910003157,
+     "p_value": 0.14808979944035294
+    }
    },
    "source": "definition"
   },
@@ -5452,7 +5842,17 @@
      "mu0": 4.0,
      "confidence": 0.95
     },
-    "result": null
+    "result": {
+     "statistic": 1.1507929111375013,
+     "df": 5.0,
+     "p_two_sided": 0.3018612091172632,
+     "p_less": 0.8490693954413684,
+     "p_greater": 0.1509306045586316,
+     "estimate": 5.166666666666667,
+     "standard_error": 1.0137937550497034,
+     "ci_low": 2.5606268548543683,
+     "ci_high": 7.772706478478966
+    }
    },
    "source": "derivation"
   },
@@ -5503,7 +5903,17 @@
      "mu0": 4.0,
      "confidence": 0.95
     },
-    "result": null
+    "result": {
+     "statistic": 2.771281292110204,
+     "df": 11.0,
+     "p_two_sided": 0.018185272468042326,
+     "p_less": 0.9909073637659789,
+     "p_greater": 0.009092636234021163,
+     "estimate": 5.2,
+     "standard_error": 0.4330127018922193,
+     "ci_low": 4.24694546900404,
+     "ci_high": 6.15305453099596
+    }
    },
    "source": "derivation"
   },
@@ -5565,7 +5975,17 @@
      ],
      "confidence": 0.95
     },
-    "result": null
+    "result": {
+     "statistic": 1.9364916731037087,
+     "df": 5.0,
+     "p_two_sided": 0.11056669073123561,
+     "p_less": 0.9447166546343821,
+     "p_greater": 0.055283345365617804,
+     "estimate": 0.5,
+     "standard_error": 0.2581988897471611,
+     "ci_low": -0.16372137596551584,
+     "ci_high": 1.1637213759655158
+    }
    },
    "source": "derivation"
   },
@@ -5633,7 +6053,17 @@
      "variances": "welch",
      "confidence": 0.95
     },
-    "result": null
+    "result": {
+     "statistic": 0.9219065640140649,
+     "df": 8.995496955380906,
+     "p_two_sided": 0.3806385514114481,
+     "p_less": 0.809680724294276,
+     "p_greater": 0.19031927570572404,
+     "estimate": 1.266666666666667,
+     "standard_error": 1.37396425636833,
+     "ci_low": -1.8416936065833909,
+     "ci_high": 4.375026939916725
+    }
    },
    "source": "derivation"
   },
@@ -5694,7 +6124,17 @@
      "variances": "welch",
      "confidence": 0.95
     },
-    "result": null
+    "result": {
+     "statistic": 1.5380479179302133,
+     "df": 17.606450192019164,
+     "p_two_sided": 0.14181468114278173,
+     "p_less": 0.9290926594286091,
+     "p_greater": 0.07090734057139086,
+     "estimate": 1.1000000000000005,
+     "standard_error": 0.715192281837549,
+     "ci_low": -0.4049742893238575,
+     "ci_high": 2.6049742893238585
+    }
    },
    "source": "derivation"
   },
@@ -5756,7 +6196,12 @@
      ],
      "level": 0.95
     },
-    "result": null
+    "result": {
+     "slope": 2.02,
+     "intercept": 0.03999999999999915,
+     "slope_lower": 1.8999999999999997,
+     "slope_upper": 2.1999999999999997
+    }
    },
    "source": "derivation"
   },
@@ -5804,7 +6249,7 @@
      ],
      "proportion": 0.2
     },
-    "result": null
+    "result": 5.0
    },
    "source": "definition"
   },
@@ -5853,7 +6298,7 @@
      ],
      "bias": 1
     },
-    "result": null
+    "result": 6.166666666666667
    },
    "source": "definition"
   },
@@ -5908,7 +6353,7 @@
       2.0
      ]
     },
-    "result": null
+    "result": 5.444444444444445
    },
    "source": "definition"
   },
@@ -5963,7 +6408,7 @@
       2.0
      ]
     },
-    "result": null
+    "result": 5.0
    },
    "source": "definition"
   },
@@ -6024,7 +6469,7 @@
      ],
      "p": 0.5
     },
-    "result": null
+    "result": 5.0
    },
    "source": "definition"
   },
@@ -6085,7 +6530,7 @@
      ],
      "p": 0.5
     },
-    "result": null
+    "result": 5.0
    },
    "source": "definition"
   },
@@ -6140,7 +6585,7 @@
       2.0
      ]
     },
-    "result": null
+    "result": 5.135802469135802
    },
    "source": "definition"
   },
@@ -6195,7 +6640,7 @@
       2.0
      ]
     },
-    "result": null
+    "result": 5.777777777777778
    },
    "source": "definition"
   },
@@ -6250,7 +6695,7 @@
       2.0
      ]
     },
-    "result": null
+    "result": 6.303030303030303
    },
    "source": "derivation"
   },
@@ -6365,7 +6810,10 @@
       0.0
      ]
     },
-    "result": null
+    "result": {
+     "statistic": 25.0,
+     "p_value": 0.078125
+    }
    },
    "source": "wilcoxon1945"
   },
@@ -6413,7 +6861,7 @@
      ],
      "proportion": 0.2
     },
-    "result": null
+    "result": 5.166666666666667
    },
    "source": "definition"
   }
