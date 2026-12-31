@@ -2,6 +2,7 @@
 ! instead of stopping the program. A status of zero means success.
 module ricemath_stats
   use, intrinsic :: iso_c_binding
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_nan
   use ricemath_stats_types
   use ricemath_stats_generated
   implicit none
@@ -49,13 +50,13 @@ contains
   pure function rm_limit_exists_f64(limit) result(exists)
     real(c_double), intent(in) :: limit
     logical :: exists
-    exists = limit == limit
+    exists = .not. ieee_is_nan(limit)
   end function rm_limit_exists_f64
 
   pure function rm_limit_exists_f32(limit) result(exists)
     real(c_float), intent(in) :: limit
     logical :: exists
-    exists = limit == limit
+    exists = .not. ieee_is_nan(limit)
   end function rm_limit_exists_f32
 
   ! The length of the scratch array of rm_ks_one_sample (exact method) and rm_kolmogorov_exact_sf for n values.

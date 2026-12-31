@@ -863,10 +863,10 @@ export function generalizedKendall(
 // Names of the variances codes: 0 pooled, 1 welch.
 const VARIANCES: readonly string[] = Object.freeze(["pooled", "welch"]);
 
-/** One row: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is
- * the #N/A error in its cell, and the last cell names the status. */
+// One row: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is
+// the #N/A error in its cell, and the last cell names the status.
 function ratioRow(r: RatioOfMeansResult): number[][] {
-  const cell = (value: number | null): number => (value === null ? (absent() as unknown as number) : value);
+  const cell = (value: number | null): number => value ?? (absent() as unknown as number);
   return [[r.ratio, r.df, r.t_quantile, cell(r.lower), cell(r.upper), cell(r.up_to), cell(r.from), r.status as unknown as number]];
 }
 
