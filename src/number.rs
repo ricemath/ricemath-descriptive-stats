@@ -209,6 +209,13 @@ mod tests {
     }
 
     #[test]
+    fn a_pair_and_a_fraction_of_one_third_are_equal() {
+        let third = Fraction::new(1, 3);
+        assert_eq!((1, 3).to_fraction(), third);
+        assert_eq!(third.and_then(|f| f.to_fraction()), third);
+    }
+
+    #[test]
     fn exact_arithmetic_and_its_limits() {
         let of = |n, d| Fraction::new(n, d).unwrap();
         assert_eq!(of(1, 3).checked_add(of(1, 6)), Some(of(1, 2)));
