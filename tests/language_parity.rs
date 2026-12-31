@@ -116,9 +116,15 @@ fn writes_only_changed_language_and_never_adds_gaps() -> TestResult {
         tree.0.join("go/stats.go"),
         "func mean() {}\nfunc median() {}",
     )?;
-    let _ = tree.check(&["--write"])?;
+    fs::write(tree.0.join("perl/Stats.pm"), "sub mean {} sub median {}")?;
+    success(&tree.check(&["--write"])?);
     assert!(!go.exists());
     assert_eq!(java_before, fs::read(&java)?);
+    fs::write(tree.0.join("go/stats.go"), "func median() {}")?;
+    let rejected = tree.check(&["--write"])?;
+    assert!(!rejected.status.success());
+    assert!(String::from_utf8_lossy(&rejected.stderr).contains("go: mean is absent"));
+    assert!(!go.exists());
     Ok(())
 }
 
