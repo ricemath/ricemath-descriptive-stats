@@ -1,3 +1,4 @@
 Plan: read AGENTS.md, list python package functions, write docs/assistant/functions.json, questions.tsv, tools/check_assistant.py, gate step, pyproject package data.
 - 2026-12-31T05:23:09Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-c145047e953a4ddebe663429a26aeeee.md.
 t+8min: library built; python funcs have *args signatures, so tool adapted for variadic. Writing generator /tmp/gen.py -> functions.json
+t+16min: writing /tmp/gen.py (generator, not committed) then tools/check_assistant.py
