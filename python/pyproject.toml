@@ -55,5 +55,6 @@ python-packages = ["pyrmathstats"]
 include = [
     { path = "pyrmathstats/_lib/*", format = "wheel" },
     { path = "pyrmathstats/py.typed", format = "wheel" },
+    { path = "pyrmathstats/assistant.json", format = "wheel" },
     { path = "pyrmathstats/__init__.pyi", format = "wheel" },
 ]
