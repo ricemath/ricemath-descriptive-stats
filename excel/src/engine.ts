@@ -69,7 +69,6 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (caught: unknown) {
     if (!(caught instanceof StatsError)) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- non-StatsError exceptions pass through unchanged
       throw caught;
     }
     const code: ExcelErrorCode = mapsToNum(caught) ? ExcelErrorCode.num : ExcelErrorCode.value;
