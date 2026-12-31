@@ -1,0 +1,27 @@
+# Functions of the C header that this language does not have yet. Write them; add no line.
+compare_paired
+compare_paired_f32
+compare_two_groups
+compare_two_groups_f32
+describe_sample
+describe_sample_f32
+running_histogram_init
+running_histogram_init_f32
+running_histogram_merge
+running_histogram_merge_f32
+running_histogram_push_array
+running_histogram_push_array_f32
+running_histogram_push_array_skipping
+running_histogram_push_array_skipping_f32
+running_histogram_quantile_bins
+running_histogram_quantile_bins_f32
+running_sketch_init
+running_sketch_init_f32
+running_sketch_merge
+running_sketch_merge_f32
+running_sketch_push_array
+running_sketch_push_array_f32
+running_sketch_push_array_skipping
+running_sketch_push_array_skipping_f32
+running_sketch_quantile
+running_sketch_quantile_f32
