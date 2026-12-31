@@ -19,12 +19,18 @@ fn assigned_lists_are_complete_and_generated() {
             }
         }
     }
-    let status = std::process::Command::new("python3")
-        .args(["-I", "tools/gen_number_forms.py", "--check"])
-        .current_dir(root)
-        .status()
-        .expect("Python generator check");
-    assert!(status.success());
+    for script in [
+        "tools/gen_number_forms.py",
+        "tools/check_fixtures.py",
+        "tools/bibliography.py",
+    ] {
+        let status = std::process::Command::new("python3")
+            .args(["-I", script, "--check"])
+            .current_dir(root)
+            .status()
+            .expect("Python repository check");
+        assert!(status.success(), "{script}");
+    }
 }
 
 // Given non-dyadic ratios, when converted once, then every returned bit matches the plain call.
