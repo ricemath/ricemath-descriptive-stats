@@ -268,8 +268,3 @@ fn location_mean<T: Float>(values: impl Iterator<Item = T> + Clone, n: T) -> T {
     }
     (mean + correction.value() / n) * scale
 }
-
-#[rustfmt::skip]
-#[path = "generated/location.rs"]
-mod forms;
-pub use forms::*;

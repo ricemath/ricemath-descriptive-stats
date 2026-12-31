@@ -175,11 +175,6 @@ pub fn rank<T: Float>(
     Ok(())
 }
 
-#[rustfmt::skip]
-#[path = "generated/order.rs"]
-mod forms;
-pub use forms::*;
-
 #[cfg(test)]
 mod tests {
     use super::{median, rank, sort_values};

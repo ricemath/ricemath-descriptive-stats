@@ -233,8 +233,3 @@ fn pair_count(n: usize) -> Result<usize, Error> {
     a.checked_mul(b)
         .ok_or_else(|| invalid("data", "pair count overflows"))
 }
-
-#[rustfmt::skip]
-#[path = "generated/scale.rs"]
-mod forms;
-pub use forms::*;
