@@ -306,11 +306,13 @@ def fail(message):
 
 
 repo = Path.cwd().resolve()
+# The shared number crate is not on the offline index: its checked copy stands in for it.
+PATCH = f"patch.crates-io.ricemath-core.path='{repo}/vendor/generated/num-core'"
 package_dir = repo / "target" / "package"
 for old in package_dir.glob(f"{LIB}-*.crate"):
     old.unlink()
 packed = subprocess.run(
-    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    ["cargo", "--config", PATCH, "package", "--no-verify", "--allow-dirty", "--offline"],
     capture_output=True, text=True, check=False,
 )
 if packed.returncode != 0:
@@ -350,7 +352,7 @@ try:
         capture_output=True, text=True, check=False,
     )
     run = subprocess.run(
-        [cargo_dir, "test", "--offline"], cwd=unpacked[0], env=env,
+        [cargo_dir, "--config", PATCH, "test", "--offline"], cwd=unpacked[0], env=env,
         capture_output=True, text=True, check=False,
     )
     if run.returncode != 0:
