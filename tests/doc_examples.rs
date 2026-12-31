@@ -46,6 +46,57 @@ fn check_example(marker: &str, nth: usize, printed: &str) {
     );
 }
 
+/// Reads the printed result for one worked example heading.
+fn worked_result(page: &str, heading: &str) -> Option<&str> {
+    let section = page.split_once(heading)?.1;
+    let section = section.split("\n## ").next()?;
+    let block = section.split_once("Printed result:\n\n```text\n")?.1;
+    Some(block.split_once("```\n")?.0)
+}
+
+/// Confirms that an example output agrees with its documented printed result.
+fn worked_output_matches(page: &str, heading: &str, printed: &str) -> bool {
+    worked_result(page, heading).is_some_and(|expected| expected == printed)
+}
+
+// Given a changed documented result, when the example is checked, then it is rejected.
+#[test]
+fn worked_example_rejects_wrong_printed_result() {
+    let page = "## Sample\n\nPrinted result:\n\n```text\nmedian = 20 minutes\n```\n";
+    assert!(!worked_output_matches(
+        page,
+        "## Sample\n",
+        "median = 21 minutes\n"
+    ));
+}
+
+// Given the worked examples page, when its Rust examples run, then their printed results match.
+#[test]
+fn worked_examples_run_and_match_page() -> Result<(), ricemath_descriptive_stats::Error> {
+    use ricemath_descriptive_stats::{median, pearson, trimmed_mean};
+
+    let page = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/examples.md"),
+    )
+    .expect("worked examples page exists");
+    let mut minutes = [10.0_f64, 20.0, 20.0, 40.0];
+    let typical = median(&mut minutes)?;
+    let printed = format!("median = {typical} minutes\n");
+    assert!(worked_output_matches(&page, "## Find a typical delivery time\n", &printed));
+
+    let mut hours = [1.0_f64, 2.0, 3.0, 4.0, 100.0];
+    let usual = trimmed_mean(&mut hours, 0.2)?;
+    let printed = format!("trimmed mean = {usual} hours\n");
+    assert!(worked_output_matches(&page, "## Estimate a usual repair time\n", &printed));
+
+    let first = [1.0_f64, 2.0, 3.0, 4.0];
+    let second = [2.0_f64, 4.0, 6.0, 8.0];
+    let relation = pearson(&first, &second)?;
+    let printed = format!("Pearson correlation = {relation:.0}\n");
+    assert!(worked_output_matches(&page, "## Check whether two readings rise together\n", &printed));
+    Ok(())
+}
+
 // Given crate-root re-exports, when reading the function index, then every function appears once.
 #[rustfmt::skip]
 #[test]
