@@ -314,10 +314,14 @@ def source_counts(root: Path, faults: list[str]) -> dict[str, int]:
 
 
 def baseline_text(root: Path) -> str:
-    """Join tools/lint/baseline.txt (when present) and the parts in tools/lint/baseline.d/."""
-    parts = [root / "tools/lint/baseline.txt"]
-    parts = [p for p in parts if p.exists()]
-    parts += sorted((root / "tools/lint/baseline.d").glob("*.txt"))
+    """Join the parts in tools/lint/baseline.d/; use baseline.txt only when no parts exist.
+
+    With parts, baseline.txt is the file that tools/parts.py makes from them, so reading
+    both would count each entry twice.
+    """
+    parts = sorted((root / "tools/lint/baseline.d").glob("*.txt"))
+    if not parts:
+        parts = [p for p in [root / "tools/lint/baseline.txt"] if p.exists()]
     return "\n".join(p.read_text(encoding="utf-8") for p in parts)
 
 
