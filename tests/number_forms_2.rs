@@ -32,11 +32,19 @@ fn assigned_lists_are_complete_and_generated() {
 fn ratios_round_once_and_accept_each_integer_width() {
     use ricemath_descriptive_stats::{Fraction, t_test_one_sample_from_summary_ratio};
     let expected = ricemath_descriptive_stats::t_test_one_sample_from_summary(
-        5.0_f64 / 3.0, 2.0, 16, 1.0, 9.0 / 10.0,
+        5.0_f64 / 3.0,
+        2.0,
+        16,
+        1.0,
+        9.0 / 10.0,
     )
     .unwrap();
     let actual = t_test_one_sample_from_summary_ratio(
-        (5, 3), 2_i32, 16, 1_u64, Fraction::new(9, 10).unwrap(),
+        (5, 3),
+        2_i32,
+        16,
+        1_u64,
+        Fraction::new(9, 10).unwrap(),
     )
     .unwrap();
     assert_eq!(actual, expected);
@@ -62,7 +70,10 @@ fn invalid_ratios_and_short_scratch_are_rejected() {
         assert!(matches!(err, Error::InvalidInput { name: found, .. } if found == name));
     }
     let err = t_test_one_sample_ratio(
-        &[9_007_199_254_740_993_u64, 2], 0_i32, (9, 10), &mut [0.0; 2],
+        &[9_007_199_254_740_993_u64, 2],
+        0_i32,
+        (9, 10),
+        &mut [0.0; 2],
     )
     .unwrap_err();
     assert!(matches!(err, Error::InvalidInput { name: "x", .. }));
@@ -81,8 +92,15 @@ fn native_f32_forms_remain_callable() {
     assert!(variance_tests::brown_forsythe(&groups, &mut [0.0; 8]).is_ok());
     assert!(variance_tests::bartlett(&groups).is_ok());
     assert!(whole_task::describe_sample(&a, 0.9, &mut [0.0; 4]).is_ok());
-    assert!(ricemath_descriptive_stats::wilcoxon(
-        &a, ZeroMethod::Wilcox, Alternative::Greater, Method::Exact, false, &mut [0.0; 6],
-    )
-    .is_ok());
+    assert!(
+        ricemath_descriptive_stats::wilcoxon(
+            &a,
+            ZeroMethod::Wilcox,
+            Alternative::Greater,
+            Method::Exact,
+            false,
+            &mut [0.0; 6],
+        )
+        .is_ok()
+    );
 }
