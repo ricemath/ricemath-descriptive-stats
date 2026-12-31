@@ -136,6 +136,13 @@ mod tests {
     }
 
     #[test]
+    fn linear_fit_weighted_forms() {
+        assert_eq!(linear_fit_weighted_ratio(&[1_i64, 2_i64, 3_i64, 4_i64], &[(2, 1), (41, 10), (59, 10), (8, 1)], &[1_i64, 1_i64, 2_i64, 1_i64], &mut [0.0; 64]), super::super::linear_fit_weighted(&[1.0, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], &[1.0, 1.0, 2.0, 1.0]));
+        let big = linear_fit_weighted_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64], &[(2, 1), (41, 10), (59, 10), (8, 1)], &[1_i64, 1_i64, 2_i64, 1_i64], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
     fn linear_fit_origin_forms() {
         assert_eq!(linear_fit_origin_ratio(&[1_i64, 2_i64, 3_i64], &[2_i64, 4_i64, 6_i64], &mut [0.0; 64]), super::super::linear_fit_origin(&[1.0, 2.0, 3.0], &[2.0, 4.0, 6.0]));
         let big = linear_fit_origin_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64], &[2_i64, 4_i64, 6_i64], &mut [0.0; 64]);
@@ -146,6 +153,34 @@ mod tests {
     fn linear_band_forms() {
         assert_eq!(linear_band_ratio(&[1_i64, 2_i64, 3_i64, 4_i64], &[(2, 1), (41, 10), (59, 10), (8, 1)], (5, 2), (19, 20), &mut [0.0; 64]), super::super::linear_band(&[1.0, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], 2.5, 0.95));
         let big = linear_band_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64], &[(2, 1), (41, 10), (59, 10), (8, 1)], (5, 2), (19, 20), &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn poly_fit_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 40], [0.0; 40]);
+        let (mut coef_f64, mut coef_f32) = ([0.0; 3], [0.0; 3]);
+        let (mut se_f64, mut se_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(poly_fit_ratio(&[1_i64, 2_i64, 3_i64, 4_i64, 5_i64], &[(1, 1), (4, 1), (9, 1), (16, 1), (51, 2)], 2, 3_i64, &mut work_f64, &mut coef_f64, &mut se_f64, &mut [0.0; 64]), super::super::poly_fit(&[1.0, 2.0, 3.0, 4.0, 5.0], &[1.0, 4.0, 9.0, 16.0, 25.5], 2, 3.0, &mut work_f64, &mut coef_f64, &mut se_f64));
+        let big = poly_fit_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64, 5_i64], &[(1, 1), (4, 1), (9, 1), (16, 1), (51, 2)], 2, 3_i64, &mut work_f64, &mut coef_f64, &mut se_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn multi_fit_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 40], [0.0; 40]);
+        let (mut coef_f64, mut coef_f32) = ([0.0; 2], [0.0; 2]);
+        let (mut se_f64, mut se_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(multi_fit_ratio(&[1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 2_i64, 3_i64, 4_i64], 2, &[(2, 1), (41, 10), (59, 10), (8, 1)], &mut work_f64, &mut coef_f64, &mut se_f64, &mut [0.0; 64]), super::super::multi_fit(&[1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 3.0, 4.0], 2, &[2.0, 4.1, 5.9, 8.0], &mut work_f64, &mut coef_f64, &mut se_f64));
+        let big = multi_fit_ratio(&[9_007_199_254_740_993_i64, 1_i64, 1_i64, 1_i64, 1_i64, 2_i64, 3_i64, 4_i64], 2, &[(2, 1), (41, 10), (59, 10), (8, 1)], &mut work_f64, &mut coef_f64, &mut se_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("design")));
+    }
+
+    #[test]
+    fn theil_sen_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 12], [0.0; 12]);
+        assert_eq!(theil_sen_ratio(&[1_i64, 2_i64, 3_i64, 4_i64], &[(2, 1), (41, 10), (59, 10), (8, 1)], (19, 20), &mut work_f64, &mut [0.0; 64]), super::super::theil_sen(&[1.0, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], 0.95, &mut work_f64));
+        let big = theil_sen_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64], &[(2, 1), (41, 10), (59, 10), (8, 1)], (19, 20), &mut work_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }

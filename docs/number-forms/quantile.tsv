@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-quantile	yes	native	-	rounded	yes		?	?
-quantile_sorted	yes	native	-	rounded	yes		?	?
+quantile	yes	native	-	rounded	yes		&mut [0.0; 4], 0.5, QuantileType::Type7	uncertain: to do
+quantile_sorted	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0], 0.5, QuantileType::Type7	uncertain: to do
 iqr	yes	native	-	-	-			no real parameter
-weighted_quantile	yes	native	-	rounded	yes		?	?
-weighted_quantile_sorted	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[1.0, 0.0, 1.0], 0.5	?
+weighted_quantile	yes	native	-	rounded	yes		&mut [0.0; 3], &mut [0.0; 3], 0.5	uncertain: to do
+weighted_quantile_sorted	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[1.0, 0.0, 1.0], 0.5	uncertain: to do
 weighted_median	yes	native	-	-	-			no real parameter

@@ -186,12 +186,36 @@ mod tests {
 
     #[test]
     fn histogram_counts_forms() {
-        assert_eq!(histogram_counts_ratio(&[(1, 2), (1, 1), (2, 1), (9, 1)], &[0_i64, 1_i64, 2_i64], &mut counts, &mut [0.0; 64]), super::super::histogram_counts(&[0.5, 1.0, 2.0, 9.0], &[0.0, 1.0, 2.0], &mut counts));
+        assert_eq!(histogram_counts_ratio(&[(1, 2), (1, 1), (2, 1), (9, 1)], &[0_i64, 1_i64, 2_i64], &mut [0; 2], &mut [0.0; 64]), super::super::histogram_counts(&[0.5, 1.0, 2.0, 9.0], &[0.0, 1.0, 2.0], &mut [0; 2]));
+    }
+
+    #[test]
+    fn histogram_density_forms() {
+        let (mut density_f64, mut density_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(histogram_density_ratio(&[(1, 2), (1, 1), (2, 1), (9, 1)], &[0_i64, 1_i64, 2_i64], &mut [0; 2], &mut density_f64, &mut [0.0; 64]), super::super::histogram_density(&[0.5, 1.0, 2.0, 9.0], &[0.0, 1.0, 2.0], &mut [0; 2], &mut density_f64));
     }
 
     #[test]
     fn histogram_equal_counts_forms() {
-        assert_eq!(histogram_equal_counts_ratio(&[(0, 1), (1, 1), (3, 2), (3, 1), (4, 1)], 0_i64, 4_i64, 4, &mut counts, &mut [0.0; 64]), super::super::histogram_equal_counts(&[0.0, 1.0, 1.5, 3.0, 4.0], 0.0, 4.0, 4, &mut counts));
+        assert_eq!(histogram_equal_counts_ratio(&[(0, 1), (1, 1), (3, 2), (3, 1), (4, 1)], 0_i64, 4_i64, 4, &mut [0; 4], &mut [0.0; 64]), super::super::histogram_equal_counts(&[0.0, 1.0, 1.5, 3.0, 4.0], 0.0, 4.0, 4, &mut [0; 4]));
+    }
+
+    #[test]
+    fn histogram_equal_density_forms() {
+        let (mut density_f64, mut density_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(histogram_equal_density_ratio(&[(0, 1), (1, 1), (3, 2), (3, 1), (4, 1)], 0_i64, 4_i64, 4, &mut [0; 4], &mut density_f64, &mut [0.0; 64]), super::super::histogram_equal_density(&[0.0, 1.0, 1.5, 3.0, 4.0], 0.0, 4.0, 4, &mut [0; 4], &mut density_f64));
+    }
+
+    #[test]
+    fn histogram_weighted_forms() {
+        let (mut sums_f64, mut sums_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(histogram_weighted_ratio(&[(1, 2), (3, 2)], &[1_i64, 2_i64], &[0_i64, 1_i64, 2_i64], &mut sums_f64, &mut [0.0; 64]), super::super::histogram_weighted(&[0.5, 1.5], &[1.0, 2.0], &[0.0, 1.0, 2.0], &mut sums_f64));
+    }
+
+    #[test]
+    fn histogram_weighted_density_forms() {
+        let (mut density_f64, mut density_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(histogram_weighted_density_ratio(&[(1, 2), (3, 2)], &[1_i64, 2_i64], &[0_i64, 1_i64, 2_i64], &mut density_f64, &mut [0.0; 64]), super::super::histogram_weighted_density(&[0.5, 1.5], &[1.0, 2.0], &[0.0, 1.0, 2.0], &mut density_f64));
     }
 
     #[test]
@@ -212,6 +236,13 @@ mod tests {
     fn bandwidth_scott_forms() {
         assert_eq!(bandwidth_scott_ratio(&[1_i64, 2_i64, 3_i64, 4_i64, 5_i64], &mut [0.0; 64]), super::super::bandwidth_scott(&[1.0, 2.0, 3.0, 4.0, 5.0]));
         let big = bandwidth_scott_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64, 5_i64], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("data")));
+    }
+
+    #[test]
+    fn bandwidth_silverman_forms() {
+        assert_eq!(bandwidth_silverman_ratio(&[1_i64, 2_i64, 3_i64, 4_i64, 5_i64], &mut [0.0; 64]), super::super::bandwidth_silverman(&[1.0, 2.0, 3.0, 4.0, 5.0]));
+        let big = bandwidth_silverman_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64, 5_i64], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("data")));
     }
 

@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 chi_square_independence	yes	native	-	-	-			no real parameter
 expected_counts	-	native	-	-	-			no real number
-chi_square_gof	yes	native	-	rounded	yes		?	?
+chi_square_gof	yes	native	-	rounded	yes		&[10, 20, 30], &[15.0, 15.0, 30.0], 0	uncertain: to do
 chi_square_gof_uniform	yes	native	-	-	-			no real parameter
-g_test_gof	yes	native	-	rounded	yes		?	?
+g_test_gof	yes	native	-	rounded	yes		&[10, 20, 30], &[15.0, 15.0, 30.0], 0	uncertain: to do
 g_test_independence	yes	native	-	-	-			no real parameter
 cramers_v	yes	native	-	-	-			no real parameter
 phi_coefficient	yes	native	-	-	-			no real parameter

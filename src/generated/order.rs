@@ -24,4 +24,11 @@ pub fn rank_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn rank_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(rank_ratio(&[3_i64, 1_i64, 2_i64], TieMethod::Average, &mut [0; 3], &mut out_f64, &mut [0.0; 64]), super::super::rank(&[3.0, 1.0, 2.0], TieMethod::Average, &mut [0; 3], &mut out_f64));
+        let big = rank_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64], TieMethod::Average, &mut [0; 3], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("data")));
+    }
 }

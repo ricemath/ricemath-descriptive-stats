@@ -64,6 +64,30 @@ mod tests {
     use super::*;
 
     #[test]
+    fn quantile_forms() {
+        let (mut data_f64, mut data_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(quantile_ratio(&mut data_f64, (1, 2), QuantileType::Type7), super::super::quantile(&mut data_f64, 0.5, QuantileType::Type7));
+        let big = quantile_ratio(&mut data_f64, 9_007_199_254_740_993_i64, QuantileType::Type7);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn quantile_sorted_forms() {
+        assert_eq!(quantile_sorted_ratio(&[1_i64, 2_i64, 3_i64, 4_i64], (1, 2), QuantileType::Type7, &mut [0.0; 64]), super::super::quantile_sorted(&[1.0, 2.0, 3.0, 4.0], 0.5, QuantileType::Type7));
+        let big = quantile_sorted_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64], (1, 2), QuantileType::Type7, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("sorted")));
+    }
+
+    #[test]
+    fn weighted_quantile_forms() {
+        let (mut data_f64, mut data_f32) = ([0.0; 3], [0.0; 3]);
+        let (mut weights_f64, mut weights_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(weighted_quantile_ratio(&mut data_f64, &mut weights_f64, (1, 2)), super::super::weighted_quantile(&mut data_f64, &mut weights_f64, 0.5));
+        let big = weighted_quantile_ratio(&mut data_f64, &mut weights_f64, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
     fn weighted_quantile_sorted_forms() {
         assert_eq!(weighted_quantile_sorted_ratio(&[1_i64, 2_i64, 3_i64], &[1_i64, 0_i64, 1_i64], (1, 2), &mut [0.0; 64]), super::super::weighted_quantile_sorted(&[1.0, 2.0, 3.0], &[1.0, 0.0, 1.0], 0.5));
         let big = weighted_quantile_sorted_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64], &[1_i64, 0_i64, 1_i64], (1, 2), &mut [0.0; 64]);

@@ -53,4 +53,35 @@ pub fn hodges_lehmann_shift_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn trimmed_mean_forms() {
+        let (mut data_f64, mut data_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(trimmed_mean_ratio(&mut data_f64, (1, 4)), super::super::trimmed_mean(&mut data_f64, 0.25));
+        let big = trimmed_mean_ratio(&mut data_f64, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("proportion")));
+    }
+
+    #[test]
+    fn winsorized_mean_forms() {
+        let (mut data_f64, mut data_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(winsorized_mean_ratio(&mut data_f64, (1, 4)), super::super::winsorized_mean(&mut data_f64, 0.25));
+        let big = winsorized_mean_ratio(&mut data_f64, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("proportion")));
+    }
+
+    #[test]
+    fn hodges_lehmann_forms() {
+        let (mut scratch_f64, mut scratch_f32) = ([0.0; 6], [0.0; 6]);
+        assert_eq!(hodges_lehmann_ratio(&[1_i64, 2_i64, 4_i64], &mut scratch_f64, &mut [0.0; 64]), super::super::hodges_lehmann(&[1.0, 2.0, 4.0], &mut scratch_f64));
+        let big = hodges_lehmann_ratio(&[9_007_199_254_740_993_i64, 2_i64, 4_i64], &mut scratch_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("data")));
+    }
+
+    #[test]
+    fn hodges_lehmann_shift_forms() {
+        let (mut scratch_f64, mut scratch_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(hodges_lehmann_shift_ratio(&[1_i64, 2_i64], &[3_i64, 5_i64], &mut scratch_f64, &mut [0.0; 64]), super::super::hodges_lehmann_shift(&[1.0, 2.0], &[3.0, 5.0], &mut scratch_f64));
+        let big = hodges_lehmann_shift_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[3_i64, 5_i64], &mut scratch_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
 }

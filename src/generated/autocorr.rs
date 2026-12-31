@@ -82,6 +82,38 @@ mod tests {
     use super::*;
 
     #[test]
+    fn autocovariance_biased_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(autocovariance_biased_ratio(&[1_i64, 2_i64, 4_i64, 3_i64], 1, &mut out_f64, &mut [0.0; 64]), super::super::autocovariance_biased(&[1.0, 2.0, 4.0, 3.0], 1, &mut out_f64));
+        let big = autocovariance_biased_ratio(&[9_007_199_254_740_993_i64, 2_i64, 4_i64, 3_i64], 1, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("data")));
+    }
+
+    #[test]
+    fn autocovariance_unbiased_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(autocovariance_unbiased_ratio(&[1_i64, 2_i64, 4_i64, 3_i64], 1, &mut out_f64, &mut [0.0; 64]), super::super::autocovariance_unbiased(&[1.0, 2.0, 4.0, 3.0], 1, &mut out_f64));
+        let big = autocovariance_unbiased_ratio(&[9_007_199_254_740_993_i64, 2_i64, 4_i64, 3_i64], 1, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("data")));
+    }
+
+    #[test]
+    fn autocorrelation_biased_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(autocorrelation_biased_ratio(&[1_i64, 2_i64, 4_i64, 3_i64], 1, &mut out_f64, &mut [0.0; 64]), super::super::autocorrelation_biased(&[1.0, 2.0, 4.0, 3.0], 1, &mut out_f64));
+        let big = autocorrelation_biased_ratio(&[9_007_199_254_740_993_i64, 2_i64, 4_i64, 3_i64], 1, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("data")));
+    }
+
+    #[test]
+    fn autocorrelation_unbiased_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(autocorrelation_unbiased_ratio(&[1_i64, 2_i64, 4_i64, 3_i64], 1, &mut out_f64, &mut [0.0; 64]), super::super::autocorrelation_unbiased(&[1.0, 2.0, 4.0, 3.0], 1, &mut out_f64));
+        let big = autocorrelation_unbiased_ratio(&[9_007_199_254_740_993_i64, 2_i64, 4_i64, 3_i64], 1, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("data")));
+    }
+
+    #[test]
     fn ljung_box_forms() {
         assert_eq!(ljung_box_ratio(&[1_i64, 2_i64, 3_i64, 4_i64], 1, &mut [0.0; 64]), super::super::ljung_box(&[1.0, 2.0, 3.0, 4.0], 1));
         let big = ljung_box_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64], 1, &mut [0.0; 64]);

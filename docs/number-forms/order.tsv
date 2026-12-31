@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 sort_values	-	native	-	-	-			no real number
 median	yes	native	-	-	-			no real parameter
-rank	yes	native	-	rounded	yes		?	?
+rank	yes	native	-	rounded	yes		&[3.0, 1.0, 2.0], TieMethod::Average, &mut [0; 3], &mut [0.0; 3]	uncertain: to do

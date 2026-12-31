@@ -41,4 +41,14 @@ pub fn reject_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn p_adjust_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(p_adjust_ratio(&[(1, 100), (1, 50), (3, 100)], AdjustMethod::Bonferroni, &mut out_f64, &mut [0; 3], &mut [0.0; 64]), super::super::p_adjust(&[0.01, 0.02, 0.03], AdjustMethod::Bonferroni, &mut out_f64, &mut [0; 3]));
+    }
+
+    #[test]
+    fn reject_forms() {
+        assert_eq!(reject_ratio(&[(1, 100), (1, 50), (3, 100)], (1, 20), AdjustMethod::Bonferroni, &mut [false; 3], &mut [0; 3], &mut [0.0; 64]), super::super::reject(&[0.01, 0.02, 0.03], 0.05, AdjustMethod::Bonferroni, &mut [false; 3], &mut [0; 3]));
+    }
 }

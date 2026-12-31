@@ -38,4 +38,17 @@ pub fn g_test_gof_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn chi_square_gof_forms() {
+        assert_eq!(chi_square_gof_ratio(&[10, 20, 30], &[15_i64, 15_i64, 30_i64], 0, &mut [0.0; 64]), super::super::chi_square_gof(&[10, 20, 30], &[15.0, 15.0, 30.0], 0));
+        let big = chi_square_gof_ratio(&[10, 20, 30], &[9_007_199_254_740_993_i64, 15_i64, 30_i64], 0, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("expected")));
+    }
+
+    #[test]
+    fn g_test_gof_forms() {
+        assert_eq!(g_test_gof_ratio(&[10, 20, 30], &[15_i64, 15_i64, 30_i64], 0, &mut [0.0; 64]), super::super::g_test_gof(&[10, 20, 30], &[15.0, 15.0, 30.0], 0));
+        let big = g_test_gof_ratio(&[10, 20, 30], &[9_007_199_254_740_993_i64, 15_i64, 30_i64], 0, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("expected")));
+    }
 }

@@ -111,6 +111,14 @@ mod tests {
     }
 
     #[test]
+    fn spearman_test_forms() {
+        let (mut scratch_f64, mut scratch_f32) = ([0.0; 12], [0.0; 12]);
+        assert_eq!(spearman_test_ratio(&[1_i64, 3_i64, 2_i64, 4_i64], &[2_i64, 6_i64, 4_i64, 9_i64], Alternative::TwoSided, &mut scratch_f64, &mut [0.0; 64]), super::super::spearman_test(&[1.0, 3.0, 2.0, 4.0], &[2.0, 6.0, 4.0, 9.0], Alternative::TwoSided, &mut scratch_f64));
+        let big = spearman_test_ratio(&[9_007_199_254_740_993_i64, 3_i64, 2_i64, 4_i64], &[2_i64, 6_i64, 4_i64, 9_i64], Alternative::TwoSided, &mut scratch_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
     fn pearson_forms() {
         assert_eq!(pearson_ratio(&[1_i64, 2_i64], &[3_i64, 5_i64], &mut [0.0; 64]), super::super::pearson(&[1.0, 2.0], &[3.0, 5.0]));
         let big = pearson_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[3_i64, 5_i64], &mut [0.0; 64]);
@@ -129,6 +137,14 @@ mod tests {
     fn kendall_tau_b_forms() {
         assert_eq!(kendall_tau_b_ratio(&[1_i64, 2_i64], &[4_i64, 3_i64], &mut [0.0; 64]), super::super::kendall_tau_b(&[1.0, 2.0], &[4.0, 3.0]));
         let big = kendall_tau_b_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[4_i64, 3_i64], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn kendall_tau_b_merge_forms() {
+        let (mut scratch_f64, mut scratch_f32) = ([0.0; 12], [0.0; 12]);
+        assert_eq!(kendall_tau_b_merge_ratio(&[1_i64, 3_i64, 2_i64, 4_i64], &[2_i64, 6_i64, 4_i64, 9_i64], &mut scratch_f64, &mut [0.0; 64]), super::super::kendall_tau_b_merge(&[1.0, 3.0, 2.0, 4.0], &[2.0, 6.0, 4.0, 9.0], &mut scratch_f64));
+        let big = kendall_tau_b_merge_ratio(&[9_007_199_254_740_993_i64, 3_i64, 2_i64, 4_i64], &[2_i64, 6_i64, 4_i64, 9_i64], &mut scratch_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }

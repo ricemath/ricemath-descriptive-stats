@@ -133,6 +133,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn kaplan_meier_forms() {
+        let (mut out_values_f64, mut out_values_f32) = ([0.0; 3], [0.0; 3]);
+        let (mut out_cdf_f64, mut out_cdf_f32) = ([0.0; 3], [0.0; 3]);
+        let (mut out_variance_f64, mut out_variance_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(kaplan_meier_ratio(&[1_i64, 2_i64, 3_i64], &[true; 3], Censoring::Right, &mut [0; 3], &mut out_values_f64, &mut out_cdf_f64, &mut out_variance_f64, &mut [0.0; 64]), super::super::kaplan_meier(&[1.0, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3], &mut out_values_f64, &mut out_cdf_f64, &mut out_variance_f64));
+        let big = kaplan_meier_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64], &[true; 3], Censoring::Right, &mut [0; 3], &mut out_values_f64, &mut out_cdf_f64, &mut out_variance_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("values")));
+    }
+
+    #[test]
     fn kaplan_meier_at_forms() {
         assert_eq!(kaplan_meier_at_ratio((5, 2), &[1_i64, 2_i64, 3_i64], &[(1, 5), (2, 5), (7, 10)], 0_i64, &mut [0.0; 64]), super::super::kaplan_meier_at(2.5, &[1.0, 2.0, 3.0], &[0.2, 0.4, 0.7], 0.0));
         let big = kaplan_meier_at_ratio(9_007_199_254_740_993_i64, &[1_i64, 2_i64, 3_i64], &[(1, 5), (2, 5), (7, 10)], 0_i64, &mut [0.0; 64]);
@@ -158,6 +168,13 @@ mod tests {
         assert_eq!(kaplan_meier_interval_ratio((2, 5), (1, 50), Censoring::Right, (19, 20)), super::super::kaplan_meier_interval(0.4, 0.02, Censoring::Right, 0.95));
         let big = kaplan_meier_interval_ratio(9_007_199_254_740_993_i64, (1, 50), Censoring::Right, (19, 20));
         assert_eq!(big.err(), Some(number::refused("cdf")));
+    }
+
+    #[test]
+    fn logrank_test_forms() {
+        assert_eq!(logrank_test_ratio(&[1_i64, 2_i64, 3_i64], &[true; 3], &[(3, 2), (5, 2), (7, 2)], &[true; 3], Censoring::Right, CensoredWeight::Logrank, Alternative::TwoSided, &mut [0; 6], &mut [0.0; 64]), super::super::logrank_test(&[1.0, 2.0, 3.0], &[true; 3], &[1.5, 2.5, 3.5], &[true; 3], Censoring::Right, CensoredWeight::Logrank, Alternative::TwoSided, &mut [0; 6]));
+        let big = logrank_test_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64], &[true; 3], &[(3, 2), (5, 2), (7, 2)], &[true; 3], Censoring::Right, CensoredWeight::Logrank, Alternative::TwoSided, &mut [0; 6], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
