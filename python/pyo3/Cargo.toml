@@ -14,6 +14,7 @@ crate-type = ["cdylib"]
 [dependencies]
 ricemath-descriptive-stats = { path = "../.." }
 ricemath-descriptive-stats-capi = { path = "../../capi" }
+ricemath-core = { version = "0.1.3", path = "../../vendor/generated/num-core" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 
 [features]
