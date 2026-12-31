@@ -26,13 +26,19 @@ function writeStub(directory, name, body) {
   chmodSync(path, 0o755);
 }
 
-function runGate({ missingTool, missingTarget, rustupFailure = false } = {}) {
+function runGate({ missingTool, missingTarget, rustupFailure = false, homeGnatcheck = false,
+  preflightOnly = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'stats-gate-'));
   try {
     const bin = join(root, 'bin');
     mkdirSync(bin);
     for (const tool of tools) {
       if (tool === missingTool) continue;
+      let directory = bin;
+      if (tool === 'gnatcheck' && homeGnatcheck) {
+        directory = join(root, '.local/opt/gnatcheck/gate-bin');
+        mkdirSync(directory, { recursive: true });
+      }
       let body = 'exit 0';
       if (tool === 'rustup') {
         const listed = targets.filter((name) => name !== missingTarget);
@@ -40,11 +46,15 @@ function runGate({ missingTool, missingTarget, rustupFailure = false } = {}) {
         body = rustupFailure ? 'exit 9' : `printf '%s\\n' ${quoted}`;
       }
       if (tool === 'cargo') {
-        body = 'echo "unexpected cargo invocation" >&2; exit 73';
+        body = preflightOnly ? 'exit 0' : 'echo "unexpected cargo invocation" >&2; exit 73';
       }
-      writeStub(bin, tool, body);
+      writeStub(directory, tool, body);
     }
-    return spawnSync('/bin/bash', [gate], {
+    const source = readFileSync(gate, 'utf8');
+    const args = preflightOnly
+      ? ['-c', `${source.slice(0, source.indexOf('\ncd "$(dirname'))}\nprintf 'PREREQUISITES OK\\n'`]
+      : [gate];
+    return spawnSync('/bin/bash', args, {
       cwd: root,
       env: { HOME: root, PATH: bin },
       encoding: 'utf8',
@@ -54,6 +64,15 @@ function runGate({ missingTool, missingTarget, rustupFailure = false } = {}) {
     rmSync(root, { recursive: true, force: true });
   }
 }
+
+test('preflight finds gnatcheck in its tool folder before checking prerequisites', () => {
+  const result = runGate({ homeGnatcheck: true, preflightOnly: true });
+  assert.ifError(result.error);
+  assert.equal(result.signal, null);
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+  assert.equal(result.stdout, 'PREREQUISITES OK\n');
+  assert.equal(result.stderr, '');
+});
 
 function check(result, message) {
   assert.ifError(result.error);

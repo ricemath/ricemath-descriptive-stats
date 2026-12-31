@@ -5,6 +5,10 @@
 set -euo pipefail
 # Tool folders this gate adds, once, before any build.
 export PATH="$HOME/.local/go/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+# gnatcheck can be installed outside the default PATH. Resolve it before preflight.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
 # Missing programs make the tests that start them fail, not skip (see tests/tool_present/mod.rs).
@@ -519,7 +523,6 @@ step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit te
 node --test ada/tests/gate.mjs
 export RICEMATH_ADA_BUILD="$PWD/target/ada"
 # gprls does not search the folder where the distribution installs aunit.gpr.
-# gnatcheck lives in a folder that is not on the default PATH; use it when it exists. if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
 require_tools gprbuild gnatformat gnatcheck gnatprove
 gprbuild -q -j2 -P ada/ricemath_descriptive_stats.gpr
