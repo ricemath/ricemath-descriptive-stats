@@ -21,6 +21,8 @@
 //! The crate is `no_std` without the default feature `std`. All transcendental math goes
 //! through `libm`, so results are the same bits on every platform.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! ```
 //! use ricemath_descriptive_stats::{TieMethod, median, rank};
 //! let mut data = [3.0_f64, 1.0, 4.0, 1.0, 5.0];
@@ -40,6 +42,7 @@
 
 mod error;
 mod float;
+mod number;
 mod support;
 mod types;
 
@@ -84,6 +87,7 @@ pub mod wilcoxon;
 pub use error::Error;
 pub use float::Float;
 pub use generated::consts::{MAD_NORMAL, QN_NORMAL, SN_NORMAL};
+pub use number::{ExactNumber, Fraction};
 pub use types::{Alternative, Bias, Method, QuantileType, TestResult, TieMethod, ZeroMethod};
 
 // Root-level re-exports of the functions. A function row adds nothing here: the report row of
