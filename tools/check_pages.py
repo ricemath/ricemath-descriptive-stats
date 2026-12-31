@@ -106,8 +106,8 @@ def public_names(root: Path) -> set[str]:
         names.update(n for n in re.findall(r"pub (?:const )?fn (\w+)", text) if n in exported)
         if exported & set(re.findall(r"pub (?:trait|enum|struct) (\w+)", text)):
             names.update(re.findall(r"pub (?:const )?fn (\w+)", text))
-            if "pub trait " in text:
-                trait = text.split("pub trait Float", 1)[1].split("\n}", 1)[0]
+            for name in set(re.findall(r"pub trait (\w+)", text)) & exported:
+                trait = text.split(f"pub trait {name}", 1)[1].split("\n}", 1)[0]
                 names.update(re.findall(r"^    fn (\w+)", trait, re.MULTILINE))
     return names
 
