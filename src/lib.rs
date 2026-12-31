@@ -124,6 +124,11 @@ pub use t_tests::{t_test_paired, t_test_two_sample, t_test_two_sample_from_summa
 pub use variance_tests::{bartlett, bartlett_from_summary, brown_forsythe};
 pub use variance_tests::{f_test_variances, levene};
 pub use wilcoxon::wilcoxon;
+pub use t_tests::{cohen_d_ratio, hedges_g_ratio, t_test_one_sample_from_summary_ratio};
+pub use t_tests::{t_test_one_sample_ratio, t_test_paired_ratio, t_test_two_sample_ratio};
+pub use t_tests::t_test_two_sample_from_summary_ratio;
+pub use variance_tests::{bartlett_from_summary_ratio, f_test_variances_ratio};
+pub use wilcoxon::wilcoxon_ratio;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

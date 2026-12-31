@@ -56,6 +56,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn describe_sample_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 8], [0.0; 8]);
+        assert_eq!(describe_sample_ratio(&[2_i64, 4_i64, 4_i64, 4_i64, 5_i64, 5_i64, 7_i64, 9_i64], (19, 20), &mut work_f64, &mut [0.0; 64]), super::super::describe_sample(&[2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0], 0.95, &mut work_f64));
+        let big = describe_sample_ratio(&[9_007_199_254_740_993_i64, 4_i64, 4_i64, 4_i64, 5_i64, 5_i64, 7_i64, 9_i64], (19, 20), &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("data")));
+    }
+
+    #[test]
     fn compare_two_groups_forms() {
         assert_eq!(compare_two_groups_ratio(&[10_i64, 12_i64, 14_i64], &[11_i64, 13_i64, 15_i64, 17_i64], (9, 10), &mut [0.0; 64]), super::super::compare_two_groups(&[10.0, 12.0, 14.0], &[11.0, 13.0, 15.0, 17.0], 0.9));
         let big = compare_two_groups_ratio(&[9_007_199_254_740_993_i64, 12_i64, 14_i64], &[11_i64, 13_i64, 15_i64, 17_i64], (9, 10), &mut [0.0; 64]);
