@@ -1,4 +1,5 @@
 Review the retained README regression against the declared base and parent implementation.
 Preserve the existing number forms and limit edits to the review repair.
 Run focused documentation and number-form checks; the factory owns the full gate.
-Documentation tests: 78 passed; number form integration tests: 4 passed; bibliography, generation and lint checks passed. Direct Git blob comparison confirms the parent README is preserved, plus one examples link. Checking generated unit tests and fixture replays next.
+README retains the complete parent text with only a worked-examples link added; no implementation repair is needed.
+Finished: 122 focused tests passed; formatting, workspace Clippy with warnings denied, lint standard, Ruff, bibliography and generation checks passed. Full gate remains with the factory. These notes remain as required by the session record rule.
