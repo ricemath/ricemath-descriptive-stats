@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 CONFIGS = {
@@ -313,12 +313,24 @@ def source_counts(root: Path, faults: list[str]) -> dict[str, int]:
     return counts
 
 
+def baseline_text(root: Path) -> str:
+    """Join the parts in tools/lint/baseline.d/; use baseline.txt only when no parts exist.
+
+    With parts, baseline.txt is the file that tools/parts.py makes from them, so reading
+    both would count each entry twice.
+    """
+    parts = sorted((root / "tools/lint/baseline.d").glob("*.txt"))
+    if not parts:
+        parts = [p for p in [root / "tools/lint/baseline.txt"] if p.exists()]
+    return "\n".join(p.read_text(encoding="utf-8") for p in parts)
+
+
 def check_counts(root: Path) -> list[str]:
     """Require exact agreement between suppression counts and the baseline."""
     faults = []
     counts = source_counts(root, faults)
     baseline = {}
-    text = (root / "tools/lint/baseline.txt").read_text(encoding="utf-8")
+    text = baseline_text(root)
     for line in significant(text):
         name, count = line.split()
         if name in baseline or int(count) <= 0:
@@ -377,7 +389,7 @@ def self_test() -> list[str]:
         faults = check(root)
         if faults:
             return faults
-        mutations = [
+        mutations: list[tuple[str, Callable[[str], str]]] = [
             ("src/lib.rs", lambda text: text + "\n#[allow(dead_code)]\nfn lint_probe() {}\n"),
             (
                 "Cargo.toml",
@@ -402,14 +414,14 @@ def self_test() -> list[str]:
                 ),
                 ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[0], "")),
                 ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[1], "")),
-                ("src/lib.rs", lambda t: t.replace(UNSAFE_LINES[1], "#![deny(unsafe_code)]")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[1], "#![deny(unsafe_code)]")),
                 ("src/lib.rs", lambda text: text.replace('#[cfg(feature = "simd")]\n', "", 1)),
-                ("src/lint_probe.rs", lambda t: t + '#[expect(unsafe_code, reason = "x")]\n'),
+                ("src/lint_probe.rs", lambda text: text + '#[expect(unsafe_code, reason = "x")]\n'),
                 (
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),
                 ),
-                ("tools/lint/baseline.txt", lambda text: text + "src/missing.rs 1\n"),
+                ("tools/lint/baseline.d/_frame.txt", lambda text: text + "src/missing.rs 1\n"),
                 ("tools/lint/ruff-baseline.toml", lambda text: "unexpected = true\n" + text),
             ]
         )
@@ -437,9 +449,7 @@ def main() -> int:
     if faults:
         print("\n".join(faults))
         return 1
-    total = sum(
-        int(line.split()[1]) for line in significant((ROOT / "tools/lint/baseline.txt").read_text())
-    )
+    total = sum(int(line.split()[1]) for line in significant(baseline_text(ROOT)))
     print(f"lint standard v1: ok, {total} baseline exceptions")
     return 0
 
