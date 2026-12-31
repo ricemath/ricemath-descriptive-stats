@@ -19,7 +19,7 @@ The function gives a result or tells you why it cannot give one.
 
 ## Install
 
-For Perl, the module is not on CPAN yet. Build it from the source: see [docs/perl.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) for the C library setup.
+For Perl, install with `cpanm Math::RiceMath::Stats@0.1.2`. If the registry does not have this version, build it from the source: see [docs/perl.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) for the C library setup.
 
 Run this command in your project:
 

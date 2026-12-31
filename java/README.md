@@ -10,24 +10,9 @@ The package is `com.ricemath.descriptivestats`.
 
 Use JDK 22 or later. No Java dependency is needed.
 
-### Until then, build it from the source
-
-Until then, build it from the source. Run these steps in a copy of this repository:
-
-```sh
-cargo build --release -p ricemath-descriptive-stats-capi
-mkdir -p classes
-javac --release 22 -d classes java/src/main/java/com/ricemath/descriptivestats/*.java
-jar --create --file ricemath-descriptive-stats.jar -C classes .
-```
-
-Run Java with `-Dricemath.descriptive-stats.lib=/absolute/path/to/libricemath_descriptive_stats_capi.so` and put the jar on the class path.
-
 ### From Maven Central
 
-The package is not on Maven Central yet. The jar holds the C library for each platform, so you install nothing else.
-
-When the package is on Maven Central, this command installs it:
+The jar holds the C library for each platform, so you install nothing else.
 
 ```xml
 <dependency>
@@ -40,6 +25,17 @@ When the package is on Maven Central, this command installs it:
 ```groovy
 implementation 'com.ricemath:ricemath-descriptive-stats:0.1.2'
 ```
+
+If the registry does not have this version, build it from the source:
+
+```sh
+cargo build --release -p ricemath-descriptive-stats-capi
+mkdir -p classes
+javac --release 22 -d classes java/src/main/java/com/ricemath/descriptivestats/*.java
+jar --create --file ricemath-descriptive-stats.jar -C classes .
+```
+
+Run Java with `-Dricemath.descriptive-stats.lib=/absolute/path/to/libricemath_descriptive_stats_capi.so` and put the jar on the class path.
 
 Platforms in the jar: linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64.
 On another platform the loader throws an error that names the platform and the property
