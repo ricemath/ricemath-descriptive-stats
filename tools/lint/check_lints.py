@@ -313,12 +313,20 @@ def source_counts(root: Path, faults: list[str]) -> dict[str, int]:
     return counts
 
 
+def baseline_text(root: Path) -> str:
+    """Join tools/lint/baseline.txt (when present) and the parts in tools/lint/baseline.d/."""
+    parts = [root / "tools/lint/baseline.txt"]
+    parts = [p for p in parts if p.exists()]
+    parts += sorted((root / "tools/lint/baseline.d").glob("*.txt"))
+    return "\n".join(p.read_text(encoding="utf-8") for p in parts)
+
+
 def check_counts(root: Path) -> list[str]:
     """Require exact agreement between suppression counts and the baseline."""
     faults = []
     counts = source_counts(root, faults)
     baseline = {}
-    text = (root / "tools/lint/baseline.txt").read_text(encoding="utf-8")
+    text = baseline_text(root)
     for line in significant(text):
         name, count = line.split()
         if name in baseline or int(count) <= 0:
@@ -409,7 +417,7 @@ def self_test() -> list[str]:
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),
                 ),
-                ("tools/lint/baseline.txt", lambda text: text + "src/missing.rs 1\n"),
+                ("tools/lint/baseline.d/_frame.txt", lambda text: text + "src/missing.rs 1\n"),
                 ("tools/lint/ruff-baseline.toml", lambda text: "unexpected = true\n" + text),
             ]
         )
@@ -438,7 +446,7 @@ def main() -> int:
         print("\n".join(faults))
         return 1
     total = sum(
-        int(line.split()[1]) for line in significant((ROOT / "tools/lint/baseline.txt").read_text())
+        int(line.split()[1]) for line in significant(baseline_text(ROOT))
     )
     print(f"lint standard v1: ok, {total} baseline exceptions")
     return 0
