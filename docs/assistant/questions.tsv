@@ -5,7 +5,7 @@ how spread out are my measurements as a squared quantity	variance
 is my data lopsided to one side	skewness
 how heavy are the tails of my data	kurtosis
 average where some values count more than others	weighted_mean
-cut the extreme ends before averaging	trimmed_mean
+average after cutting off the extreme ends	trimmed_mean
 typical distance from the median that ignores outliers	mad
 width of the middle half of my data	iqr
 put my numbers in order smallest first	sort_values
@@ -35,6 +35,6 @@ do several groups have the same spread	levene
 does one sample mean differ from a target value	t_test_one_sample
 how strongly are two yes or no variables linked	phi_coefficient
 did paired yes or no answers change more one way	mcnemar
-how strongly are the rows and columns of a table linked	cramers_v
+how strong is the association in a count table	cramers_v
 best curve of a chosen degree through my points	poly_fit
 suitable bin width for a histogram from the number of values	bin_width_sturges

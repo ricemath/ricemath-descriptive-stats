@@ -1811,6 +1811,11 @@
      "name": "table",
      "unit": "1",
      "meaning": "counts of a table, row by row"
+    },
+    {
+     "name": "yates",
+     "unit": "1",
+     "meaning": "true applies the continuity correction, for 2 by 2 tables"
     }
    ],
    "outputs": [
@@ -1836,7 +1841,8 @@
        15,
        10
       ]
-     ]
+     ],
+     "yates": false
     },
     "result": {
      "statistic": 12.429472990872595,
@@ -3597,6 +3603,7 @@
    "other_names": [
     "KURT",
     "excess kurtosis",
+    "heavy tails",
     "tailedness",
     "fourth moment"
    ],
@@ -6207,7 +6214,7 @@
   },
   {
    "function": "trimmed_mean",
-   "summary": "The average of the measurements after cutting a share from each end",
+   "summary": "The average after cutting the extreme ends off a list of measurements",
    "other_names": [
     "TRIMMEAN",
     "trimmed average",
