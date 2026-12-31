@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+autocovariance_biased	yes	native	-	rounded	yes		?	?
+autocovariance_unbiased	yes	native	-	rounded	yes		?	?
+autocorrelation_biased	yes	native	-	rounded	yes		?	?
+autocorrelation_unbiased	yes	native	-	rounded	yes		?	?
+ljung_box	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], 1	?

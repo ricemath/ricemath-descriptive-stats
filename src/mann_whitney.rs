@@ -225,3 +225,8 @@ fn exact_cdf<T: Float>(c: &[T], u: T, product: T, total: T) -> T {
         sum.value() / total
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/mann_whitney.rs"]
+mod forms;
+pub use forms::*;

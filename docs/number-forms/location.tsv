@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+trimmed_mean	yes	native	-	rounded	yes		?	?
+winsorized_mean	yes	native	-	rounded	yes		?	?
+hodges_lehmann	yes	native	-	rounded	yes		?	?
+hodges_lehmann_shift	yes	native	-	rounded	yes		?	?

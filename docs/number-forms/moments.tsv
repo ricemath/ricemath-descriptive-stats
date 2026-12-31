@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+mean	yes	native	-	rounded	yes		&[1.0_f64, 3.0]	?
+variance	yes	native	-	rounded	yes		&[1.0_f64, 3.0], Bias::Biased	?
+skewness	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], Bias::Biased	?
+kurtosis	yes	native	-	rounded	yes		&[1.0_f64, 3.0], Bias::Biased	?
+weighted_mean	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 3.0]	?
+weighted_variance	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 1.0]	?
+weighted_variance_frequency	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 1.0]	?
+weighted_variance_reliability	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 3.0]	?

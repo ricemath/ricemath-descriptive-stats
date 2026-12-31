@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+sort_values	-	native	-	-	-			no real number
+median	yes	native	-	-	-			no real parameter
+rank	yes	native	-	rounded	yes		?	?

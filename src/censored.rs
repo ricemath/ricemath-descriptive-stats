@@ -810,3 +810,8 @@ pub fn generalized_kendall<T: Float>(
         p_value: tail(statistic, alternative),
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/censored.rs"]
+mod forms;
+pub use forms::*;
