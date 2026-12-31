@@ -1,6 +1,6 @@
 //! Given language gap files, checker writes preserve unrelated bytes and independent edits merge.
 
-use std::error::Error;
+use core::error::Error;
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Output};
@@ -26,6 +26,8 @@ impl Tree {
             tree.0.join("capi/include/stats.h"),
             "void rm_stats_mean(void);\nvoid rm_stats_median(void);\n",
         )?;
+        fs::write(tree.0.join("go/stats.go"), "")?;
+        fs::write(tree.0.join("java/Stats.java"), "")?;
         Ok(tree)
     }
 
@@ -39,8 +41,18 @@ impl Tree {
 
     fn git(&self, args: &[&str]) -> Result<String, Box<dyn Error>> {
         let output = Command::new("git")
-            .args(["-c", "user.name=Test", "-c", "user.email=test@example.invalid"])
-            .args(["-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"])
+            .args([
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+            ])
+            .args([
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                "core.hooksPath=/dev/null",
+            ])
             .args(args)
             .current_dir(&self.0)
             .env("GIT_CONFIG_NOSYSTEM", "1")
@@ -100,7 +112,10 @@ fn writes_only_changed_language_and_never_adds_gaps() -> TestResult {
     assert!(!fs::read_to_string(&go)?.lines().any(|line| line == "mean"));
     assert!(!tree.0.join("tools/language_gaps/perl.txt").exists());
     // Given the last gap completed, when writing, then that language file is removed.
-    fs::write(tree.0.join("go/stats.go"), "func mean() {}\nfunc median() {}")?;
+    fs::write(
+        tree.0.join("go/stats.go"),
+        "func mean() {}\nfunc median() {}",
+    )?;
     let _ = tree.check(&["--write"])?;
     assert!(!go.exists());
     assert_eq!(java_before, fs::read(&java)?);
@@ -128,7 +143,10 @@ fn rejects_unknown_files_and_legacy_list() -> TestResult {
         let output = tree.check(&mode)?;
         assert!(!output.status.success());
         let message = String::from_utf8_lossy(&output.stderr);
-        assert!(message.contains("git rm tools/language_gaps.txt"), "{message}");
+        assert!(
+            message.contains("git rm tools/language_gaps.txt"),
+            "{message}"
+        );
         assert!(message.contains("python3 -I tools/check_language_functions.py --write"));
     }
     Ok(())
@@ -164,6 +182,25 @@ fn independent_language_completions_merge_without_conflict() -> TestResult {
         let gaps = fs::read_to_string(tree.0.join(format!("tools/language_gaps/{language}.txt")))?;
         assert!(!gaps.lines().any(|line| line == "mean"));
         assert!(gaps.lines().any(|line| line == "median"));
+    }
+    Ok(())
+}
+
+#[test]
+fn contributor_instructions_explain_conflict_recovery() -> TestResult {
+    // Given contributor guidance, when read, then both pages name the safe recovery command.
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    for name in ["AGENTS.md", "docs/language-coverage.md"] {
+        let text = fs::read_to_string(root.join(name))?;
+        for required in [
+            "tools/language_gaps/LANGUAGE.txt",
+            "python3 -I tools/check_language_functions.py --write",
+            "take the version of the base",
+            "`git rm`",
+            "Never join both sides",
+        ] {
+            assert!(text.contains(required), "{name} lacks {required}");
+        }
     }
     Ok(())
 }
