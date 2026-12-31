@@ -254,3 +254,8 @@ pub fn ljung_box<T: Float>(data: &[T], max_lag: usize) -> Result<T, Error> {
     }
     value(T::from_f64(n * (n + 2.0) * q))
 }
+
+#[rustfmt::skip]
+#[path = "generated/autocorr.rs"]
+mod forms;
+pub use forms::*;

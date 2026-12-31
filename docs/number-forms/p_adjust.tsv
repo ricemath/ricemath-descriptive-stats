@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+p_adjust	yes	native	-	-	-		&[0.01, 0.02, 0.03], AdjustMethod::Bonferroni, &mut [0.0; 3], &mut [0; 3]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+reject	yes	native	-	rounded	yes		&[0.01, 0.02, 0.03], 0.05, AdjustMethod::Bonferroni, &mut [false; 3], &mut [0; 3]	uncertain: the result is not a real number

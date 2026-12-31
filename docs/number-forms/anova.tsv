@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+anova_one_way	yes	native	-	-	-			ratio: the groups are a list of lists; uncertain: to do
+anova_one_way_from_summary	yes	native	-	rounded	yes		&[3, 3], &[2.0_f64, 5.0], &[1.0, 1.0]	uncertain: to do
+kruskal_wallis	yes	native	-	-	-			ratio: the groups are a list of lists; uncertain: to do

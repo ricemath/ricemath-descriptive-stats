@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+trimmed_mean	yes	native	-	-	-		&mut [0.0; 4], 0.25	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+winsorized_mean	yes	native	-	-	-		&mut [0.0; 4], 0.25	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+hodges_lehmann	yes	native	-	-	-		&[1.0, 2.0, 4.0], &mut [0.0; 6]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+hodges_lehmann_shift	yes	native	-	-	-		&[1.0, 2.0], &[3.0, 5.0], &mut [0.0; 4]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument

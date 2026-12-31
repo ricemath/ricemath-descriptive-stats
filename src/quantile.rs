@@ -412,3 +412,8 @@ fn sift_pairs<T: Float>(data: &mut [T], weights: &mut [T], mut root: usize, end:
         root = child;
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/quantile.rs"]
+mod forms;
+pub use forms::*;

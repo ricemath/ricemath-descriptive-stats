@@ -126,6 +126,25 @@ fn worked_examples_run_and_match_page() -> Result<(), ricemath_descriptive_stats
     Ok(())
 }
 
+/// The functions that `src/generated/` declares; their documentation comes from the plain function.
+fn generated_names() -> Vec<String> {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated");
+    let mut names = Vec::new();
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let text = std::fs::read_to_string(entry.path()).unwrap_or_default();
+        for line in text.lines() {
+            let rest = line
+                .strip_prefix("pub fn ")
+                .or_else(|| line.strip_prefix("pub const fn "));
+            names.extend(
+                rest.and_then(|r| r.split(['(', '<']).next())
+                    .map(str::to_string),
+            );
+        }
+    }
+    names
+}
+
 // Given crate-root re-exports, when reading the function index, then every function appears once.
 #[rustfmt::skip]
 #[test]
@@ -137,6 +156,7 @@ fn readme_indexes_every_root_function() {
     assert!(index.is_some(), "missing function index section");
     let (index, _) = index.unwrap_or_default();
     let root = include_str!("../src/lib.rs");
+    let generated = generated_names();
     let mut checked = 0;
     for line in root.lines().filter(|line| line.starts_with("pub use ")) {
         let Some((module, exports)) = line.trim_start_matches("pub use ").split_once("::{") else {
@@ -146,6 +166,9 @@ fn readme_indexes_every_root_function() {
             continue;
         }
         for name in exports.trim_end_matches("};").split(',').map(str::trim) {
+            if generated.iter().any(|g| g == name) {
+                continue;
+            }
             assert_eq!(
                 index
                     .matches(&format!("- [`{name}`](#{name}): returns "))
@@ -174,6 +197,8 @@ fn readme_every_function_has_all_fields() {
             names.extend(exports.trim_end_matches("};").split(',').map(str::trim));
         }
     }
+    let generated = generated_names();
+    names.retain(|name| !generated.iter().any(|g| g == name));
     assert!(names.len() > 30);
     for name in names {
         let tail = readme
