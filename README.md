@@ -35,6 +35,8 @@ ricemath-descriptive-stats = "0.1"
 
 For `no_std`, use `ricemath-descriptive-stats = { version = "0.1", default-features = false }`.
 
+See [worked examples](docs/pages/examples.md) for statistics tasks from daily work.
+
 Supported versions and platforms:
 
 - The crate needs Rust 1.85 or newer. It uses the 2024 edition.
