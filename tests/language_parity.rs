@@ -7,6 +7,17 @@ use std::process::{Command, Output};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
+/// Repository checks have no checker or contributor documents in the unpacked library crate.
+fn repository_sources_present() -> bool {
+    let present = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tools/check_language_functions.py")
+        .is_file();
+    if !present {
+        println!("SKIPPED: repository gap checker is not shipped in the library crate");
+    }
+    present
+}
+
 struct Tree(PathBuf);
 
 impl Tree {
@@ -80,6 +91,9 @@ fn success(output: &Output) {
 
 #[test]
 fn writes_only_changed_language_and_never_adds_gaps() -> TestResult {
+    if !repository_sources_present() {
+        return Ok(());
+    }
     // Given two languages lacking the same functions, when initialized, then each has a file.
     let tree = Tree::new("isolation")?;
     success(&tree.check(&["--write"])?);
@@ -130,6 +144,9 @@ fn writes_only_changed_language_and_never_adds_gaps() -> TestResult {
 
 #[test]
 fn rejects_unknown_files_and_legacy_list() -> TestResult {
+    if !repository_sources_present() {
+        return Ok(());
+    }
     let tree = Tree::new("validation")?;
     success(&tree.check(&["--write"])?);
     // Given an unknown file name, when checked or written, then validation fails.
@@ -160,7 +177,14 @@ fn rejects_unknown_files_and_legacy_list() -> TestResult {
 
 #[test]
 fn independent_language_completions_merge_without_conflict() -> TestResult {
-    if Command::new("git").arg("--version").output().is_err() {
+    if !repository_sources_present() {
+        return Ok(());
+    }
+    if !Command::new("git")
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success())
+    {
         println!("SKIPPED: git is absent");
         return Ok(());
     }
@@ -194,6 +218,9 @@ fn independent_language_completions_merge_without_conflict() -> TestResult {
 
 #[test]
 fn contributor_instructions_explain_conflict_recovery() -> TestResult {
+    if !repository_sources_present() {
+        return Ok(());
+    }
     // Given contributor guidance, when read, then both pages name the safe recovery command.
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     for name in ["AGENTS.md", "docs/language-coverage.md"] {
