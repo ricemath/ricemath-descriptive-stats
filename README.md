@@ -35,7 +35,7 @@ ricemath-descriptive-stats = "0.1"
 
 For `no_std`, use `ricemath-descriptive-stats = { version = "0.1", default-features = false }`.
 
-See [worked examples](docs/pages/examples.md) for statistics tasks from daily work.
+See [worked examples](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/examples.md) for statistics tasks from daily work.
 
 Supported versions and platforms:
 
