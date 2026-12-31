@@ -11,7 +11,11 @@ All calculations are in the static class `Stats`.
 
 Use .NET 10 or later.
 
-Until then, build it from the source. Run these steps in a copy of this repository:
+```sh
+dotnet add package RiceMath.DescriptiveStats --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 ```sh
 cargo build --release -p ricemath-descriptive-stats-capi
@@ -21,14 +25,6 @@ export RICEMATH_DESCRIPTIVE_STATS_LIB="$PWD/target/release/libricemath_descripti
 ```
 
 Run `dotnet add reference` inside your own project folder, and give the path of the project file in the copy. The environment variable `RICEMATH_DESCRIPTIVE_STATS_LIB` names the C library file.
-
-When the package is on NuGet, this command installs it:
-
-```sh
-dotnet add package RiceMath.DescriptiveStats
-```
-
-The package is not on NuGet yet. `bash csharp/pack.sh` builds and tests it from a local folder.
 
 The package holds the C library for these platforms, in `runtimes/<rid>/native/`:
 linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.

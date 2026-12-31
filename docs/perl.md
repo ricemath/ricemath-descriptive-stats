@@ -18,17 +18,15 @@ The module needs Perl 5.20 or newer and `FFI::Platypus` 2.00 or newer (the only 
 
 The module needs the C shared library. Get a prebuilt library from the releases page: `https://github.com/ricemath/ricemath-descriptive-stats/releases`. Or install it into a system path. Then set `RICEMATH_STATS_LIB` to the absolute path of the library file.
 
-Until then, build it from the source. Build the C library with `cargo build --release -p ricemath-descriptive-stats-capi` in a copy of this repository. Add `perl/lib` to `PERL5LIB`. Set `RICEMATH_STATS_LIB` to the library file. For example:
+```sh
+cpanm Math::RiceMath::Stats@0.1.2
+```
+
+If the registry does not have this version, build it from the source: build the C library with `cargo build --release -p ricemath-descriptive-stats-capi` in a copy of this repository. Add `perl/lib` to `PERL5LIB`. Set `RICEMATH_STATS_LIB` to the library file. For example:
 
 ```sh
 export PERL5LIB="$PWD/perl/lib"
 export RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so"
-```
-
-The package is not on CPAN yet. When the package is on CPAN, this command installs it:
-
-```sh
-cpanm Math::RiceMath::Stats
 ```
 
 The CPAN page for the module is at `https://metacpan.org/pod/Math::RiceMath::Stats`.
@@ -2740,7 +2738,7 @@ This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).
 
-- **Unreleased:** The Perl module is in this repository. It is not on CPAN. Build it from a checkout, as the Install section shows.
+- **Unreleased:** The Perl module is in this repository. Install it with `cpanm Math::RiceMath::Stats@0.1.2`, or build it from a checkout as the Install section shows.
 - **Unreleased:** This page now has a plain-words section for every function. It lists inputs, units, limits, results and errors, with examples that the tests run.
 - **Rust 0.1.1 (2026-12-08):** The Perl module has the same 36 functions as this Rust release, with weighted percentiles, corrected weighted variances, the Hodges-Lehmann shift, correlation tests with p-values, a faster Kendall correlation and the conditional odds ratio with its interval.
 - **Rust 0.1.0 (2026-12-08):** First release of the functions. Sorting, ranks, quantiles, means, spread measures, group tests, Fisher tests and correlations.
