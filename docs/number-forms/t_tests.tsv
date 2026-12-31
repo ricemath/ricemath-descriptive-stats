@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+t_test_one_sample	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], 2.0, 0.95	uncertain: to do
+t_test_paired	yes	native	-	rounded	yes		&[2.0_f64, 3.0, 5.0, 4.0], &[1.0, 3.0, 3.0, 2.0], 0.95	uncertain: to do
+t_test_one_sample_from_summary	yes	native	-	rounded	yes		5.0_f64, 2.0, 16, 4.0, 0.95	uncertain: to do
+t_test_two_sample	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[4.0, 6.0, 8.0], Variances::Welch, 0.95	uncertain: to do
+t_test_two_sample_from_summary	yes	native	-	rounded	yes		20.14458_f64, 6.41470, 249, 30.48101, 6.10771, 79, Variances::Pooled, 0.95	uncertain: to do
+cohen_d	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[2.0, 3.0, 4.0]	uncertain: to do
+hedges_g	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[2.0, 3.0, 4.0]	uncertain: to do
