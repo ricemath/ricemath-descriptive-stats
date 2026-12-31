@@ -18,6 +18,12 @@ jobs:
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-descriptive-stats-capi
 
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
+
       - name: Install Perl test dependencies
         run: cpanm --notest FFI::Platypus Test2::V0
 
@@ -73,9 +79,10 @@ jobs:
           set -eu
           tag_version="${TAG_REF#perl-}"
           tag_version="${tag_version#v}"
-          tarball=$(ls dist/Math-RiceMath-Stats-*.tar.gz)
-          file_version=$(basename "$tarball" .tar.gz)
+          tarball=$(basename "$(find dist -name 'Math-RiceMath-Stats-*.tar.gz' | head -n 1)")
+          file_version="${tarball%.tar.gz}"
           file_version="${file_version#Math-RiceMath-Stats-}"
+          file_version="${file_version#v}"
           if [ "$tag_version" != "$file_version" ]; then
             echo "Tag version $tag_version does not match tarball version $file_version" >&2
             exit 1
@@ -93,6 +100,13 @@ jobs:
           else
             echo "SKIP_UPLOAD=false" >> "$GITHUB_ENV"
           fi
+
+      - name: Install cpanm
+        if: env.SKIP_UPLOAD == 'false'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
 
       - name: Install CPAN::Uploader
         if: env.SKIP_UPLOAD == 'false'
