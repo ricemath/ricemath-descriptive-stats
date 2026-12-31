@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 CONFIGS = {
@@ -385,7 +385,7 @@ def self_test() -> list[str]:
         faults = check(root)
         if faults:
             return faults
-        mutations = [
+        mutations: list[tuple[str, Callable[[str], str]]] = [
             ("src/lib.rs", lambda text: text + "\n#[allow(dead_code)]\nfn lint_probe() {}\n"),
             (
                 "Cargo.toml",
@@ -410,9 +410,9 @@ def self_test() -> list[str]:
                 ),
                 ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[0], "")),
                 ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[1], "")),
-                ("src/lib.rs", lambda t: t.replace(UNSAFE_LINES[1], "#![deny(unsafe_code)]")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[1], "#![deny(unsafe_code)]")),
                 ("src/lib.rs", lambda text: text.replace('#[cfg(feature = "simd")]\n', "", 1)),
-                ("src/lint_probe.rs", lambda t: t + '#[expect(unsafe_code, reason = "x")]\n'),
+                ("src/lint_probe.rs", lambda text: text + '#[expect(unsafe_code, reason = "x")]\n'),
                 (
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),
@@ -445,9 +445,7 @@ def main() -> int:
     if faults:
         print("\n".join(faults))
         return 1
-    total = sum(
-        int(line.split()[1]) for line in significant(baseline_text(ROOT))
-    )
+    total = sum(int(line.split()[1]) for line in significant(baseline_text(ROOT)))
     print(f"lint standard v1: ok, {total} baseline exceptions")
     return 0
 
