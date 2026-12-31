@@ -1,0 +1,1 @@
+- `docs/assistant/functions.json` describes each plain public function of the Python package for assistants, and `docs/assistant/questions.tsv` holds questions that the word search must answer. `tools/check_assistant.py` checks the entries, runs the examples and the questions. The wheel carries the file as `pyrmathstats/assistant.json`.

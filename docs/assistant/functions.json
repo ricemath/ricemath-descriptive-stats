@@ -1,0 +1,6876 @@
+{
+ "library": "pyrmathstats",
+ "groups": [
+  {
+   "id": "order",
+   "title": "Order and ranks"
+  },
+  {
+   "id": "quantile",
+   "title": "Quantiles and middle spread"
+  },
+  {
+   "id": "moments",
+   "title": "Mean, spread and shape"
+  },
+  {
+   "id": "robust",
+   "title": "Robust centre and spread"
+  },
+  {
+   "id": "ranktest",
+   "title": "Rank tests"
+  },
+  {
+   "id": "ttest",
+   "title": "t tests and effect sizes"
+  },
+  {
+   "id": "several",
+   "title": "Comparing several groups"
+  },
+  {
+   "id": "counts",
+   "title": "Counts and tables"
+  },
+  {
+   "id": "correlation",
+   "title": "Correlation"
+  },
+  {
+   "id": "fit",
+   "title": "Straight-line and polynomial fits"
+  },
+  {
+   "id": "histogram",
+   "title": "Histograms and densities"
+  },
+  {
+   "id": "series",
+   "title": "Time series"
+  },
+  {
+   "id": "distribution",
+   "title": "Distribution tests"
+  },
+  {
+   "id": "censored",
+   "title": "Censored data and survival"
+  },
+  {
+   "id": "ratio",
+   "title": "Ratio of means"
+  },
+  {
+   "id": "multiple",
+   "title": "Many tests at once"
+  },
+  {
+   "id": "whole",
+   "title": "Whole answers for a sample"
+  }
+ ],
+ "functions": [
+  {
+   "function": "anderson_darling_k_sample",
+   "summary": "Whether several samples come from the same distribution, with weight on the tails",
+   "other_names": [
+    "k-sample Anderson-Darling",
+    "same distribution several samples",
+    "AD k sample"
+   ],
+   "group": "distribution",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "all samples one after the other"
+    },
+    {
+     "name": "sizes",
+     "unit": "1",
+     "meaning": "the length of each sample"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic, mean, variance and p_value"
+    }
+   ],
+   "forms": [
+    "anderson_darling_k_sample_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      2.5,
+      3.5,
+      4.5,
+      5.5
+     ],
+     "sizes": [
+      4,
+      4
+     ]
+    },
+    "result": {
+     "statistic": 1.3357142857142856,
+     "mean": 1.0,
+     "variance": 0.3718276643990916,
+     "p_value": 0.19700552182018966
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "anderson_darling_one_sample",
+   "summary": "Whether a sample follows a given distribution, with weight on the tails",
+   "other_names": [
+    "Anderson-Darling test",
+    "AD goodness of fit",
+    "tail-sensitive normality test"
+   ],
+   "group": "distribution",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "cdf_values",
+     "unit": "1",
+     "meaning": "values of the model distribution function from 0 to 1, one for each observation"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the statistic and p_value"
+    }
+   ],
+   "forms": [
+    "anderson_darling_one_sample_f32"
+   ],
+   "example": {
+    "arguments": {
+     "cdf_values": [
+      0.1,
+      0.25,
+      0.4,
+      0.55,
+      0.8,
+      0.95
+     ]
+    },
+    "result": {
+     "statistic": 0.15679453728566362,
+     "p_value": 0.9980308769765545
+    }
+   },
+   "source": "nist_handbook"
+  },
+  {
+   "function": "anderson_darling_sf",
+   "summary": "The chance that the Anderson-Darling statistic is this big or more",
+   "other_names": [
+    "Anderson-Darling p-value",
+    "AD survival function",
+    "AD distribution"
+   ],
+   "group": "distribution",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "the statistic"
+    },
+    {
+     "name": "copies",
+     "unit": "1",
+     "meaning": "a whole number from 1 to 1000"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "the upper-tail probability"
+    }
+   ],
+   "forms": [
+    "anderson_darling_sf_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 2.0,
+     "copies": 1
+    },
+    "result": 0.09183677494125173
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "anderson_darling_sf_at",
+   "summary": "The raw Anderson-Darling tail value at a set shape parameter",
+   "other_names": [
+    "AD tail at parameter",
+    "Anderson-Darling with shape",
+    "AD survival with c"
+   ],
+   "group": "distribution",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "the statistic, above 0 and at most 700"
+    },
+    {
+     "name": "copies",
+     "unit": "1",
+     "meaning": "a whole number from 1 to 1000"
+    },
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the shape, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "a number near a probability, not clamped"
+    }
+   ],
+   "forms": [
+    "anderson_darling_sf_at_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 2.0,
+     "copies": 1,
+     "c": 0.5
+    },
+    "result": 0.09183677494125186
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "anova_one_way",
+   "summary": "Whether the means of several groups differ",
+   "other_names": [
+    "ANOVA",
+    "one-way analysis of variance",
+    "F test for groups",
+    "compare three or more means"
+   ],
+   "group": "several",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "groups",
+     "unit": "U",
+     "meaning": "a list of groups, each a list of values in the unit U"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "sums of squares in U squared; df, f, p_value and effect sizes are 1"
+    }
+   ],
+   "forms": [
+    "anova_one_way_f32"
+   ],
+   "example": {
+    "arguments": {
+     "groups": [
+      [
+       4.1,
+       5.0,
+       6.2
+      ],
+      [
+       7.3,
+       8.1,
+       9.0
+      ],
+      [
+       5.5,
+       6.1,
+       7.7
+      ]
+     ]
+    },
+    "result": {
+     "ss_between": 13.868888888888886,
+     "ss_within": 6.253333333333336,
+     "ss_total": 20.12222222222222,
+     "df_between": 2.0,
+     "df_within": 6.0,
+     "ms_between": 6.934444444444443,
+     "ms_within": 1.0422222222222226,
+     "f": 6.653518123667373,
+     "p_value": 0.030012827723439942,
+     "eta_squared": 0.6892324682495858,
+     "omega_squared": 0.5568038639227214
+    }
+   },
+   "source": "nisthandbook"
+  },
+  {
+   "function": "anova_one_way_from_summary",
+   "summary": "Whether the means of several groups differ, from summary numbers only",
+   "other_names": [
+    "ANOVA from summary",
+    "analysis of variance from means and sds",
+    "ANOVA without raw data"
+   ],
+   "group": "several",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "the count of each group"
+    },
+    {
+     "name": "mean",
+     "unit": "U",
+     "meaning": "the mean of each group"
+    },
+    {
+     "name": "sd",
+     "unit": "U",
+     "meaning": "the standard deviation of each group"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "sums of squares in U squared; df, f, p_value and effect sizes are 1"
+    }
+   ],
+   "forms": [
+    "anova_one_way_from_summary_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": [
+      3,
+      3,
+      3
+     ],
+     "mean": [
+      5.1,
+      8.1,
+      6.4
+     ],
+     "sd": [
+      1.05,
+      0.85,
+      1.13
+     ]
+    },
+    "result": {
+     "ss_between": 13.58,
+     "ss_within": 6.203799999999999,
+     "ss_total": 19.7838,
+     "df_between": 2.0,
+     "df_within": 6.0,
+     "ms_between": 6.79,
+     "ms_within": 1.0339666666666665,
+     "f": 6.566942841484253,
+     "p_value": 0.03083501943090262,
+     "eta_squared": 0.6864202023878123,
+     "omega_squared": 0.5529923959182301
+    }
+   },
+   "source": "nisthandbook"
+  },
+  {
+   "function": "autocorrelation_biased",
+   "summary": "How much a time series resembles itself at each delay, with the usual divisor",
+   "other_names": [
+    "ACF",
+    "autocorrelation",
+    "serial correlation",
+    "correlogram"
+   ],
+   "group": "series",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the time series"
+    },
+    {
+     "name": "max_lag",
+     "unit": "1",
+     "meaning": "the largest lag, below the number of values"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "autocorrelation",
+     "unit": "1",
+     "meaning": "the value at each lag from 0 up to max_lag"
+    }
+   ],
+   "forms": [
+    "autocorrelation_biased_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "max_lag": 2
+    },
+    "result": [
+     1.0,
+     0.3882882882882882,
+     0.03603603603603603
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "autocorrelation_unbiased",
+   "summary": "How much a time series resembles itself at each delay, with a corrected divisor",
+   "other_names": [
+    "unbiased ACF",
+    "autocorrelation corrected",
+    "serial correlation unbiased"
+   ],
+   "group": "series",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the time series"
+    },
+    {
+     "name": "max_lag",
+     "unit": "1",
+     "meaning": "the largest lag, below the number of values"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "autocorrelation",
+     "unit": "1",
+     "meaning": "the value at each lag from 0 up to max_lag"
+    }
+   ],
+   "forms": [
+    "autocorrelation_unbiased_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "max_lag": 2
+    },
+    "result": [
+     1.0,
+     0.4659459459459459,
+     0.05405405405405404
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "autocovariance_biased",
+   "summary": "How a time series varies together with its own delayed copy, with the usual divisor",
+   "other_names": [
+    "autocovariance",
+    "ACVF",
+    "lagged covariance"
+   ],
+   "group": "series",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the time series"
+    },
+    {
+     "name": "max_lag",
+     "unit": "1",
+     "meaning": "the largest lag, below the number of values"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "autocovariance",
+     "unit": "X squared",
+     "meaning": "the value at each lag from 0 up to max_lag"
+    }
+   ],
+   "forms": [
+    "autocovariance_biased_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "max_lag": 2
+    },
+    "result": [
+     5.138888888888889,
+     1.9953703703703702,
+     0.18518518518518515
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "autocovariance_unbiased",
+   "summary": "How a time series varies together with its own delayed copy, with a corrected divisor",
+   "other_names": [
+    "unbiased autocovariance",
+    "lagged covariance corrected",
+    "ACVF unbiased"
+   ],
+   "group": "series",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the time series"
+    },
+    {
+     "name": "max_lag",
+     "unit": "1",
+     "meaning": "the largest lag, below the number of values"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "autocovariance",
+     "unit": "X squared",
+     "meaning": "the value at each lag from 0 up to max_lag"
+    }
+   ],
+   "forms": [
+    "autocovariance_unbiased_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "max_lag": 2
+    },
+    "result": [
+     5.138888888888889,
+     2.3944444444444444,
+     0.27777777777777773
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "bandwidth_scott",
+   "summary": "A smoothing width for a density curve, by the Scott rule",
+   "other_names": [
+    "Scott bandwidth",
+    "kernel bandwidth",
+    "smoothing parameter"
+   ],
+   "group": "histogram",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the values"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "bandwidth",
+     "unit": "X",
+     "meaning": "the smoothing width"
+    }
+   ],
+   "forms": [
+    "bandwidth_scott_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ]
+    },
+    "result": 1.7353815935518675
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "bandwidth_silverman",
+   "summary": "A smoothing width for a density curve, by the Silverman rule",
+   "other_names": [
+    "Silverman bandwidth",
+    "rule of thumb bandwidth",
+    "kernel smoothing width"
+   ],
+   "group": "histogram",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the values"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "bandwidth",
+     "unit": "X",
+     "meaning": "the smoothing width"
+    }
+   ],
+   "forms": [
+    "bandwidth_silverman_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ]
+    },
+    "result": 1.8381575572074176
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "bartlett",
+   "summary": "Whether several normal groups have the same spread",
+   "other_names": [
+    "Bartlett test",
+    "equal variances for normal data",
+    "homoscedasticity test"
+   ],
+   "group": "several",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "groups",
+     "unit": "U",
+     "meaning": "a list of groups, each a list of values in the unit U"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic T, df and p"
+    }
+   ],
+   "forms": [
+    "bartlett_f32"
+   ],
+   "example": {
+    "arguments": {
+     "groups": [
+      [
+       4.1,
+       5.0,
+       6.2
+      ],
+      [
+       7.3,
+       8.1,
+       9.0
+      ],
+      [
+       5.5,
+       6.1,
+       7.7
+      ]
+     ]
+    },
+    "result": {
+     "statistic": 0.14132912378754808,
+     "df": 2.0,
+     "p": 0.9317743923500202
+    }
+   },
+   "source": "nist_handbook"
+  },
+  {
+   "function": "bartlett_from_summary",
+   "summary": "Whether several groups have the same spread, from counts and variances only",
+   "other_names": [
+    "Bartlett test from summary",
+    "equal variances without raw data",
+    "variance test from summary"
+   ],
+   "group": "several",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "the count of each group"
+    },
+    {
+     "name": "variance",
+     "unit": "U squared",
+     "meaning": "the sample variance of each group"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic T, df and p"
+    }
+   ],
+   "forms": [
+    "bartlett_from_summary_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": [
+      3,
+      3,
+      3
+     ],
+     "variance": [
+      0.8,
+      0.7,
+      1.3
+     ]
+    },
+    "result": {
+     "statistic": 0.18077828125843046,
+     "df": 2.0,
+     "p": 0.9135756067042531
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "bin_width_freedman_diaconis",
+   "summary": "A suitable bin width for a histogram, from the middle half of the values",
+   "other_names": [
+    "Freedman-Diaconis rule",
+    "robust bin width",
+    "histogram bin width IQR"
+   ],
+   "group": "histogram",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the values"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "width",
+     "unit": "X",
+     "meaning": "the bin width"
+    }
+   ],
+   "forms": [
+    "bin_width_freedman_diaconis_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ]
+    },
+    "result": 2.7516060407455223
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "bin_width_scott",
+   "summary": "A suitable bin width for a histogram, from the spread of the values",
+   "other_names": [
+    "Scott rule bin width",
+    "histogram bin width normal",
+    "optimal bin width"
+   ],
+   "group": "histogram",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the values"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "width",
+     "unit": "X",
+     "meaning": "the bin width"
+    }
+   ],
+   "forms": [
+    "bin_width_scott_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ]
+    },
+    "result": 4.770569340579418
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "bin_width_sturges",
+   "summary": "A suitable bin width for a histogram, from the number of values",
+   "other_names": [
+    "Sturges rule",
+    "histogram bin width",
+    "number of bins rule"
+   ],
+   "group": "histogram",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the values"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "width",
+     "unit": "X",
+     "meaning": "the bin width"
+    }
+   ],
+   "forms": [
+    "bin_width_sturges_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ]
+    },
+    "result": 1.75
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "brown_forsythe",
+   "summary": "Whether several groups have the same spread, using the median of each group",
+   "other_names": [
+    "Brown-Forsythe test",
+    "median-centred Levene",
+    "robust equal variance test"
+   ],
+   "group": "several",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "groups",
+     "unit": "U",
+     "meaning": "a list of groups, each a list of values in the unit U"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic W, df1, df2 and p"
+    }
+   ],
+   "forms": [
+    "brown_forsythe_f32"
+   ],
+   "example": {
+    "arguments": {
+     "groups": [
+      [
+       4.1,
+       5.0,
+       6.2
+      ],
+      [
+       7.3,
+       8.1,
+       9.0
+      ],
+      [
+       5.5,
+       6.1,
+       7.7
+      ]
+     ]
+    },
+    "result": {
+     "statistic": 0.05440414507772018,
+     "df1": 2.0,
+     "df2": 6.0,
+     "p": 0.9475110050985317
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "chi_square_gof",
+   "summary": "Whether observed class counts fit the expected counts",
+   "other_names": [
+    "chi-square goodness of fit",
+    "CHISQ.TEST",
+    "CHITEST",
+    "goodness of fit"
+   ],
+   "group": "counts",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "observed",
+     "unit": "1",
+     "meaning": "counts of each class"
+    },
+    {
+     "name": "expected",
+     "unit": "1",
+     "meaning": "expected count of each class, same total"
+    },
+    {
+     "name": "estimated_parameters",
+     "unit": "1",
+     "meaning": "number of parameters estimated from the data"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic, df, p_value and min_expected"
+    }
+   ],
+   "forms": [
+    "chi_square_gof_f32"
+   ],
+   "example": {
+    "arguments": {
+     "observed": [
+      18,
+      22,
+      20,
+      40
+     ],
+     "expected": [
+      25.0,
+      25.0,
+      25.0,
+      25.0
+     ],
+     "estimated_parameters": 0
+    },
+    "result": {
+     "statistic": 12.32,
+     "df": 3.0,
+     "p_value": 0.006363629995195268,
+     "min_expected": 25.0
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "chi_square_gof_uniform",
+   "summary": "Whether observed class counts are equal across the classes",
+   "other_names": [
+    "uniform goodness of fit",
+    "chi-square equal frequencies",
+    "fair die test"
+   ],
+   "group": "counts",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "observed",
+     "unit": "1",
+     "meaning": "counts of each class"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic, df, p_value and expected count"
+    }
+   ],
+   "forms": [
+    "chi_square_gof_uniform_f32"
+   ],
+   "example": {
+    "arguments": {
+     "observed": [
+      18,
+      22,
+      20,
+      40
+     ]
+    },
+    "result": {
+     "statistic": 12.32,
+     "df": 3.0,
+     "p_value": 0.006363629995195268,
+     "min_expected": 25.0
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "chi_square_independence",
+   "summary": "Whether the rows and columns of a count table are linked",
+   "other_names": [
+    "chi-square test of independence",
+    "contingency table test",
+    "cross tab test",
+    "CHISQ.TEST table"
+   ],
+   "group": "counts",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "table",
+     "unit": "1",
+     "meaning": "counts of a table, row by row"
+    },
+    {
+     "name": "yates",
+     "unit": "1",
+     "meaning": "true applies the continuity correction, for 2 by 2 tables"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic, df, p_value and min_expected"
+    }
+   ],
+   "forms": [
+    "chi_square_independence_f32"
+   ],
+   "example": {
+    "arguments": {
+     "table": [
+      [
+       10,
+       20,
+       30
+      ],
+      [
+       20,
+       15,
+       10
+      ]
+     ],
+     "yates": false
+    },
+    "result": {
+     "statistic": 12.152777777777779,
+     "df": 2.0,
+     "p_value": 0.0022964544500850875,
+     "min_expected": 12.857142857142858
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "cohen_d",
+   "summary": "The size of the difference between two group means in standard deviations",
+   "other_names": [
+    "Cohen's d",
+    "effect size",
+    "standardized mean difference"
+   ],
+   "group": "ttest",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample, in the unit U of the data"
+    },
+    {
+     "name": "y",
+     "unit": "U",
+     "meaning": "the second sample, in the unit U of the data"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "difference of means over the pooled standard deviation"
+    }
+   ],
+   "forms": [
+    "cohen_d_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "y": [
+      1.0,
+      3.0,
+      4.0,
+      5.0,
+      6.5
+     ]
+    },
+    "result": 0.5482924094617957
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "compare_paired",
+   "summary": "A full comparison of paired measurements: change, t test, interval and effect size",
+   "other_names": [
+    "before and after comparison",
+    "paired comparison report",
+    "paired samples report",
+    "paired t test with effect size"
+   ],
+   "group": "whole",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "before",
+     "unit": "U",
+     "meaning": "the first measurement of each pair"
+    },
+    {
+     "name": "after",
+     "unit": "U",
+     "meaning": "the second measurement of each pair"
+    },
+    {
+     "name": "confidence",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "comparison",
+     "unit": "mixed",
+     "meaning": "count, mean_difference, sd_difference, t, df, p_two_sided, interval, effect_dz and its interval"
+    }
+   ],
+   "forms": [
+    "compare_paired_f32"
+   ],
+   "example": {
+    "arguments": {
+     "before": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "after": [
+      1.0,
+      3.0,
+      4.0,
+      4.5,
+      7.5,
+      8.0
+     ],
+     "confidence": 0.95
+    },
+    "result": {
+     "count": 6,
+     "mean_difference": -0.5,
+     "sd_difference": 0.6324555320336758,
+     "t": -1.9364916731037087,
+     "df": 5.0,
+     "p_two_sided": 0.11056669073123561,
+     "difference_low": -1.1637213759655158,
+     "difference_high": 0.16372137596551584,
+     "effect_dz": -0.790569415042095,
+     "dz_low": -1.7072586301127424,
+     "dz_high": 0.12611980002855228
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "compare_two_groups",
+   "summary": "A full comparison of two independent groups: means, t test, interval and effect size",
+   "other_names": [
+    "compare two groups",
+    "two group comparison",
+    "independent samples report",
+    "t test with effect size"
+   ],
+   "group": "whole",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample, in the unit U of the data"
+    },
+    {
+     "name": "y",
+     "unit": "U",
+     "meaning": "the second sample, in the unit U of the data"
+    },
+    {
+     "name": "confidence",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "comparison",
+     "unit": "mixed",
+     "meaning": "counts, means, difference, t, df, p_two_sided, interval, cohen_d, hedges_g and its interval"
+    }
+   ],
+   "forms": [
+    "compare_two_groups_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "y": [
+      1.0,
+      3.0,
+      4.0,
+      5.0,
+      6.5
+     ],
+     "confidence": 0.95
+    },
+    "result": {
+     "count_x": 6,
+     "count_y": 5,
+     "mean_x": 5.166666666666667,
+     "mean_y": 3.9,
+     "difference": 1.266666666666667,
+     "t": 0.9219065640140649,
+     "df": 8.995496955380906,
+     "p_two_sided": 0.3806385514114481,
+     "difference_low": -1.8416936065833909,
+     "difference_high": 4.375026939916725,
+     "cohen_d": 0.5482924094617957,
+     "hedges_g": 0.5012959172222132,
+     "g_low": -0.7038656560539994,
+     "g_high": 1.7064574904984258
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "cramers_v",
+   "summary": "How strongly the rows and columns of a count table are linked, from 0 to 1",
+   "other_names": [
+    "Cramer's V",
+    "association strength",
+    "contingency coefficient"
+   ],
+   "group": "counts",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "table",
+     "unit": "1",
+     "meaning": "counts of a table, row by row"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "1",
+     "meaning": "a value from 0 to 1"
+    }
+   ],
+   "forms": [
+    "cramers_v_f32"
+   ],
+   "example": {
+    "arguments": {
+     "table": [
+      [
+       10,
+       20,
+       30
+      ],
+      [
+       20,
+       15,
+       10
+      ]
+     ]
+    },
+    "result": 0.34020690871988585
+   },
+   "source": "definition"
+  },
+  {
+   "function": "describe_sample",
+   "summary": "A full description of one sample: size, centre, spread, quartiles and interval",
+   "other_names": [
+    "descriptive statistics",
+    "summary statistics",
+    "five number summary",
+    "DESCRIBE",
+    "Data Analysis summary"
+   ],
+   "group": "whole",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "confidence",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "summary",
+     "unit": "mixed",
+     "meaning": "count, mean, variance, std_dev, std_error, interval, quartiles, smallest, largest, iqr, skewness, kurtosis"
+    }
+   ],
+   "forms": [
+    "describe_sample_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "confidence": 0.95
+    },
+    "result": {
+     "count": 6,
+     "mean": 5.166666666666667,
+     "variance": 6.166666666666667,
+     "std_dev": 2.48327740429189,
+     "std_error": 1.0137937550497034,
+     "mean_low": 2.5606268548543683,
+     "mean_high": 7.772706478478966,
+     "smallest": 2.0,
+     "q1": 4.0,
+     "median": 4.5,
+     "q3": 6.5,
+     "largest": 9.0,
+     "iqr": 2.5,
+     "skewness": 0.5398271406261986,
+     "kurtosis": -0.1481373265157034
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "expected_counts",
+   "summary": "The counts a table would have if its rows and columns were not linked",
+   "other_names": [
+    "expected frequencies",
+    "independence expected table",
+    "expected cell counts"
+   ],
+   "group": "counts",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "table",
+     "unit": "1",
+     "meaning": "counts of a table, row by row"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "expected",
+     "unit": "1",
+     "meaning": "the expected count of each cell, row by row"
+    }
+   ],
+   "forms": [
+    "expected_counts_f32"
+   ],
+   "example": {
+    "arguments": {
+     "table": [
+      [
+       12,
+       5
+      ],
+      [
+       3,
+       9
+      ]
+     ]
+    },
+    "result": [
+     [
+      8.793103448275861,
+      8.206896551724139
+     ],
+     [
+      6.206896551724138,
+      5.793103448275862
+     ]
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "f_test_variances",
+   "summary": "Whether two groups have different spread",
+   "other_names": [
+    "F test",
+    "compare two variances",
+    "equal variance test two groups",
+    "VAR.TEST"
+   ],
+   "group": "several",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample, in the unit U of the data"
+    },
+    {
+     "name": "y",
+     "unit": "U",
+     "meaning": "the second sample, in the unit U of the data"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic F, df1, df2 and three p-values"
+    }
+   ],
+   "forms": [
+    "f_test_variances_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "y": [
+      1.0,
+      3.0,
+      4.0,
+      5.0,
+      6.5
+     ]
+    },
+    "result": {
+     "statistic": 1.434108527131783,
+     "df1": 5.0,
+     "df2": 4.0,
+     "p_less": 0.6256797496937766,
+     "p_greater": 0.3743202503062234,
+     "p_two_sided": 0.7486405006124468
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "fisher_conditional_odds_ratio",
+   "summary": "The odds ratio of a 2 by 2 table, estimated from the conditional likelihood",
+   "other_names": [
+    "conditional odds ratio",
+    "odds ratio estimate",
+    "Fisher odds ratio"
+   ],
+   "group": "counts",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "table",
+     "unit": "1",
+     "meaning": "counts of a table, row by row"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "odds_ratio",
+     "unit": "1",
+     "meaning": "the conditional odds ratio"
+    }
+   ],
+   "forms": [
+    "fisher_conditional_odds_ratio_f32"
+   ],
+   "example": {
+    "arguments": {
+     "table": [
+      [
+       12,
+       5
+      ],
+      [
+       3,
+       9
+      ]
+     ]
+    },
+    "result": 6.654383368205614
+   },
+   "source": "definition"
+  },
+  {
+   "function": "fisher_exact",
+   "summary": "Whether the rows and columns of a small 2 by 2 table are linked, exactly",
+   "other_names": [
+    "Fisher's exact test",
+    "FISHER.TEST",
+    "2 by 2 exact test",
+    "small sample contingency test"
+   ],
+   "group": "counts",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "table",
+     "unit": "1",
+     "meaning": "counts of a table, row by row"
+    },
+    {
+     "name": "alternative",
+     "unit": "1",
+     "meaning": "0 two-sided, 1 less, 2 greater"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic (sample odds ratio) and p_value"
+    }
+   ],
+   "forms": [
+    "fisher_exact_f32"
+   ],
+   "example": {
+    "arguments": {
+     "table": [
+      [
+       12,
+       5
+      ],
+      [
+       3,
+       9
+      ]
+     ],
+     "alternative": 0
+    },
+    "result": {
+     "statistic": 7.2,
+     "p_value": 0.025327687033676143
+    }
+   },
+   "source": "fisher1922"
+  },
+  {
+   "function": "fisher_odds_ratio_interval",
+   "summary": "Limits that hold the odds ratio of a 2 by 2 table with a given confidence",
+   "other_names": [
+    "odds ratio confidence interval",
+    "odds ratio limits",
+    "Fisher interval"
+   ],
+   "group": "counts",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "table",
+     "unit": "1",
+     "meaning": "counts of a table, row by row"
+    },
+    {
+     "name": "confidence",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    },
+    {
+     "name": "alternative",
+     "unit": "1",
+     "meaning": "0 two-sided, 1 less, 2 greater"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "interval",
+     "unit": "1",
+     "meaning": "lower and upper limit of the odds ratio"
+    }
+   ],
+   "forms": [
+    "fisher_odds_ratio_interval_f32"
+   ],
+   "example": {
+    "arguments": {
+     "table": [
+      [
+       12,
+       5
+      ],
+      [
+       3,
+       9
+      ]
+     ],
+     "confidence": 0.95,
+     "alternative": 0
+    },
+    "result": {
+     "lower": 1.076118451801237,
+     "upper": 55.70560237079623
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "g_test_gof",
+   "summary": "Whether observed class counts fit the expected counts, by the likelihood ratio",
+   "other_names": [
+    "G test",
+    "likelihood ratio goodness of fit",
+    "log-likelihood ratio test"
+   ],
+   "group": "counts",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "observed",
+     "unit": "1",
+     "meaning": "counts of each class"
+    },
+    {
+     "name": "expected",
+     "unit": "1",
+     "meaning": "expected count of each class, same total"
+    },
+    {
+     "name": "estimated_parameters",
+     "unit": "1",
+     "meaning": "number of parameters estimated from the data"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic G, df, p_value and min_expected"
+    }
+   ],
+   "forms": [
+    "g_test_gof_f32"
+   ],
+   "example": {
+    "arguments": {
+     "observed": [
+      18,
+      22,
+      20,
+      40
+     ],
+     "expected": [
+      25.0,
+      25.0,
+      25.0,
+      25.0
+     ],
+     "estimated_parameters": 0
+    },
+    "result": {
+     "statistic": 11.223733529662216,
+     "df": 3.0,
+     "p_value": 0.01057558573910494,
+     "min_expected": 25.0
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "g_test_independence",
+   "summary": "Whether the rows and columns of a count table are linked, by the likelihood ratio",
+   "other_names": [
+    "G test of independence",
+    "likelihood ratio table test",
+    "log-likelihood ratio contingency"
+   ],
+   "group": "counts",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "table",
+     "unit": "1",
+     "meaning": "counts of a table, row by row"
+    },
+    {
+     "name": "yates",
+     "unit": "1",
+     "meaning": "true applies the continuity correction, for 2 by 2 tables"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic G, df, p_value and min_expected"
+    }
+   ],
+   "forms": [
+    "g_test_independence_f32"
+   ],
+   "example": {
+    "arguments": {
+     "table": [
+      [
+       10,
+       20,
+       30
+      ],
+      [
+       20,
+       15,
+       10
+      ]
+     ],
+     "yates": false
+    },
+    "result": {
+     "statistic": 12.429472990872595,
+     "df": 2.0,
+     "p_value": 0.0019997432224568767,
+     "min_expected": 12.857142857142858
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "generalized_kendall",
+   "summary": "How strongly two variables move in order when some values are only limits",
+   "other_names": [
+    "censored Kendall tau",
+    "rank correlation with censoring",
+    "Kendall tau censored data"
+   ],
+   "group": "censored",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first variable"
+    },
+    {
+     "name": "x_detected",
+     "unit": "1",
+     "meaning": "1 for measured, 0 for a limit"
+    },
+    {
+     "name": "x_censoring",
+     "unit": "1",
+     "meaning": "kind of limits of x"
+    },
+    {
+     "name": "y",
+     "unit": "V",
+     "meaning": "the second variable"
+    },
+    {
+     "name": "y_detected",
+     "unit": "1",
+     "meaning": "1 for measured, 0 for a limit"
+    },
+    {
+     "name": "y_censoring",
+     "unit": "1",
+     "meaning": "kind of limits of y"
+    },
+    {
+     "name": "alternative",
+     "unit": "1",
+     "meaning": "0 two-sided, 1 less, 2 greater"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "tau, score, variance, statistic and p_value"
+    }
+   ],
+   "forms": [
+    "generalized_kendall_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+     ],
+     "x_detected": [
+      1,
+      1,
+      1,
+      0,
+      1
+     ],
+     "x_censoring": 0,
+     "y": [
+      2.0,
+      1.0,
+      4.0,
+      3.0,
+      6.0
+     ],
+     "y_detected": [
+      1,
+      1,
+      0,
+      1,
+      1
+     ],
+     "y_censoring": 0,
+     "alternative": 0
+    },
+    "result": {
+     "tau": 0.4444444444444444,
+     "score": 8.0,
+     "variance": 59.06666666666666,
+     "statistic": 1.0409233615858853,
+     "p_value": 0.2979111183734343
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "hedges_g",
+   "summary": "The size of the difference between two group means, corrected for small samples",
+   "other_names": [
+    "Hedges' g",
+    "small-sample effect size",
+    "bias-corrected Cohen d"
+   ],
+   "group": "ttest",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample, in the unit U of the data"
+    },
+    {
+     "name": "y",
+     "unit": "U",
+     "meaning": "the second sample, in the unit U of the data"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "g",
+     "unit": "1",
+     "meaning": "Cohen's d times a small-sample factor"
+    }
+   ],
+   "forms": [
+    "hedges_g_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "y": [
+      1.0,
+      3.0,
+      4.0,
+      5.0,
+      6.5
+     ]
+    },
+    "result": 0.5012959172222132
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "histogram_counts",
+   "summary": "How many values fall in each bin of a histogram with given limits",
+   "other_names": [
+    "histogram",
+    "FREQUENCY",
+    "bin counts",
+    "COUNTIFS bins"
+   ],
+   "group": "histogram",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the values to count"
+    },
+    {
+     "name": "edges",
+     "unit": "X",
+     "meaning": "the bin limits, strictly increasing"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "counts of each bin and inside, the number of values inside the edges"
+    }
+   ],
+   "forms": [
+    "histogram_counts_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      1.0,
+      2.5,
+      3.0,
+      4.5,
+      5.0,
+      6.5,
+      7.0
+     ],
+     "edges": [
+      0.0,
+      3.0,
+      6.0,
+      9.0
+     ]
+    },
+    "result": {
+     "counts": [
+      2,
+      3,
+      2
+     ],
+     "inside": 7
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "histogram_density",
+   "summary": "The height of each bin of a histogram with given limits, as a density",
+   "other_names": [
+    "histogram density",
+    "normalized histogram",
+    "bin density"
+   ],
+   "group": "histogram",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the values to count"
+    },
+    {
+     "name": "edges",
+     "unit": "X",
+     "meaning": "the bin limits, strictly increasing"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "counts of each bin and density of each bin in 1 per X"
+    }
+   ],
+   "forms": [
+    "histogram_density_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      1.0,
+      2.5,
+      3.0,
+      4.5,
+      5.0,
+      6.5,
+      7.0
+     ],
+     "edges": [
+      0.0,
+      3.0,
+      6.0,
+      9.0
+     ]
+    },
+    "result": {
+     "counts": [
+      2,
+      3,
+      2
+     ],
+     "density": [
+      0.09523809523809523,
+      0.14285714285714285,
+      0.09523809523809523
+     ]
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "histogram_equal_counts",
+   "summary": "How many values fall in each of equal-width bins between two limits",
+   "other_names": [
+    "equal-width histogram",
+    "histogram with bins",
+    "FREQUENCY equal bins"
+   ],
+   "group": "histogram",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the values to count"
+    },
+    {
+     "name": "lo",
+     "unit": "X",
+     "meaning": "the lower limit"
+    },
+    {
+     "name": "hi",
+     "unit": "X",
+     "meaning": "the upper limit"
+    },
+    {
+     "name": "bins",
+     "unit": "1",
+     "meaning": "the number of bins"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "counts of each bin and inside"
+    }
+   ],
+   "forms": [
+    "histogram_equal_counts_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      1.0,
+      2.5,
+      3.0,
+      4.5,
+      5.0,
+      6.5,
+      7.0
+     ],
+     "lo": 0.0,
+     "hi": 9.0,
+     "bins": 3
+    },
+    "result": {
+     "counts": [
+      2,
+      3,
+      2
+     ],
+     "inside": 7
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "histogram_equal_density",
+   "summary": "The density of each of equal-width bins between two limits",
+   "other_names": [
+    "equal-width density",
+    "histogram density with bins",
+    "normalized equal bins"
+   ],
+   "group": "histogram",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the values to count"
+    },
+    {
+     "name": "lo",
+     "unit": "X",
+     "meaning": "the lower limit"
+    },
+    {
+     "name": "hi",
+     "unit": "X",
+     "meaning": "the upper limit"
+    },
+    {
+     "name": "bins",
+     "unit": "1",
+     "meaning": "the number of bins"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "counts of each bin and density in 1 per X"
+    }
+   ],
+   "forms": [
+    "histogram_equal_density_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      1.0,
+      2.5,
+      3.0,
+      4.5,
+      5.0,
+      6.5,
+      7.0
+     ],
+     "lo": 0.0,
+     "hi": 9.0,
+     "bins": 3
+    },
+    "result": {
+     "counts": [
+      2,
+      3,
+      2
+     ],
+     "density": [
+      0.09523809523809523,
+      0.14285714285714285,
+      0.09523809523809523
+     ]
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "histogram_weighted",
+   "summary": "The total weight in each bin of a histogram with given limits",
+   "other_names": [
+    "weighted histogram",
+    "sum of weights per bin",
+    "SUMIFS bins"
+   ],
+   "group": "histogram",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the values to count"
+    },
+    {
+     "name": "weights",
+     "unit": "W",
+     "meaning": "a nonnegative weight for each value"
+    },
+    {
+     "name": "edges",
+     "unit": "X",
+     "meaning": "the bin limits, strictly increasing"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "W",
+     "meaning": "sums of each bin and total weight inside"
+    }
+   ],
+   "forms": [
+    "histogram_weighted_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      1.0,
+      2.5,
+      3.0,
+      4.5,
+      5.0,
+      6.5,
+      7.0
+     ],
+     "weights": [
+      1.0,
+      2.0,
+      1.0,
+      1.0,
+      2.0,
+      1.0,
+      1.0
+     ],
+     "edges": [
+      0.0,
+      3.0,
+      6.0,
+      9.0
+     ]
+    },
+    "result": {
+     "sums": [
+      3.0,
+      4.0,
+      2.0
+     ],
+     "total": 9.0
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "histogram_weighted_density",
+   "summary": "The weighted density of each bin of a histogram with given limits",
+   "other_names": [
+    "weighted histogram density",
+    "weighted normalized histogram",
+    "density with weights"
+   ],
+   "group": "histogram",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the values to count"
+    },
+    {
+     "name": "weights",
+     "unit": "W",
+     "meaning": "a nonnegative weight for each value"
+    },
+    {
+     "name": "edges",
+     "unit": "X",
+     "meaning": "the bin limits, strictly increasing"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "density",
+     "unit": "1 per X",
+     "meaning": "the density of each bin"
+    }
+   ],
+   "forms": [
+    "histogram_weighted_density_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      1.0,
+      2.5,
+      3.0,
+      4.5,
+      5.0,
+      6.5,
+      7.0
+     ],
+     "weights": [
+      1.0,
+      2.0,
+      1.0,
+      1.0,
+      2.0,
+      1.0,
+      1.0
+     ],
+     "edges": [
+      0.0,
+      3.0,
+      6.0,
+      9.0
+     ]
+    },
+    "result": [
+     0.1111111111111111,
+     0.14814814814814814,
+     0.07407407407407407
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "hodges_lehmann",
+   "summary": "A typical value that resists outliers, from the middle of all pair averages",
+   "other_names": [
+    "Hodges-Lehmann estimator",
+    "pseudomedian",
+    "robust centre",
+    "median of pair means"
+   ],
+   "group": "robust",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "scratch",
+     "unit": "U",
+     "meaning": "work space that the function overwrites; its start values do not matter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "estimate",
+     "unit": "U",
+     "meaning": "the median of all pair midpoints"
+    }
+   ],
+   "forms": [
+    "hodges_lehmann_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "scratch": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": 5.0
+   },
+   "source": "hodges1963"
+  },
+  {
+   "function": "hodges_lehmann_shift",
+   "summary": "The typical difference between two samples that resists outliers",
+   "other_names": [
+    "Hodges-Lehmann shift",
+    "robust difference",
+    "median of differences",
+    "location shift"
+   ],
+   "group": "robust",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample, in the unit U of the data"
+    },
+    {
+     "name": "y",
+     "unit": "U",
+     "meaning": "the second sample, in the unit U of the data"
+    },
+    {
+     "name": "scratch",
+     "unit": "U",
+     "meaning": "work space that the function overwrites; its start values do not matter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "shift",
+     "unit": "U",
+     "meaning": "the median of all differences x minus y"
+    }
+   ],
+   "forms": [
+    "hodges_lehmann_shift_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "y": [
+      1.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "scratch": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": 1.0
+   },
+   "source": "hodges1963"
+  },
+  {
+   "function": "iqr",
+   "summary": "The width of the middle half of the measurements",
+   "other_names": [
+    "interquartile range",
+    "QUARTILE.INC difference",
+    "spread of the middle half",
+    "IQR"
+   ],
+   "group": "quantile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "kind",
+     "unit": "1",
+     "meaning": "the quantile rule, a zero-based code for Type1 to Type9"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "iqr",
+     "unit": "U",
+     "meaning": "third quartile minus first quartile"
+    }
+   ],
+   "forms": [
+    "iqr_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "kind": 6
+    },
+    "result": 2.5
+   },
+   "source": "hyndman1996"
+  },
+  {
+   "function": "kaplan_meier",
+   "summary": "The share of cases still going over time when some are only known to last longer",
+   "other_names": [
+    "Kaplan-Meier",
+    "survival curve",
+    "survival function estimate",
+    "time to event curve"
+   ],
+   "group": "censored",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "values",
+     "unit": "U",
+     "meaning": "the observed or limit values"
+    },
+    {
+     "name": "detected",
+     "unit": "1",
+     "meaning": "1 for a measured value, 0 for a limit"
+    },
+    {
+     "name": "censoring",
+     "unit": "1",
+     "meaning": "kind of limits: 0 right, 1 left"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "values in U; cdf and variance are 1; below_first and its variance"
+    }
+   ],
+   "forms": [
+    "kaplan_meier_f32"
+   ],
+   "example": {
+    "arguments": {
+     "values": [
+      3.0,
+      5.0,
+      6.0,
+      8.0,
+      10.0
+     ],
+     "detected": [
+      1,
+      1,
+      0,
+      1,
+      1
+     ],
+     "censoring": 0
+    },
+    "result": {
+     "values": [
+      3.0,
+      5.0,
+      8.0,
+      10.0
+     ],
+     "cdf": [
+      0.19999999999999996,
+      0.3999999999999999,
+      0.7,
+      1.0
+     ],
+     "variance": [
+      0.03200000000000001,
+      0.048000000000000015,
+      0.057000000000000016,
+      0.0
+     ],
+     "below_first": 0.0,
+     "below_first_variance": 0.0
+    }
+   },
+   "source": "nist_handbook"
+  },
+  {
+   "function": "kaplan_meier_at",
+   "summary": "The Kaplan-Meier estimate at one point in time",
+   "other_names": [
+    "survival at time",
+    "estimate at a time point",
+    "survival probability at t"
+   ],
+   "group": "censored",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t",
+     "unit": "U",
+     "meaning": "the point"
+    },
+    {
+     "name": "steps_values",
+     "unit": "U",
+     "meaning": "the measured values from kaplan_meier"
+    },
+    {
+     "name": "steps_cdf",
+     "unit": "1",
+     "meaning": "the estimates at them"
+    },
+    {
+     "name": "below_first",
+     "unit": "1",
+     "meaning": "the estimate below the first value"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cdf",
+     "unit": "1",
+     "meaning": "the estimate at t, from 0 to 1"
+    }
+   ],
+   "forms": [
+    "kaplan_meier_at_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t": 7.0,
+     "steps_values": [
+      3.0,
+      5.0,
+      8.0,
+      10.0
+     ],
+     "steps_cdf": [
+      0.2,
+      0.4,
+      0.7,
+      1.0
+     ],
+     "below_first": 0.0
+    },
+    "result": 0.4
+   },
+   "source": "nist_handbook"
+  },
+  {
+   "function": "kaplan_meier_interval",
+   "summary": "Limits that hold a Kaplan-Meier estimate with a given confidence",
+   "other_names": [
+    "survival confidence interval",
+    "Kaplan-Meier limits",
+    "interval for survival probability"
+   ],
+   "group": "censored",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "cdf",
+     "unit": "1",
+     "meaning": "one estimate, from 0 to 1"
+    },
+    {
+     "name": "variance",
+     "unit": "1",
+     "meaning": "the variance of the estimate"
+    },
+    {
+     "name": "censoring",
+     "unit": "1",
+     "meaning": "kind of limits: 0 right, 1 left"
+    },
+    {
+     "name": "level",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "interval",
+     "unit": "1",
+     "meaning": "low and high limit"
+    }
+   ],
+   "forms": [
+    "kaplan_meier_interval_f32"
+   ],
+   "example": {
+    "arguments": {
+     "cdf": 0.5,
+     "variance": 0.02,
+     "censoring": 0,
+     "level": 0.95
+    },
+    "result": {
+     "lower": 0.26766799149986875,
+     "upper": 0.7861070872149128
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "kaplan_meier_mean",
+   "summary": "The average time of cases when some are only known to last longer",
+   "other_names": [
+    "restricted mean survival",
+    "mean survival time",
+    "Kaplan-Meier mean"
+   ],
+   "group": "censored",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "values",
+     "unit": "U",
+     "meaning": "the observed or limit values"
+    },
+    {
+     "name": "detected",
+     "unit": "1",
+     "meaning": "1 for a measured value, 0 for a limit"
+    },
+    {
+     "name": "censoring",
+     "unit": "1",
+     "meaning": "kind of limits: 0 right, 1 left"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "mean in U, variance in U squared and restricted"
+    }
+   ],
+   "forms": [
+    "kaplan_meier_mean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "values": [
+      3.0,
+      5.0,
+      6.0,
+      8.0,
+      10.0
+     ],
+     "detected": [
+      1,
+      1,
+      0,
+      1,
+      1
+     ],
+     "censoring": 0
+    },
+    "result": {
+     "mean": 7.0,
+     "variance": 1.4599999999999997,
+     "restricted": false
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "kaplan_meier_quantile",
+   "summary": "The time by which a given share of cases has happened, from a Kaplan-Meier curve",
+   "other_names": [
+    "median survival time",
+    "survival percentile",
+    "time to reach share"
+   ],
+   "group": "censored",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "the share, above 0 and below 1"
+    },
+    {
+     "name": "steps_values",
+     "unit": "U",
+     "meaning": "the measured values from kaplan_meier"
+    },
+    {
+     "name": "steps_cdf",
+     "unit": "1",
+     "meaning": "the estimates at them"
+    },
+    {
+     "name": "below_first",
+     "unit": "1",
+     "meaning": "the estimate below the first value"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "U",
+     "meaning": "a value of the data"
+    }
+   ],
+   "forms": [
+    "kaplan_meier_quantile_f32"
+   ],
+   "example": {
+    "arguments": {
+     "p": 0.5,
+     "steps_values": [
+      3.0,
+      5.0,
+      8.0,
+      10.0
+     ],
+     "steps_cdf": [
+      0.2,
+      0.4,
+      0.7,
+      1.0
+     ],
+     "below_first": 0.0
+    },
+    "result": 8.0
+   },
+   "source": "nist_handbook"
+  },
+  {
+   "function": "kde_gaussian",
+   "summary": "The smooth density of the values at one point, with a bell-shaped kernel",
+   "other_names": [
+    "kernel density estimate",
+    "KDE",
+    "smoothed density",
+    "density curve"
+   ],
+   "group": "histogram",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the values"
+    },
+    {
+     "name": "bandwidth",
+     "unit": "X",
+     "meaning": "the smoothing width"
+    },
+    {
+     "name": "at",
+     "unit": "X",
+     "meaning": "the point where the density is wanted"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "density",
+     "unit": "1 per X",
+     "meaning": "the density at the point"
+    }
+   ],
+   "forms": [
+    "kde_gaussian_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "bandwidth": 1.5,
+     "at": 5.0
+    },
+    "result": 0.14080392429545735
+   },
+   "source": "definition"
+  },
+  {
+   "function": "kde_gaussian_cdf",
+   "summary": "The smooth share of values below a point, with a bell-shaped kernel",
+   "other_names": [
+    "smoothed cumulative distribution",
+    "kernel CDF",
+    "smooth cumulative share"
+   ],
+   "group": "histogram",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the values"
+    },
+    {
+     "name": "bandwidth",
+     "unit": "X",
+     "meaning": "the smoothing width"
+    },
+    {
+     "name": "at",
+     "unit": "X",
+     "meaning": "the point"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cdf",
+     "unit": "1",
+     "meaning": "the share below the point, from 0 to 1"
+    }
+   ],
+   "forms": [
+    "kde_gaussian_cdf_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "bandwidth": 1.5,
+     "at": 5.0
+    },
+    "result": 0.5112177322085721
+   },
+   "source": "definition"
+  },
+  {
+   "function": "kendall_tau_b",
+   "summary": "How often pairs of observations agree in order, from -1 to 1",
+   "other_names": [
+    "Kendall tau",
+    "Kendall rank correlation",
+    "concordance of pairs"
+   ],
+   "group": "correlation",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "X",
+     "meaning": "the values of the first variable, in its unit X"
+    },
+    {
+     "name": "y",
+     "unit": "Y",
+     "meaning": "the values of the second variable, in its unit Y"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "tau",
+     "unit": "1",
+     "meaning": "the tau-b coefficient"
+    }
+   ],
+   "forms": [
+    "kendall_tau_b_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "y": [
+      3.0,
+      1.0,
+      4.0,
+      1.0,
+      5.0,
+      9.0
+     ]
+    },
+    "result": 0.5520524474738834
+   },
+   "source": "kendall1945"
+  },
+  {
+   "function": "kendall_tau_b_merge",
+   "summary": "How often pairs agree in order, computed fast for long lists",
+   "other_names": [
+    "Kendall tau fast",
+    "Kendall tau for long lists",
+    "fast rank concordance"
+   ],
+   "group": "correlation",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "X",
+     "meaning": "the values of the first variable, in its unit X"
+    },
+    {
+     "name": "y",
+     "unit": "Y",
+     "meaning": "the values of the second variable, in its unit Y"
+    },
+    {
+     "name": "scratch",
+     "unit": "mixed",
+     "meaning": "work space of 3 n values, overwritten"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "tau",
+     "unit": "1",
+     "meaning": "the tau-b coefficient"
+    }
+   ],
+   "forms": [
+    "kendall_tau_b_merge_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "y": [
+      3.0,
+      1.0,
+      4.0,
+      1.0,
+      5.0,
+      9.0
+     ],
+     "scratch": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": 0.5520524474738834
+   },
+   "source": "knight1966"
+  },
+  {
+   "function": "kolmogorov_exact_sf",
+   "summary": "The exact chance of a gap this big between a sample and its model curve",
+   "other_names": [
+    "exact Kolmogorov",
+    "exact KS p-value",
+    "Kolmogorov small sample"
+   ],
+   "group": "distribution",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "the number of values"
+    },
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "the largest gap, from 0 up"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "the upper-tail probability"
+    }
+   ],
+   "forms": [
+    "kolmogorov_exact_sf_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": 10,
+     "d": 0.3
+    },
+    "result": 0.27053557480000145
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "kolmogorov_sf",
+   "summary": "The chance that the largest gap between two distribution curves is this big or more",
+   "other_names": [
+    "Kolmogorov distribution",
+    "KS survival function",
+    "KS p-value from statistic"
+   ],
+   "group": "distribution",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "the scaled statistic, 0 or more"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "the upper-tail probability"
+    }
+   ],
+   "forms": [
+    "kolmogorov_sf_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 1.0
+    },
+    "result": 0.26999967167735456
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "kruskal_wallis",
+   "summary": "Whether several groups differ in their typical values, by ranks",
+   "other_names": [
+    "Kruskal-Wallis H",
+    "rank ANOVA",
+    "several groups without normality"
+   ],
+   "group": "several",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "groups",
+     "unit": "U",
+     "meaning": "a list of groups, each a list of values in the unit U"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "h, df, p_value and tie_correction"
+    }
+   ],
+   "forms": [
+    "kruskal_wallis_f32"
+   ],
+   "example": {
+    "arguments": {
+     "groups": [
+      [
+       4.1,
+       5.0,
+       6.2
+      ],
+      [
+       7.3,
+       8.1,
+       9.0
+      ],
+      [
+       5.5,
+       6.1,
+       7.7
+      ]
+     ]
+    },
+    "result": {
+     "h": 5.066666666666667,
+     "df": 2.0,
+     "p_value": 0.07939393227707817,
+     "tie_correction": 1.0
+    }
+   },
+   "source": "nist_handbook"
+  },
+  {
+   "function": "ks_one_sample",
+   "summary": "Whether a sample follows a given distribution, by the largest gap",
+   "other_names": [
+    "Kolmogorov-Smirnov test",
+    "KS test one sample",
+    "goodness of fit to a distribution",
+    "normality test"
+   ],
+   "group": "distribution",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "cdf_values",
+     "unit": "1",
+     "meaning": "values of the model distribution function from 0 to 1, one for each observation"
+    },
+    {
+     "name": "method",
+     "unit": "1",
+     "meaning": "0 exact, 1 asymptotic"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the statistic and p_value"
+    }
+   ],
+   "forms": [
+    "ks_one_sample_f32"
+   ],
+   "example": {
+    "arguments": {
+     "cdf_values": [
+      0.1,
+      0.25,
+      0.4,
+      0.55,
+      0.8,
+      0.95
+     ],
+     "method": 0
+    },
+    "result": {
+     "statistic": 0.13333333333333341,
+     "p_value": 0.99928
+    }
+   },
+   "source": "nist_handbook"
+  },
+  {
+   "function": "ks_two_sample",
+   "summary": "Whether two samples come from the same distribution, by the largest gap",
+   "other_names": [
+    "two-sample Kolmogorov-Smirnov",
+    "KS test two samples",
+    "same distribution test"
+   ],
+   "group": "distribution",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample, in the unit U of the data"
+    },
+    {
+     "name": "y",
+     "unit": "U",
+     "meaning": "the second sample, in the unit U of the data"
+    },
+    {
+     "name": "method",
+     "unit": "1",
+     "meaning": "0 exact, 1 asymptotic"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the statistic and p_value"
+    }
+   ],
+   "forms": [
+    "ks_two_sample_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.1,
+      2.2,
+      3.3,
+      4.4
+     ],
+     "y": [
+      2.5,
+      5.1,
+      6.2,
+      7.3,
+      8.4
+     ],
+     "method": 0
+    },
+    "result": {
+     "statistic": 0.8,
+     "p_value": 0.07936507936507936
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "kuiper_one_sample",
+   "summary": "Whether a sample follows a given distribution, even around a circle",
+   "other_names": [
+    "Kuiper test",
+    "circular goodness of fit",
+    "Kuiper one sample"
+   ],
+   "group": "distribution",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "cdf_values",
+     "unit": "1",
+     "meaning": "values of the model distribution function from 0 to 1, one for each observation"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the statistic and p_value"
+    }
+   ],
+   "forms": [
+    "kuiper_one_sample_f32"
+   ],
+   "example": {
+    "arguments": {
+     "cdf_values": [
+      0.1,
+      0.25,
+      0.4,
+      0.55,
+      0.8,
+      0.95
+     ]
+    },
+    "result": {
+     "statistic": 0.25,
+     "p_value": 0.9997923860786437
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "kuiper_sf",
+   "summary": "The chance that the Kuiper statistic is this big or more",
+   "other_names": [
+    "Kuiper distribution",
+    "Kuiper survival function",
+    "Kuiper p-value from statistic"
+   ],
+   "group": "distribution",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "the scaled statistic, 0 or more"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "the upper-tail probability"
+    }
+   ],
+   "forms": [
+    "kuiper_sf_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 1.5
+    },
+    "result": 0.17774501071045945
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "kuiper_two_sample",
+   "summary": "Whether two samples come from the same distribution, even around a circle",
+   "other_names": [
+    "two-sample Kuiper test",
+    "circular two sample test",
+    "Kuiper two samples"
+   ],
+   "group": "distribution",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample, in the unit U of the data"
+    },
+    {
+     "name": "y",
+     "unit": "U",
+     "meaning": "the second sample, in the unit U of the data"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the statistic and p_value"
+    }
+   ],
+   "forms": [
+    "kuiper_two_sample_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "y": [
+      1.0,
+      3.0,
+      4.0,
+      5.0,
+      6.5
+     ]
+    },
+    "result": {
+     "statistic": 0.3333333333333333,
+     "p_value": 0.9999874471804739
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "kurtosis",
+   "summary": "How heavy the tails of the measurements are, compared with a normal curve",
+   "other_names": [
+    "KURT",
+    "excess kurtosis",
+    "heavy tails",
+    "tailedness",
+    "fourth moment"
+   ],
+   "group": "moments",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "bias",
+     "unit": "1",
+     "meaning": "0 for the biased form, 1 for the corrected form"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "kurtosis",
+     "unit": "1",
+     "meaning": "the excess kurtosis; 0 for a normal curve"
+    }
+   ],
+   "forms": [
+    "kurtosis_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "bias": 1
+    },
+    "result": -0.1481373265157034
+   },
+   "source": "nist_handbook"
+  },
+  {
+   "function": "levene",
+   "summary": "Whether several groups have the same spread, robust to the shape of the data",
+   "other_names": [
+    "Levene test",
+    "equal variances test",
+    "homogeneity of variance",
+    "spread test for groups"
+   ],
+   "group": "several",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "groups",
+     "unit": "U",
+     "meaning": "a list of groups, each a list of values in the unit U"
+    },
+    {
+     "name": "centre",
+     "unit": "1",
+     "meaning": "mean, median or a trimmed code"
+    },
+    {
+     "name": "trim",
+     "unit": "1",
+     "meaning": "share to trim when the centre is trimmed"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic W, df1, df2 and p"
+    }
+   ],
+   "forms": [
+    "levene_f32"
+   ],
+   "example": {
+    "arguments": {
+     "groups": [
+      [
+       4.1,
+       5.0,
+       6.2
+      ],
+      [
+       7.3,
+       8.1,
+       9.0
+      ],
+      [
+       5.5,
+       6.1,
+       7.7
+      ]
+     ],
+     "centre": "mean",
+     "trim": 0.0
+    },
+    "result": {
+     "statistic": 0.21541501976284602,
+     "df1": 2.0,
+     "df2": 6.0,
+     "p": 0.8121806828158254
+    }
+   },
+   "source": "nist_handbook"
+  },
+  {
+   "function": "linear_band",
+   "summary": "Limits around a fitted line at one point, for the mean and for a new point",
+   "other_names": [
+    "confidence band",
+    "prediction interval",
+    "regression band",
+    "FORECAST interval"
+   ],
+   "group": "fit",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "X",
+     "meaning": "the values of the first variable, in its unit X"
+    },
+    {
+     "name": "y",
+     "unit": "Y",
+     "meaning": "the values of the second variable, in its unit Y"
+    },
+    {
+     "name": "at",
+     "unit": "X",
+     "meaning": "the x where the band is wanted"
+    },
+    {
+     "name": "level",
+     "unit": "1",
+     "meaning": "the probability level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "band",
+     "unit": "Y",
+     "meaning": "estimate, conf_lower, conf_upper, pred_lower and pred_upper"
+    }
+   ],
+   "forms": [
+    "linear_band_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "y": [
+      2.1,
+      3.9,
+      6.2,
+      7.8,
+      10.1,
+      12.2
+     ],
+     "at": 3.5,
+     "level": 0.95
+    },
+    "result": {
+     "estimate": 7.05,
+     "conf_lower": 6.847237118161115,
+     "conf_upper": 7.252762881838884,
+     "pred_lower": 6.513539839539535,
+     "pred_upper": 7.586460160460464
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "linear_fit",
+   "summary": "The straight line that best fits points, with its errors and p-value",
+   "other_names": [
+    "LINEST",
+    "SLOPE",
+    "INTERCEPT",
+    "least squares line",
+    "linear regression",
+    "trendline"
+   ],
+   "group": "fit",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "X",
+     "meaning": "the values of the first variable, in its unit X"
+    },
+    {
+     "name": "y",
+     "unit": "Y",
+     "meaning": "the values of the second variable, in its unit Y"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "fit",
+     "unit": "mixed",
+     "meaning": "slope in Y per X, intercept in Y, errors, covariance, r_squared, residual_sd, t_slope, p_slope and df"
+    }
+   ],
+   "forms": [
+    "linear_fit_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "y": [
+      2.1,
+      3.9,
+      6.2,
+      7.8,
+      10.1,
+      12.2
+     ]
+    },
+    "result": {
+     "slope": 2.0199999999999996,
+     "intercept": -0.019999999999998685,
+     "slope_se": 0.042761798705987925,
+     "intercept_se": 0.1665332799572907,
+     "covariance": -0.006400000000000006,
+     "r_squared": 0.9982106661074999,
+     "residual_sd": 0.17888543819998326,
+     "t_slope": 47.23842450802098,
+     "p_slope": 1.201360256021577e-06,
+     "df": 4.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "linear_fit_origin",
+   "summary": "The straight line through zero that best fits points",
+   "other_names": [
+    "regression through the origin",
+    "zero intercept fit",
+    "LINEST no intercept"
+   ],
+   "group": "fit",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "X",
+     "meaning": "the values of the first variable, in its unit X"
+    },
+    {
+     "name": "y",
+     "unit": "Y",
+     "meaning": "the values of the second variable, in its unit Y"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "fit",
+     "unit": "mixed",
+     "meaning": "slope in Y per X, slope_se, r_squared, residual_sd, t_slope, p_slope and df"
+    }
+   ],
+   "forms": [
+    "linear_fit_origin_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "y": [
+      2.1,
+      3.9,
+      6.2,
+      7.8,
+      10.1,
+      12.2
+     ]
+    },
+    "result": {
+     "slope": 2.0153846153846153,
+     "slope_se": 0.016802769163558152,
+     "r_squared": 0.9996525719040932,
+     "residual_sd": 0.16028820197477944,
+     "t_slope": 119.94359952022562,
+     "p_slope": 7.640030402722932e-10,
+     "df": 5.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "linear_fit_weighted",
+   "summary": "The straight line that best fits points that count with different weights",
+   "other_names": [
+    "weighted least squares",
+    "weighted regression",
+    "weighted trendline"
+   ],
+   "group": "fit",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "X",
+     "meaning": "the values of the first variable, in its unit X"
+    },
+    {
+     "name": "y",
+     "unit": "Y",
+     "meaning": "the values of the second variable, in its unit Y"
+    },
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "one nonnegative weight for each value"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "fit",
+     "unit": "mixed",
+     "meaning": "slope in Y per X, intercept in Y, errors, covariance, r_squared, residual_sd, t_slope, p_slope and df"
+    }
+   ],
+   "forms": [
+    "linear_fit_weighted_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "y": [
+      2.1,
+      3.9,
+      6.2,
+      7.8,
+      10.1,
+      12.2
+     ],
+     "weights": [
+      1.0,
+      2.0,
+      1.0,
+      2.0,
+      1.0,
+      2.0
+     ]
+    },
+    "result": {
+     "slope": 2.033333333333333,
+     "intercept": -0.09999999999999964,
+     "slope_se": 0.044577791412086454,
+     "intercept_se": 0.1801589991015297,
+     "covariance": -0.007286324786324791,
+     "r_squared": 0.9980811290389139,
+     "residual_sd": 0.22730302828309767,
+     "t_slope": 45.61314656746391,
+     "p_slope": 1.3816587926120834e-06,
+     "df": 4.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ljung_box",
+   "summary": "Whether a time series has any correlation with its own past values",
+   "other_names": [
+    "Ljung-Box Q",
+    "portmanteau test",
+    "white noise test",
+    "serial correlation test"
+   ],
+   "group": "series",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "X",
+     "meaning": "the time series"
+    },
+    {
+     "name": "max_lag",
+     "unit": "1",
+     "meaning": "the number of lags"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "q",
+     "unit": "1",
+     "meaning": "the statistic Q"
+    }
+   ],
+   "forms": [
+    "ljung_box_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "max_lag": 2
+    },
+    "result": 1.4629539810080345
+   },
+   "source": "nist_handbook"
+  },
+  {
+   "function": "logrank_test",
+   "summary": "Whether two groups differ in time to an event when some are only known to last longer",
+   "other_names": [
+    "log-rank test",
+    "Gehan test",
+    "compare survival curves",
+    "survival difference test"
+   ],
+   "group": "censored",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample"
+    },
+    {
+     "name": "x_detected",
+     "unit": "1",
+     "meaning": "1 for measured, 0 for a limit"
+    },
+    {
+     "name": "y",
+     "unit": "U",
+     "meaning": "the second sample"
+    },
+    {
+     "name": "y_detected",
+     "unit": "1",
+     "meaning": "1 for measured, 0 for a limit"
+    },
+    {
+     "name": "censoring",
+     "unit": "1",
+     "meaning": "kind of limits: 0 right, 1 left"
+    },
+    {
+     "name": "weight",
+     "unit": "1",
+     "meaning": "0 logrank, 1 Gehan"
+    },
+    {
+     "name": "alternative",
+     "unit": "1",
+     "meaning": "0 two-sided, 1 less, 2 greater"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "score, variance, statistic and p_value"
+    }
+   ],
+   "forms": [
+    "logrank_test_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      3.0,
+      5.0,
+      6.0,
+      8.0
+     ],
+     "x_detected": [
+      1,
+      1,
+      0,
+      1
+     ],
+     "y": [
+      2.0,
+      4.0,
+      7.0,
+      9.0
+     ],
+     "y_detected": [
+      1,
+      1,
+      1,
+      0
+     ],
+     "censoring": 0,
+     "weight": 0,
+     "alternative": 0
+    },
+    "result": {
+     "score": -0.0047619047619046895,
+     "variance": 1.4571201814058956,
+     "statistic": 0.003944872930835147,
+     "p_value": 0.996852454957854
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "mad",
+   "summary": "The typical distance of measurements from their middle value",
+   "other_names": [
+    "median absolute deviation",
+    "MAD",
+    "robust spread",
+    "absolute deviation"
+   ],
+   "group": "robust",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "scratch",
+     "unit": "U",
+     "meaning": "work space that the function overwrites; its start values do not matter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mad",
+     "unit": "U",
+     "meaning": "the median of the distances from the median"
+    }
+   ],
+   "forms": [
+    "mad_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "scratch": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": 1.5
+   },
+   "source": "definition"
+  },
+  {
+   "function": "mad_normal",
+   "summary": "The median-distance spread scaled to match a standard deviation",
+   "other_names": [
+    "scaled MAD",
+    "normal MAD",
+    "robust standard deviation"
+   ],
+   "group": "robust",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "scratch",
+     "unit": "U",
+     "meaning": "work space that the function overwrites; its start values do not matter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "sigma",
+     "unit": "U",
+     "meaning": "the scaled median absolute deviation"
+    }
+   ],
+   "forms": [
+    "mad_normal_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "scratch": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": 2.2239033277584026
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "mann_whitney",
+   "summary": "Whether one sample tends to be larger than another, by ranks",
+   "other_names": [
+    "Wilcoxon rank-sum",
+    "Mann-Whitney U",
+    "rank sum test",
+    "compare two groups without normality"
+   ],
+   "group": "ranktest",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample, in the unit U of the data"
+    },
+    {
+     "name": "y",
+     "unit": "U",
+     "meaning": "the second sample, in the unit U of the data"
+    },
+    {
+     "name": "alternative",
+     "unit": "1",
+     "meaning": "0 two-sided, 1 less, 2 greater"
+    },
+    {
+     "name": "method",
+     "unit": "1",
+     "meaning": "0 exact, 1 asymptotic"
+    },
+    {
+     "name": "continuity",
+     "unit": "1",
+     "meaning": "1 to apply the half-step continuity correction, else 0"
+    },
+    {
+     "name": "scratch",
+     "unit": "U",
+     "meaning": "work space that the function overwrites; its start values do not matter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic U of the first sample and p_value"
+    }
+   ],
+   "forms": [
+    "mann_whitney_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.1,
+      2.2,
+      3.3,
+      4.4
+     ],
+     "y": [
+      2.5,
+      5.1,
+      6.2,
+      7.3,
+      8.4
+     ],
+     "alternative": 0,
+     "method": 0,
+     "continuity": 0,
+     "scratch": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": {
+     "statistic": 2.0,
+     "p_value": 0.06349206349206349
+    }
+   },
+   "source": "nist_handbook"
+  },
+  {
+   "function": "mcnemar",
+   "summary": "Whether paired yes-or-no results changed in one direction more than the other",
+   "other_names": [
+    "McNemar test",
+    "paired proportions test",
+    "before and after counts",
+    "discordant pairs"
+   ],
+   "group": "counts",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "count of pairs that changed one way"
+    },
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "count of pairs that changed the other way"
+    },
+    {
+     "name": "exact",
+     "unit": "1",
+     "meaning": "true for the exact binomial p-value"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic and p_value"
+    }
+   ],
+   "forms": [
+    "mcnemar_f32"
+   ],
+   "example": {
+    "arguments": {
+     "b": 12,
+     "c": 5,
+     "exact": false
+    },
+    "result": {
+     "statistic": 2.8823529411764706,
+     "p_value": 0.08955507441364256
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "mean",
+   "summary": "The average of a list of measurements",
+   "other_names": [
+    "AVERAGE",
+    "arithmetic mean",
+    "average",
+    "typical value"
+   ],
+   "group": "moments",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mean",
+     "unit": "U",
+     "meaning": "the sum divided by the count"
+    }
+   ],
+   "forms": [
+    "mean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ]
+    },
+    "result": 5.166666666666667
+   },
+   "source": "definition"
+  },
+  {
+   "function": "median",
+   "summary": "The middle value of a list of measurements",
+   "other_names": [
+    "MEDIAN",
+    "50th percentile",
+    "middle value",
+    "second quartile"
+   ],
+   "group": "quantile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "median",
+     "unit": "U",
+     "meaning": "the middle value"
+    }
+   ],
+   "forms": [
+    "median_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ]
+    },
+    "result": 4.5
+   },
+   "source": "definition"
+  },
+  {
+   "function": "multi_fit",
+   "summary": "The best fit of one outcome on several columns of predictors",
+   "other_names": [
+    "multiple regression",
+    "multivariate least squares",
+    "LINEST several columns"
+   ],
+   "group": "fit",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "design",
+     "unit": "mixed",
+     "meaning": "a list of rows, each with one value for every predictor column"
+    },
+    {
+     "name": "y",
+     "unit": "Y",
+     "meaning": "the values of the second variable, in its unit Y"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "fit",
+     "unit": "mixed",
+     "meaning": "coef and se of each column, then r_squared, residual_sd and df"
+    }
+   ],
+   "forms": [
+    "multi_fit_f32"
+   ],
+   "example": {
+    "arguments": {
+     "design": [
+      [
+       1.0,
+       1.0,
+       1.0
+      ],
+      [
+       1.0,
+       2.0,
+       4.0
+      ],
+      [
+       1.0,
+       3.0,
+       2.0
+      ],
+      [
+       1.0,
+       4.0,
+       6.0
+      ],
+      [
+       1.0,
+       5.0,
+       3.0
+      ],
+      [
+       1.0,
+       6.0,
+       8.0
+      ]
+     ],
+     "y": [
+      2.1,
+      3.9,
+      6.2,
+      7.8,
+      10.1,
+      12.2
+     ]
+    },
+    "result": {
+     "coef": [
+      -0.0003690036900372505,
+      2.070479704797048,
+      -0.049077490774907785
+     ],
+     "se": [
+      0.1628340251966513,
+      0.061588620919656965,
+      0.04418552763090871
+     ],
+     "r_squared": 0.9987320737120141,
+     "residual_sd": 0.17387841251007344,
+     "df": 3.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "p_adjust",
+   "summary": "P-values corrected for the number of tests done at once",
+   "other_names": [
+    "multiple comparisons correction",
+    "Holm correction",
+    "Bonferroni",
+    "false discovery rate",
+    "adjusted p-values"
+   ],
+   "group": "multiple",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "the p-values"
+    },
+    {
+     "name": "method",
+     "unit": "1",
+     "meaning": "the correction name, holm by default"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "adjusted",
+     "unit": "1",
+     "meaning": "the adjusted p-values, in input order"
+    }
+   ],
+   "forms": [
+    "p_adjust_f32"
+   ],
+   "example": {
+    "arguments": {
+     "p": [
+      0.01,
+      0.04,
+      0.03,
+      0.2
+     ],
+     "method": "holm"
+    },
+    "result": [
+     0.04,
+     0.09,
+     0.09,
+     0.2
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pearson",
+   "summary": "How strongly two variables move along a straight line, from -1 to 1",
+   "other_names": [
+    "PEARSON",
+    "CORREL",
+    "correlation coefficient",
+    "linear correlation",
+    "Pearson r"
+   ],
+   "group": "correlation",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "X",
+     "meaning": "the values of the first variable, in its unit X"
+    },
+    {
+     "name": "y",
+     "unit": "Y",
+     "meaning": "the values of the second variable, in its unit Y"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "the correlation coefficient"
+    }
+   ],
+   "forms": [
+    "pearson_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "y": [
+      2.1,
+      3.9,
+      6.2,
+      7.8,
+      10.1,
+      12.2
+     ]
+    },
+    "result": 0.9991049324808178
+   },
+   "source": "definition"
+  },
+  {
+   "function": "pearson_test",
+   "summary": "Whether a straight-line correlation between two variables is real",
+   "other_names": [
+    "correlation test",
+    "significance of correlation",
+    "test Pearson r",
+    "CORREL significance"
+   ],
+   "group": "correlation",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "X",
+     "meaning": "the values of the first variable, in its unit X"
+    },
+    {
+     "name": "y",
+     "unit": "Y",
+     "meaning": "the values of the second variable, in its unit Y"
+    },
+    {
+     "name": "alternative",
+     "unit": "1",
+     "meaning": "0 two-sided, 1 less, 2 greater"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic (the coefficient) and p_value"
+    }
+   ],
+   "forms": [
+    "pearson_test_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "y": [
+      2.1,
+      3.9,
+      6.2,
+      7.8,
+      10.1,
+      12.2
+     ],
+     "alternative": 0
+    },
+    "result": {
+     "statistic": 0.9991049324808178,
+     "p_value": 1.2013602560220829e-06
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "phi_coefficient",
+   "summary": "How strongly two yes-or-no variables are linked, from -1 to 1",
+   "other_names": [
+    "phi coefficient",
+    "fourfold correlation",
+    "Matthews correlation",
+    "2 by 2 association"
+   ],
+   "group": "counts",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "count of the first cell"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "count of the second cell"
+    },
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "count of the third cell"
+    },
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "count of the fourth cell"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "phi",
+     "unit": "1",
+     "meaning": "a value from -1 to 1"
+    }
+   ],
+   "forms": [
+    "phi_coefficient_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": 12,
+     "b": 5,
+     "c": 3,
+     "d": 9
+    },
+    "result": 0.44932255263064746
+   },
+   "source": "definition"
+  },
+  {
+   "function": "poly_fit",
+   "summary": "The curve of a chosen degree that best fits points",
+   "other_names": [
+    "polynomial regression",
+    "LINEST polynomial",
+    "curve fit",
+    "polyfit"
+   ],
+   "group": "fit",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "X",
+     "meaning": "the values of the first variable, in its unit X"
+    },
+    {
+     "name": "y",
+     "unit": "Y",
+     "meaning": "the values of the second variable, in its unit Y"
+    },
+    {
+     "name": "degree",
+     "unit": "1",
+     "meaning": "the highest power"
+    },
+    {
+     "name": "center",
+     "unit": "X",
+     "meaning": "the shift subtracted from x"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "fit",
+     "unit": "mixed",
+     "meaning": "coef and se of each power, then r_squared, residual_sd and df"
+    }
+   ],
+   "forms": [
+    "poly_fit_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "y": [
+      2.1,
+      3.9,
+      6.2,
+      7.8,
+      10.1,
+      12.2
+     ],
+     "degree": 2,
+     "center": 0.0
+    },
+    "result": {
+     "coef": [
+      0.22999999999999896,
+      1.8325000000000007,
+      0.02678571428571416
+     ],
+     "se": [
+      0.32857556933208687,
+      0.2149631158046949,
+      0.030061586445027128
+     ],
+     "r_squared": 0.9985851081887986,
+     "residual_sd": 0.18367932719306015,
+     "df": 3.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "qn",
+   "summary": "A robust spread of measurements from the distances between all pairs",
+   "other_names": [
+    "Qn scale",
+    "Rousseeuw Croux Qn",
+    "pairwise robust spread"
+   ],
+   "group": "robust",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "scratch",
+     "unit": "U",
+     "meaning": "work space of n(n-1)/2 values, overwritten"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "qn",
+     "unit": "U",
+     "meaning": "the Qn spread, no small-sample correction"
+    }
+   ],
+   "forms": [
+    "qn_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "scratch": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": 4.438288931970152
+   },
+   "source": "rousseeuw1993"
+  },
+  {
+   "function": "quantile",
+   "summary": "The value below which a given fraction of the measurements lie",
+   "other_names": [
+    "PERCENTILE",
+    "QUANTILE",
+    "percentile",
+    "QUARTILE"
+   ],
+   "group": "quantile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "a fraction from 0 to 1"
+    },
+    {
+     "name": "kind",
+     "unit": "1",
+     "meaning": "the quantile rule, a zero-based code for Type1 to Type9"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "quantile",
+     "unit": "U",
+     "meaning": "the value at fraction p"
+    }
+   ],
+   "forms": [
+    "quantile_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "p": 0.9,
+     "kind": 6
+    },
+    "result": 8.0
+   },
+   "source": "hyndman1996"
+  },
+  {
+   "function": "quantile_sorted",
+   "summary": "The value below which a given fraction of an already sorted list lies",
+   "other_names": [
+    "percentile of sorted data",
+    "PERCENTILE",
+    "quantile of ordered values"
+   ],
+   "group": "quantile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "sorted",
+     "unit": "U",
+     "meaning": "the values in increasing order"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "a fraction from 0 to 1"
+    },
+    {
+     "name": "kind",
+     "unit": "1",
+     "meaning": "the quantile rule, a zero-based code for Type1 to Type9"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "quantile",
+     "unit": "U",
+     "meaning": "the value at fraction p"
+    }
+   ],
+   "forms": [
+    "quantile_sorted_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sorted": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "p": 0.25,
+     "kind": 6
+    },
+    "result": 4.0
+   },
+   "source": "hyndman1996"
+  },
+  {
+   "function": "rank",
+   "summary": "The rank of each value in a list, 1 for the smallest",
+   "other_names": [
+    "RANK",
+    "RANK.AVG",
+    "ranking",
+    "position in order"
+   ],
+   "group": "order",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "method",
+     "unit": "1",
+     "meaning": "tie rule: 0 average, 1 min, 2 max, 3 dense, 4 ordinal"
+    },
+    {
+     "name": "order",
+     "unit": "1",
+     "meaning": "index work space, overwritten"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "rank storage, overwritten"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ranks",
+     "unit": "1",
+     "meaning": "the rank of each value, from 1"
+    }
+   ],
+   "forms": [
+    "rank_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      3.0,
+      1.0,
+      4.0,
+      1.0,
+      5.0,
+      9.0
+     ],
+     "method": 0,
+     "order": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "out": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": [
+     3.0,
+     1.5,
+     4.0,
+     1.5,
+     5.0,
+     6.0
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "ratio_of_means",
+   "summary": "How many times larger one group mean is than another, with limits",
+   "other_names": [
+    "Fieller interval",
+    "ratio of two means",
+    "relative mean",
+    "fold change"
+   ],
+   "group": "ratio",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample, in the unit U of the data"
+    },
+    {
+     "name": "y",
+     "unit": "U",
+     "meaning": "the second sample, in the unit U of the data"
+    },
+    {
+     "name": "variances",
+     "unit": "1",
+     "meaning": "pooled for equal variances or welch for unequal variances"
+    },
+    {
+     "name": "confidence",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "ratio, df and t_quantile are 1; kind and limits describe the interval of the ratio"
+    }
+   ],
+   "forms": [
+    "ratio_of_means_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "y": [
+      1.0,
+      3.0,
+      4.0,
+      5.0,
+      6.5
+     ],
+     "variances": 1,
+     "confidence": 0.95
+    },
+    "result": {
+     "ratio": 1.324786324786325,
+     "df": 8.244132239796503,
+     "t_quantile": 2.2941717036987983,
+     "kind": "bounded",
+     "lower": 0.6350907449259777,
+     "upper": 3.1370362689488136,
+     "up_to": null,
+     "from_": null
+    }
+   },
+   "source": "fieller1954"
+  },
+  {
+   "function": "ratio_of_means_from_summary",
+   "summary": "How many times larger one mean is than another, from summary numbers only",
+   "other_names": [
+    "Fieller interval from summary",
+    "ratio of means without raw data",
+    "fold change from means"
+   ],
+   "group": "ratio",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m1",
+     "unit": "U",
+     "meaning": "mean of the first group"
+    },
+    {
+     "name": "s1",
+     "unit": "U",
+     "meaning": "standard deviation of the first group"
+    },
+    {
+     "name": "n1",
+     "unit": "1",
+     "meaning": "count of the first group"
+    },
+    {
+     "name": "m2",
+     "unit": "U",
+     "meaning": "mean of the second group"
+    },
+    {
+     "name": "s2",
+     "unit": "U",
+     "meaning": "standard deviation of the second group"
+    },
+    {
+     "name": "n2",
+     "unit": "1",
+     "meaning": "count of the second group"
+    },
+    {
+     "name": "variances",
+     "unit": "1",
+     "meaning": "pooled for equal variances or welch for unequal variances"
+    },
+    {
+     "name": "confidence",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "ratio, df and t_quantile are 1; kind and limits describe the interval of the ratio"
+    }
+   ],
+   "forms": [
+    "ratio_of_means_from_summary_f32"
+   ],
+   "example": {
+    "arguments": {
+     "m1": 5.2,
+     "s1": 1.5,
+     "n1": 12,
+     "m2": 4.1,
+     "s2": 1.8,
+     "n2": 10,
+     "variances": 1,
+     "confidence": 0.95
+    },
+    "result": {
+     "ratio": 1.2682926829268295,
+     "df": 15.047162687929609,
+     "t_quantile": 2.1308678279604267,
+     "kind": "bounded",
+     "lower": 0.9160377607272602,
+     "upper": 1.8638323181953733,
+     "up_to": null,
+     "from_": null
+    }
+   },
+   "source": "fieller1954"
+  },
+  {
+   "function": "ratio_of_means_paired",
+   "summary": "How many times larger the first paired mean is than the second, with limits",
+   "other_names": [
+    "paired ratio of means",
+    "paired fold change",
+    "Fieller interval paired"
+   ],
+   "group": "ratio",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample, in the unit U of the data"
+    },
+    {
+     "name": "y",
+     "unit": "U",
+     "meaning": "the second sample, in the unit U of the data"
+    },
+    {
+     "name": "confidence",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "ratio, df and t_quantile are 1; kind and limits describe the interval of the ratio"
+    }
+   ],
+   "forms": [
+    "ratio_of_means_paired_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "y": [
+      1.0,
+      3.0,
+      4.0,
+      4.5,
+      7.5,
+      8.0
+     ],
+     "confidence": 0.95
+    },
+    "result": {
+     "ratio": 1.1071428571428572,
+     "df": 5.0,
+     "t_quantile": 2.5705818356363146,
+     "kind": "bounded",
+     "lower": 0.9711708579882322,
+     "upper": 1.4759662933947202,
+     "up_to": null,
+     "from_": null
+    }
+   },
+   "source": "fieller1954"
+  },
+  {
+   "function": "reject",
+   "summary": "Which of several tests are significant after correcting for many tests",
+   "other_names": [
+    "significant after correction",
+    "multiple testing decision",
+    "reject null with Bonferroni",
+    "false discovery decision"
+   ],
+   "group": "multiple",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "the p-values"
+    },
+    {
+     "name": "alpha",
+     "unit": "1",
+     "meaning": "the level, above 0 and below 1"
+    },
+    {
+     "name": "method",
+     "unit": "1",
+     "meaning": "the correction name, holm by default"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "flags",
+     "unit": "1",
+     "meaning": "true for each rejected test, in input order"
+    }
+   ],
+   "forms": [
+    "reject_f32"
+   ],
+   "example": {
+    "arguments": {
+     "p": [
+      0.01,
+      0.04,
+      0.03,
+      0.2
+     ],
+     "alpha": 0.05,
+     "method": "holm"
+    },
+    "result": [
+     true,
+     false,
+     false,
+     false
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "skewness",
+   "summary": "How lopsided the measurements are, positive when the upper side is longer",
+   "other_names": [
+    "SKEW",
+    "asymmetry",
+    "lopsidedness",
+    "third moment"
+   ],
+   "group": "moments",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "bias",
+     "unit": "1",
+     "meaning": "0 for the biased form, 1 for the corrected form"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "skewness",
+     "unit": "1",
+     "meaning": "the skewness"
+    }
+   ],
+   "forms": [
+    "skewness_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "bias": 1
+    },
+    "result": 0.5398271406261986
+   },
+   "source": "nist_handbook"
+  },
+  {
+   "function": "sn",
+   "summary": "A robust spread of measurements that uses the middle of the median distances",
+   "other_names": [
+    "Sn scale",
+    "Rousseeuw Croux Sn",
+    "robust scale estimate"
+   ],
+   "group": "robust",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "scratch",
+     "unit": "U",
+     "meaning": "work space of 2 n values, overwritten"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "sn",
+     "unit": "U",
+     "meaning": "the Sn spread, no small-sample correction"
+    }
+   ],
+   "forms": [
+    "sn_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "scratch": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": 2.385197106246417
+   },
+   "source": "rousseeuw1993"
+  },
+  {
+   "function": "sort_values",
+   "summary": "The values of a list put in order from smallest to largest",
+   "other_names": [
+    "sort",
+    "order values",
+    "ascending sort",
+    "SMALL"
+   ],
+   "group": "order",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "sorted",
+     "unit": "U",
+     "meaning": "the same values, smallest first"
+    }
+   ],
+   "forms": [
+    "sort_values_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      9.0,
+      7.0,
+      5.0,
+      4.0,
+      4.0,
+      2.0
+     ]
+    },
+    "result": [
+     2.0,
+     4.0,
+     4.0,
+     5.0,
+     7.0,
+     9.0
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "spearman",
+   "summary": "How strongly two variables move in the same order, from -1 to 1",
+   "other_names": [
+    "Spearman rho",
+    "rank correlation",
+    "monotonic correlation"
+   ],
+   "group": "correlation",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "X",
+     "meaning": "the values of the first variable, in its unit X"
+    },
+    {
+     "name": "y",
+     "unit": "Y",
+     "meaning": "the values of the second variable, in its unit Y"
+    },
+    {
+     "name": "scratch",
+     "unit": "mixed",
+     "meaning": "work space of 3 n values, overwritten"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "the rank correlation coefficient"
+    }
+   ],
+   "forms": [
+    "spearman_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "y": [
+      3.0,
+      1.0,
+      4.0,
+      1.0,
+      5.0,
+      9.0
+     ],
+     "scratch": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": 0.6667366910003157
+   },
+   "source": "definition"
+  },
+  {
+   "function": "spearman_test",
+   "summary": "Whether a rank correlation between two variables is real",
+   "other_names": [
+    "rank correlation test",
+    "test Spearman rho",
+    "significance of rank correlation"
+   ],
+   "group": "correlation",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "X",
+     "meaning": "the values of the first variable, in its unit X"
+    },
+    {
+     "name": "y",
+     "unit": "Y",
+     "meaning": "the values of the second variable, in its unit Y"
+    },
+    {
+     "name": "alternative",
+     "unit": "1",
+     "meaning": "0 two-sided, 1 less, 2 greater"
+    },
+    {
+     "name": "scratch",
+     "unit": "mixed",
+     "meaning": "work space of 3 n values, overwritten"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "statistic (the coefficient) and p_value"
+    }
+   ],
+   "forms": [
+    "spearman_test_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "y": [
+      3.0,
+      1.0,
+      4.0,
+      1.0,
+      5.0,
+      9.0
+     ],
+     "alternative": 0,
+     "scratch": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": {
+     "statistic": 0.6667366910003157,
+     "p_value": 0.14808979944035294
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "t_test_one_sample",
+   "summary": "Whether the mean of a sample differs from a stated value, with an interval",
+   "other_names": [
+    "one-sample t test",
+    "T.TEST one sample",
+    "Student t test",
+    "compare mean with a target"
+   ],
+   "group": "ttest",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample, in the unit U of the data"
+    },
+    {
+     "name": "mu0",
+     "unit": "U",
+     "meaning": "the mean that the null hypothesis states"
+    },
+    {
+     "name": "confidence",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "statistic, df and the three p-values are 1; estimate, standard_error, ci_low and ci_high are in the unit U of the data"
+    }
+   ],
+   "forms": [
+    "t_test_one_sample_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "mu0": 4.0,
+     "confidence": 0.95
+    },
+    "result": {
+     "statistic": 1.1507929111375013,
+     "df": 5.0,
+     "p_two_sided": 0.3018612091172632,
+     "p_less": 0.8490693954413684,
+     "p_greater": 0.1509306045586316,
+     "estimate": 5.166666666666667,
+     "standard_error": 1.0137937550497034,
+     "ci_low": 2.5606268548543683,
+     "ci_high": 7.772706478478966
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "t_test_one_sample_from_summary",
+   "summary": "Whether a mean differs from a stated value, from the summary numbers only",
+   "other_names": [
+    "t test from summary",
+    "one-sample t test from mean and sd",
+    "t test without raw data"
+   ],
+   "group": "ttest",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "summary",
+     "unit": "mixed",
+     "meaning": "a triple (mean in U, standard deviation in U, count)"
+    },
+    {
+     "name": "mu0",
+     "unit": "U",
+     "meaning": "the mean that the null hypothesis states"
+    },
+    {
+     "name": "confidence",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "statistic, df and the three p-values are 1; estimate, standard_error, ci_low and ci_high are in the unit U of the data"
+    }
+   ],
+   "forms": [
+    "t_test_one_sample_from_summary_f32"
+   ],
+   "example": {
+    "arguments": {
+     "summary": [
+      5.2,
+      1.5,
+      12
+     ],
+     "mu0": 4.0,
+     "confidence": 0.95
+    },
+    "result": {
+     "statistic": 2.771281292110204,
+     "df": 11.0,
+     "p_two_sided": 0.018185272468042326,
+     "p_less": 0.9909073637659789,
+     "p_greater": 0.009092636234021163,
+     "estimate": 5.2,
+     "standard_error": 0.4330127018922193,
+     "ci_low": 4.24694546900404,
+     "ci_high": 6.15305453099596
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "t_test_paired",
+   "summary": "Whether the mean change between paired measurements is not zero",
+   "other_names": [
+    "paired t test",
+    "T.TEST paired",
+    "before and after test",
+    "dependent samples t test"
+   ],
+   "group": "ttest",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample, in the unit U of the data"
+    },
+    {
+     "name": "y",
+     "unit": "U",
+     "meaning": "the second sample, in the unit U of the data"
+    },
+    {
+     "name": "confidence",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "statistic, df and the three p-values are 1; estimate, standard_error, ci_low and ci_high are in the unit U of the data"
+    }
+   ],
+   "forms": [
+    "t_test_paired_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "y": [
+      1.0,
+      3.0,
+      4.0,
+      4.5,
+      7.5,
+      8.0
+     ],
+     "confidence": 0.95
+    },
+    "result": {
+     "statistic": 1.9364916731037087,
+     "df": 5.0,
+     "p_two_sided": 0.11056669073123561,
+     "p_less": 0.9447166546343821,
+     "p_greater": 0.055283345365617804,
+     "estimate": 0.5,
+     "standard_error": 0.2581988897471611,
+     "ci_low": -0.16372137596551584,
+     "ci_high": 1.1637213759655158
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "t_test_two_sample",
+   "summary": "Whether the means of two independent groups differ, with an interval",
+   "other_names": [
+    "two-sample t test",
+    "T.TEST",
+    "Welch t test",
+    "independent samples t test",
+    "compare two means"
+   ],
+   "group": "ttest",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "U",
+     "meaning": "the first sample, in the unit U of the data"
+    },
+    {
+     "name": "y",
+     "unit": "U",
+     "meaning": "the second sample, in the unit U of the data"
+    },
+    {
+     "name": "variances",
+     "unit": "1",
+     "meaning": "pooled for equal variances or welch for unequal variances"
+    },
+    {
+     "name": "confidence",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "statistic, df and the three p-values are 1; estimate, standard_error, ci_low and ci_high are in the unit U of the data"
+    }
+   ],
+   "forms": [
+    "t_test_two_sample_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "y": [
+      1.0,
+      3.0,
+      4.0,
+      5.0,
+      6.5
+     ],
+     "variances": "welch",
+     "confidence": 0.95
+    },
+    "result": {
+     "statistic": 0.9219065640140649,
+     "df": 8.995496955380906,
+     "p_two_sided": 0.3806385514114481,
+     "p_less": 0.809680724294276,
+     "p_greater": 0.19031927570572404,
+     "estimate": 1.266666666666667,
+     "standard_error": 1.37396425636833,
+     "ci_low": -1.8416936065833909,
+     "ci_high": 4.375026939916725
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "t_test_two_sample_from_summary",
+   "summary": "Whether two group means differ, from the summary numbers only",
+   "other_names": [
+    "two-sample t test from summary",
+    "t test from means and sds",
+    "t test without raw data"
+   ],
+   "group": "ttest",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "first",
+     "unit": "mixed",
+     "meaning": "a triple (mean in U, standard deviation in U, count)"
+    },
+    {
+     "name": "second",
+     "unit": "mixed",
+     "meaning": "a triple (mean in U, standard deviation in U, count)"
+    },
+    {
+     "name": "variances",
+     "unit": "1",
+     "meaning": "pooled for equal variances or welch for unequal variances"
+    },
+    {
+     "name": "confidence",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "statistic, df and the three p-values are 1; estimate, standard_error, ci_low and ci_high are in the unit U of the data"
+    }
+   ],
+   "forms": [
+    "t_test_two_sample_from_summary_f32"
+   ],
+   "example": {
+    "arguments": {
+     "first": [
+      5.2,
+      1.5,
+      12
+     ],
+     "second": [
+      4.1,
+      1.8,
+      10
+     ],
+     "variances": "welch",
+     "confidence": 0.95
+    },
+    "result": {
+     "statistic": 1.5380479179302133,
+     "df": 17.606450192019164,
+     "p_two_sided": 0.14181468114278173,
+     "p_less": 0.9290926594286091,
+     "p_greater": 0.07090734057139086,
+     "estimate": 1.1000000000000005,
+     "standard_error": 0.715192281837549,
+     "ci_low": -0.4049742893238575,
+     "ci_high": 2.6049742893238585
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "theil_sen",
+   "summary": "A straight line through points that resists outliers",
+   "other_names": [
+    "Theil-Sen estimator",
+    "robust regression",
+    "median slope",
+    "robust trendline"
+   ],
+   "group": "fit",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "X",
+     "meaning": "the values of the first variable, in its unit X"
+    },
+    {
+     "name": "y",
+     "unit": "Y",
+     "meaning": "the values of the second variable, in its unit Y"
+    },
+    {
+     "name": "level",
+     "unit": "1",
+     "meaning": "the confidence level, above 0 and below 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "fit",
+     "unit": "mixed",
+     "meaning": "slope in Y per X, intercept in Y, slope_lower and slope_upper"
+    }
+   ],
+   "forms": [
+    "theil_sen_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "y": [
+      2.1,
+      3.9,
+      6.2,
+      7.8,
+      10.1,
+      12.2
+     ],
+     "level": 0.95
+    },
+    "result": {
+     "slope": 2.02,
+     "intercept": 0.03999999999999915,
+     "slope_lower": 1.8999999999999997,
+     "slope_upper": 2.1999999999999997
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "trimmed_mean",
+   "summary": "The average after cutting the extreme ends off a list of measurements",
+   "other_names": [
+    "TRIMMEAN",
+    "trimmed average",
+    "truncated mean"
+   ],
+   "group": "robust",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "proportion",
+     "unit": "1",
+     "meaning": "the share to cut from each end, from 0 up to below 0.5"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mean",
+     "unit": "U",
+     "meaning": "the trimmed mean"
+    }
+   ],
+   "forms": [
+    "trimmed_mean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "proportion": 0.2
+    },
+    "result": 5.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "variance",
+   "summary": "How widely a list of measurements is spread, as a squared quantity",
+   "other_names": [
+    "VAR.S",
+    "VAR.P",
+    "VARIANCE",
+    "spread squared"
+   ],
+   "group": "moments",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "bias",
+     "unit": "1",
+     "meaning": "0 for the biased form, 1 for the corrected form"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "variance",
+     "unit": "U squared",
+     "meaning": "the variance"
+    }
+   ],
+   "forms": [
+    "variance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "bias": 1
+    },
+    "result": 6.166666666666667
+   },
+   "source": "definition"
+  },
+  {
+   "function": "weighted_mean",
+   "summary": "The average of measurements that count with different weights",
+   "other_names": [
+    "weighted average",
+    "SUMPRODUCT average",
+    "average with weights"
+   ],
+   "group": "moments",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "one nonnegative weight for each value"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mean",
+     "unit": "U",
+     "meaning": "the weighted mean"
+    }
+   ],
+   "forms": [
+    "weighted_mean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "weights": [
+      1.0,
+      2.0,
+      1.0,
+      2.0,
+      1.0,
+      2.0
+     ]
+    },
+    "result": 5.444444444444445
+   },
+   "source": "definition"
+  },
+  {
+   "function": "weighted_median",
+   "summary": "The middle value of measurements that count with different weights",
+   "other_names": [
+    "weighted middle value",
+    "median with weights",
+    "weighted 50th percentile"
+   ],
+   "group": "quantile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "one nonnegative weight for each value"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "median",
+     "unit": "U",
+     "meaning": "a data value at half of the weight"
+    }
+   ],
+   "forms": [
+    "weighted_median_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "weights": [
+      1.0,
+      2.0,
+      1.0,
+      2.0,
+      1.0,
+      2.0
+     ]
+    },
+    "result": 5.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "weighted_quantile",
+   "summary": "The value below which a given weight fraction of the measurements lie",
+   "other_names": [
+    "weighted percentile",
+    "percentile with weights",
+    "weighted quantile"
+   ],
+   "group": "quantile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "one nonnegative weight for each value"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "a fraction from 0 to 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "quantile",
+     "unit": "U",
+     "meaning": "a data value at fraction p of the weight"
+    }
+   ],
+   "forms": [
+    "weighted_quantile_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "weights": [
+      1.0,
+      2.0,
+      1.0,
+      2.0,
+      1.0,
+      2.0
+     ],
+     "p": 0.5
+    },
+    "result": 5.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "weighted_quantile_sorted",
+   "summary": "The weighted percentile of an already sorted list",
+   "other_names": [
+    "weighted percentile of sorted data",
+    "weighted quantile sorted",
+    "percentile with weights"
+   ],
+   "group": "quantile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "sorted",
+     "unit": "U",
+     "meaning": "the values in increasing order"
+    },
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "one nonnegative weight for each value"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "a fraction from 0 to 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "quantile",
+     "unit": "U",
+     "meaning": "a data value at fraction p of the weight"
+    }
+   ],
+   "forms": [
+    "weighted_quantile_sorted_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sorted": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "weights": [
+      1.0,
+      2.0,
+      1.0,
+      2.0,
+      1.0,
+      2.0
+     ],
+     "p": 0.5
+    },
+    "result": 5.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "weighted_variance",
+   "summary": "The spread of weighted measurements, as a squared quantity",
+   "other_names": [
+    "weighted spread",
+    "variance with weights",
+    "weighted VAR"
+   ],
+   "group": "moments",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "one nonnegative weight for each value"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "variance",
+     "unit": "U squared",
+     "meaning": "the weighted variance"
+    }
+   ],
+   "forms": [
+    "weighted_variance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "weights": [
+      1.0,
+      2.0,
+      1.0,
+      2.0,
+      1.0,
+      2.0
+     ]
+    },
+    "result": 5.135802469135802
+   },
+   "source": "definition"
+  },
+  {
+   "function": "weighted_variance_frequency",
+   "summary": "The spread of measurements whose weights are repeat counts",
+   "other_names": [
+    "frequency weights variance",
+    "variance with counts",
+    "repeat count variance"
+   ],
+   "group": "moments",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "one nonnegative weight for each value"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "variance",
+     "unit": "U squared",
+     "meaning": "the weighted variance with frequency weights"
+    }
+   ],
+   "forms": [
+    "weighted_variance_frequency_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "weights": [
+      1.0,
+      2.0,
+      1.0,
+      2.0,
+      1.0,
+      2.0
+     ]
+    },
+    "result": 5.777777777777778
+   },
+   "source": "definition"
+  },
+  {
+   "function": "weighted_variance_reliability",
+   "summary": "The spread of measurements whose weights show how reliable each is",
+   "other_names": [
+    "reliability weights variance",
+    "variance with reliability weights",
+    "weighted spread of reliable values"
+   ],
+   "group": "moments",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "one nonnegative weight for each value"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "variance",
+     "unit": "U squared",
+     "meaning": "the weighted variance with reliability weights"
+    }
+   ],
+   "forms": [
+    "weighted_variance_reliability_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "weights": [
+      1.0,
+      2.0,
+      1.0,
+      2.0,
+      1.0,
+      2.0
+     ]
+    },
+    "result": 6.303030303030303
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "wilcoxon",
+   "summary": "Whether paired differences tend to lie above or below zero, by ranks",
+   "other_names": [
+    "signed rank test",
+    "Wilcoxon signed-rank",
+    "paired rank test",
+    "paired test without normality"
+   ],
+   "group": "ranktest",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the paired differences, in the unit U"
+    },
+    {
+     "name": "zero",
+     "unit": "1",
+     "meaning": "zero rule: 0 drop, 1 Pratt, 2 split"
+    },
+    {
+     "name": "alternative",
+     "unit": "1",
+     "meaning": "0 two-sided, 1 less, 2 greater"
+    },
+    {
+     "name": "method",
+     "unit": "1",
+     "meaning": "0 exact, 1 asymptotic"
+    },
+    {
+     "name": "continuity",
+     "unit": "1",
+     "meaning": "1 to apply the half-step continuity correction, else 0"
+    },
+    {
+     "name": "scratch",
+     "unit": "U",
+     "meaning": "work space that the function overwrites; its start values do not matter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "T plus statistic and p_value"
+    }
+   ],
+   "forms": [
+    "wilcoxon_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      1.5,
+      -0.5,
+      2.0,
+      3.5,
+      -1.0,
+      4.0,
+      2.5
+     ],
+     "zero": 0,
+     "alternative": 0,
+     "method": 0,
+     "continuity": 0,
+     "scratch": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": {
+     "statistic": 25.0,
+     "p_value": 0.078125
+    }
+   },
+   "source": "wilcoxon1945"
+  },
+  {
+   "function": "winsorized_mean",
+   "summary": "The average of the measurements after pulling the extreme values in",
+   "other_names": [
+    "winsorised mean",
+    "clipped mean",
+    "capped average"
+   ],
+   "group": "robust",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "data",
+     "unit": "U",
+     "meaning": "the measurements, in the unit U of the data"
+    },
+    {
+     "name": "proportion",
+     "unit": "1",
+     "meaning": "the share to replace at each end, from 0 up to below 0.5"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mean",
+     "unit": "U",
+     "meaning": "the winsorized mean"
+    }
+   ],
+   "forms": [
+    "winsorized_mean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "data": [
+      2.0,
+      4.0,
+      4.0,
+      5.0,
+      7.0,
+      9.0
+     ],
+     "proportion": 0.2
+    },
+    "result": 5.166666666666667
+   },
+   "source": "definition"
+  }
+ ]
+}
