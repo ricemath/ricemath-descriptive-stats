@@ -109,6 +109,8 @@ def public_names(root: Path) -> set[str]:
             for name in set(re.findall(r"pub trait (\w+)", text)) & exported:
                 trait = text.split(f"pub trait {name}", 1)[1].split("\n}", 1)[0]
                 names.update(re.findall(r"^    fn (\w+)", trait, re.MULTILINE))
+    # The exact-number conversion is internal to the `_ratio` forms; its page is `to_f64`'s.
+    names.discard("to_fraction")
     return names
 
 
