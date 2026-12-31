@@ -126,6 +126,22 @@ fn worked_examples_run_and_match_page() -> Result<(), ricemath_descriptive_stats
     Ok(())
 }
 
+// Generated forms inherit their plain function's README section.
+fn generated_form(name: &str) -> bool {
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated");
+    std::fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| std::fs::read_to_string(entry.path()).ok())
+        .any(|text| {
+            text.lines().any(|line| {
+                line.strip_prefix("pub fn ")
+                    .is_some_and(|rest| rest.split(['<', '(']).next() == Some(name))
+            })
+        })
+}
+
 // Given crate-root re-exports, when reading the function index, then every function appears once.
 #[rustfmt::skip]
 #[test]
@@ -146,6 +162,9 @@ fn readme_indexes_every_root_function() {
             continue;
         }
         for name in exports.trim_end_matches("};").split(',').map(str::trim) {
+            if generated_form(name) {
+                continue;
+            }
             assert_eq!(
                 index
                     .matches(&format!("- [`{name}`](#{name}): returns "))
@@ -175,7 +194,7 @@ fn readme_every_function_has_all_fields() {
         }
     }
     assert!(names.len() > 30);
-    for name in names {
+    for name in names.into_iter().filter(|name| !generated_form(name)) {
         let tail = readme
             .split_once(&format!("\n### `{name}`\n"))
             .map(|(_, tail)| tail)
