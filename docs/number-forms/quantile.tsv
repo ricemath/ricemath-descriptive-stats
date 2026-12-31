@@ -1,4 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
+# expect: unused_mut
+# expect: unused_variables
 quantile	yes	native	-	rounded	yes		&mut [0.0; 4], 0.5, QuantileType::Type7	uncertain: to do
 quantile_sorted	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0], 0.5, QuantileType::Type7	uncertain: to do
 iqr	yes	native	-	-	-			no real parameter

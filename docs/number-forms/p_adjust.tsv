@@ -1,3 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
+# expect: unused_mut
+# expect: unused_variables
 p_adjust	yes	native	-	rounded	yes		&[0.01, 0.02, 0.03], AdjustMethod::Bonferroni, &mut [0.0; 3], &mut [0; 3]	uncertain: to do
 reject	yes	native	-	rounded	yes		&[0.01, 0.02, 0.03], 0.05, AdjustMethod::Bonferroni, &mut [false; 3], &mut [0; 3]	uncertain: the result is not a real number

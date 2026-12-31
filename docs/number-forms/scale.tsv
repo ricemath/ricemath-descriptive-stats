@@ -1,4 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
+# expect: unused_mut
+# expect: unused_variables
 mad	yes	native	-	-	-			no real parameter
 mad_normal	yes	native	-	-	-			no real parameter
 sn	yes	native	-	rounded	yes		&[3.0_f64, 3.0], &mut [0.0; 4]	uncertain: to do

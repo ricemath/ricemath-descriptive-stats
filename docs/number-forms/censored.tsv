@@ -1,4 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
+# expect: unused_mut
+# expect: unused_variables
 kaplan_meier	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3], &mut [0.0; 3], &mut [0.0; 3], &mut [0.0; 3]	uncertain: to do
 kaplan_meier_at	yes	native	-	rounded	yes		2.5_f64, &[1.0, 2.0, 3.0], &[0.2, 0.4, 0.7], 0.0	uncertain: to do
 kaplan_meier_quantile	yes	native	-	rounded	yes		0.5_f64, &[1.0, 2.0, 3.0], &[0.2, 0.4, 0.7], 0.0	uncertain: to do

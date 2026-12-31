@@ -1,4 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
+# expect: unused_mut
+# expect: unused_variables
 kolmogorov_sf	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
 kuiper_sf	yes	native	-	rounded	yes		1.5_f64	uncertain: to do
 ks_one_sample_work_len	-	-	-	-	-			no real number
