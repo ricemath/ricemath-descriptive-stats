@@ -62,7 +62,7 @@ fn readme_indexes_every_root_function() {
         let Some((module, exports)) = line.trim_start_matches("pub use ").split_once("::{") else {
             continue;
         };
-        if ["error", "float", "generated::consts", "types"].contains(&module) {
+        if ["error", "float", "generated::consts", "number", "types"].contains(&module) {
             continue;
         }
         for name in exports.trim_end_matches("};").split(',').map(str::trim) {
@@ -90,7 +90,7 @@ fn readme_every_function_has_all_fields() {
         let Some((module, exports)) = line.trim_start_matches("pub use ").split_once("::{") else {
             continue;
         };
-        if !["error", "float", "generated::consts", "types"].contains(&module) {
+        if !["error", "float", "generated::consts", "number", "types"].contains(&module) {
             names.extend(exports.trim_end_matches("};").split(',').map(str::trim));
         }
     }

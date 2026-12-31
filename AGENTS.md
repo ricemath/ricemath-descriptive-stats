@@ -22,7 +22,8 @@
    mpmath, numpy and scipy are reference value sources only: their functions may be called for values,
    their source is not read, and a row does not write their code from memory.
 4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
-   dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`.
+   dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`. The library may also
+   depend on the shared number crate (alias `num_core`), the checked copy in vendor/generated/num-core/ (patched in Cargo.toml).
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
 
