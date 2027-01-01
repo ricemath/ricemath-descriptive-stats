@@ -318,5 +318,5 @@ UDF(cramers_v, CRAMERS_V, CVS, "Unitless association of a rectangular count rang
 UDF(expected_counts, EXPECTED_COUNTS, EC, "Expected counts, flattened row by row.")
 UDF(phi_coefficient, PHI_COEFFICIENT, PHI, "Phi coefficient; four counts in row order.")
 UDF(mcnemar, MCNEMAR, MC, "McNemar test; two discordant counts; exact 0 or 1.")
-UDF(p_adjust, P_ADJUST, PA, "Adjusted p-values; method 0 Bonferroni, 1 Sidak, 2 Holm, 3 Hochberg, 4 Hommel, 5 BH, 6 BY.")
+UDF(p_adjust, P_ADJUST, PA, "Adjusted p-values; method 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 BH, 6 BY.")
 UDF(reject, REJECT, REJ, "Rejection flags 0 or 1 in input order; alpha in [0,1], adjustment method 0 to 6.")
