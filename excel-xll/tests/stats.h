@@ -120,7 +120,7 @@ static void stats_adjust(HMODULE dll, const double *p) {
     double out[4]; uint8_t flags[4]; size_t work[4]; size_t count;
     for (int32_t method = 0; method < 7; ++method) {
         STATS_CALL(p_adjust, PA, (&rp, (double)method), rm_stats_p_adjust(p, 4, method, out, 4, work, 4, NULL), out[0], out[1], out[2], out[3]);
-        STATS_CALL(reject, REJ, (&rp, 0.05, (double)method), rm_stats_reject(p, 4, 0.05, method, flags, 4, work, 4, &count, NULL), flags[0], flags[1], flags[2], flags[3]);
+        STATS_CALL(reject, REJ, (&rp, 0.05, (double)method), rm_stats_reject(p, 4, 0.05, method, flags, 4, work, 4, &count, NULL), flags[0], flags[1], flags[2], flags[3], (double)count);
     }
     typedef XLOPER12 *(WINAPI *AdjustFn)(XLOPER12 *, double);
     AdjustFn fn; LOAD_PROC(fn, dll, "xll_p_adjust");

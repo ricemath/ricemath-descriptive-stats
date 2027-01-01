@@ -69,12 +69,13 @@ static int stats_counts(Inputs *in) {
 #define MAKE_PHI(name) WRAP(name, PHI, RX, stats_counts(&in) && in.x.len == 4, rm_stats_##name(in.counts[0], in.counts[1], in.counts[2], in.counts[3], &value, NULL), number(value))
 #define MAKE_MC(name) WRAP(name, MC, RX, stats_counts(&in) && in.x.len == 2 && CA, rm_stats_##name(in.counts[0], in.counts[1], ca, &test, NULL), TEST)
 #define MAKE_PA(name) WRAP(name, PA, RX && alloc_out(&in, in.x.len) && order_alloc(&in, in.x.len), CA, rm_stats_##name(DX, ca, in.o.data, in.o.len, in.order, in.x.len, NULL), vector(&in.o))
-static XLOPER12 *stats_flags(Inputs *in) {
+static XLOPER12 *stats_flags(Inputs *in, size_t count) {
     for (size_t i = 0; i < in->x.len; ++i) { in->o.data[i] = in->fx[i]; }
+    in->o.data[in->x.len] = (double)count;
     return vector(&in->o);
 }
 static int stats_flag_alloc(Inputs *in) {
     in->fx = calloc(in->x.len + 1, sizeof *in->fx);
     return in->fx != NULL;
 }
-#define MAKE_REJ(name) WRAP(name, REJ, RX && alloc_out(&in, in.x.len) && order_alloc(&in, in.x.len) && stats_flag_alloc(&in), read_code(b, &cb), rm_stats_##name(DX, a, cb, in.fx, in.x.len, in.order, in.x.len, &sa, NULL), stats_flags(&in))
+#define MAKE_REJ(name) WRAP(name, REJ, RX && alloc_out(&in, in.x.len + 1) && order_alloc(&in, in.x.len) && stats_flag_alloc(&in), read_code(b, &cb), rm_stats_##name(DX, a, cb, in.fx, in.x.len, in.order, in.x.len, &sa, NULL), stats_flags(&in, sa))

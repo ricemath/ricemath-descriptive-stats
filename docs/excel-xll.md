@@ -301,4 +301,4 @@ and HTML runtime loading. A successful full gate ends with `GATE GREEN`.
 | `STATS.PHI_COEFFICIENT` | `table`; Phi coefficient; four counts in row order. | `rm_stats_phi_coefficient` |
 | `STATS.MCNEMAR` | `discordant,exact`; McNemar test; two discordant counts; exact 0 or 1. | `rm_stats_mcnemar` |
 | `STATS.P_ADJUST` | `p,method`; Adjusted p-values; method 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 BH, 6 BY. | `rm_stats_p_adjust` |
-| `STATS.REJECT` | `p,alpha,method`; Rejection flags 0 or 1 in input order; alpha in [0,1], adjustment method 0 to 6. | `rm_stats_reject` |
+| `STATS.REJECT` | `p,alpha,method`; Rejection flags 0 or 1 in input order followed by the rejection count; alpha in [0,1], adjustment method 0 to 6. | `rm_stats_reject` |
