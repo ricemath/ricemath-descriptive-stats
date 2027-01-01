@@ -280,6 +280,17 @@ fn two_to_the_53_plus_1_is_an_error() {
     assert_eq!(kind(code), 1);
     assert_eq!(code >> 8, 1, "the first parameter");
     assert_eq!(detail.code, code);
+    let (code, _) = real(|o| {
+        go!(c::rm_stats_kolmogorov_sf_ratio(
+            ratio(BIG, 1),
+            o,
+            &raw mut detail
+        ))
+    });
+    assert_eq!(kind(code), 1, "an integer ratio must not silently round");
+    assert_eq!(detail.code, code);
+    assert_eq!(code >> 8, 1);
+
     let (code, _) = real(|o| go!(c::rm_stats_kolmogorov_sf_i64(BIG - 1, o, null_mut())));
     assert_eq!(code, 0, "2^53 is exact");
     let (code, _) = ttest(|o| {
@@ -337,7 +348,7 @@ fn a_null_output_and_a_value_above_the_f32_range() {
         null_mut()
     ));
     assert!(code == 0 || kind(code) == 1);
-    // A ratio of the largest integer is rounded one time for the `f64` form.
+    // An integer ratio that f64 cannot hold is refused before calling the plain function.
     let (code, _) = real(|o| {
         go!(c::rm_stats_kolmogorov_sf_ratio(
             ratio(i64::MAX, 1),
@@ -345,7 +356,7 @@ fn a_null_output_and_a_value_above_the_f32_range() {
             null_mut()
         ))
     });
-    assert_eq!(code, 0);
+    assert_eq!(kind(code), 1);
 }
 
 #[test]

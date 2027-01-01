@@ -32,10 +32,32 @@ test_that("results equal the C library results", {
   expect_identical(x, c(1, 4, 2, 8, 5, 7))
 })
 
+# The number forms of this language come with their own task.
+deferred_number_forms <- function(names, bound) {
+  forms <- grepl("_(f32|ratio|i64)$", names)
+  plain <- sub("_(f32|ratio|i64)$", "", names)
+  forms & plain %in% names & paste0("rm_", plain) %in% bound &
+    !paste0("rm_", names) %in% bound
+}
+
+test_that("number forms defer only when their plain C and R functions exist", {
+  names <- c("mean", "mean_f32", "mean_ratio", "mean_i64", "missing_ratio", "mean_batch")
+  bound <- c("rm_mean", "rm_mean_f32")
+  expect_identical(deferred_number_forms(names, bound),
+                   c(FALSE, FALSE, TRUE, TRUE, FALSE, FALSE))
+  expect_identical(deferred_number_forms(names, "rm_mean"),
+                   c(FALSE, TRUE, TRUE, TRUE, FALSE, FALSE))
+  expect_false(any(deferred_number_forms(names, character())))
+  expect_false(any(deferred_number_forms("mean_ratio", bound)))
+})
+
 test_that("every function of the header has an R function", {
   header <- readLines(file.path(repo_root(), "capi/include/ricemath_descriptive_stats.h"))
   found <- regmatches(header, regexpr("rm_stats_[a-z0-9_]+\\(", header))
-  names <- unique(sub("_f32$", "", sub("^rm_stats_(.*)\\($", "\\1", found)))
+  names <- unique(sub("^rm_stats_(.*)\\($", "\\1", found))
+  bound <- getNamespaceExports("ricemath")
+  names <- names[!deferred_number_forms(names, bound)]
+  names <- unique(sub("_f32$", "", names))
   # The streaming functions are methods of the four constructors, which are exported.
   names <- names[!grepl("^(running_|exponential_moments_)", names)]
   # Count tests and p-value adjustments: the R binding is a later row.
