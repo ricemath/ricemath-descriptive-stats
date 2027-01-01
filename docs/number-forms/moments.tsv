@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-mean	yes	native	-	rounded	yes		&[1.0_f64, 3.0]	uncertain: to do
-variance	yes	native	-	rounded	yes		&[1.0_f64, 3.0], Bias::Biased	uncertain: to do
-skewness	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], Bias::Biased	uncertain: to do
-kurtosis	yes	native	-	rounded	yes		&[1.0_f64, 3.0], Bias::Biased	uncertain: to do
-weighted_mean	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 3.0]	uncertain: to do
-weighted_variance	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 1.0]	uncertain: to do
-weighted_variance_frequency	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 1.0]	uncertain: to do
-weighted_variance_reliability	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 3.0]	uncertain: to do
+mean	yes	native	-	rounded	yes		&[1.0_f64, 3.0]	uncertain: list input, use Monte Carlo of the caller
+variance	yes	native	-	rounded	yes		&[1.0_f64, 3.0], Bias::Biased	uncertain: list input, use Monte Carlo of the caller
+skewness	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], Bias::Biased	uncertain: list input, use Monte Carlo of the caller
+kurtosis	yes	native	-	rounded	yes		&[1.0_f64, 3.0], Bias::Biased	uncertain: list input, use Monte Carlo of the caller
+weighted_mean	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 3.0]	uncertain: list input, use Monte Carlo of the caller
+weighted_variance	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 1.0]	uncertain: list input, use Monte Carlo of the caller
+weighted_variance_frequency	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 1.0]	uncertain: list input, use Monte Carlo of the caller
+weighted_variance_reliability	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 3.0]	uncertain: list input, use Monte Carlo of the caller
