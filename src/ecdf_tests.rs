@@ -1132,13 +1132,20 @@ pub fn kolmogorov_sf_u<T: Float + num_core::measured::MeasuredFloat>(
     let value = kolmogorov_sf(x.value())?;
     let ([std_dev], warning) = crate::numeric_slope::std_devs(
         |&[v]| kolmogorov_sf(v).ok().map(|r| [r]),
-        &["x"], &[x.value().to_f64()], &[x.std_dev().to_f64()],
-    ).map_err(|_| no_value("no single finite slope at this input"))?;
+        &["x"],
+        &[x.value().to_f64()],
+        &[x.std_dev().to_f64()],
+    )
+    .map_err(|_| no_value("no single finite slope at this input"))?;
     let std_dev = T::from_f64(std_dev);
     if !std_dev.is_finite() {
         return Err(no_value("standard deviation is not finite"));
     }
-    Ok(num_core::measured::Uncertain { value, std_dev, warning })
+    Ok(num_core::measured::Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
 }
 
 /// Propagates uncertainty in the argument of [`kuiper_sf`]; settings remain exact. Use it to carry input measurement error into the result.
@@ -1171,13 +1178,20 @@ pub fn kuiper_sf_u<T: Float + num_core::measured::MeasuredFloat>(
     let value = kuiper_sf(x.value())?;
     let ([std_dev], warning) = crate::numeric_slope::std_devs(
         |&[v]| kuiper_sf(v).ok().map(|r| [r]),
-        &["x"], &[x.value().to_f64()], &[x.std_dev().to_f64()],
-    ).map_err(|_| no_value("no single finite slope at this input"))?;
+        &["x"],
+        &[x.value().to_f64()],
+        &[x.std_dev().to_f64()],
+    )
+    .map_err(|_| no_value("no single finite slope at this input"))?;
     let std_dev = T::from_f64(std_dev);
     if !std_dev.is_finite() {
         return Err(no_value("standard deviation is not finite"));
     }
-    Ok(num_core::measured::Uncertain { value, std_dev, warning })
+    Ok(num_core::measured::Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
 }
 
 /// Propagates uncertainty in the argument of [`anderson_darling_sf`]; settings remain exact. Use it to carry input measurement error into the result.
@@ -1205,18 +1219,26 @@ pub fn kuiper_sf_u<T: Float + num_core::measured::MeasuredFloat>(
 ///
 /// Method: `docs/methods/ecdf_tests.md#anderson_darling_sf_u`.
 pub fn anderson_darling_sf_u<T: Float + num_core::measured::MeasuredFloat>(
-    x: num_core::measured::Measured<T>, copies: usize,
+    x: num_core::measured::Measured<T>,
+    copies: usize,
 ) -> Result<num_core::measured::Uncertain<T>, Error> {
     let value = anderson_darling_sf(x.value(), copies)?;
     let ([std_dev], warning) = crate::numeric_slope::std_devs(
         |&[v]| anderson_darling_sf(v, copies).ok().map(|r| [r]),
-        &["x"], &[x.value().to_f64()], &[x.std_dev().to_f64()],
-    ).map_err(|_| no_value("no single finite slope at this input"))?;
+        &["x"],
+        &[x.value().to_f64()],
+        &[x.std_dev().to_f64()],
+    )
+    .map_err(|_| no_value("no single finite slope at this input"))?;
     let std_dev = T::from_f64(std_dev);
     if !std_dev.is_finite() {
         return Err(no_value("standard deviation is not finite"));
     }
-    Ok(num_core::measured::Uncertain { value, std_dev, warning })
+    Ok(num_core::measured::Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
 }
 
 /// Propagates uncertainty in the argument of [`anderson_darling_sf_at`]; settings remain exact. Use it to carry input measurement error into the result.
@@ -1244,18 +1266,31 @@ pub fn anderson_darling_sf_u<T: Float + num_core::measured::MeasuredFloat>(
 ///
 /// Method: `docs/methods/ecdf_tests.md#anderson_darling_sf_at_u`.
 pub fn anderson_darling_sf_at_u<T: Float + num_core::measured::MeasuredFloat>(
-    x: num_core::measured::Measured<T>, copies: usize, c: T,
+    x: num_core::measured::Measured<T>,
+    copies: usize,
+    c: T,
 ) -> Result<num_core::measured::Uncertain<T>, Error> {
     let value = anderson_darling_sf_at(x.value(), copies, c)?;
     let ([std_dev], warning) = crate::numeric_slope::std_devs(
-        |&[v]| anderson_darling_sf_at(v, copies, c.to_f64()).ok().map(|r| [r]),
-        &["x"], &[x.value().to_f64()], &[x.std_dev().to_f64()],
-    ).map_err(|_| no_value("no single finite slope at this input"))?;
+        |&[v]| {
+            anderson_darling_sf_at(v, copies, c.to_f64())
+                .ok()
+                .map(|r| [r])
+        },
+        &["x"],
+        &[x.value().to_f64()],
+        &[x.std_dev().to_f64()],
+    )
+    .map_err(|_| no_value("no single finite slope at this input"))?;
     let std_dev = T::from_f64(std_dev);
     if !std_dev.is_finite() {
         return Err(no_value("standard deviation is not finite"));
     }
-    Ok(num_core::measured::Uncertain { value, std_dev, warning })
+    Ok(num_core::measured::Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
 }
 
 /// Propagates uncertainty in the finite-sample Kolmogorov tail limit. Use it to carry input measurement error into the result.
@@ -1290,8 +1325,19 @@ pub fn kolmogorov_exact_sf_u(
     let value = kolmogorov_exact_sf(n, d.value(), scratch)?;
     let work = core::cell::RefCell::new(scratch);
     let ([std_dev], warning) = crate::numeric_slope::std_devs(
-        |&[v]| kolmogorov_exact_sf(n, v, &mut work.borrow_mut()).ok().map(|r| [r]),
-        &["d"], &[d.value()], &[d.std_dev()],
-    ).map_err(|_| no_value("no single finite slope at this input"))?;
-    Ok(num_core::measured::Uncertain { value, std_dev, warning })
+        |&[v]| {
+            kolmogorov_exact_sf(n, v, &mut work.borrow_mut())
+                .ok()
+                .map(|r| [r])
+        },
+        &["d"],
+        &[d.value()],
+        &[d.std_dev()],
+    )
+    .map_err(|_| no_value("no single finite slope at this input"))?;
+    Ok(num_core::measured::Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
 }
