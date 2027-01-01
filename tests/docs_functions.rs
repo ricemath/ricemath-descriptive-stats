@@ -1,4 +1,4 @@
-//! Checks the More detail and How it fits paragraphs of every function in `docs/pages/functions.md`.
+//! Checks function-page paragraphs and the remaining functions' uncertainty coverage index.
 
 use std::fs;
 
@@ -89,5 +89,52 @@ fn reading_links_stay_out_of_citations() {
     for (name, body) in functions(&text) {
         let d = paragraph(&body, "**More detail:**");
         assert!(!d.contains("Citation"), "{name}");
+    }
+}
+
+// Given any of the 26 assigned functions, when auditing the index, then it has a form or a concrete reason.
+#[test]
+fn all_twenty_six_names_have_a_form_or_a_reason() {
+    for (module, names) in [
+        (
+            "ecdf_tests",
+            "kolmogorov_sf kuiper_sf anderson_darling_sf anderson_darling_sf_at kolmogorov_exact_sf",
+        ),
+        ("fisher", "fisher_odds_ratio_interval"),
+        (
+            "censored",
+            "kaplan_meier_at kaplan_meier_quantile kaplan_meier_interval",
+        ),
+        ("histogram", "kde_gaussian kde_gaussian_cdf"),
+        ("location", "trimmed_mean winsorized_mean"),
+        (
+            "quantile",
+            "quantile quantile_sorted weighted_quantile weighted_quantile_sorted",
+        ),
+        ("regression", "linear_band poly_fit theil_sen"),
+        (
+            "t_tests",
+            "t_test_one_sample t_test_paired t_test_two_sample",
+        ),
+        (
+            "whole_task",
+            "describe_sample compare_two_groups compare_paired",
+        ),
+    ] {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let list =
+            fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
+        for name in names.split_whitespace() {
+            let row = list
+                .lines()
+                .find(|line| line.split('\t').next() == Some(name))
+                .unwrap();
+            let cells: Vec<_> = row.split('\t').collect();
+            assert!(
+                cells[3] == "yes" || cells[8].contains("uncertain: "),
+                "{name}"
+            );
+            assert!(!cells[8].contains("uncertain: to do"), "{name}");
+        }
     }
 }

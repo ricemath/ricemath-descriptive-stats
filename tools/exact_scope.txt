@@ -4,3 +4,5 @@ src/anova.rs
 src/streaming.rs
 src/ratio.rs
 excel-xll/src/stats.h
+src/numeric_slope.rs
+src/location.rs

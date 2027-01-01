@@ -3,8 +3,8 @@ name: ecdf_tests
 module: ecdf_tests
 status: implemented
 row: STATS-VALIDATION-REPORT-HAS-EVERY-FUNCTION-1
-functions: [kolmogorov_sf, kuiper_sf, ks_one_sample_work_len, ks_one_sample, kolmogorov_exact_sf, ks_two_sample, kuiper_one_sample, kuiper_two_sample, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample]
-no_rows: [kolmogorov_sf, kuiper_sf, ks_one_sample_work_len, ks_one_sample, ks_two_sample, kuiper_one_sample, kuiper_two_sample, anderson_darling_one_sample, anderson_darling_k_sample]
+functions: [kolmogorov_sf, kuiper_sf, ks_one_sample_work_len, ks_one_sample, kolmogorov_exact_sf, ks_two_sample, kuiper_one_sample, kuiper_two_sample, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample, kolmogorov_sf_u, kuiper_sf_u, anderson_darling_sf_u, anderson_darling_sf_at_u, kolmogorov_exact_sf_u]
+no_rows: [kolmogorov_sf, kuiper_sf, ks_one_sample_work_len, ks_one_sample, ks_two_sample, kuiper_one_sample, kuiper_two_sample, anderson_darling_one_sample, anderson_darling_k_sample, kolmogorov_sf_u, kuiper_sf_u, anderson_darling_sf_u, anderson_darling_sf_at_u, kolmogorov_exact_sf_u]
 signatures: |
   pub fn kolmogorov_sf<T: Float>(x: T) -> Result<T, Error>
   pub fn kuiper_sf<T: Float>(x: T) -> Result<T, Error>
@@ -18,6 +18,11 @@ signatures: |
   pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, Error>
   pub fn anderson_darling_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<TestResult<T>, Error>
   pub fn anderson_darling_k_sample<T: Float>(data: &[T], sizes: &[usize], scratch: &mut [T]) -> Result<AdKSampleResult<T>, Error>
+  pub fn kolmogorov_sf_u<T: Float + num_core::measured::MeasuredFloat>( x: num_core::measured::Measured<T>, ) -> Result<num_core::measured::Uncertain<T>, Error>
+  pub fn kuiper_sf_u<T: Float + num_core::measured::MeasuredFloat>( x: num_core::measured::Measured<T>, ) -> Result<num_core::measured::Uncertain<T>, Error>
+  pub fn anderson_darling_sf_u<T: Float + num_core::measured::MeasuredFloat>( x: num_core::measured::Measured<T>, copies: usize, ) -> Result<num_core::measured::Uncertain<T>, Error>
+  pub fn anderson_darling_sf_at_u<T: Float + num_core::measured::MeasuredFloat>( x: num_core::measured::Measured<T>, copies: usize, c: T, ) -> Result<num_core::measured::Uncertain<T>, Error>
+  pub fn kolmogorov_exact_sf_u( n: usize, d: num_core::measured::Measured<f64>, scratch: &mut [f64], ) -> Result<num_core::measured::Uncertain<f64>, Error>
 summary: "Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests of an empirical distribution function"
 fixture: ecdf_tests.tsv kolmogorov_exact_sf
 formula: "D = max |F_n - F| and the Kuiper V = D+ + D-; p from the Kolmogorov and Kuiper tail series and the exact finite-n tail; the Anderson-Darling tail of the statistic from an asymptotic series; the k-sample statistic from the ranks of the pooled data"
@@ -40,3 +45,4 @@ validation:
     what: "the other functions are checked by properties in the test file: Kolmogorov and Kuiper forms agree, enumeration of the two-sample tests, moments of the k-sample statistic by enumeration, the contour constant does not change the tail, invalid inputs"
     test: tests/ecdf_tests.rs
 types: [f32, f64]
+uncertainty_validation: "tests/uncertain_rest.rs: analytic derivatives or fixed-seed Monte Carlo, plain result bit identity and input errors"

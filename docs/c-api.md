@@ -3155,6 +3155,18 @@ caller must not modify or free.
 
 This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
 
+### Forms with uncertainty that are not in this language yet
+
+| Name | Reason |
+|---|---|
+| `kolmogorov_sf_u` | not exported, the C form comes with its own task |
+| `kuiper_sf_u` | not exported, the C form comes with its own task |
+| `anderson_darling_sf_u` | not exported, the C form comes with its own task |
+| `anderson_darling_sf_at_u` | not exported, the C form comes with its own task |
+| `kolmogorov_exact_sf_u` | not exported, the C form comes with its own task |
+| `trimmed_mean_u` | not exported, the C form comes with its own task |
+| `winsorized_mean_u` | not exported, the C form comes with its own task |
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).
