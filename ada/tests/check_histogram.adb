@@ -201,6 +201,34 @@ procedure Check_Histogram with SPARK_Mode => Off is
                         pragma Assert (E.Kind = Invalid_Input);
                         pragma Assert (State.Counts = Before);
                      end;
+                     declare
+                        Sorted : Vector := D;
+                        procedure Sort is new
+                          Ada.Containers.Generic_Array_Sort
+                            (Positive,
+                             Real,
+                             Vector);
+                     begin
+                        Sort (Sorted);
+                        for I in Sorted'Range loop
+                           Interval :=
+                             H.Quantile_Bins
+                               (State,
+                                (Real (I - Sorted'First) + 0.5)
+                                / Real (Sorted'Length));
+                           if Sorted (I) < State.Edges (1)
+                             or Sorted (I) > State.Edges (State.Edge_Count)
+                           then
+                              pragma Assert (Interval.Fault.Kind = No_Value);
+                           else
+                              pragma Assert (Interval.Fault.Kind = Ok);
+                              pragma
+                                Assert
+                                  (Sorted (I) >= Interval.Lower
+                                     and Sorted (I) <= Interval.Upper);
+                           end if;
+                        end loop;
+                     end;
                      Interval := H.Quantile_Bins (State, 0.0);
                      pragma
                        Assert
@@ -311,6 +339,26 @@ procedure Check_Histogram with SPARK_Mode => Off is
                      pragma Assert (E.Kind = Invalid_Input);
                      Got := H.Quantile (State, -1.0);
                      pragma Assert (Got.Fault.Kind = Invalid_Input);
+                     declare
+                        Small : H.Running_Sketch (7);
+                     begin
+                        H.Create (Small, 1.0 / 64.0, 1.0, E);
+                        H.Push_Slice (Small, [-2.0, 2.0], E);
+                        Got := H.Quantile (Small, 0.0);
+                        pragma
+                          Assert
+                            (Got.Fault.Kind = Ok
+                               and Got.Value = -1.0
+                               and not Got.Bound_Holds);
+                        Got := H.Quantile (Small, 1.0);
+                        pragma
+                          Assert
+                            (Got.Fault.Kind = Ok
+                               and Got.Value = 1.0
+                               and not Got.Bound_Holds);
+                        H.Create (Small, 1.0 / 64.0, 0.0, E);
+                        pragma Assert (E.Kind = Invalid_Input);
+                     end;
                      H.Create (State, 1.0 / 64.0, 1.0, E);
                      H.Push_Slice (State, [-0.5, 0.0, 0.5], E);
                      Got := H.Quantile (State, 0.0);
