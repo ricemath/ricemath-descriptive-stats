@@ -8,6 +8,7 @@ with Ricemath_Descriptive_Stats.Regression;
 procedure Check_Regression with SPARK_Mode => Off is
    package R is new Ricemath_Descriptive_Stats.Regression (Long_Float);
    use R;
+   use type R.Vector;
    function Item
      (Text : String; Sep : Character; Index : Positive) return String
    is
