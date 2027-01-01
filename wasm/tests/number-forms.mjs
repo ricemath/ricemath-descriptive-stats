@@ -33,11 +33,10 @@ const { examples, positions } = await import("./number-form-examples.mjs");
 const pageExamples = {};
 const proxy = new Proxy({...module.f64}, {
   get(target, key) {
-    // The target is frozen; a new object avoids proxy invariants for readonly methods.
     return (...args) => { pageExamples[key] ??= args; return target[key](...args); };
   },
 });
-const capture = new Proxy({}, {get: (_, key) => proxy[key]});
+const capture = proxy;
 const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
 const section = page.split("\n## Functions\n")[1].split("\n## Errors\n")[0];
 for (const match of section.matchAll(/^### `(\w+)`\n[\s\S]*?^ {2}```js\n([\s\S]*?)^ {2}```$/gm)) {
@@ -81,3 +80,14 @@ for (const row of rows) {
   assert.ok(examples[member] || pageExamples[member], `no example for ${member}`);
 }
 console.log(`number forms: ${calls} example comparisons passed`);
+
+// Given reducible and signed ratios, conversion preserves exact quotients and the i64 boundaries.
+assert.equal(module.f64.meanRatio([{num: 9007199254740993n, den: 3n}]), 3002399751580331);
+assert.equal(module.f64.meanRatio([-(2n ** 63n)]), -(2 ** 63));
+assert.equal(module.f64.meanRatio([{num: -5n, den: -2n}]), 2.5);
+assert.equal(module.f64.meanRatio(new BigInt64Array([1n, 3n])), 2);
+assert.throws(() => module.f64.meanRatio([1]), StatsError);
+assert.throws(() => module.f64.meanRatio([{num: 1n, den: 2n ** 63n}]), StatsError);
+assert.throws(() => module.f64.meanRatio([{num: 1, den: 2n}]), StatsError);
+assert.equal(module.f32.meanRatio([1n, 2n, 3n]), 2);
+assert.equal(module.f32.meanF32([1, 2, 3]), 2);

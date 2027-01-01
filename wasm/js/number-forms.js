@@ -941,9 +941,24 @@ function ratio(value) {
   if (typeof num !== "bigint" || typeof den !== "bigint") throw new TypeError("ratio parts must be bigint");
   if (num < -(2n ** 63n) || num >= 2n ** 63n || den < -(2n ** 63n) || den >= 2n ** 63n) throw new RangeError("ratio part is outside i64");
   if (den === 0n) throw new RangeError("ratio denominator is zero");
-  const result = Number(num) / Number(den);
-  if (num % den === 0n && BigInt(result) !== num / den) throw new RangeError("integer ratio is not exact in f64");
-  return result;
+  if (num % den === 0n) {
+    const integer = num / den;
+    const result = Number(integer);
+    if (BigInt(result) !== integer) throw new RangeError("integer ratio is not exact in f64");
+    return result;
+  }
+  // Divide exact integers with a 53-bit significand, rounding ties to even once.
+  const sign = (num < 0n) !== (den < 0n) ? -1 : 1;
+  const n = num < 0n ? -num : num, d = den < 0n ? -den : den;
+  let exponent = n.toString(2).length - d.toString(2).length;
+  if (exponent >= 0 ? n < (d << BigInt(exponent)) : (n << BigInt(-exponent)) < d) exponent--;
+  const shift = 52 - exponent;
+  const numerator = shift >= 0 ? n << BigInt(shift) : n;
+  const denominator = shift >= 0 ? d : d << BigInt(-shift);
+  let quotient = numerator / denominator;
+  const twice = 2n * (numerator % denominator);
+  if (twice > denominator || (twice === denominator && quotient % 2n !== 0n)) quotient++;
+  return sign * Number(quotient) * 2 ** (exponent - 52);
 }
 /** @param {any} value @param {(v: any) => any} convert @returns {any} */
 function map(value, convert) {

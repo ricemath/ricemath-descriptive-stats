@@ -33,6 +33,8 @@ def records() -> list[dict]:
     out = []
     with (ROOT / "docs/number-forms.tsv").open() as source:
         for row in csv.DictReader((s for s in source if not s.startswith("#")), delimiter="\t"):
+            if row["formula"]:
+                sys.exit("gen_wasm_forms: an exact formula needs an exact JavaScript result")
             member = re.sub(r"_([a-z])", lambda m: m[1].upper(), row["function"])
             row["member"] = member
             row["positions"] = []
@@ -133,20 +135,28 @@ def outputs(rows: list[dict]) -> dict[Path, str]:
             "export type RatioSlice = readonly RatioInput[] | BigInt64Array;\n" + dts
         )
     page_path = ROOT / "wasm/js/README.md"
-    page = page_path.read_text().split("<!-- BEGIN NUMBER FORM EXCEPTIONS -->")[0].rstrip()
+    page = page_path.read_text()
+    page = re.sub(
+        r"<!-- BEGIN NUMBER FORM EXCEPTIONS -->.*?(?:<!-- END NUMBER FORM EXCEPTIONS -->|\Z)",
+        "",
+        page,
+        flags=re.DOTALL,
+    ).rstrip()
     missing = [r for r in rows if "params" not in r]
-    page += "\n\n<!-- BEGIN NUMBER FORM EXCEPTIONS -->\n"
-    page += "The following core functions have no plain packed binding, so their forms are absent: "
-    page += ", ".join(f"`{r['function']}`" for r in missing) + ".\n"
-    page += "Forms marked `-` in the shared table are not offered: "
-    page += (
-        "; ".join(
-            f"`{r['function']}` ({r['reason']})"
-            for r in rows
-            if r["f32"] == "-" or r["ratio"] == "-"
-        )
+    report = "<!-- BEGIN NUMBER FORM EXCEPTIONS -->\n"
+    report += (
+        "The following core functions have no plain packed binding, so their forms are absent: "
+    )
+    report += ", ".join(f"`{r['function']}`" for r in missing) + ".\n"
+    report += "Forms marked `-` in the shared table are not offered: "
+    report += (
+        "; ".join(f"`{r['function']}`" for r in rows if r["f32"] == "-" or r["ratio"] == "-")
         + ".\n"
     )
+    report += (
+        "They are marked absent in docs/number-forms.tsv.\n<!-- END NUMBER FORM EXCEPTIONS -->\n\n"
+    )
+    page = page.replace("## Accuracy", report + "## Accuracy") + "\n"
     return {
         ROOT / "wasm/js/number-forms.js": js,
         path: dts,
