@@ -72,6 +72,12 @@ sub arguments {
     return ( \@types, \@inputs );
 }
 
+my %whole_fields = (
+    describe_sample => [qw(count mean variance std_dev std_error mean_low mean_high smallest q1 median q3 largest iqr skewness has_skewness kurtosis has_kurtosis)],
+    compare_two_groups => [qw(count_x count_y mean_x mean_y difference t df p_two_sided difference_low difference_high cohen_d hedges_g g_low g_high)],
+    compare_paired => [qw(count mean_difference sd_difference t df p_two_sided difference_low difference_high effect_dz dz_low dz_high)],
+);
+
 sub whole {
     my ( $name, $x, @rest ) = @_;
     my %classes = ( describe_sample => 'SampleSummary', compare_two_groups => 'GroupComparison',
@@ -92,7 +98,7 @@ sub whole {
     }
     Math::RiceMath::Stats::Analysis::invoke( 'rm_stats_' . $name,
         [ @types, "record($class)*" ], @inputs, $out );
-    my %result = %{ $out->_ffi_record_hashref };
+    my %result = map { $_ => $out->$_ } @{ $whole_fields{$name} };
     if ( $name eq 'describe_sample' ) {
         for my $field (qw(skewness kurtosis)) {
             $result{$field} = undef if !delete $result{ 'has_' . $field };
