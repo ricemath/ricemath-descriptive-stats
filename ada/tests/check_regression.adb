@@ -45,7 +45,7 @@ procedure Check_Regression with SPARK_Mode => Off is
       return Buffer (1 .. Count);
    end List;
    Rows   : constant Read_Result := Read ("tests/data/regression.tsv");
-   Counts : array (1 .. 7) of Natural := [others => 0];
+   Counts : array (1 .. 9) of Natural := [others => 0];
 begin
    for Row of Rows.Data.Rows loop
       declare
@@ -55,6 +55,7 @@ begin
          X         : constant Vector := List (F (2));
          Y         : constant Vector := List (F (3));
          Fit       : Linear_Result;
+         Robust    : Theil_Sen_Result;
          Band      : Band_Result;
          Summary   : Fit_Summary;
          Coeff, Se : Vector (1 .. 32) := [others => 0.0];
@@ -64,7 +65,17 @@ begin
          Which     : Positive := 1;
          function Value (Name : String) return Long_Float is
          begin
-            if Name = "slope" then
+            if Which = 8 then
+               if Name = "slope" then
+                  return Robust.Slope;
+               elsif Name = "intercept" then
+                  return Robust.Intercept;
+               elsif Name = "slope_lower" then
+                  return Robust.Slope_Lower;
+               else
+                  return Robust.Slope_Upper;
+               end if;
+            elsif Name = "slope" then
                return Fit.Slope;
             elsif Name = "intercept" then
                return Fit.Intercept;
@@ -108,7 +119,15 @@ begin
             end if;
          end Value;
       begin
-         if Kind = "linear_fit" then
+         if Kind = "theil_sen" then
+            Which := 8;
+            Robust := Theil_Sen (X, Y, Parse (F (4)).Value, Work);
+            E := Robust.Fault;
+         elsif Kind = "theil_sen_work_len" then
+            Which := 9;
+            pragma Assert (Long_Float (Theil_Sen_Work_Len
+              (Natural'Value (F (4)))) = Parse (Item (F (6), ':', 2)).Value);
+         elsif Kind = "linear_fit" then
             Fit := Linear_Fit (X, Y);
             E := Fit.Fault;
          elsif Kind = "linear_fit_weighted" then
@@ -177,7 +196,7 @@ begin
                          & " expected "
                          & F (5));
                end if;
-            elsif Which /= 7 then
+            elsif Which /= 7 and Which /= 9 then
                pragma Assert (E.Kind = Ok, Kind & " " & Display (E));
                declare
                   Outputs : constant String := F (6);

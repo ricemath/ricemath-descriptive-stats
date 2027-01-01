@@ -87,6 +87,10 @@ is
    --  Sum(w (x-m)^2)/Sum(w), in squared data units.
    function Variance (S : Running_Weighted) return Result;
    procedure Reset (S : out Running_Weighted);
+   --  Adds pairs in order; stops at the first error, keeping earlier pairs.
+   procedure Push_Slice
+     (S : in out Running_Weighted; Xs, Weights : Vector; Fault : out Error);
+
 
    --  Covariance, correlation and the least-squares line of y on x.
    type Running_Covariance is record
