@@ -1,0 +1,1 @@
+- Added fixed-seed Monte Carlo checks for trimmed and winsorized means, Kolmogorov and Kuiper survival functions, and the exact Kolmogorov survival function, complementing the existing Anderson-Darling uncertainty checks.
