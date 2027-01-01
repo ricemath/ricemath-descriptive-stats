@@ -131,20 +131,22 @@ sub whole {
     return \%result;
 }
 
-my @t_test_fields = qw(statistic df p_two_sided p_less p_greater estimate standard_error ci_low ci_high);
+my @t_test_fields
+    = qw(statistic df p_two_sided p_less p_greater estimate standard_error ci_low ci_high);
 
 my %t_test_types = (
-    one_sample => [ 'double[]', 'size_t', 'double', 'double' ],
-    two_sample => [ 'double[]', 'size_t', 'double[]', 'size_t', 'sint32', 'double' ],
-    paired => [ 'double[]', 'size_t', 'double[]', 'size_t', 'double' ],
-    one_sample_from_summary => [ 'double', 'double', 'size_t', 'double', 'double' ],
-    two_sample_from_summary => [ 'double', 'double', 'size_t', 'double', 'double', 'size_t', 'sint32', 'double' ],
+    one_sample              => [ 'double[]', 'size_t', 'double',   'double' ],
+    two_sample              => [ 'double[]', 'size_t', 'double[]', 'size_t', 'sint32', 'double' ],
+    paired                  => [ 'double[]', 'size_t', 'double[]', 'size_t', 'double' ],
+    one_sample_from_summary => [ 'double',   'double', 'size_t',   'double', 'double' ],
+    two_sample_from_summary =>
+        [ 'double', 'double', 'size_t', 'double', 'double', 'size_t', 'sint32', 'double' ],
 );
 
 # The argument list of each t test form: the C types, then the caller's values.
 sub t_test {
     my ( $name, @args ) = @_;
-    my $form = $name =~ s/\At_test_//xmsr;
+    my $form  = $name =~ s/\At_test_//xmsr;
     my @types = @{ $t_test_types{$form} };
     my @inputs;
     if ( $form eq 'one_sample' ) {
@@ -163,7 +165,11 @@ sub t_test {
         @inputs = @args;
     }
     my $out = [ (0) x scalar @t_test_fields ];
-    Math::RiceMath::Stats::Analysis::invoke( 'rm_stats_' . $name, [ @types, 'double[]' ], @inputs, $out );
+    Math::RiceMath::Stats::Analysis::invoke(
+        'rm_stats_' . $name,
+        [ @types, 'double[]' ],
+        @inputs, $out
+    );
     return { map { $t_test_fields[$_] => $out->[$_] } 0 .. $#t_test_fields };
 }
 
@@ -180,11 +186,9 @@ sub sketch {
         };
         my ($pos_ptr) = scalar_to_buffer( $self->{pos} );
         my ($neg_ptr) = scalar_to_buffer( $self->{neg} );
-        Math::RiceMath::Stats::Analysis::invoke(
-            $c,
+        Math::RiceMath::Stats::Analysis::invoke( $c,
             [ 'uint64[16]', 'double', 'double', 'opaque', 'size_t', 'opaque', 'size_t' ],
-            $self->{state}, $relative_error, $min_abs, $pos_ptr, $length, $neg_ptr, $length
-        );
+            $self->{state}, $relative_error, $min_abs, $pos_ptr, $length, $neg_ptr, $length );
         return $self;
     }
     if ( $name eq 'running_sketch_merge' ) {
