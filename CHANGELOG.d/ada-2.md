@@ -1,1 +1,2 @@
 - Complete Ada streaming and Theil–Sen coverage with native histogram and quantile-sketch operations, weighted array input, documented overloaded names and fixture replay checks.
+- Check the Ada histogram and sketch guide against the supported operations and replay tests instead of requiring an obsolete missing-function list.
