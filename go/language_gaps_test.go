@@ -43,7 +43,7 @@ func TestStreamingSliceReplay(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if *a != *b {
+		if *a != *b || a.Count() != uint64(len(x)) {
 			t.Fatal("covariance slice differs")
 		}
 	}
@@ -62,7 +62,7 @@ func TestStreamingSliceReplay(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if *a != b {
+		if *a != b || a.Count() != uint64(len(x)) {
 			t.Fatal("exponential slice differs")
 		}
 	}
@@ -278,5 +278,85 @@ func TestStreamingSliceErrors(t *testing.T) {
 	ef.n = 1<<24 - 1
 	if err := ef.PushSlice([]float32{1}); !errors.Is(err, ErrInvalidInput) || ef.Count() != 1<<24-1 {
 		t.Fatal("count", err)
+	}
+}
+
+// Given single-precision reference inputs, when the new entry points run, then their results agree with the stored oracle within single-precision accuracy.
+func TestLanguageGapsFloat32(t *testing.T) {
+	counts := map[string]int{}
+	for _, row := range dataRows(t, "t_tests.tsv") {
+		x, y, conf := parseList[float32](row[1]), parseList[float32](row[2]), float32(num(row[5]))
+		var estimate, low, high float32
+		switch row[0] {
+		case "t_test_one_sample":
+			if num(row[3]) != 0 {
+				continue
+			}
+			s, err := DescribeSample(x, conf, make([]float32, len(x)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			estimate, low, high = s.Mean, s.MeanLow, s.MeanHigh
+		case "t_test_two_sample":
+			if ratioVariances(row[4]) != VariancesWelch {
+				continue
+			}
+			c, err := CompareTwoGroups(x, y, conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+			estimate, low, high = c.Difference, c.DifferenceLow, c.DifferenceHigh
+		case "t_test_paired":
+			c, err := ComparePaired(y, x, conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+			estimate, low, high = c.MeanDifference, c.DifferenceLow, c.DifferenceHigh
+		default:
+			continue
+		}
+		scale := math.Abs(num(row[11])) + (num(row[14])-num(row[13]))/2
+		for i, value := range []float32{estimate, low, high} {
+			col := []int{11, 13, 14}[i]
+			tNear(t, float64(value), num(row[col]), 5e-5, scale, "float32 interval", row[0])
+		}
+		counts[row[0]]++
+	}
+	if len(counts) != 3 {
+		t.Fatal("missing float32 cases")
+	}
+	for _, row := range sRows(t, "cov") {
+		x, y := parseList[float32](row[2]), parseList[float32](row[3])
+		a, b := NewRunningCovariance[float32](), NewRunningCovariance[float32]()
+		if err := a.PushSlice(x, y); err != nil {
+			t.Fatal(err)
+		}
+		for i := range x {
+			if err := b.Push(x[i], y[i]); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if *a != *b {
+			t.Fatal("float32 covariance")
+		}
+	}
+	for _, row := range sRows(t, "ewm") {
+		a, err := NewExponentialMoments(float32(num(row[2])))
+		if err != nil {
+			t.Fatal(err)
+		}
+		b := *a
+		x := parseList[float32](row[3])
+		if err := a.PushSlice(x); err != nil {
+			t.Fatal(err)
+		}
+		for _, v := range x {
+			if err := b.Push(v); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if *a != b {
+			t.Fatal("float32 exponential")
+		}
 	}
 }
