@@ -8,6 +8,7 @@ plain_rows <- function(pattern) {
 number <- "-?[0-9][0-9.]*(e-?[0-9]+)?"
 # The numbers of every `&[...]` list of a call text.
 lists <- function(text) {
+  text <- gsub("_f(32|64)", "", text)
   found <- regmatches(text, gregexpr("&\\[[^]]*\\]", text))[[1L]]
   lapply(found, function(x) as.double(regmatches(x, gregexpr(number, x))[[1L]]))
 }
