@@ -1255,6 +1255,276 @@ Use `RMSTATS-SUMMARIES` for summary result records and `RMSTATS-STREAMING` for c
 
 **Call:** `CALL STATIC "rm_stats_running_histogram_quantile_bins" USING ... RETURNING RC`; arguments: state, q, out, detail. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
 
+## Streaming call reference
+
+Use `COPY RMSTATS-STREAMING.` and `COPY RMSTATS-DETAIL.` for the records below. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). Declare `OTHER-STATE` with the same layout as its destination, and separate count buffers for sketches. `RC` is BINARY-LONG. The replay in `cobol/tests/streaming.cob` uses `tests/data/streaming.tsv` for the moment and weighted results and for the sketch samples.
+
+### running_moments_count
+
+**In plain words:** Number of values pushed.
+
+```cobol
+CALL STATIC "rm_stats_running_moments_count" USING
+    BY REFERENCE RM-MOMENTS
+    BY REFERENCE COUNT-OUT
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_moments_kurtosis
+
+**In plain words:** Excess kurtosis of the stream, unitless; `bias` 0 is biased, 1 is corrected.
+
+```cobol
+CALL STATIC "rm_stats_running_moments_kurtosis" USING
+    BY REFERENCE RM-MOMENTS
+    BY VALUE BIAS
+    BY REFERENCE RES
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_moments_max
+
+**In plain words:** Largest value, in the unit of the data.
+
+```cobol
+CALL STATIC "rm_stats_running_moments_max" USING
+    BY REFERENCE RM-MOMENTS
+    BY REFERENCE RES
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_moments_min
+
+**In plain words:** Smallest value, in the unit of the data.
+
+```cobol
+CALL STATIC "rm_stats_running_moments_min" USING
+    BY REFERENCE RM-MOMENTS
+    BY REFERENCE RES
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_moments_skewness
+
+**In plain words:** Skewness of the stream, unitless; `bias` 0 is biased, 1 is corrected.
+
+```cobol
+CALL STATIC "rm_stats_running_moments_skewness" USING
+    BY REFERENCE RM-MOMENTS
+    BY VALUE BIAS
+    BY REFERENCE RES
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_moments_standard_deviation
+
+**In plain words:** Sample standard deviation, in the unit of the data.
+
+```cobol
+CALL STATIC "rm_stats_running_moments_standard_deviation" USING
+    BY REFERENCE RM-MOMENTS
+    BY REFERENCE RES
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_moments_standard_error
+
+**In plain words:** Standard error of the mean, in the unit of the data.
+
+```cobol
+CALL STATIC "rm_stats_running_moments_standard_error" USING
+    BY REFERENCE RM-MOMENTS
+    BY REFERENCE RES
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_moments_variance
+
+**In plain words:** Sample variance (divisor n - 1), in the squared unit.
+
+```cobol
+CALL STATIC "rm_stats_running_moments_variance" USING
+    BY REFERENCE RM-MOMENTS
+    BY REFERENCE RES
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_moments_variance_population
+
+**In plain words:** Population variance (divisor n), in the squared unit.
+
+```cobol
+CALL STATIC "rm_stats_running_moments_variance_population" USING
+    BY REFERENCE RM-MOMENTS
+    BY REFERENCE RES
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_sketch_init
+
+**In plain words:** Start a running quantile sketch with a relative error in (0, 1) and the smallest absolute value `min_abs` above 0; `pos` and `neg` are count buffers of the same length. The state keeps both pointers: do not free or change the buffers until the last call.
+
+```cobol
+CALL STATIC "rm_stats_running_sketch_init" USING
+    BY REFERENCE RM-SKETCH
+    BY VALUE RELATIVE-ERROR
+    BY VALUE MIN-ABS
+    BY REFERENCE POS-COUNTS
+    BY VALUE BIN-COUNT
+    BY REFERENCE NEG-COUNTS
+    BY VALUE BIN-COUNT
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_sketch_merge
+
+**In plain words:** Merge the sketch `other` into `state`; the error, range and length must be equal.
+
+```cobol
+CALL STATIC "rm_stats_running_sketch_merge" USING
+    BY REFERENCE RM-SKETCH
+    BY REFERENCE OTHER-STATE
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_sketch_push_array
+
+**In plain words:** Add `data_len` finite values to the sketch. A failing value stops the call before any change.
+
+```cobol
+CALL STATIC "rm_stats_running_sketch_push_array" USING
+    BY REFERENCE RM-SKETCH
+    BY REFERENCE DATA-TBL
+    BY VALUE DATA-LEN
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_sketch_push_array_skipping
+
+**In plain words:** Add the finite values of `data_len` values to the sketch; `skipped` is the number of values that were not finite.
+
+```cobol
+CALL STATIC "rm_stats_running_sketch_push_array_skipping" USING
+    BY REFERENCE RM-SKETCH
+    BY REFERENCE DATA-TBL
+    BY VALUE DATA-LEN
+    BY REFERENCE SKIPPED
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_sketch_quantile
+
+**In plain words:** Quantile `q` in [0, 1] of the values: the value, and whether the relative error bound holds for it.
+
+```cobol
+CALL STATIC "rm_stats_running_sketch_quantile" USING
+    BY REFERENCE RM-SKETCH
+    BY VALUE Q
+    BY REFERENCE RM-SKETCH-QUANTILE
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_weighted_count
+
+**In plain words:** Number of values pushed.
+
+```cobol
+CALL STATIC "rm_stats_running_weighted_count" USING
+    BY REFERENCE RM-WEIGHTED
+    BY REFERENCE COUNT-OUT
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_weighted_init
+
+**In plain words:** Start a running weighted mean and variance. Call it before the first push.
+
+```cobol
+CALL STATIC "rm_stats_running_weighted_init" USING
+    BY REFERENCE RM-WEIGHTED
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_weighted_mean
+
+**In plain words:** Weighted mean, in the unit of the data.
+
+```cobol
+CALL STATIC "rm_stats_running_weighted_mean" USING
+    BY REFERENCE RM-WEIGHTED
+    BY REFERENCE RES
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_weighted_merge
+
+**In plain words:** Merge the state `other` into `state`.
+
+```cobol
+CALL STATIC "rm_stats_running_weighted_merge" USING
+    BY REFERENCE RM-WEIGHTED
+    BY REFERENCE OTHER-STATE
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_weighted_push
+
+**In plain words:** Add one finite value with a finite weight above or equal to zero.
+
+```cobol
+CALL STATIC "rm_stats_running_weighted_push" USING
+    BY REFERENCE RM-WEIGHTED
+    BY VALUE X
+    BY VALUE WEIGHT
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_weighted_push_array
+
+**In plain words:** Add `x_len` values with their weights; the two lengths must be equal.
+
+```cobol
+CALL STATIC "rm_stats_running_weighted_push_array" USING
+    BY REFERENCE RM-WEIGHTED
+    BY REFERENCE X
+    BY VALUE DATA-LEN
+    BY REFERENCE WEIGHTS
+    BY VALUE WEIGHTS-LEN
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_weighted_sum_of_weights
+
+**In plain words:** Sum of the weights.
+
+```cobol
+CALL STATIC "rm_stats_running_weighted_sum_of_weights" USING
+    BY REFERENCE RM-WEIGHTED
+    BY REFERENCE RES
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### running_weighted_variance
+
+**In plain words:** Weighted variance (weighted sum divided by the sum of weights), in the squared unit.
+
+```cobol
+CALL STATIC "rm_stats_running_weighted_variance" USING
+    BY REFERENCE RM-WEIGHTED
+    BY REFERENCE RES
+    BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+### version
+
+**In plain words:** Static null-terminated crate version.
+
+```cobol
+CALL STATIC "rm_stats_version" RETURNING TEXT-PTR
+```
+
+The result is a POINTER to static null-terminated text. Set the address of a linkage PIC X field to TEXT-PTR; do not free or change the text. There is no status or error-detail argument. `cobol/tests/rejected.cob` tests this call.
+
 ## Not in this language
 
 Not in this language: abs, anova_one_way, anova_one_way_from_summary, bartlett, bartlett_from_summary, brown_forsythe, cohen_d, erfc, exp, f_test_variances, floor, from_f64, from_number, hedges_g, is_finite, is_nan, kruskal_wallis, levene, ln, ln_gamma, max, min, mul_add, number, sqrt, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, to_f64, total_cmp
@@ -1282,7 +1552,11 @@ The test `cobol/tests/streaming.cob` replays `tests/data/streaming.tsv` and test
 
 `RM-HISTOGRAM` holds the state. Pass edges as a `COMP-2` table and counts as a `BINARY-DOUBLE UNSIGNED` table. The state retains pointers to both tables. Keep them alive and do not edit them while the state is in use. An interval from `running_histogram_quantile_bins` uses `RM-INTERVAL` from `RMSTATS-RESULTS`; a quantile below or above the edges returns a no-value status. The skipping call reports how many non-finite values it ignored.
 
-Quantile sketches have no CALL section on this page.
+## Running quantile sketch buffers
+
+`RM-SKETCH` in `RMSTATS-STREAMING` is a 128-byte state. Its positive and negative count buffers are BINARY-DOUBLE UNSIGNED tables of equal length. Pass the state and tables BY REFERENCE, and the error, smallest absolute value and lengths BY VALUE. Each state needs its own buffers. Keep both buffers alive and unchanged until the last call; do not copy an initialized state to create an independent sketch.
+
+`RM-SKETCH-QUANTILE` holds a COMP-2 value, a BINARY-LONG flag (`RM-SKETCH-BOUND-HOLDS`) and alignment padding. The flag says whether the relative error bound applies. The skipping call writes the number of non-finite values omitted to a BINARY-DOUBLE UNSIGNED field. The replay uses the sample values of `tests/data/streaming.tsv`, checks the bound against sorted sample quantiles, and compares merged and one-pass sketches.
 
 ## Ratio of two sample means
 

@@ -22,3 +22,11 @@
           05 RM-HISTOGRAM-WORD        BINARY-DOUBLE UNSIGNED OCCURS 8.
        01 RM-HISTOGRAM-F32.
           05 RM-HISTOGRAM-F32-WORD    BINARY-DOUBLE UNSIGNED OCCURS 8.
+*> A sketch retains its two caller-owned count buffers; each independent state needs its own.
+       01 RM-SKETCH.
+          05 RM-SKETCH-WORD          BINARY-DOUBLE UNSIGNED OCCURS 16.
+*> The quantile result matches double, int32_t, then four bytes of C alignment padding.
+       01 RM-SKETCH-QUANTILE.
+          05 RM-SKETCH-VALUE         COMP-2.
+          05 RM-SKETCH-BOUND-HOLDS   BINARY-LONG.
+          05 FILLER                 BINARY-LONG.
