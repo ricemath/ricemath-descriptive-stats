@@ -284,6 +284,22 @@ Each function has a `float` form with the suffix `F32`; it takes `float` data an
 | `Stats::errorKindName(int $code): string` | `rm_stats_error_kind_name` | Static null-terminated name of an error kind. |
 | `Stats::version(): string` | `rm_stats_version` | Static null-terminated crate version. |
 | `Stats::ksOneSampleWorkLen(int $n): int` | `rm_stats_ks_one_sample_work_len` | Scratch length that `rm_stats_ks_one_sample` needs for n values with the exact method. |
+| Not bound | `rm_stats_anderson_darling_sf_at_i64` | the forms of this language come with its own task |
+| Not bound | `rm_stats_anderson_darling_sf_at_ratio` | the forms of this language come with its own task |
+| Not bound | `rm_stats_anderson_darling_sf_i64` | the forms of this language come with its own task |
+| Not bound | `rm_stats_anderson_darling_sf_ratio` | the forms of this language come with its own task |
+| Not bound | `rm_stats_fisher_odds_ratio_interval_i64` | the forms of this language come with its own task |
+| Not bound | `rm_stats_fisher_odds_ratio_interval_ratio` | the forms of this language come with its own task |
+| Not bound | `rm_stats_kaplan_meier_interval_i64` | the forms of this language come with its own task |
+| Not bound | `rm_stats_kaplan_meier_interval_ratio` | the forms of this language come with its own task |
+| Not bound | `rm_stats_kolmogorov_sf_i64` | the forms of this language come with its own task |
+| Not bound | `rm_stats_kolmogorov_sf_ratio` | the forms of this language come with its own task |
+| Not bound | `rm_stats_kuiper_sf_i64` | the forms of this language come with its own task |
+| Not bound | `rm_stats_kuiper_sf_ratio` | the forms of this language come with its own task |
+| Not bound | `rm_stats_t_test_one_sample_from_summary_i64` | the forms of this language come with its own task |
+| Not bound | `rm_stats_t_test_one_sample_from_summary_ratio` | the forms of this language come with its own task |
+| Not bound | `rm_stats_t_test_two_sample_from_summary_i64` | the forms of this language come with its own task |
+| Not bound | `rm_stats_t_test_two_sample_from_summary_ratio` | the forms of this language come with its own task |
 
 Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp
 
