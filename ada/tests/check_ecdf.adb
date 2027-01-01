@@ -11,6 +11,7 @@ with Ricemath_Descriptive_Stats.Ecdf;
 procedure Check_Ecdf with SPARK_Mode => Off is
    --  Test arithmetic, file input.
    package E64 is new Ricemath_Descriptive_Stats.Ecdf (Long_Float);
+   use type E64.Vector;
    package E32 is new Ricemath_Descriptive_Stats.Ecdf (Float);
    package Elem renames Ada.Numerics.Long_Elementary_Functions;
    Pi : constant Long_Float := Ada.Numerics.Pi;

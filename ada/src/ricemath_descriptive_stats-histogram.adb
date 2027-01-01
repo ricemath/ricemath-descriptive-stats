@@ -543,7 +543,7 @@ is
          Fault := Invalid ("counts", "must hold at least one bin");
       elsif Edges'Length /= Counts'Length + 1 then
          Fault := Invalid ("edges", "must have one more value than counts");
-      elsif State.Bins /= Counts'Length then
+      elsif State.Edge_Count /= Edges'Length then
          Fault := Invalid ("counts", "must match the state bin count");
       else
          for I in Edges'Range loop

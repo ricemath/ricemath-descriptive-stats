@@ -172,15 +172,8 @@ package body Ricemath_Descriptive_Stats.Regression is
       Coefficients, Standard_Errors, Work : in out Vector;
       Summary                             : out Fit_Summary)
    is
-      N                                   : constant Natural := Y'Length;
-      P                                   : constant Natural := Columns;
-      --  Column-scaled QR with a second orthogonalisation pass.
-      Q                                   : array (1 .. N, 1 .. P) of Wide;
-      R                                   : array (1 .. P, 1 .. P) of Wide :=
-        [others => [others => 0.0]];
-      B, C, Z, Scale                      : array (1 .. P) of Wide :=
-        [others => 0.0];
-      Norm, Dot, Residual, Rss, Sst, Mean : Wide := 0.0;
+      N : constant Natural := Y'Length;
+      P : constant Natural := Columns;
    begin
       Summary := (others => <>);
       Summary.Fault := Support.Check_Data (Y, 1);
@@ -205,94 +198,106 @@ package body Ricemath_Descriptive_Stats.Regression is
       if Summary.Fault.Kind /= Ok then
          return;
       end if;
-      for J in 1 .. P loop
-         for I in 1 .. N loop
-            Scale (J) :=
-              Wide'Max
-                (Scale (J),
-                 abs Wide (Design (Design'First + (I - 1) * P + J - 1)));
-         end loop;
-         if Scale (J) = 0.0 then
-            Summary.Fault := No_Value_Error ("rank deficient design");
-            return;
-         end if;
-         for I in 1 .. N loop
-            Q (I, J) :=
-              Wide (Design (Design'First + (I - 1) * P + J - 1)) / Scale (J);
-         end loop;
-         for Pass in 1 .. 2 loop
-            for K in 1 .. J - 1 loop
-               Dot := 0.0;
-               for I in 1 .. N loop
-                  Dot := Dot + Q (I, K) * Q (I, J);
-               end loop;
-               R (K, J) := R (K, J) + Dot;
-               for I in 1 .. N loop
-                  Q (I, J) := Q (I, J) - Dot * Q (I, K);
-               end loop;
-            end loop;
-         end loop;
-         Norm := 0.0;
-         for I in 1 .. N loop
-            Norm := Norm + Q (I, J)**2;
-         end loop;
-         Norm := Math.Sqrt (Norm);
-         if Norm <= Wide'Model_Epsilon * Wide (N) then
-            Summary.Fault := No_Value_Error ("rank deficient design");
-            return;
-         end if;
-         R (J, J) := Norm;
-         for I in 1 .. N loop
-            Q (I, J) := Q (I, J) / Norm;
-            B (J) := B (J) + Q (I, J) * Wide (Y (Y'First + I - 1));
-         end loop;
-      end loop;
-      for J in reverse 1 .. P loop
-         Dot := B (J);
-         for K in J + 1 .. P loop
-            Dot := Dot - R (J, K) * C (K);
-         end loop;
-         C (J) := Dot / R (J, J);
-      end loop;
-      Mean := Wide (Support.Center (Y));
-      for I in 1 .. N loop
-         Residual := Wide (Y (Y'First + I - 1));
+      declare
+         --  Column-scaled QR with a second orthogonalisation pass.
+         Q                                   : array (1 .. N, 1 .. P) of Wide;
+         R                                   :
+           array (1 .. P, 1 .. P) of Wide := [others => [others => 0.0]];
+         B, C, Z, Scale                      : array (1 .. P) of Wide :=
+           [others => 0.0];
+         Norm, Dot, Residual, Rss, Sst, Mean : Wide := 0.0;
+      begin
          for J in 1 .. P loop
-            Residual :=
-              Residual
-              - Wide (Design (Design'First + (I - 1) * P + J - 1))
-                * C (J)
-                / Scale (J);
-         end loop;
-         Work (Work'First + I - 1) := Real (Residual);
-         Rss := Rss + Residual**2;
-         Sst := Sst + (Wide (Y (Y'First + I - 1)) - Mean)**2;
-      end loop;
-      if Sst <= 0.0 then
-         Summary.Fault := No_Value_Error ("zero variance in y");
-         return;
-      end if;
-      Summary.Df := Real (N - P);
-      Summary.Residual_Sd := Real (Math.Sqrt (Rss / Wide (N - P)));
-      Summary.R_Squared := Real (1.0 - Rss / Sst);
-      for J in 1 .. P loop
-         Coefficients (Coefficients'First + J - 1) := Real (C (J) / Scale (J));
-         Z := [others => 0.0];
-         --  R transpose z = e_j: squared norm is covariance diagonal.
-         for K in 1 .. P loop
-            Dot := (if K = J then 1.0 else 0.0);
-            for L in 1 .. K - 1 loop
-               Dot := Dot - R (L, K) * Z (L);
+            for I in 1 .. N loop
+               Scale (J) :=
+                 Wide'Max
+                   (Scale (J),
+                    abs Wide (Design (Design'First + (I - 1) * P + J - 1)));
             end loop;
-            Z (K) := Dot / R (K, K);
+            if Scale (J) = 0.0 then
+               Summary.Fault := No_Value_Error ("rank deficient design");
+               return;
+            end if;
+            for I in 1 .. N loop
+               Q (I, J) :=
+                 Wide (Design (Design'First + (I - 1) * P + J - 1))
+                 / Scale (J);
+            end loop;
+            for Pass in 1 .. 2 loop
+               for K in 1 .. J - 1 loop
+                  Dot := 0.0;
+                  for I in 1 .. N loop
+                     Dot := Dot + Q (I, K) * Q (I, J);
+                  end loop;
+                  R (K, J) := R (K, J) + Dot;
+                  for I in 1 .. N loop
+                     Q (I, J) := Q (I, J) - Dot * Q (I, K);
+                  end loop;
+               end loop;
+            end loop;
+            Norm := 0.0;
+            for I in 1 .. N loop
+               Norm := Norm + Q (I, J)**2;
+            end loop;
+            Norm := Math.Sqrt (Norm);
+            if Norm <= Wide'Model_Epsilon * Wide (N) then
+               Summary.Fault := No_Value_Error ("rank deficient design");
+               return;
+            end if;
+            R (J, J) := Norm;
+            for I in 1 .. N loop
+               Q (I, J) := Q (I, J) / Norm;
+               B (J) := B (J) + Q (I, J) * Wide (Y (Y'First + I - 1));
+            end loop;
          end loop;
-         Norm := 0.0;
-         for V of Z loop
-            Norm := Norm + V * V;
+         for J in reverse 1 .. P loop
+            Dot := B (J);
+            for K in J + 1 .. P loop
+               Dot := Dot - R (J, K) * C (K);
+            end loop;
+            C (J) := Dot / R (J, J);
          end loop;
-         Standard_Errors (Standard_Errors'First + J - 1) :=
-           Real (Math.Sqrt (Rss / Wide (N - P) * Norm) / Scale (J));
-      end loop;
+         Mean := Wide (Support.Center (Y));
+         for I in 1 .. N loop
+            Residual := Wide (Y (Y'First + I - 1));
+            for J in 1 .. P loop
+               Residual :=
+                 Residual
+                 - Wide (Design (Design'First + (I - 1) * P + J - 1))
+                   * C (J)
+                   / Scale (J);
+            end loop;
+            Work (Work'First + I - 1) := Real (Residual);
+            Rss := Rss + Residual**2;
+            Sst := Sst + (Wide (Y (Y'First + I - 1)) - Mean)**2;
+         end loop;
+         if Sst <= 0.0 then
+            Summary.Fault := No_Value_Error ("zero variance in y");
+            return;
+         end if;
+         Summary.Df := Real (N - P);
+         Summary.Residual_Sd := Real (Math.Sqrt (Rss / Wide (N - P)));
+         Summary.R_Squared := Real (1.0 - Rss / Sst);
+         for J in 1 .. P loop
+            Coefficients (Coefficients'First + J - 1) :=
+              Real (C (J) / Scale (J));
+            Z := [others => 0.0];
+            --  R transpose z = e_j: squared norm is covariance diagonal.
+            for K in 1 .. P loop
+               Dot := (if K = J then 1.0 else 0.0);
+               for L in 1 .. K - 1 loop
+                  Dot := Dot - R (L, K) * Z (L);
+               end loop;
+               Z (K) := Dot / R (K, K);
+            end loop;
+            Norm := 0.0;
+            for V of Z loop
+               Norm := Norm + V * V;
+            end loop;
+            Standard_Errors (Standard_Errors'First + J - 1) :=
+              Real (Math.Sqrt (Rss / Wide (N - P) * Norm) / Scale (J));
+         end loop;
+      end;
    end Multi_Fit;
 
    procedure Poly_Fit
@@ -300,10 +305,7 @@ package body Ricemath_Descriptive_Stats.Regression is
       Degree                              : Natural;
       Center                              : Real;
       Coefficients, Standard_Errors, Work : in out Vector;
-      Summary                             : out Fit_Summary)
-   is
-      Design : Vector (1 .. X'Length * (Degree + 1));
-      V      : Real;
+      Summary                             : out Fit_Summary) is
    begin
       Summary := (others => <>);
       Summary.Fault := Support.Check_Data (X, 1);
@@ -319,14 +321,25 @@ package body Ricemath_Descriptive_Stats.Regression is
          Summary.Fault := Invalid ("center", "must be finite");
          return;
       end if;
-      for I in 0 .. X'Length - 1 loop
-         V := 1.0;
-         for J in 0 .. Degree loop
-            Design (1 + I * (Degree + 1) + J) := V;
-            V := V * (X (X'First + I) - Center);
+      declare
+         Design : Vector (1 .. X'Length * (Degree + 1));
+         V      : Real;
+      begin
+         for I in 0 .. X'Length - 1 loop
+            V := 1.0;
+            for J in 0 .. Degree loop
+               Design (1 + I * (Degree + 1) + J) := V;
+               V := V * (X (X'First + I) - Center);
+            end loop;
          end loop;
-      end loop;
-      Multi_Fit
-        (Design, Y, Degree + 1, Coefficients, Standard_Errors, Work, Summary);
+         Multi_Fit
+           (Design,
+            Y,
+            Degree + 1,
+            Coefficients,
+            Standard_Errors,
+            Work,
+            Summary);
+      end;
    end Poly_Fit;
 end Ricemath_Descriptive_Stats.Regression;

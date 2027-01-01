@@ -15,6 +15,7 @@ procedure Check_Histogram with SPARK_Mode => Off is
       package Ops is new Ricemath_Descriptive_Stats.Float_Ops (Real);
       package H is new Ricemath_Descriptive_Stats.Histogram (Real);
       subtype Vector is H.Vector;
+      use type H.Vector;
       subtype Result is H.Result;
       function List (Field : String) return Vector is
          Buffer : Vector (1 .. Field'Length + 1);
@@ -134,7 +135,7 @@ procedure Check_Histogram with SPARK_Mode => Off is
                end if;
                if Name = "histogram_counts" then
                   declare
-                     State   : H.Running_Histogram (Bins - 1);
+                     State   : H.Running_Histogram (Bins);
                      Initial : H.Count_Vector (3 .. Bins + 1) := [others => 7];
                   begin
                      H.Create (State, List (Edges), Initial, E);

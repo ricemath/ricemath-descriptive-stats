@@ -81,9 +81,9 @@ is
    function Kde_Gaussian_Cdf
      (Data : Vector; Bandwidth, X : Real) return Result;
    --  The Ada state owns its fixed-size edge and count arrays.
-   type Running_Histogram (Bins : Natural) is record
-      Edges        : Vector (1 .. Bins + 1);
-      Counts       : Count_Vector (1 .. Bins) := [others => 0];
+   type Running_Histogram (Edge_Count : Natural) is record
+      Edges        : Vector (1 .. Edge_Count);
+      Counts       : Count_Vector (2 .. Edge_Count) := [others => 0];
       Below, Above : Natural := 0;
    end record;
    --  Clears counts only after validating finite, strictly increasing edges.
