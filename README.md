@@ -234,6 +234,8 @@ The [guide index](https://github.com/ricemath/ricemath-descriptive-stats/blob/ma
 
 ### Function index
 
+Uncertainty forms (independent input standard deviations): `location::trimmed_mean_u` and `location::winsorized_mean_u` return a mean and standard deviation in the observation unit. `ecdf_tests::kolmogorov_sf_u`, `kuiper_sf_u`, `anderson_darling_sf_u`, `anderson_darling_sf_at_u`, and `kolmogorov_exact_sf_u` return a dimensionless tail probability and its standard deviation. See [numbers with an uncertainty](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 The crate root re-exports all the functions below.
 The crate has no units: `U` is the physical unit of your data, for example seconds, and `U²` is its square.
 Ranks, probabilities, proportions, weights and correlations have no dimension. `n` is the sample length.

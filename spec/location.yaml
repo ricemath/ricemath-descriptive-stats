@@ -4,7 +4,7 @@ module: location
 status: implemented
 row: ROBUST-LOCATION
 functions: [trimmed_mean, winsorized_mean, hodges_lehmann, trimmed_mean_u, winsorized_mean_u]
-no_fixture: [trimmed_mean_u, winsorized_mean_u]
+no_rows: [trimmed_mean_u, winsorized_mean_u]
 signatures: |
   pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
   pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>

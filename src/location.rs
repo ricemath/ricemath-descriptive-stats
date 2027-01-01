@@ -269,8 +269,9 @@ fn location_mean<T: Float>(values: impl Iterator<Item = T> + Clone, n: T) -> T {
     (mean + correction.value() / n) * scale
 }
 
-/// Propagates independent measurement errors through [`trimmed_mean`].
+/// Propagates independent measurement errors through [`trimmed_mean`]. Use it to carry input measurement error into the result.
 /// `proportion` is exact. Uses the first `data.len()` entries of caller `work`.
+///
 /// Precision: analytic first-order derivatives in `f64`, rounded once to `T`.
 /// The value is the plain result bit for bit. At a tie with unequal derivatives,
 /// an uncertain observation has no single slope and returns an error.
@@ -286,6 +287,13 @@ fn location_mean<T: Float>(values: impl Iterator<Item = T> + Clone, n: T) -> T {
 /// assert_eq!(r.value, 3.0);
 /// ```
 ///
+/// # See also
+/// [`trimmed_mean`]; reading: [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// Method: `docs/methods/location.md#trimmed_mean_u`.
+///
+/// # References
+///
 /// Method: `docs/methods/location.md#trimmed_mean_u`.
 pub fn trimmed_mean_u<T: Float + num_core::measured::MeasuredFloat>(
     data: &[num_core::measured::Measured<T>],
@@ -295,8 +303,9 @@ pub fn trimmed_mean_u<T: Float + num_core::measured::MeasuredFloat>(
     measured_mean(data, proportion, work, false)
 }
 
-/// Propagates independent measurement errors through [`winsorized_mean`].
+/// Propagates independent measurement errors through [`winsorized_mean`]. Use it to carry input measurement error into the result.
 /// `proportion` is exact. Uses the first `data.len()` entries of caller `work`.
+///
 /// Precision: analytic first-order derivatives in `f64`, rounded once to `T`.
 /// The value is the plain result bit for bit. At a tie with unequal derivatives,
 /// an uncertain observation has no single slope and returns an error.
@@ -311,6 +320,13 @@ pub fn trimmed_mean_u<T: Float + num_core::measured::MeasuredFloat>(
 /// let r = ricemath_descriptive_stats::location::winsorized_mean_u(&data, 0.25, &mut [0.0; 4]).unwrap();
 /// assert_eq!(r.value, 3.0);
 /// ```
+///
+/// # See also
+/// [`trimmed_mean`]; reading: [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// Method: `docs/methods/location.md#winsorized_mean_u`.
+///
+/// # References
 ///
 /// Method: `docs/methods/location.md#winsorized_mean_u`.
 pub fn winsorized_mean_u<T: Float + num_core::measured::MeasuredFloat>(

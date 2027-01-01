@@ -1102,7 +1102,8 @@ fn ad_null_variance<T: Float>(sizes: &[usize], total: usize, kf: T, nt: T) -> T 
 mod forms;
 pub use forms::*;
 
-/// Propagates uncertainty in the argument of [`kolmogorov_sf`]; settings remain exact.
+/// Propagates uncertainty in the argument of [`kolmogorov_sf`]; settings remain exact. Use it to carry input measurement error into the result.
+///
 ///
 /// Precision: first-order central differences in `f64`, converted once to `T`.
 /// The returned value has exactly the bits of the plain call. Inputs are independent.
@@ -1116,6 +1117,13 @@ pub use forms::*;
 /// let r = ricemath_descriptive_stats::ecdf_tests::kolmogorov_sf_u(Measured::new(1.5_f64, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+/// [`kolmogorov_sf`]; reading: [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// Method: `docs/methods/ecdf_tests.md#kolmogorov_sf_u`.
+///
+/// # References
 ///
 /// Method: `docs/methods/ecdf_tests.md#kolmogorov_sf_u`.
 pub fn kolmogorov_sf_u<T: Float + num_core::measured::MeasuredFloat>(
@@ -1133,7 +1141,8 @@ pub fn kolmogorov_sf_u<T: Float + num_core::measured::MeasuredFloat>(
     Ok(num_core::measured::Uncertain { value, std_dev, warning })
 }
 
-/// Propagates uncertainty in the argument of [`kuiper_sf`]; settings remain exact.
+/// Propagates uncertainty in the argument of [`kuiper_sf`]; settings remain exact. Use it to carry input measurement error into the result.
+///
 ///
 /// Precision: first-order central differences in `f64`, converted once to `T`.
 /// The returned value has exactly the bits of the plain call. Inputs are independent.
@@ -1147,6 +1156,13 @@ pub fn kolmogorov_sf_u<T: Float + num_core::measured::MeasuredFloat>(
 /// let r = ricemath_descriptive_stats::ecdf_tests::kuiper_sf_u(Measured::new(1.5_f64, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+/// [`kolmogorov_sf`]; reading: [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// Method: `docs/methods/ecdf_tests.md#kuiper_sf_u`.
+///
+/// # References
 ///
 /// Method: `docs/methods/ecdf_tests.md#kuiper_sf_u`.
 pub fn kuiper_sf_u<T: Float + num_core::measured::MeasuredFloat>(
@@ -1164,7 +1180,8 @@ pub fn kuiper_sf_u<T: Float + num_core::measured::MeasuredFloat>(
     Ok(num_core::measured::Uncertain { value, std_dev, warning })
 }
 
-/// Propagates uncertainty in the argument of [`anderson_darling_sf`]; settings remain exact.
+/// Propagates uncertainty in the argument of [`anderson_darling_sf`]; settings remain exact. Use it to carry input measurement error into the result.
+///
 ///
 /// Precision: first-order central differences in `f64`, converted once to `T`.
 /// The returned value has exactly the bits of the plain call. Inputs are independent.
@@ -1178,6 +1195,13 @@ pub fn kuiper_sf_u<T: Float + num_core::measured::MeasuredFloat>(
 /// let r = ricemath_descriptive_stats::ecdf_tests::anderson_darling_sf_u(Measured::new(1.5_f64, 0.01).unwrap(), 1).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+/// [`kolmogorov_sf`]; reading: [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// Method: `docs/methods/ecdf_tests.md#anderson_darling_sf_u`.
+///
+/// # References
 ///
 /// Method: `docs/methods/ecdf_tests.md#anderson_darling_sf_u`.
 pub fn anderson_darling_sf_u<T: Float + num_core::measured::MeasuredFloat>(
@@ -1195,7 +1219,8 @@ pub fn anderson_darling_sf_u<T: Float + num_core::measured::MeasuredFloat>(
     Ok(num_core::measured::Uncertain { value, std_dev, warning })
 }
 
-/// Propagates uncertainty in the argument of [`anderson_darling_sf_at`]; settings remain exact.
+/// Propagates uncertainty in the argument of [`anderson_darling_sf_at`]; settings remain exact. Use it to carry input measurement error into the result.
+///
 ///
 /// Precision: first-order central differences in `f64`, converted once to `T`.
 /// The returned value has exactly the bits of the plain call. Inputs are independent.
@@ -1209,6 +1234,13 @@ pub fn anderson_darling_sf_u<T: Float + num_core::measured::MeasuredFloat>(
 /// let r = ricemath_descriptive_stats::ecdf_tests::anderson_darling_sf_at_u(Measured::new(1.5_f64, 0.01).unwrap(), 1, 0.4).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+/// [`kolmogorov_sf`]; reading: [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// Method: `docs/methods/ecdf_tests.md#anderson_darling_sf_at_u`.
+///
+/// # References
 ///
 /// Method: `docs/methods/ecdf_tests.md#anderson_darling_sf_at_u`.
 pub fn anderson_darling_sf_at_u<T: Float + num_core::measured::MeasuredFloat>(
@@ -1226,8 +1258,9 @@ pub fn anderson_darling_sf_at_u<T: Float + num_core::measured::MeasuredFloat>(
     Ok(num_core::measured::Uncertain { value, std_dev, warning })
 }
 
-/// Propagates uncertainty in the finite-sample Kolmogorov tail limit.
+/// Propagates uncertainty in the finite-sample Kolmogorov tail limit. Use it to carry input measurement error into the result.
 /// `n` is exact; `scratch` has the same requirement as [`kolmogorov_exact_sf`].
+///
 /// Precision: first-order central differences in `f64`; the value is the plain result bit for bit.
 ///
 /// # Errors
@@ -1240,6 +1273,13 @@ pub fn anderson_darling_sf_at_u<T: Float + num_core::measured::MeasuredFloat>(
 ///     1, Measured::new(0.75, 0.01).unwrap(), &mut [0.0; 3]).unwrap();
 /// assert!((r.std_dev - 0.02).abs() < 1e-8);
 /// ```
+///
+/// # See also
+/// [`kolmogorov_sf`]; reading: [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// Method: `docs/methods/ecdf_tests.md#kolmogorov_exact_sf_u`.
+///
+/// # References
 ///
 /// Method: `docs/methods/ecdf_tests.md#kolmogorov_exact_sf_u`.
 pub fn kolmogorov_exact_sf_u(
