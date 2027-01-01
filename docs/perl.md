@@ -2747,33 +2747,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-descriptive-stats/issues).
 
-## Technical notes
-
-FFI::Platypus 2.x calls the existing C ABI without a compiled Perl extension.
-The Rust core computes the statistics; the Perl layer handles arrays, options,
-results and per-call errors. FFI::Platypus is the only runtime dependency.
-Tests use Test2::V0. The shared C library must be built separately and made
-available at runtime; it is not bundled in the Perl tarball.
-
-Run the repository gate from its root with `bash tools/gate.sh`. Its Perl steps:
-
-- Compile every `.pm`, `.t`, `.pl` and `Makefile.PL` with `perl -c`, and check
-  module POD with `podchecker`.
-- Run `perlcritic --profile perl/.perlcriticrc` at severity 3 when installed.
-- Compare each file with `perltidy --profile=perl/.perltidyrc -st` when installed.
-- Build the release C library and Rust fixture results, then run
-  `prove -I perl/lib -r perl/t` with `RICEMATH_STATS_LIB` and
-  `RICEMATH_STATS_RESULTS` pointing at those outputs.
-
-The gate prints a skip reason when an optional linter or required Perl test
-module is unavailable. Lint exceptions use only
-`## no critic (Policy::Name) -- reason` on the smallest affected item.
-`20-docs.t` checks the example source, every output line and every export name.
-`21-dist.t` copies the distribution to a temporary directory outside the checkout,
-runs `perl Makefile.PL`, `make distcheck` and `make dist`, and checks the tarball.
-It skips with a reason when make is unavailable. It leaves no distribution build
-files in the checkout. No CPAN upload is part of these checks.
-
 ## Group tests and sample records
 
 These functions return Perl hash references for C result records and allocate scratch space internally.
@@ -2975,6 +2948,33 @@ Adds finite values and returns state. A rejected array leaves the histogram unch
 Adds finite values and returns the number of nonfinite values skipped.
 
 The covariance and exponential streaming C functions use the existing class methods listed in the Perl README. Constructors call the C init functions.
+
+## Technical notes
+
+FFI::Platypus 2.x calls the existing C ABI without a compiled Perl extension.
+The Rust core computes the statistics; the Perl layer handles arrays, options,
+results and per-call errors. FFI::Platypus is the only runtime dependency.
+Tests use Test2::V0. The shared C library must be built separately and made
+available at runtime; it is not bundled in the Perl tarball.
+
+Run the repository gate from its root with `bash tools/gate.sh`. Its Perl steps:
+
+- Compile every `.pm`, `.t`, `.pl` and `Makefile.PL` with `perl -c`, and check
+  module POD with `podchecker`.
+- Run `perlcritic --profile perl/.perlcriticrc` at severity 3 when installed.
+- Compare each file with `perltidy --profile=perl/.perltidyrc -st` when installed.
+- Build the release C library and Rust fixture results, then run
+  `prove -I perl/lib -r perl/t` with `RICEMATH_STATS_LIB` and
+  `RICEMATH_STATS_RESULTS` pointing at those outputs.
+
+The gate prints a skip reason when an optional linter or required Perl test
+module is unavailable. Lint exceptions use only
+`## no critic (Policy::Name) -- reason` on the smallest affected item.
+`20-docs.t` checks the example source, every output line and every export name.
+`21-dist.t` copies the distribution to a temporary directory outside the checkout,
+runs `perl Makefile.PL`, `make distcheck` and `make dist`, and checks the tarball.
+It skips with a reason when make is unavailable. It leaves no distribution build
+files in the checkout. No CPAN upload is part of these checks.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
