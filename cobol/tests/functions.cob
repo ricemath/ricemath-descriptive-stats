@@ -415,7 +415,6 @@
                ADD 1 TO FAILURES
            END-IF
            ADD 1 TO REPLAYED.
-       END PROGRAM FUNCTIONS.
 
 *> Given histogram oracle rows, merged chunks and skipped non-finite input preserve expected counts.
        RUNNING-HISTOGRAM.
@@ -492,3 +491,4 @@
            IF RC NOT = 0
                ADD 1 TO FAILURES DISPLAY "FAIL: running histogram status " RC
            END-IF.
+       END PROGRAM FUNCTIONS.
