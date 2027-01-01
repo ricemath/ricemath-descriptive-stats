@@ -3,3 +3,4 @@ I will reuse existing methods where they implement the C-header functions, and r
 I will add any missing implementation and replay coverage, regenerate the Go gap list, and run focused checks.
 The full gate is reserved for factory validation by the session instructions.
 The Go API already implements 24 operations under method names; the weighted slice method is absent. I added failing mapping and weighted-slice tests before implementation.
+The new weighted-slice test failed to compile as expected. Implemented the method, added all 25 mappings and README contracts, and extended moments replay to standard deviation and standard error.

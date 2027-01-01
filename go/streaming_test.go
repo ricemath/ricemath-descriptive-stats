@@ -87,6 +87,19 @@ func checkMomentsRow(t *testing.T, r []string, tag string, m *RunningMoments[flo
 			t.Errorf("%s %s var", r[1], tag)
 		}
 	}
+	if n >= 2 {
+		for name, method := range map[string]func() (float64, error){
+			"sd": m.StandardDeviation, "se": m.StandardError,
+		} {
+			want := math.Sqrt(m2 / (n - 1))
+			if name == "se" {
+				want = math.Sqrt(m2 / (n - 1) / n)
+			}
+			if got, err := method(); err != nil || !sClose(got, want, 1e-12, 0) {
+				t.Errorf("%s %s %s: %v want %v (%v)", r[1], tag, name, got, want, err)
+			}
+		}
+	}
 	if m2 > 0 {
 		p2, p3, p4 := m2/n, m3/n, m4/n
 		g1, g2 := p3/(p2*math.Sqrt(p2)), p4/p2/p2-3
