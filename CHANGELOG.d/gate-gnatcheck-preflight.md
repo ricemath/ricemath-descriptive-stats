@@ -1,0 +1,1 @@
+- Resolve the existing gnatcheck tool folder before the gate checks prerequisites, so an installed tool passes preflight while an absent tool still stops the gate.

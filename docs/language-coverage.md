@@ -7,6 +7,23 @@ and each list only becomes shorter. A language with no gap has no file.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | exponential_moments_count | the name is Streaming.Size for Exponential_Moments |
+| ada | exponential_moments_init | the name is Streaming.Create for Exponential_Moments |
+| ada | exponential_moments_mean | the name is Streaming.Mean for Exponential_Moments |
+| ada | exponential_moments_push | the name is Streaming.Push for Exponential_Moments |
+| ada | exponential_moments_push_array | the name is Streaming.Push_Slice for Exponential_Moments |
+| ada | exponential_moments_standard_deviation | the name is Streaming.Standard_Deviation for Exponential_Moments |
+| ada | exponential_moments_variance | the name is Streaming.Variance for Exponential_Moments |
+| ada | running_covariance_correlation | the name is Streaming.Correlation for Running_Covariance |
+| ada | running_covariance_count | the name is Streaming.Size for Running_Covariance |
+| ada | running_covariance_covariance | the name is Streaming.Covariance for Running_Covariance |
+| ada | running_covariance_init | the name is Streaming.Reset for Running_Covariance |
+| ada | running_covariance_intercept | the name is Streaming.Intercept for Running_Covariance |
+| ada | running_covariance_merge | the name is Streaming.Merge for Running_Covariance |
+| ada | running_covariance_push | the name is Streaming.Push for Running_Covariance |
+| ada | running_covariance_push_array | the name is Streaming.Push_Slice for Running_Covariance |
+| ada | running_covariance_slope | the name is Streaming.Slope for Running_Covariance |
+| ada | running_histogram_init | the name is Histogram.Create for Running_Histogram |
 | excel | exponential_moments_count | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
 | excel | exponential_moments_init | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
 | excel | exponential_moments_mean | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
@@ -31,6 +48,21 @@ and each list only becomes shorter. A language with no gap has no file.
 | excel | running_histogram_push_array_skipping | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
 | excel | running_histogram_quantile_bins | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
 | excel | running_moments_count | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
+| excel-xll | exponential_moments_count | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | exponential_moments_init | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | exponential_moments_mean | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | exponential_moments_push | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | exponential_moments_push_array | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | exponential_moments_standard_deviation | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | exponential_moments_variance | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_covariance_correlation | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_covariance_count | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_covariance_covariance | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_covariance_init | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_covariance_intercept | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_covariance_merge | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_covariance_push | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_covariance_push_array | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
 | go | exponential_moments_count | the name is ExponentialMoments.Count |
 | go | exponential_moments_init | the name is NewExponentialMoments |
 | go | exponential_moments_mean | the name is ExponentialMoments.Mean |
@@ -79,6 +111,33 @@ and each list only becomes shorter. A language with no gap has no file.
 | go | running_weighted_push_array | the name is RunningWeighted.PushSlice |
 | go | running_weighted_sum_of_weights | the name is RunningWeighted.SumOfWeights |
 | go | running_weighted_variance | the name is RunningWeighted.Variance |
+| matlab | exponential_moments_count | the name is ricemath.stats.exponential_moments.count |
+| matlab | exponential_moments_init | the name is ricemath.stats.exponential_moments |
+| matlab | exponential_moments_mean | the name is ricemath.stats.exponential_moments.mean |
+| matlab | exponential_moments_push | the name is ricemath.stats.exponential_moments.push |
+| matlab | exponential_moments_push_array | the name is ricemath.stats.exponential_moments.push_array |
+| matlab | exponential_moments_standard_deviation | the name is ricemath.stats.exponential_moments.standard_deviation |
+| matlab | exponential_moments_variance | the name is ricemath.stats.exponential_moments.variance |
+| matlab | fit_work_len | the gateway sizes its work buffers itself with mxCalloc, so a caller has no length to ask for |
+| matlab | ks_one_sample_work_len | the gateway sizes its work buffers itself with mxCalloc, so a caller has no length to ask for |
+| matlab | running_covariance_correlation | the name is ricemath.stats.running_covariance.correlation |
+| matlab | running_covariance_count | the name is ricemath.stats.running_covariance.count |
+| perl | exponential_moments_count | the name is Math::RiceMath::Stats::ExponentialMoments->count |
+| perl | exponential_moments_init | the name is Math::RiceMath::Stats::ExponentialMoments->new |
+| perl | exponential_moments_mean | the name is Math::RiceMath::Stats::ExponentialMoments->mean |
+| perl | exponential_moments_push | the name is Math::RiceMath::Stats::ExponentialMoments->push |
+| perl | exponential_moments_push_array | the name is Math::RiceMath::Stats::ExponentialMoments->push_array |
+| perl | exponential_moments_standard_deviation | the name is Math::RiceMath::Stats::ExponentialMoments->standard_deviation |
+| perl | exponential_moments_variance | the name is Math::RiceMath::Stats::ExponentialMoments->variance |
+| perl | running_covariance_correlation | the name is Math::RiceMath::Stats::RunningCovariance->correlation |
+| perl | running_covariance_count | the name is Math::RiceMath::Stats::RunningCovariance->count |
+| perl | running_covariance_covariance | the name is Math::RiceMath::Stats::RunningCovariance->covariance |
+| perl | running_covariance_init | the name is Math::RiceMath::Stats::RunningCovariance->new |
+| perl | running_covariance_intercept | the name is Math::RiceMath::Stats::RunningCovariance->intercept |
+| perl | running_covariance_merge | the name is Math::RiceMath::Stats::RunningCovariance->merge |
+| perl | running_covariance_push | the name is Math::RiceMath::Stats::RunningCovariance->push |
+| perl | running_covariance_push_array | the name is Math::RiceMath::Stats::RunningCovariance->push_array |
+| perl | running_covariance_slope | the name is Math::RiceMath::Stats::RunningCovariance->slope |
 | r | exponential_moments_count | the name is `rm_exponential_moments(alpha)$count` |
 | r | exponential_moments_init | the name is `rm_exponential_moments(alpha)`, the constructor |
 | r | exponential_moments_mean | the name is `rm_exponential_moments(alpha)$mean` |

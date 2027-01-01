@@ -103,7 +103,13 @@ function [table, use_single] = vector_inputs(table)
             bad_input('slice inputs must be real numeric vectors');
         end
         use_single = use_single || isa(a, 'single');
-        table{k} = full(double(a(:)));
+        if isinteger(a) && all(a(:) >= 0)
+            table{k} = full(uint64(a(:)));
+        elseif isinteger(a) && any(a(:) < 0)
+            bad_input('integer slice inputs must be non-negative');
+        else
+            table{k} = full(double(a(:)));
+        end
     end
 end
 
