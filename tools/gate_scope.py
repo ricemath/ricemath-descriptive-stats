@@ -82,16 +82,15 @@ def owner(name: str) -> str | None:
     if name.startswith("tests/"):
         return RUST
     if PARTS.fullmatch(name):
-        # A gate part, a language gap list or a lint file that names one language.
-        found = {
-            lang
-            for lang, (_, _, stems) in LANGUAGES.items()
-            if set(stems) & set(re.split(r"[-_./]", name.split("/", 2)[2]))
-        }
-        return found.pop() if len(found) == 1 else None
-    if PAGES.fullmatch(name):
-        return DOCS
-    return None
+        return part_owner(name)
+    return DOCS if PAGES.fullmatch(name) else None
+
+
+def part_owner(name: str) -> str | None:
+    """Return the one language that a gate part, gap list or lint file names, else None."""
+    words = set(re.split(r"[-_./]", name.split("/", 2)[2]))
+    found = {lang for lang, (_, _, stems) in LANGUAGES.items() if set(stems) & words}
+    return found.pop() if len(found) == 1 else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
