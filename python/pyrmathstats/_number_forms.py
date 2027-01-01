@@ -165,8 +165,10 @@ def _wrap(name: str, plain: Callable, namespace: MutableMapping[str, Any]) -> Ca
             return plain(*args)
         if reals and f32 is not None and all(_is_f32(v) for v in reals):
             return f32(*args)
-        if len(flat) == len(kinds) and any(isinstance(v, (int, Fraction)) for v in reals) and not any(
-            isinstance(v, float) or _is_f32(v) for v in reals
+        if (
+            len(flat) == len(kinds)
+            and any(isinstance(v, (int, Fraction)) for v in reals)
+            and not any(isinstance(v, float) or _is_f32(v) for v in reals)
         ):
             exact = all(isinstance(v, int) for v in reals)
             records = {k: namespace[k] for k in _FIELDS}

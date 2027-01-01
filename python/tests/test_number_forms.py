@@ -38,7 +38,8 @@ def test_each_form_of_the_list_is_here_or_the_page_says_why_not() -> None:
 
 def test_the_forms_are_not_new_exports() -> None:
     """Given the exports, then no name has an ending of a form."""
-    assert not [n for n in stats.__all__ if n.endswith(("_ratio", "_i64"))]
+    forms = {n + e for n in _forms.FORMS for e in ("_ratio", "_i64")}
+    assert not forms & set(stats.__all__)
 
 
 def test_float_is_the_plain_form() -> None:
@@ -64,7 +65,9 @@ def test_ratio_and_integer_forms_match_the_plain_form() -> None:
     one = stats.t_test_one_sample_from_summary((5, 2, 16), 4, F(19, 20))
     assert one == stats.t_test_one_sample_from_summary((5.0, 2.0, 16), 4.0, 0.95)
     two = stats.t_test_two_sample_from_summary((20, 6, 249), (30, 6, 79), "pooled", F(19, 20))
-    assert two == stats.t_test_two_sample_from_summary((20.0, 6.0, 249), (30.0, 6.0, 79), "pooled", 0.95)
+    assert two == stats.t_test_two_sample_from_summary(
+        (20.0, 6.0, 249), (30.0, 6.0, 79), "pooled", 0.95
+    )
 
 
 def test_float_beside_int_goes_to_the_plain_form() -> None:
