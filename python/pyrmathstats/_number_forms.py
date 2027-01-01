@@ -86,6 +86,14 @@ def _ratio(value: float | int | Fraction) -> _Ratio:
     return _Ratio(fraction.numerator, fraction.denominator)
 
 
+def _integer(value: int) -> int:
+    """Return an int that fits 64 bits, or raise."""
+    if not -_INT64 <= value < _INT64:
+        message = f"{value} does not fit a 64-bit integer"
+        raise OverflowError(message)
+    return value
+
+
 def _code(slot: str, value: object) -> int:
     table = _CODES.get(slot, {})
     if isinstance(value, str):
@@ -110,7 +118,7 @@ def _call_c(name: str, flat: list[Any], form: tuple, records: dict[str, type], s
     for slot, kind, value in zip(names, kinds, flat, strict=True):
         if kind == "real":
             types.append(_Ratio if suffix == "ratio" else ct.c_int64)
-            values.append(_ratio(value) if suffix == "ratio" else value)
+            values.append(_ratio(value) if suffix == "ratio" else _integer(value))
         elif kind == "size":
             types.append(ct.c_size_t)
             values.append(value)
