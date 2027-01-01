@@ -771,7 +771,7 @@ is
    is
       procedure Sort is new
         Ada.Containers.Generic_Array_Sort (Positive, Real, Vector);
-      E                                                   : Error :=
+      E                                                   : constant Error :=
         Support.Check_Data (Data, 4);
       N                                                   : constant Natural :=
         Data'Length;
