@@ -2963,6 +2963,104 @@ Call `running_histogram_push_array_skipping` with the arguments below.
 
 Adds finite values and returns the number of nonfinite values skipped.
 
+### running_histogram_quantile_bins
+
+Call `running_histogram_quantile_bins` with the arguments below.
+
+`running_histogram_quantile_bins($state, $q)`
+
+Returns a hash reference with `lower` and `upper`, the edges of the bin that holds the quantile `$q` in [0, 1].
+
+### running_sketch_init
+
+Call `running_sketch_init` with the arguments below.
+
+`running_sketch_init($relative_error, $min_abs, $length)`
+
+Returns an opaque state hash that owns the C state and two count buffers of `$length` values each. Keep it unchanged until the last call.
+
+### running_sketch_merge
+
+Call `running_sketch_merge` with the arguments below.
+
+`running_sketch_merge($state, $other)`
+
+Adds the other sketch to state and returns state. Error, range and length must be equal.
+
+### running_sketch_push_array
+
+Call `running_sketch_push_array` with the arguments below.
+
+`running_sketch_push_array($state, $data)`
+
+Adds finite values and returns state. A rejected array leaves the sketch unchanged.
+
+### running_sketch_push_array_skipping
+
+Call `running_sketch_push_array_skipping` with the arguments below.
+
+`running_sketch_push_array_skipping($state, $data)`
+
+Adds finite values and returns the number of nonfinite values skipped.
+
+### running_sketch_quantile
+
+Call `running_sketch_quantile` with the arguments below.
+
+`running_sketch_quantile($state, $q)`
+
+Returns a hash reference with `value` and `bound_holds` (1 when the relative error bound holds, else 0) for the quantile `$q` in [0, 1].
+
+### t_test_one_sample
+
+Call `t_test_one_sample` with the arguments below.
+
+`t_test_one_sample($x, $mu0, $confidence)`
+
+Returns a hash reference with statistic, df, p_two_sided, p_less, p_greater, estimate, standard_error, ci_low and ci_high.
+
+### t_test_one_sample_from_summary
+
+Call `t_test_one_sample_from_summary` with the arguments below.
+
+`t_test_one_sample_from_summary($mean, $sd, $n, $mu0, $confidence)`
+
+Returns the t test hash reference (see t_test_one_sample) from a mean, standard deviation and count.
+
+### t_test_paired
+
+Call `t_test_paired` with the arguments below.
+
+`t_test_paired($x, $y, $confidence)`
+
+Returns the t test hash reference (see t_test_one_sample) for x minus y.
+
+### t_test_two_sample
+
+Call `t_test_two_sample` with the arguments below.
+
+`t_test_two_sample($x, $y, $variances, $confidence)`
+
+Returns the t test hash reference (see t_test_one_sample). `$variances` is 0 for pooled and 1 for Welch.
+
+### t_test_two_sample_from_summary
+
+Call `t_test_two_sample_from_summary` with the arguments below.
+
+`t_test_two_sample_from_summary($mean1, $sd1, $n1, $mean2, $sd2, $n2, $variances, $confidence)`
+
+Returns the t test hash reference (see t_test_one_sample) from two summaries. `$variances` is 0 for pooled and 1 for Welch.
+
+### theil_sen_work_len
+
+Call `theil_sen_work_len` with the arguments below.
+
+`theil_sen_work_len($n)`
+
+Returns the number of workspace values of a Theil-Sen fit of n points.
+
+The running moments and running weighted C functions use the existing class methods `RunningMoments` and `RunningWeighted` (`new`, `push`, `push_array`, `merge` and one getter per result).
+
 The covariance and exponential streaming C functions use the existing class methods listed in the Perl README. Constructors call the C init functions.
 
 ## Technical notes
