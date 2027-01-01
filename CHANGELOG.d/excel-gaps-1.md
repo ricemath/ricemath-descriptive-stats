@@ -1,0 +1,1 @@
+- Add Office.js sample summaries and independent and paired group comparisons, with spilled numeric rows and undefined-moment error cells. Document the worksheet limits of 22 stateful operations and two internal buffer-length helpers.
