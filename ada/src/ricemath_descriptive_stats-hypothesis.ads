@@ -110,4 +110,8 @@ is
      (Values : Vector; Group_Sizes : Sizes) return Bartlett_Result;
    function Bartlett_From_Summary
      (N : Sizes; Variance : Vector) return Bartlett_Result;
+   --  Distribution helpers shared with the native regression package.
+   function Student_Two_Sided (T, Df : Long_Float) return Long_Float;
+   function Student_Quantile (Df, Level : Long_Float) return Long_Float;
+   function Chi_Square_Sf (X0, Df : Long_Float) return Long_Float;
 end Ricemath_Descriptive_Stats.Hypothesis;

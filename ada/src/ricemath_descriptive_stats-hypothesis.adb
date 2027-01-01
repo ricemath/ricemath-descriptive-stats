@@ -118,7 +118,6 @@ is
       end if;
    end Inc_Beta;
 
-   function Student_Two_Sided (T, Df : F64) return F64;
    function Student_Two_Sided (T, Df : F64) return F64 is
       T2 : constant F64 := T * T;
       S  : constant F64 := Df + T2;
@@ -131,7 +130,6 @@ is
       return Inc_Beta (Df * 0.5, 0.5, Df / S, T2 / S);
    end Student_Two_Sided;
 
-   function Student_Quantile (Df, Level : F64) return F64;
    function Student_Quantile (Df, Level : F64) return F64 is
       Target : constant F64 := 1.0 - Level;
       Lo     : F64 := 0.0;
@@ -184,7 +182,6 @@ is
    end F_Sf;
 
    --  Upper tail of the chi-square distribution.
-   function Chi_Square_Sf (X0, Df : F64) return F64;
    function Chi_Square_Sf (X0, Df : F64) return F64 is
       A     : constant F64 := Df * 0.5;
       X     : constant F64 := X0 * 0.5;
