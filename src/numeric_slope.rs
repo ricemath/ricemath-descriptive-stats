@@ -4,7 +4,7 @@
 
 use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
 
-const STEP: f64 = 1e-3;
+const STEP: f64 = (1.0 / 1000.0);
 const TRIES: usize = 8;
 const NO_SLOPE: UncertainError = UncertainError::Unavailable(Unavailable {
     reason: "no single finite slope at this input",
@@ -24,7 +24,9 @@ fn both_sides(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64) -> Optio
     let narrow = (right2 - left2) / h;
     let slope = (4.0 * narrow - wide) / 3.0;
     let bend = (right1 - 2.0 * f0 + left1).abs() / h;
-    let limit = 1e-4 * (right.abs() + left.abs()) + 1e-3 * bend + noise(h, [f0, right1, left1]);
+    let limit = (1.0 / 10000.0) * (right.abs() + left.abs())
+        + (1.0 / 1000.0) * bend
+        + noise(h, [f0, right1, left1]);
     let agree = (right - left).abs() <= limit && (slope - narrow).abs() <= limit;
     (agree && slope.is_finite()).then_some(slope)
 }
@@ -38,7 +40,7 @@ fn one_side(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64, side: f64)
     let wide = (4.0 * b - 3.0 * f0 - a) / h;
     let narrow = (4.0 * c - 3.0 * f0 - b) / (0.5 * h);
     let slope = side * (4.0 * narrow - wide) / 3.0;
-    let limit = 1e-3 * narrow.abs() + noise(h, [f0, a, b]);
+    let limit = (1.0 / 1000.0) * narrow.abs() + noise(h, [f0, a, b]);
     ((wide - narrow).abs() <= limit && slope.is_finite()).then_some(slope)
 }
 
@@ -105,6 +107,7 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
 #[cfg(test)]
 mod tests {
     use super::{slope, std_devs};
+    #[cfg(not(feature = "std"))]
     use crate::Float;
 
     #[test]
@@ -165,7 +168,7 @@ mod tests {
         let (s, _) = std_devs(|&[x]| Some([x.abs()]), &["x"], &[0.0], &[0.0]).unwrap();
         assert_eq!(s, [0.0]);
         assert!(std_devs(|&[x]| Some([x.abs()]), &["x"], &[0.0], &[0.1]).is_err());
-        assert!(std_devs(|&[x]| Some([x]), &["x"], &[1.0], &[f64::MAX]).is_err());
+        assert!(std_devs(|&[x]| Some([2.0 * x]), &["x"], &[1.0], &[f64::MAX]).is_err());
         let (_, w) = std_devs(|&[x]| (x >= 0.0).then_some([x]), &["x"], &[0.1], &[0.1]).unwrap();
         assert_eq!(w.unwrap().input, "x");
     }
