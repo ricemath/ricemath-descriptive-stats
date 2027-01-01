@@ -50,6 +50,10 @@ def build(lang: str, example_code: str, example_out: str) -> str:
         n = cp.normalize(name)
         if n in ref:
             canonical[n] = ref[n]
+    bindings = stats_bindings() if lang == "Fortran" else {}
+    for name in bindings:
+        if cp.normalize(name) in ref:
+            canonical[cp.normalize(name)] = ref[cp.normalize(name)]
     sections, missing = [], []
     for n in sorted(canonical):
         title, body = canonical[n]
@@ -62,6 +66,8 @@ def build(lang: str, example_code: str, example_out: str) -> str:
             names = [a.strip("*") for a in args if not a.endswith("_len") and a != "detail"]
             names = ["res" if a == "out" else a for a in names]
             call = f"call rm_{cname}({', '.join([*names, 'status'])})"
+            if cname in bindings:
+                call = f"call rm_{cname}({bindings[cname][0]})"
         else:
             call = f'CALL STATIC "rm_stats_{cname}" USING ... RETURNING RC'
         lines = [f"### {title}", "", f"**In plain words:** {plain}", "", f"**Call:** `{call}`"]
@@ -122,7 +128,10 @@ def build(lang: str, example_code: str, example_out: str) -> str:
                 "",
                 "| Function | Fortran call before `status` and optional `detail` | Result record |",
                 "| --- | --- | --- |",
-                *stats_rows(),
+                *[
+                    f"| `{name}` | `rm_{name}({args.removesuffix(', status, detail')})` | `{result}` |"
+                    for name, (args, result) in bindings.items()
+                ],
                 "",
                 "Group calls take contiguous `values` and a `sizes` array of `integer(c_size_t)`. "
                 "Group counts and array lengths are inferred. Summary calls take equal-length "
@@ -151,10 +160,10 @@ def build(lang: str, example_code: str, example_out: str) -> str:
     return "\n".join(page)
 
 
-def stats_rows() -> list[str]:
+def stats_bindings() -> dict[str, tuple[str, str]]:
     """Read the available double-precision statistics calls from the wrapper generator."""
     source = (ROOT / "fortran/src/ricemath_stats_generated.f90").read_text(encoding="utf-8")
-    rows = []
+    rows = {}
     for name, args, body in re.findall(
         r"  subroutine rm_(\w+)\(([^\n]+)\)\n(.*?)  end subroutine", source, re.DOTALL
     ):
@@ -163,8 +172,7 @@ def stats_rows() -> list[str]:
                           r"group_comparison|paired_comparison))\), intent\(out\) :: res", body)
         if match or name in ("cohen_d", "hedges_g"):
             result = match[1] if match else "real(c_double)"
-            inputs = args.removesuffix(", status, detail")
-            rows.append(f"| `{name}` | `rm_{name}({inputs})` | `{result}` |")
+            rows[name] = (args, result)
     return rows
 
 
@@ -267,6 +275,14 @@ def main() -> None:
         code = re.search(r"```fortran\n(.*?)```", old, re.DOTALL)[1]
         output = re.search(r"```text\n(.*?)```", old, re.DOTALL)[1]
         new = build("Fortran", code, output)
+        # Keep existing sections supplied by other language tasks unchanged.
+        pattern = r"^### (\w+)\n.*?(?=^### |^## |\Z)"
+        sections = {m[1]: m[0] for m in re.finditer(pattern, old, re.MULTILINE | re.DOTALL)}
+        current = {m[1]: m[0] for m in re.finditer(pattern, new, re.MULTILINE | re.DOTALL)}
+        sections.update({name: body for name, body in current.items() if name in stats_bindings()})
+        start = new.index("### ")
+        end = new.index("## Not in this language")
+        new = new[:start] + "".join(sections[name] for name in sorted(sections)) + new[end:]
         # Preserve the separately maintained running-percentile documentation.
         extra = re.search(r"## Running percentiles and histograms\n.*?(?=## Release notes)", old, re.DOTALL)
         if extra:

@@ -63,7 +63,7 @@ contains
     do i = 1, len_trim(text)
       if (text(i:i) /= '[') cycle
       j = index(text(i+1:), ']') + i
-      if (index(text(i+1:j-1), '[') /= 0) cycle
+      if (scan(text(i+1:j-1), '[;') /= 0) cycle
       found = found + 1
       if (found /= which) cycle
       n = 1
