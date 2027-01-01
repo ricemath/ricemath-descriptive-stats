@@ -43,7 +43,7 @@ require_tools() {
 # A test may source this file with GATE_FUNCTIONS_ONLY=1 to call require_tools alone.
 if [ "${GATE_FUNCTIONS_ONLY:-}" = 1 ]; then return 0 2>/dev/null || exit 0; fi
 
-require_tools pyright maturin pkg-config c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc \
+require_tools javac java javadoc dotnet R Rscript pyright maturin pkg-config c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc \
   gprbuild gnatformat gnatcheck gnatprove qemu-aarch64 aarch64-linux-gnu-gcc x86_64-w64-mingw32-gcc wine \
   target:thumbv7em-none-eabihf target:wasm32-unknown-unknown \
   perl:FFI::Platypus perl:Test2::V0 python:pytest cargo-component:fmt cargo-component:clippy
@@ -631,9 +631,9 @@ diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
 
 step "Java: required JDK, strict compilation, replay and documentation"
-require_tool javac
-require_tool java
-require_tool javadoc
+require_tools javac
+require_tools java
+require_tools javadoc
 mkdir -p target/java/classes target/java/doc
 javac --release 22 -Xlint:all -Werror -parameters -d target/java/classes $(find java/src -name '*.java' | sort)
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.BindingTest
@@ -662,7 +662,7 @@ grep -q 'environment: maven-central' .github/workflows/maven.yml
 
 step "C#: required .NET SDK, strict build, format, replay tests (csharp/)"
 # Named steps never skip a missing tool.
-require_tool dotnet
+require_tools dotnet
 dotnet restore csharp/src/RiceMath.DescriptiveStats.csproj --configfile csharp/nuget.config
 dotnet restore csharp/tests/RiceMath.DescriptiveStats.Tests.csproj --configfile csharp/nuget.config
 dotnet build csharp/tests/RiceMath.DescriptiveStats.Tests.csproj --no-restore -warnaserror
@@ -682,8 +682,8 @@ grep -q 'name: nuget-package' .github/workflows/nuget.yml
 
 step "R: package r/ builds, installs and passes testthat"
 # Named steps never skip a missing tool.
-require_tool R
-require_tool Rscript
+require_tools R
+require_tools Rscript
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 bash r/run-tests.sh
 
