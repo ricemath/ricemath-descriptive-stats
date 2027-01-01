@@ -51,8 +51,9 @@ await test("Given the reference records, when worksheet summaries run, then each
     if (!match) continue;
     const samples = [...input.matchAll(/&\[([^\]]+)\]/g)].map((m): number[] => (m[1] ?? "").split(",").map(Number));
     const confidence = Number(/, (0\.\d+)(?:,|\))/.exec(input)?.[1]);
-    const first = [samples[0] ?? []];
-    const second = [samples[1] ?? []];
+    const xs = samples[0] ?? [];
+    const first = [xs.slice(0, 2), xs.slice(2)];
+    const second = (samples[1] ?? []).map((value): number[] => [value]);
     const original = structuredClone([first, second]);
     const result = match[1] === "describe_sample"
       ? functions.describeSample(first, confidence)
@@ -82,6 +83,11 @@ await test("Given short or invalid samples, when summaries run, then undefined m
     assert.ok(cell instanceof Error);
     assert.equal(Reflect.get(cell, "code"), "#N/A");
   }
+  const three = functions.describeSample([[1, 2, 4]], 0.95)[0];
+  assert.ok(three);
+  assert.equal(typeof three[13], "number");
+  const undefinedKurtosis: unknown = three[14];
+  assert.ok(undefinedKurtosis instanceof Error);
   for (const fn of [
     (): unknown => functions.describeSample([[1, Infinity]], 0.95),
     (): unknown => functions.describeSample([[1, 2]], 1),
