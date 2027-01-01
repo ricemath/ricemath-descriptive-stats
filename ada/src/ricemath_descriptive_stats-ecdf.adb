@@ -592,7 +592,7 @@ is
       return
         (Fault => (Kind => Ok), Value => (Statistic => V, P_Value => R.Value));
    end Kuiper_Two_Sample;
-   --  Invert the transform in docs/methods/ecdf_tests.md on a vertical contour.
+   --  Invert the transform of docs/methods/ecdf_tests.md.
    procedure Ad_Integral
      (X, C : Long_Float; Copies : Natural; Value, Bound : out Long_Float);
    procedure Ad_Integral

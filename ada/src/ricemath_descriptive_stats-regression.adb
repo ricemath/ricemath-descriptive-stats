@@ -21,7 +21,11 @@ package body Ricemath_Descriptive_Stats.Regression is
          R.Fault := Invalid ("x", "needs enough finite values");
          return R;
       end if;
-      if Y'Length /= X'Length or else W'Length /= X'Length then
+      if W'Length /= X'Length then
+         R.Fault := Invalid ("weights", "must have the length of x");
+         return R;
+      end if;
+      if Y'Length /= X'Length then
          R.Fault := Invalid ("y", "lengths must match x");
          return R;
       end if;
@@ -302,6 +306,9 @@ package body Ricemath_Descriptive_Stats.Regression is
       Summary := (others => <>);
       Summary.Fault := Support.Check_Data (X, 1);
       if Summary.Fault.Kind /= Ok then
+         return;
+      elsif Degree >= X'Length - 1 then
+         Summary.Fault := Invalid ("x", "too few values for degree");
          return;
       elsif X'Length /= Y'Length then
          Summary.Fault := Invalid ("y", "must have the length of x");
