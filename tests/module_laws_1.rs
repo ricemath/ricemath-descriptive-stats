@@ -55,6 +55,10 @@ fn close(got: f64, want: f64, tolerance: f64, input: &impl core::fmt::Debug) {
     );
 }
 
+fn checked<T>(result: Result<T, Error>, input: &impl core::fmt::Debug) -> T {
+    result.unwrap_or_else(|error| panic!("input={input:?}: {error}"))
+}
+
 // Tolerances: spec/anova.yaml route O gives 1e-11 for statistics and 1e-9 for p.
 // Apply twice those bounds when comparing two independently rounded evaluations.
 #[test]
@@ -65,13 +69,13 @@ fn anova_raw_and_summary_agree() {
         let data: Vec<_> = (0..k).map(|_| random.sample()).collect();
         let groups: Vec<_> = data.iter().map(Vec::as_slice).collect();
         let counts: Vec<_> = data.iter().map(Vec::len).collect();
-        let means: Vec<_> = data.iter().map(|g| mean(g).unwrap()).collect();
+        let means: Vec<_> = data.iter().map(|g| checked(mean(g), &data)).collect();
         let sd: Vec<_> = data
             .iter()
-            .map(|g| variance(g, Bias::Corrected).unwrap().sqrt())
+            .map(|g| checked(variance(g, Bias::Corrected), &data).sqrt())
             .collect();
-        let raw = anova_one_way(&groups).unwrap();
-        let summary = anova_one_way_from_summary(&counts, &means, &sd).unwrap();
+        let raw = checked(anova_one_way(&groups), &data);
+        let summary = checked(anova_one_way_from_summary(&counts, &means, &sd), &data);
         for (a, b) in [
             (raw.f, summary.f),
             (raw.ss_between, summary.ss_between),
@@ -103,7 +107,10 @@ fn anova_kruskal_is_invariant_under_increasing_affine_maps() {
         let run = |d: &[Vec<f64>]| {
             let groups: Vec<_> = d.iter().map(Vec::as_slice).collect();
             let n: usize = d.iter().map(Vec::len).sum();
-            kruskal_wallis(&groups, &mut vec![0.0; 2 * n], &mut vec![0; n]).unwrap()
+            checked(
+                kruskal_wallis(&groups, &mut vec![0.0; 2 * n], &mut vec![0; n]),
+                &d,
+            )
         };
         let (a, b) = (run(&data), run(&moved));
         let input = (&data, scale, shift);
@@ -127,12 +134,17 @@ fn autocorr_normalization_and_divisors_agree() {
             vec![0.0; lag + 1],
             vec![0.0; lag + 1],
         );
-        autocovariance_biased(&data, lag, &mut cb).unwrap();
-        autocovariance_unbiased(&data, lag, &mut cu).unwrap();
-        autocorrelation_biased(&data, lag, &mut rb).unwrap();
-        autocorrelation_unbiased(&data, lag, &mut ru).unwrap();
+        checked(autocovariance_biased(&data, lag, &mut cb), &(&data, lag));
+        checked(autocovariance_unbiased(&data, lag, &mut cu), &(&data, lag));
+        checked(autocorrelation_biased(&data, lag, &mut rb), &(&data, lag));
+        checked(autocorrelation_unbiased(&data, lag, &mut ru), &(&data, lag));
         let input = (&data, lag);
-        close(cb[0], variance(&data, Bias::Biased).unwrap(), 2e-12, &input);
+        close(
+            cb[0],
+            checked(variance(&data, Bias::Biased), &(&data, lag)),
+            2e-12,
+            &input,
+        );
         for j in 0..=lag {
             close(cu[j], cb[j] * number(n) / number(n - j), 2e-12, &input);
             close(rb[j], cb[j] / cb[0], 2e-12, &input);
@@ -150,8 +162,8 @@ fn autocorr_ljung_box_is_invariant_under_time_reversal() {
         let reversed: Vec<_> = data.iter().copied().rev().collect();
         let lag = random.integer(1, data.len());
         close(
-            ljung_box(&data, lag).unwrap(),
-            ljung_box(&reversed, lag).unwrap(),
+            checked(ljung_box(&data, lag), &(&data, lag)),
+            checked(ljung_box(&reversed, lag), &(&data, lag)),
             2e-12,
             &(&data, lag),
         );
@@ -174,17 +186,23 @@ fn categorical_transposition_preserves_independence_tests() {
             .map(|(i, j)| table[i * cols + j])
             .collect();
         let input = (&table, rows, cols);
-        let a = chi_square_independence::<f64>(&table, rows, cols, false).unwrap();
-        let b = chi_square_independence::<f64>(&transposed, cols, rows, false).unwrap();
-        let g = g_test_independence::<f64>(&table, rows, cols).unwrap();
-        let h = g_test_independence::<f64>(&transposed, cols, rows).unwrap();
+        let a = checked(
+            chi_square_independence::<f64>(&table, rows, cols, false),
+            &input,
+        );
+        let b = checked(
+            chi_square_independence::<f64>(&transposed, cols, rows, false),
+            &input,
+        );
+        let g = checked(g_test_independence::<f64>(&table, rows, cols), &input);
+        let h = checked(g_test_independence::<f64>(&transposed, cols, rows), &input);
         close(a.statistic, b.statistic, 2e-12, &input);
         close(a.p_value, b.p_value, 2e-10, &input);
         close(g.statistic, h.statistic, 2e-12, &input);
         close(g.p_value, h.p_value, 2e-10, &input);
         close(
-            cramers_v::<f64>(&table, rows, cols).unwrap(),
-            cramers_v::<f64>(&transposed, cols, rows).unwrap(),
+            checked(cramers_v::<f64>(&table, rows, cols), &input),
+            checked(cramers_v::<f64>(&transposed, cols, rows), &input),
             2e-12,
             &input,
         );
@@ -200,37 +218,39 @@ fn categorical_uniform_gof_and_binary_association_identities() {
         let observed: Vec<_> = (0..k).map(|_| u64::from(random.word() % 100 + 1)).collect();
         let total = number(usize::try_from(observed.iter().sum::<u64>()).unwrap());
         let expected = vec![total / number(k); k];
-        let a = chi_square_gof_uniform::<f64>(&observed).unwrap();
-        let b = chi_square_gof(&observed, &expected, 0).unwrap();
+        let a = checked(chi_square_gof_uniform::<f64>(&observed), &observed);
+        let b = checked(chi_square_gof(&observed, &expected, 0), &observed);
         close(a.statistic, b.statistic, 2e-12, &observed);
         close(a.p_value, b.p_value, 2e-10, &observed);
-        let perfect = g_test_gof(
+        let perfect = checked(
+            g_test_gof(
+                &observed,
+                &observed
+                    .iter()
+                    .map(|&v| number(usize::try_from(v).unwrap()))
+                    .collect::<Vec<_>>(),
+                0,
+            ),
             &observed,
-            &observed
-                .iter()
-                .map(|&v| number(usize::try_from(v).unwrap()))
-                .collect::<Vec<_>>(),
-            0,
-        )
-        .unwrap();
+        );
         close(perfect.statistic, 0.0, 1e-12, &observed);
         let [a, b, c, d] = core::array::from_fn(|_| u64::from(random.word() % 100 + 1));
         let table = [a, b, c, d];
-        let phi = phi_coefficient::<f64>(a, b, c, d).unwrap();
+        let phi = checked(phi_coefficient::<f64>(a, b, c, d), &table);
         close(
-            cramers_v::<f64>(&table, 2, 2).unwrap(),
+            checked(cramers_v::<f64>(&table, 2, 2), &table),
             phi.abs(),
             2e-12,
             &table,
         );
         for exact in [false, true] {
-            let x = mcnemar::<f64>(b, c, exact).unwrap();
-            let y = mcnemar::<f64>(c, b, exact).unwrap();
+            let x = checked(mcnemar::<f64>(b, c, exact), &table);
+            let y = checked(mcnemar::<f64>(c, b, exact), &table);
             close(x.statistic, y.statistic, 2e-12, &table);
             close(x.p_value, y.p_value, 2e-10, &table);
         }
         let mut e = [0.0; 4];
-        expected_counts(&table, 2, 2, &mut e).unwrap();
+        checked(expected_counts(&table, 2, 2, &mut e), &table);
         close(
             e[0] + e[1],
             number(usize::try_from(a + b).unwrap()),
@@ -258,16 +278,18 @@ fn censored_without_limits_is_the_empirical_distribution() {
         let (mut order, mut values, mut cdf, mut var) =
             (vec![0; n], vec![0.0; n], vec![0.0; n], vec![0.0; n]);
         for censoring in [Censoring::Left, Censoring::Right] {
-            let km = kaplan_meier(
-                &data,
-                &detected,
-                censoring,
-                &mut order,
-                &mut values,
-                &mut cdf,
-                &mut var,
-            )
-            .unwrap();
+            let km = checked(
+                kaplan_meier(
+                    &data,
+                    &detected,
+                    censoring,
+                    &mut order,
+                    &mut values,
+                    &mut cdf,
+                    &mut var,
+                ),
+                &(&data, censoring),
+            );
             let steps = km.steps;
             for j in 0..steps {
                 let expected = number(data.iter().filter(|&&x| x <= values[j]).count()) / number(n);
@@ -280,14 +302,27 @@ fn censored_without_limits_is_the_empirical_distribution() {
                 );
             }
             let p = random.number(0.01, 0.99);
-            let q =
-                kaplan_meier_quantile(p, &values[..steps], &cdf[..steps], km.below_first).unwrap();
-            let at = kaplan_meier_at(q, &values[..steps], &cdf[..steps], km.below_first).unwrap();
+            let q = checked(
+                kaplan_meier_quantile(p, &values[..steps], &cdf[..steps], km.below_first),
+                &(&data, censoring),
+            );
+            let at = checked(
+                kaplan_meier_at(q, &values[..steps], &cdf[..steps], km.below_first),
+                &(&data, censoring),
+            );
             assert!(at >= p, "input={data:?}, p={p}, q={q}, F(q)={at}");
             let before = number(data.iter().filter(|&&x| x < q).count()) / number(n);
             assert!(before < p, "input={data:?}, p={p}, q={q}, F(q-)={before}");
-            let m = kaplan_meier_mean(&data, &detected, censoring, &mut order).unwrap();
-            close(m.mean, mean(&data).unwrap(), 2e-13, &data);
+            let m = checked(
+                kaplan_meier_mean(&data, &detected, censoring, &mut order),
+                &(&data, censoring),
+            );
+            close(
+                m.mean,
+                checked(mean(&data), &(&data, censoring)),
+                2e-13,
+                &data,
+            );
             assert!(!m.restricted, "input={data:?}");
         }
     }
@@ -307,9 +342,14 @@ fn censored_mean_reflects_and_intervals_contain_the_estimate() {
             .collect();
         let reflected: Vec<_> = data.iter().map(|v| -v).collect();
         let n = data.len();
-        let right = kaplan_meier_mean(&data, &detected, Censoring::Right, &mut vec![0; n]).unwrap();
-        let left =
-            kaplan_meier_mean(&reflected, &detected, Censoring::Left, &mut vec![0; n]).unwrap();
+        let right = checked(
+            kaplan_meier_mean(&data, &detected, Censoring::Right, &mut vec![0; n]),
+            &(&data, &detected),
+        );
+        let left = checked(
+            kaplan_meier_mean(&reflected, &detected, Censoring::Left, &mut vec![0; n]),
+            &(&data, &detected),
+        );
         let input = (&data, &detected);
         close(right.mean, -left.mean, 2e-13, &input);
         close(right.variance, left.variance, 2e-13, &input);
@@ -317,8 +357,14 @@ fn censored_mean_reflects_and_intervals_contain_the_estimate() {
         let cdf = random.number(0.05, 0.95);
         let variance = random.number(0.001, 0.05);
         let level = random.number(0.5, 0.99);
-        let a = kaplan_meier_interval(cdf, variance, Censoring::Right, level).unwrap();
-        let b = kaplan_meier_interval(1.0 - cdf, variance, Censoring::Left, level).unwrap();
+        let a = checked(
+            kaplan_meier_interval(cdf, variance, Censoring::Right, level),
+            &(cdf, variance, level),
+        );
+        let b = checked(
+            kaplan_meier_interval(1.0 - cdf, variance, Censoring::Left, level),
+            &(cdf, variance, level),
+        );
         let input = (cdf, variance, level);
         close(a.low, 1.0 - b.high, 2e-13, &input);
         close(a.high, 1.0 - b.low, 2e-13, &input);
@@ -338,15 +384,19 @@ fn fisher_support_endpoint_has_zero_lower_bound() {
         let [b, c, d] = core::array::from_fn(|_| u64::from(random.word() % 30 + 1));
         let table = [[0, b], [c, d]];
         let confidence = random.number(0.1, 0.99);
-        let (lower, upper) =
-            fisher_odds_ratio_interval(table, confidence, Alternative::TwoSided).unwrap();
+        let (lower, upper) = checked(
+            fisher_odds_ratio_interval(table, confidence, Alternative::TwoSided),
+            &(table, confidence),
+        );
         assert_eq!(lower, 0.0, "input={table:?}, confidence={confidence}");
         assert!(
             upper.is_finite() && upper > 0.0,
             "input={table:?}, confidence={confidence}, upper={upper}"
         );
-        let (open_lower, open_upper) =
-            fisher_odds_ratio_interval(table, confidence, Alternative::Greater).unwrap();
+        let (open_lower, open_upper) = checked(
+            fisher_odds_ratio_interval(table, confidence, Alternative::Greater),
+            &(table, confidence),
+        );
         assert_eq!(
             (open_lower, open_upper),
             (0.0, f64::INFINITY),
@@ -365,11 +415,14 @@ fn fisher_row_swap_reciprocates_interval_bounds() {
         let [a, b, c, d] = core::array::from_fn(|_| u64::from(random.word() % 12 + 1));
         let table = [[a, b], [c, d]];
         let confidence = random.number(0.5, 0.99);
-        let (lo, hi) =
-            fisher_odds_ratio_interval(table, confidence, Alternative::TwoSided).unwrap();
-        let (swapped_lo, swapped_hi) =
-            fisher_odds_ratio_interval([[c, d], [a, b]], confidence, Alternative::TwoSided)
-                .unwrap();
+        let (lo, hi) = checked(
+            fisher_odds_ratio_interval(table, confidence, Alternative::TwoSided),
+            &(table, confidence),
+        );
+        let (swapped_lo, swapped_hi) = checked(
+            fisher_odds_ratio_interval([[c, d], [a, b]], confidence, Alternative::TwoSided),
+            &(table, confidence),
+        );
         let input = (table, confidence);
         for product in [lo * swapped_hi, hi * swapped_lo] {
             assert!(
@@ -394,12 +447,18 @@ fn histogram_counts_conserve_samples_and_density_integrates_to_one() {
             .collect();
         let (mut counts, mut equal, mut density) = (vec![0; bins], vec![0; bins], vec![0.0; bins]);
         let input = (&data, bins);
-        let inside = histogram_counts(&data, &edges, &mut counts).unwrap();
+        let inside = checked(histogram_counts(&data, &edges, &mut counts), &(&data, bins));
         assert_eq!(inside, data.len(), "input={input:?}");
         assert_eq!(counts.iter().sum::<usize>(), inside, "input={input:?}");
-        histogram_equal_counts(&data, lo, hi, bins, &mut equal).unwrap();
+        checked(
+            histogram_equal_counts(&data, lo, hi, bins, &mut equal),
+            &(&data, bins),
+        );
         assert_eq!(counts, equal, "input={input:?}");
-        histogram_density(&data, &edges, &mut counts, &mut density).unwrap();
+        checked(
+            histogram_density(&data, &edges, &mut counts, &mut density),
+            &(&data, bins),
+        );
         let integral: f64 = density
             .iter()
             .zip(edges.windows(2))
@@ -426,15 +485,22 @@ fn histogram_widths_and_kernels_follow_change_of_units() {
             bandwidth_silverman,
         ] {
             close(
-                width(&moved).unwrap(),
-                scale * width(&data).unwrap(),
+                checked(width(&moved), &(&data, scale)),
+                scale * checked(width(&data), &(&data, scale)),
                 2e-12,
                 &input,
             );
         }
         close(
-            bin_width_freedman_diaconis(&mut moved.clone()).unwrap(),
-            scale * bin_width_freedman_diaconis(&mut data.clone()).unwrap(),
+            checked(
+                bin_width_freedman_diaconis(&mut moved.clone()),
+                &(&data, scale),
+            ),
+            scale
+                * checked(
+                    bin_width_freedman_diaconis(&mut data.clone()),
+                    &(&data, scale),
+                ),
             2e-12,
             &input,
         );
@@ -442,14 +508,20 @@ fn histogram_widths_and_kernels_follow_change_of_units() {
         let at = random.number(-10.0, 10.0);
         let input = (&data, scale, bandwidth, at);
         close(
-            kde_gaussian(&moved, scale * bandwidth, scale * at).unwrap() * scale,
-            kde_gaussian(&data, bandwidth, at).unwrap(),
+            checked(
+                kde_gaussian(&moved, scale * bandwidth, scale * at),
+                &(&data, scale),
+            ) * scale,
+            checked(kde_gaussian(&data, bandwidth, at), &(&data, scale)),
             2e-12,
             &input,
         );
         close(
-            kde_gaussian_cdf(&moved, scale * bandwidth, scale * at).unwrap(),
-            kde_gaussian_cdf(&data, bandwidth, at).unwrap(),
+            checked(
+                kde_gaussian_cdf(&moved, scale * bandwidth, scale * at),
+                &(&data, scale),
+            ),
+            checked(kde_gaussian_cdf(&data, bandwidth, at), &(&data, scale)),
             2e-12,
             &input,
         );
@@ -475,12 +547,24 @@ fn histogram_unit_weights_agree_with_counts_and_equal_density() {
             vec![0.0; bins],
             vec![0.0; bins],
         );
-        let total = histogram_weighted(&data, &weights, &edges, &mut sums).unwrap();
+        let total = checked(
+            histogram_weighted(&data, &weights, &edges, &mut sums),
+            &(&data, bins),
+        );
         let input = (&data, bins);
         close(total, number(data.len()), 0.0, &input);
-        histogram_density(&data, &edges, &mut counts, &mut density).unwrap();
-        histogram_weighted_density(&data, &weights, &edges, &mut weighted).unwrap();
-        histogram_equal_density(&data, -8.0, 8.0, bins, &mut counts, &mut equal).unwrap();
+        checked(
+            histogram_density(&data, &edges, &mut counts, &mut density),
+            &(&data, bins),
+        );
+        checked(
+            histogram_weighted_density(&data, &weights, &edges, &mut weighted),
+            &(&data, bins),
+        );
+        checked(
+            histogram_equal_density(&data, -8.0, 8.0, bins, &mut counts, &mut equal),
+            &(&data, bins),
+        );
         for i in 0..bins {
             close(sums[i], number(counts[i]), 0.0, &input);
             close(weighted[i], density[i], 2e-12, &input);
@@ -509,53 +593,61 @@ fn censored_group_swap_reverses_logrank_and_preserves_kendall() {
         for censoring in [Censoring::Left, Censoring::Right] {
             for weight in [CensoredWeight::Logrank, CensoredWeight::Gehan] {
                 let mut order = vec![0; x.len() + y.len()];
-                let a = logrank_test(
-                    &x,
-                    &xd,
-                    &y,
-                    &yd,
-                    censoring,
-                    weight,
-                    Alternative::TwoSided,
-                    &mut order,
-                )
-                .unwrap();
-                let b = logrank_test(
-                    &y,
-                    &yd,
-                    &x,
-                    &xd,
-                    censoring,
-                    weight,
-                    Alternative::TwoSided,
-                    &mut order,
-                )
-                .unwrap();
+                let a = checked(
+                    logrank_test(
+                        &x,
+                        &xd,
+                        &y,
+                        &yd,
+                        censoring,
+                        weight,
+                        Alternative::TwoSided,
+                        &mut order,
+                    ),
+                    &input,
+                );
+                let b = checked(
+                    logrank_test(
+                        &y,
+                        &yd,
+                        &x,
+                        &xd,
+                        censoring,
+                        weight,
+                        Alternative::TwoSided,
+                        &mut order,
+                    ),
+                    &input,
+                );
                 close(a.score, -b.score, 2e-13, &input);
                 close(a.variance, b.variance, 2e-13, &input);
                 close(a.statistic, -b.statistic, 2e-13, &input);
                 close(a.p_value, b.p_value, 2e-13, &input);
             }
-            let a = generalized_kendall(
-                &x,
-                &xd,
-                censoring,
-                &y,
-                &yd,
-                censoring,
-                Alternative::TwoSided,
-            )
-            .unwrap();
-            let b = generalized_kendall(
-                &y,
-                &yd,
-                censoring,
-                &x,
-                &xd,
-                censoring,
-                Alternative::TwoSided,
-            )
-            .unwrap();
+            let a = checked(
+                generalized_kendall(
+                    &x,
+                    &xd,
+                    censoring,
+                    &y,
+                    &yd,
+                    censoring,
+                    Alternative::TwoSided,
+                ),
+                &input,
+            );
+            let b = checked(
+                generalized_kendall(
+                    &y,
+                    &yd,
+                    censoring,
+                    &x,
+                    &xd,
+                    censoring,
+                    Alternative::TwoSided,
+                ),
+                &input,
+            );
             close(a.tau, b.tau, 2e-13, &input);
             close(a.variance, b.variance, 2e-13, &input);
             close(a.p_value, b.p_value, 2e-13, &input);
