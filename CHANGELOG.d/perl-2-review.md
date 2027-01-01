@@ -1,0 +1,1 @@
+- Replace the Perl t-test binding and replay argument chains with dispatch tables so both pass strict Perl lint and formatting checks.

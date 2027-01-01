@@ -15,7 +15,11 @@ for my $name (
     qw(anova_one_way anova_one_way_from_summary bartlett bartlett_from_summary
     brown_forsythe cohen_d compare_paired compare_two_groups describe_sample f_test_variances
     fit_work_len hedges_g kruskal_wallis levene running_histogram_init running_histogram_merge
-    running_histogram_push_array running_histogram_push_array_skipping)
+    running_histogram_push_array running_histogram_push_array_skipping
+    running_histogram_quantile_bins running_sketch_init running_sketch_merge
+    running_sketch_push_array running_sketch_push_array_skipping running_sketch_quantile
+    t_test_one_sample t_test_one_sample_from_summary t_test_paired t_test_two_sample
+    t_test_two_sample_from_summary theil_sen_work_len)
     )
 {
     ok( Math::RiceMath::Stats->can($name), "$name is callable" );
@@ -165,6 +169,65 @@ sub replay_histogram {
     return;
 }
 
+sub replay_t_tests {
+    my @fields
+        = qw(statistic df p_two_sided p_less p_greater estimate standard_error ci_low ci_high);
+    my %seen;
+    for my $row ( rows( 'data', 't_tests.tsv' ) ) {
+        my ( $name, $xs, $ys, $mu0, $kind, $confidence, @want ) = @{$row};
+        next if $name !~ /\At_test_/xms || @want != 9 || grep { !/\A[-+\deE.]+\z/xms } @want;
+        my $variances = $kind eq 'welch' ? 1 : 0;
+        my @summary   = map { [ split /,/xms, $_ ] } ( $xs, $ys );
+        my %args      = (
+            t_test_one_sample => sub { return ( list($xs), $mu0,      $confidence ); },
+            t_test_two_sample => sub { return ( list($xs), list($ys), $variances, $confidence ); },
+            t_test_paired     => sub { return ( list($xs), list($ys), $confidence ); },
+            t_test_one_sample_from_summary =>
+                sub { return ( @{ $summary[0] }, $mu0, $confidence ); },
+            t_test_two_sample_from_summary =>
+                sub { return ( @{ $summary[0] }, @{ $summary[1] }, $variances, $confidence ); },
+        );
+        next if !exists $args{$name};
+        my $got = Math::RiceMath::Stats->can($name)->( $args{$name}->() );
+        near( $got->{ $fields[$_] }, $want[$_], 1e-9, "$name $fields[$_]" ) for 0 .. $#fields;
+        $seen{$name} = 1;
+    }
+    is( [ sort keys %seen ],
+        [   qw(t_test_one_sample t_test_one_sample_from_summary t_test_paired t_test_two_sample t_test_two_sample_from_summary)
+        ],
+        'Given t_tests.tsv, all five t tests were replayed'
+    );
+    return;
+}
+
+sub replay_sketch {
+
+    # Given the sketch row of plain_api.tsv (relative error 0.01, smallest value 1e-6).
+    my $state = Math::RiceMath::Stats::running_sketch_init( 0.01, 1.0e-6, 4096 );
+    my $other = Math::RiceMath::Stats::running_sketch_init( 0.01, 1.0e-6, 4096 );
+    Math::RiceMath::Stats::running_sketch_push_array( $state, [  0.3, 1.7 ] );
+    Math::RiceMath::Stats::running_sketch_push_array( $other, [ -2.9, 2.2 ] );
+    Math::RiceMath::Stats::running_sketch_merge( $state, $other );
+    my $got = Math::RiceMath::Stats::running_sketch_quantile( $state, 0.5 );
+    near( $got->{value}, 0.2996499850680159, 1e-12, 'sketch median' );
+    is( $got->{bound_holds}, 1, 'sketch bound holds' );
+    is( Math::RiceMath::Stats::running_sketch_push_array_skipping( $state, [ 'nan' + 0, 1 ] ),
+        1, 'sketch skips one nonfinite value' );
+    ok( dies { Math::RiceMath::Stats::running_sketch_push_array( $state, [ 'nan' + 0 ] ) },
+        'sketch push of a nonfinite value fails' );
+    return;
+}
+
+sub replay_quantile_bins {
+
+    # Given the running histogram row of plain_api.tsv: values 0.3, 1.7, 2.9, 2.2 on edges 0..3.
+    my $state = Math::RiceMath::Stats::running_histogram_init( [ 0, 1, 2, 3 ] );
+    Math::RiceMath::Stats::running_histogram_push_array( $state, [ 0.3, 1.7, 2.9, 2.2 ] );
+    my $bin = Math::RiceMath::Stats::running_histogram_quantile_bins( $state, 0.5 );
+    is( [ @{$bin}{qw(lower upper)} ], [ 1, 2 ], 'quantile bin of the median' );
+    return;
+}
+
 SKIP: {
     my $data = File::Spec->catfile( $RealBin, '..', '..', 'tests', 'data', 'plain_api.tsv' );
     skip 'repository reference data required' if !-f $data;
@@ -172,6 +235,10 @@ SKIP: {
     replay_groups();
     replay_plain();
     replay_histogram();
+    replay_t_tests();
+    replay_sketch();
+    replay_quantile_bins();
+    is( Math::RiceMath::Stats::theil_sen_work_len(10), 45, 'theil_sen_work_len(10) is 45' );
     ok( dies { Math::RiceMath::Stats::anova_one_way_from_summary( [ 2, 2 ], [1], [ 1, 1 ] ) },
         'unequal summary lengths fail safely' );
     ok( dies { Math::RiceMath::Stats::describe_sample( [ 1, 2 ], 2 ) },
