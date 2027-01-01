@@ -526,3 +526,28 @@ func (e *ExponentialMoments[T]) StandardDeviation() (T, error) {
 
 // Reset makes the state empty, keeping alpha.
 func (e *ExponentialMoments[T]) Reset() { e.n, e.mean, e.variance = 0, 0, 0 }
+
+// PushSlice adds pairs in order. Lengths must match; a failing pair stops the
+// call and earlier pairs remain in the state.
+func (r *RunningCovariance[T]) PushSlice(xs, ys []T) error {
+	if len(xs) != len(ys) {
+		return invalid("y", "must have the length of x")
+	}
+	for i, x := range xs {
+		if err := r.Push(x, ys[i]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// PushSlice adds finite values in order. A failing value stops the call and
+// earlier values remain in the state.
+func (e *ExponentialMoments[T]) PushSlice(xs []T) error {
+	for _, x := range xs {
+		if err := e.Push(x); err != nil {
+			return err
+		}
+	}
+	return nil
+}
