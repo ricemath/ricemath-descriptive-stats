@@ -132,7 +132,10 @@ def build(lang: str, example_code: str, example_out: str) -> str:
                 "| Function | Fortran call before `status` and optional `detail` | Result record |",
                 "| --- | --- | --- |",
                 *[
-                    f"| `{name}` | `rm_{name}({args.removesuffix(', status, detail')})` | `{result}` |"
+                    (
+                        f"| `{name}` | `rm_{name}({args.removesuffix(', status, detail')})` "
+                        f"| `{result}` |"
+                    )
                     for name, (args, result) in bindings.items()
                 ],
                 "",

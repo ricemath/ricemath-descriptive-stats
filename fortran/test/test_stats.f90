@@ -325,6 +325,10 @@ contains
         call field(ss%iqr, expected, 'iqr')
         call field(ss%skewness, expected, 'skewness')
         call field(ss%kurtosis, expected, 'kurtosis')
+        if ((ss%has_skewness == 1) .neqv. (index(expected, 'skewness: Some(') > 0)) &
+          call fail('summary skewness presence flag')
+        if ((ss%has_kurtosis == 1) .neqv. (index(expected, 'kurtosis: Some(') > 0)) &
+          call fail('summary kurtosis presence flag')
       case ('compare_two_groups')
         seen(17) = seen(17) + 1
         call rm_compare_two_groups(x, y, number(a(3)), gc, status)
