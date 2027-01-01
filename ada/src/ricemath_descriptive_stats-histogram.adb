@@ -547,7 +547,7 @@ is
          Fault := Invalid ("counts", "must match the state bin count");
       else
          for I in Edges'Range loop
-            if not Ops.Is_Finite (Edges (I))
+            if not Ops64.Is_Finite (Long_Float (Edges (I)))
               or else (I > Edges'First and then Edges (I) <= Edges (I - 1))
             then
                Fault :=
