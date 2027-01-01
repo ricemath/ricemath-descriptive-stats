@@ -80,6 +80,9 @@ def split(args: str) -> list[tuple[str, str]]:
     pairs = []
     for arg in args.split(","):
         m = re.match(r"\s*(.*?)\s*(\w+)$", arg.strip())
+        if m is None:
+            message = f"Invalid C parameter declaration: {arg}"
+            raise ValueError(message)
         pairs.append((m[1].replace(" *", "*").replace("* ", "*"), m[2]))
     return pairs
 
@@ -242,7 +245,8 @@ def main() -> None:
     for cname, name in STATS_TYPES.items():
         record = re.search(r"typedef struct " + cname + r" \{(.*?)\}", text)
         if record is None:
-            raise ValueError(f"C header is missing statistics record {cname}")
+            message = f"C header is missing statistics record {cname}"
+            raise ValueError(message)
         body = record[1]
         out += [f"  type, bind(c), public :: {name}"]
         for field in body.split(";"):

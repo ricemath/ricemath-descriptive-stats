@@ -305,7 +305,8 @@ def main() -> None:
         code_match = re.search(r"```fortran\n(.*?)```", old, re.DOTALL)
         output_match = re.search(r"```text\n(.*?)```", old, re.DOTALL)
         if code_match is None or output_match is None:
-            raise ValueError("Fortran README must contain example code and output blocks")
+            message = "Fortran README must contain example code and output blocks"
+            raise ValueError(message)
         code = code_match[1]
         output = output_match[1]
         new = build("Fortran", code, output)
