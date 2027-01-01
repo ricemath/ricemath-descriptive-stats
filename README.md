@@ -196,6 +196,18 @@ A function returns `InvalidInput` for a broken input rule.
 It returns `NoValue` when valid inputs cannot give the required finite result.
 The Fisher functions explicitly permit infinity or NaN in their odds results.
 
+**Number types.** Each function `name` takes `f64`. Where its list row says `native`, the same name also takes `f32`.
+Where its row says `rounded`, the `name_ratio` form takes integers and exact ratios, and rounds one time to `f64` at the end.
+The ratio result is exact when the true answer is a number that `f64` holds, for example `1.5`.
+A 64-bit integer that `f64` cannot hold is an error, not a silent rounding.
+The file `docs/number-forms.tsv` has the list of all forms.
+
+Examples, with their outputs:
+
+- `moments::mean(&[1.0_f64, 3.0])` gives `Ok(2.0)`.
+- `moments::mean_ratio(&[1_i64, 2], &mut [0.0; 2])` gives `Ok(1.5)`, exact.
+- `moments::mean_ratio(&[9_007_199_254_740_993_i64, 1], &mut [0.0; 2])` is an error, because `f64` cannot hold `9007199254740993`.
+
 Option choices:
 
 - `kind`: `QuantileType::Type1` through `Type9` choose the nine Hyndman-Fan quantile rules.
