@@ -31,6 +31,18 @@ and each list only becomes shorter. A language with no gap has no file.
 | excel | running_histogram_push_array_skipping | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
 | excel | running_histogram_quantile_bins | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
 | excel | running_moments_count | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
+| r | exponential_moments_count | the name is `rm_exponential_moments(alpha)$count` |
+| r | exponential_moments_init | the name is `rm_exponential_moments(alpha)`, the constructor |
+| r | exponential_moments_mean | the name is `rm_exponential_moments(alpha)$mean` |
+| r | exponential_moments_push | the name is `rm_exponential_moments(alpha)$push` |
+| r | exponential_moments_push_array | the name is `rm_exponential_moments(alpha)$push_array` |
+| r | exponential_moments_standard_deviation | the name is `rm_exponential_moments(alpha)$standard_deviation` |
+| r | exponential_moments_variance | the name is `rm_exponential_moments(alpha)$variance` |
+| r | running_covariance_correlation | the name is `rm_running_covariance()$correlation` |
+| r | running_covariance_count | the name is `rm_running_covariance()$count` |
+| r | running_covariance_covariance | the name is `rm_running_covariance()$covariance` |
+| r | running_covariance_init | the name is `rm_running_covariance()`, the constructor |
+| r | running_covariance_intercept | the name is `rm_running_covariance()$intercept` |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
