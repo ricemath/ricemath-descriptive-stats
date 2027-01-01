@@ -1700,7 +1700,7 @@ These C functions have no Java method. It gives a record of several results; the
 - `rm_stats_compare_paired`
 - `rm_stats_compare_paired_f32`
 
-## Missing: running percentiles and histograms
+## Running percentiles and histograms
 
 Use `RunningHistogram` and `QuantileSketch` for running counts and quantiles. Their constructors initialize the state; `pushArraySkipping` adds finite values and returns the number skipped.
 
