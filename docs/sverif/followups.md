@@ -13,7 +13,7 @@ No numerical implementation change is requested or made by this verification tas
 | F5 | repaired | Independently confirmed: all three tests in tests/buffers.rs pass; fixture counts are twenty scratch, two order and two out. |
 | F6 | repaired | Historical continuation tables independently summed to 1469 outcomes, zero untested; documented miss reasons checked and tests/mutants_3_root_functions.rs passes. No new mutation run claimed. |
 | F7 | repaired | All 131 doctests pass, including the seven formerly missing function examples. |
-| F8 | repaired | Independently reproduced 853 numeric rows; fresh_binding_inputs_cover_ten_per_function passes without ignore. C replays 850 callable rows; Go checks 853 rows within one ulp. Other binding results are in report.md. |
+| F8 | repaired | Independently reproduced 853 numeric rows; fresh_binding_inputs_cover_ten_per_function passes without ignore. C replays 850 callable rows; Go checks 853 rows within one ulp. WebAssembly also replays 850 callable rows with equal bits, and Python replays all 853 with identical Rust bits. |
 | API tool | open | Tooling limit: cargo public-api --version still exits 101, no such command. No installation or network access attempted; root-export tests remain available. This optional tool does not lower the grade independently. |
 | D2.20-D2.22 | open | Grade B, included in F4: correlation tests, weighted quantiles and corrected weighted variances have no route X fields in the current fresh stream. Route O passes. |
 | D6.4 historical | repaired | Superseded absence of examples rechecked by the 131 passing doctests. |

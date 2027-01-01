@@ -140,6 +140,9 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 
 ## Statement table
 
+Rows marked final recheck give current results. Other rows retain the earlier
+evidence for the same statement; old row counts are historical, not current totals.
+
 | id | result | evidence |
 |---|---|---|
 | D1.1 | yes | src/lib.rs lines 66 to 74 `pub use`: the 25 names, counted |
@@ -218,7 +221,7 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 | D7.8 | yes | docs/mutants/3-root-functions.md is complete: continuation runs cover all 1469 mutants across nine modules; 1005 caught, 34 missed (each with a reason), 37 timeout, 393 unviable, 0 not tested. The order/quantile/scale run contributes 219 outcomes from the supplied keeper output. F6 closed. |
 | D7.9 | pending factory | Historical recheck 3: the unchanged `bash tools/gate.sh` exits 0, last line `GATE GREEN`, with the process-local environment adjustments recorded above. |
 
-## Findings
+## Historical findings (superseded by the current table)
 
 - F1 (D1.6, D1.7, D6.6), grade B: closed by FIX-1. Evidence: src/lib.rs lines 66 to 77 re-export all 36
   functions at the root; PLAN.md decision 10 (lines 74 to 80) names the 11 later functions as part of
@@ -290,6 +293,18 @@ Commands below run with `nice -n 10` for Rust and Go and `-j 2` for Cargo.
 - `cargo test --offline --locked -j 2 -p ricemath-descriptive-stats-capi
   --test replay fresh_points_replay -- --exact --nocapture`: one passed;
   850 of 853 rows replayed. The three constants have no callable C entry.
+- After `cargo build --offline --locked -j 2 --release --target
+  wasm32-unknown-unknown -p ricemath-descriptive-stats-wasm`, generate the native
+  reference with `cargo run --offline --locked -j 2 --quiet
+  -p ricemath-descriptive-stats-wasm --example fixture_results -- all`.
+  `node wasm/tests/replay.mjs` with that reference and the built module passes:
+  850 fresh rows, 7726 total fixture rows with equal bits.
+- With `PYTHONPATH=python`, `PYTHONDONTWRITEBYTECODE=1` and
+  `RICEMATH_STATS_LIB` set to the C shared library produced by the focused C build,
+  `python3 -m pytest -q -s -p no:cacheprovider python/tests/test_fixture_replay.py`:
+  four passed in 3.52 seconds. The output confirms 853 fresh rows with identical
+  Rust bits and 3077 f64 plus 3066 f32 fixture rows within their existing bounds.
+  This existing Python binding check adds no new Python test or dependency.
 - In go/, `go test -p 2 -parallel 2 -count=1 -run
   '^TestFreshPointsRustReplay$' -v ./...`: passed; all 853 rows within one ulp.
 - Mutation evidence was checked as structured tables, without reading logfiles.
@@ -300,9 +315,14 @@ Commands below run with `nice -n 10` for Rust and Go and `-j 2` for Cargo.
 - `cargo public-api --version`: exits 101, no such command; still SKIPPED.
   `cargo llvm-cov --version`: cargo-llvm-cov 0.9.1. No new coverage run was needed
   for these verification-document changes; the earlier percentage is historical.
+- Final `cargo test --offline --locked -j 2 --test sverif --test sverif_followups`:
+  44 SVERIF tests and one follow-up test pass, zero failed or ignored.
+  The SVERIF tests finish in 0.25 seconds; the new grade test in under 0.01 seconds.
 - The suggested `mw-test` Rust invocation failed before running tests because
   its adapter passed unsupported `--collect-only` to Cargo. The named Cargo
   test targets above were run directly and passed; no check was weakened.
+  Its Python invocation also selected zero tests under Cargo, so the named
+  binding module was executed directly with its existing pytest runner.
 
 The fresh generator's larger sample set closes the ten-input requirement F8,
 but it does not meet every count in dod.md: mean and weighted_mean have ten
@@ -327,12 +347,12 @@ The report grades the original 36-function SVERIF scope, not later expansion API
 |---|---|---|---|
 | F1 | closed | A | all_functions_at_crate_root passes; PLAN.md decision 10 names all 36 functions. |
 | F2 | closed | A | Thirty-six Number type doc lines inspected; scale rounding rules explicit; 131 doctests pass. |
-| F3 | closed | A | Python fixture replay result recorded below. |
+| F3 | closed | A | Python test_fixture_replay.py: four tests pass; 3077 f64 and 3066 f32 fixture rows plus 853 fresh rows. |
 | F4 | open | B | Available route X passes, but D2.17 and D2.20-D2.22 still lack the required independent comparisons. |
 | F5 | closed | A | buffer_rows_f64, buffer_rows_f32 and rank_needed_length_gives_the_fixture_values pass. |
 | F6 | closed | A | Continuation table arithmetic gives zero untested; documented misses and the tie regression checked. Historical outcomes retained, no fresh mutation claim. |
 | F7 | closed | A | All 131 doctests pass, including the seven formerly missing examples. |
-| F8 | closed | A | fresh_binding_inputs_cover_ten_per_function passes without ignore; binding replay results recorded here. |
+| F8 | closed | A | Coverage test passes; C and wasm replay 850 callable rows, Python and Go replay 853 including constants. |
 | F9 | open | B | Larger fresh counts in D2.1, D2.4, D2.5 and D2.19 are not met by the generator and property loops. |
 | F10 | open | B | D2.23 and D4.20 cover only nine functions; D2.23 also lacks an independent oracle on rounded inputs. |
 
