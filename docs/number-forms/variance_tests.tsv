@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+f_test_variances	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0, 8.0], &[1.0, 2.0, 3.0, 4.0]	uncertain: to do
+levene	yes	native	-	-	-			uncertain: to do; ratio and integer: nested group slices are not supported by the generator
+brown_forsythe	yes	native	-	-	-			uncertain: to do; ratio and integer: nested group slices are not supported by the generator
+bartlett	yes	native	-	-	-			uncertain: to do; ratio and integer: nested group slices are not supported by the generator
+bartlett_from_summary	yes	native	-	rounded	yes		&[5, 5], &[1.0_f64, 1.0]	uncertain: to do

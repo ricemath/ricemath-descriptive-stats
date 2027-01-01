@@ -471,6 +471,11 @@ pub fn kruskal_wallis<T: Float>(
     })
 }
 
+#[rustfmt::skip]
+#[path = "generated/anova.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{chi_square_sf, h_statistic, no_tie_denominator};

@@ -1096,3 +1096,8 @@ fn ad_null_variance<T: Float>(sizes: &[usize], total: usize, kf: T, nt: T) -> T 
     let d = (T::TWO * q + t(6.0)) * kf * kf - t(4.0) * q * kf;
     (a * nt * nt * nt + b * nt * nt + c * nt + d) / ((nt - T::ONE) * (nt - T::TWO) * (nt - t(3.0)))
 }
+
+#[rustfmt::skip]
+#[path = "generated/ecdf_tests.rs"]
+mod forms;
+pub use forms::*;

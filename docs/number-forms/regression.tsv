@@ -1,0 +1,10 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+linear_fit	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0]	uncertain: to do
+linear_fit_weighted	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], &[1.0, 1.0, 2.0, 1.0]	uncertain: to do
+linear_fit_origin	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[2.0, 4.0, 6.0]	uncertain: to do
+linear_band	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], 2.5, 0.95	uncertain: to do
+fit_work_len	-	-	-	-	-			no real number
+poly_fit	yes	native	-	-	-		&[1.0, 2.0, 3.0, 4.0, 5.0], &[1.0, 4.0, 9.0, 16.0, 25.5], 2, 3.0, &mut [0.0; 40], &mut [0.0; 3], &mut [0.0; 3]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+multi_fit	yes	native	-	-	-		&[1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 3.0, 4.0], 2, &[2.0, 4.1, 5.9, 8.0], &mut [0.0; 40], &mut [0.0; 2], &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+theil_sen_work_len	-	-	-	-	-			no real number
+theil_sen	yes	native	-	-	-		&[1.0, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], 0.95, &mut [0.0; 12]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument

@@ -1002,3 +1002,8 @@ pub fn theil_sen<T: Float>(
         slope_upper,
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/regression.rs"]
+mod forms;
+pub use forms::*;

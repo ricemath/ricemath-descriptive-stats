@@ -689,3 +689,8 @@ pub fn kde_gaussian_cdf<T: Float>(data: &[T], bandwidth: T, at: T) -> Result<T, 
         .sum();
     value(T::from_f64((sum / n).clamp(0.0, 1.0)))
 }
+
+#[rustfmt::skip]
+#[path = "generated/histogram.rs"]
+mod forms;
+pub use forms::*;

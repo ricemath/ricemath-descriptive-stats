@@ -22,7 +22,8 @@
    mpmath, numpy and scipy are reference value sources only: their functions may be called for values,
    their source is not read, and a row does not write their code from memory.
 4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
-   dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`.
+   dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`. The library may also
+   depend on the shared number crate (alias `num_core`), the checked copy in vendor/generated/num-core/ (patched in Cargo.toml).
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
 
@@ -167,3 +168,13 @@ task whose text names the file changes it, and two such tasks never run at the s
 before it that adds the empty module to src/lib.rs.
 After a merge of the base that stops in a joined file or in a `_frame` file: take the side of the base (a joined file is not in
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
+
+`tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
+`python3 -I tools/check_language_functions.py --write`. After a merge conflict in
+`tools/language_gaps.txt` or in this folder: take the version of the base (when the base does not
+have the file, `git rm` it), then run the same command. Never join both sides: this brings back
+lines of finished functions.
+
+## Number forms
+
+Each public function with real numbers has the forms `name` (`f64`), `name_f32`, `name_u` (measured numbers) and `name_ratio` (integers of 32 and 64 bits and exact ratios). `tools/gen_number_forms.py --write MODULE` writes `name_f32` and `name_ratio` to src/generated/ and the list to docs/number-forms/MODULE.tsv. Edit only the columns formula, example and reason of that list. Never edit a generated file. When you change a public function, run `--write` for its module, then `--join` when docs/number-forms.tsv exists.

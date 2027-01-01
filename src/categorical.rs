@@ -758,3 +758,8 @@ pub fn mcnemar<T: Float>(b: u64, c: u64, exact: bool) -> Result<TestResult<T>, E
         p_value: (T::TWO * tail).min(T::ONE),
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/categorical.rs"]
+mod forms;
+pub use forms::*;

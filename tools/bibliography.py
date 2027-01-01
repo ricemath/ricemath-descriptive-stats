@@ -54,6 +54,9 @@ def src_text(root: Path) -> dict[Path, str]:
     """Return the text of each Rust source file."""
     out = {}
     for p in sorted((root / "src").rglob("*.rs")):
+        # Generated number forms inherit the citations of their plain functions.
+        if "generated" in p.relative_to(root / "src").parts:
+            continue
         out[p] = p.read_text()
     return out
 

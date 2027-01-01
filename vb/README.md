@@ -10,7 +10,13 @@ VBA in Office is not covered by this page. For Excel, use the page [Excel](https
 
 ## Install
 
-Use .NET 10 or newer. The package is not on NuGet. Build it from the source. Run these steps in a copy of this repository:
+Use .NET 10 or newer.
+
+```sh
+dotnet add package RiceMath.DescriptiveStats --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 ```sh
 cargo build --release -p ricemath-descriptive-stats-capi

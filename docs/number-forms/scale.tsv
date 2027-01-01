@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+mad	yes	native	-	-	-			no real parameter
+mad_normal	yes	native	-	-	-			no real parameter
+sn	yes	native	-	-	-		&[3.0_f64, 3.0], &mut [0.0; 4]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+qn	yes	native	-	-	-		&[3.0_f64, 3.0], &mut [0.0; 1]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument

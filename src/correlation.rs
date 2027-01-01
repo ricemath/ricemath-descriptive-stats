@@ -486,6 +486,11 @@ fn merge_inversions<T: Float>(values: &mut [T], buffer: &mut [T]) -> T {
     inversions
 }
 
+#[rustfmt::skip]
+#[path = "generated/correlation.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::*;

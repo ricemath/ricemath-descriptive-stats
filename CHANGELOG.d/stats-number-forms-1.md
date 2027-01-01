@@ -1,0 +1,1 @@
+- The modules `anova`, `autocorr`, `categorical`, `censored`, `correlation`, `ecdf_tests`, `fisher`, `histogram`, `location`, `mann_whitney`, `moments`, `order`, `p_adjust`, `quantile`, `regression` and `scale` have the `_f32` and `_ratio` forms that `tools/gen_number_forms.py` writes (part 1 of 2). The `_ratio` form is off for each function with a `&mut [f64]` argument.

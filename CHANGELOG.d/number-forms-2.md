@@ -1,0 +1,1 @@
+- Complete the number-form lists for t tests, variance tests, sample summaries and Wilcoxon; export supported ratio and integer inputs and retain native f32 calls. Record unsupported group and scratch forms, and let generated forms inherit plain-function citation and README coverage.

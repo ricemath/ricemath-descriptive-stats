@@ -7,11 +7,11 @@ Get the C library from the [prebuilt archives](https://github.com/ricemath/ricem
 Extract the archive for your platform.
 Set `RICEMATH_STATS_LIB` to the full path of the shared library.
 Use the `.so`, `.dylib` or `.dll` file for your platform.
-The module is not on CPAN yet. For the steps to build it from the source, see the [Perl guide](https://github.com/ricemath/ricemath-descriptive-stats/blob/HEAD/docs/perl.md#install). When the package is on CPAN, this command installs it:
-
 ```sh
-cpanm Math::RiceMath::Stats
+cpanm Math::RiceMath::Stats@0.1.2
 ```
+
+If the registry does not have this version, build it from the source: see the [Perl guide](https://github.com/ricemath/ricemath-descriptive-stats/blob/HEAD/docs/perl.md#install).
 
 Calculate a mean:
 
