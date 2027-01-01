@@ -41,7 +41,7 @@ Record output columns:
 - `LeveneResult`: statistic, df1, df2, p.
 - `BartlettResult`: statistic, df, p.
 - `Categorical`: statistic, df, p_value, min_expected.
-- `SampleSummary`: count, mean, variance, std_dev, std_error, mean_low, mean_high, smallest, q1, median, q3, largest, iqr, skewness, kurtosis.
+- `SampleSummary`: count, mean, variance, std_dev, std_error, mean_low, mean_high, smallest, q1, median, q3, largest, iqr, skewness, has_skewness, kurtosis, has_kurtosis.
 - `GroupComparison`: count_x, count_y, mean_x, mean_y, difference, t, df, p_two_sided, difference_low, difference_high, cohen_d, hedges_g, g_low, g_high.
 - `PairedComparison`: count, mean_difference, sd_difference, t, df, p_two_sided, difference_low, difference_high, effect_dz, dz_low, dz_high.
 

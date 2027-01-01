@@ -24,7 +24,7 @@ static XLOPER12 *stats_cat(const RmStatsCategorical *r) {
     return numbers(v, sizeof v / sizeof v[0]);
 }
 static XLOPER12 *stats_desc(const RmStatsSampleSummary *r) {
-    double v[] = {(double)r->count, r->mean, r->variance, r->std_dev, r->std_error, r->mean_low, r->mean_high, r->smallest, r->q1, r->median, r->q3, r->largest, r->iqr, r->skewness, r->kurtosis};
+    double v[] = {(double)r->count, r->mean, r->variance, r->std_dev, r->std_error, r->mean_low, r->mean_high, r->smallest, r->q1, r->median, r->q3, r->largest, r->iqr, r->skewness, (double)r->has_skewness, r->kurtosis, (double)r->has_kurtosis};
     return numbers(v, sizeof v / sizeof v[0]);
 }
 static XLOPER12 *stats_cmp(const RmStatsGroupComparison *r) {
