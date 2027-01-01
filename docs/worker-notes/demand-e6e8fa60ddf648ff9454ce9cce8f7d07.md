@@ -10,3 +10,5 @@ Wrote eight seeded laws across all six modules, including ties, rectangular inte
 Added categorical identities, censored reflection, reciprocal Fisher intervals, and histogram unit changes. No implementation fault found in the first focused run.
 All twelve module laws plus coverage guard are written. Checking strict all-target clippy and the interval tolerance source before final validation.
 Strict all-target clippy passed. Matched Fisher reciprocal tolerance to the existing 128-epsilon contract; added remaining weighted-histogram and censored-test identities.
+Added the changelog part and ran the parts writer once. Final formatting and workspace clippy checks now cover the completed law file.
+All 15 focused tests passed in 1.72 seconds, including 14 laws with 2,000 cases each. No core source changes or lint exceptions were needed.
