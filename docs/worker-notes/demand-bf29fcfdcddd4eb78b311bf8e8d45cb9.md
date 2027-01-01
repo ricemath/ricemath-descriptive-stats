@@ -4,3 +4,4 @@ I will add any missing implementation and replay coverage, regenerate the Go gap
 The full gate is reserved for factory validation by the session instructions.
 The Go API already implements 24 operations under method names; the weighted slice method is absent. I added failing mapping and weighted-slice tests before implementation.
 The new weighted-slice test failed to compile as expected. Implemented the method, added all 25 mappings and README contracts, and extended moments replay to standard deviation and standard error.
+Coverage checker now passes with all 25 requested names removed. Focused Go streaming checks are running; checking shared pages and every binding generator for required synchronization.
