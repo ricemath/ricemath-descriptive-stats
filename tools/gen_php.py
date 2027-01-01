@@ -71,19 +71,29 @@ def parse_param(text: str) -> Param:
     )
 
 
+def is_number_form(name: str, names: set[str]) -> bool:
+    """True for `NAME_ratio` or `NAME_i64` when `NAME` is a function: its forms come with their own task."""
+    return re.sub(r"_(ratio|i64)$", "", name) in names - {name}
+
+
 def read_header() -> tuple[list[str], list[Fn], dict[str, list[tuple[str, str]]]]:
     """Return the declaration lines, the functions and the result structs."""
     lines: list[str] = []
     fns: list[Fn] = []
     structs: dict[str, list[tuple[str, str]]] = {}
+    names = set(re.findall(r"\b(rm_stats_\w+)\(", HEADER.read_text(encoding="utf-8")))
     for line in HEADER.read_text(encoding="utf-8").splitlines():
         found = STRUCT.match(line)
+        if found and found[1] == "rm_ratio":
+            continue  # the number forms of this language come with their own task
         if found:
             lines.append(re.sub(r" /\*.*\*/$", "", line))
             fields = [f.strip().rsplit(" ", 1) for f in found[2].split(";") if f.strip()]
             structs[found[1]] = [(f[0], f[1]) for f in fields]
             continue
         proto = PROTOTYPE.match(line)
+        if proto and is_number_form(proto[2], names):
+            continue  # the number forms of this language come with their own task
         if proto:
             args = [] if proto[3] == "void" else [parse_param(p) for p in proto[3].split(",")]
             fns.append(Fn(proto[2], proto[1].strip(), args, proto[4] or ""))

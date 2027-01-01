@@ -251,6 +251,11 @@ def render_class(cls: JavaClass, wrappers: set[str], records: set[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def is_number_form(name: str, names: set[str]) -> bool:
+    """True for `NAME_ratio` or `NAME_i64` when `NAME` is a function: its forms come with their own task."""
+    return re.sub(r"_(ratio|i64)$", "", name) in names - {name}
+
+
 def header_names() -> list[str]:
     """Read the function names of the C header."""
     text = HEADER.read_text(encoding="utf-8")
@@ -260,7 +265,12 @@ def header_names() -> list[str]:
 def render_tsv(covered: set[str]) -> str:
     """Return the text of the list of C functions that the Kotlin package lacks."""
     reason = "the Java package has no call for this function"
-    return "".join(f"{n}\t{reason}\n" for n in header_names() if n not in covered)
+    forms = "the forms of this language come with its own task"
+    return "".join(
+        f"{n}\t{forms if is_number_form(n, set(header_names())) else reason}\n"
+        for n in header_names()
+        if n not in covered
+    )
 
 
 def load_pages() -> ModuleType:
