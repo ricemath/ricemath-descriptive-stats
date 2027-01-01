@@ -5,7 +5,8 @@ Files: capi/src/forms.rs and docs/c-number-forms.tsv.
 usage: python3 -I tools/gen_capi_forms.py [--check]
 
 The list docs/number-forms.tsv says which form a function has (`-` means none).
-The form exists in C only when the function takes no list of real numbers: a list would need an allocation by the library.
+The form exists in C only when the function takes no list of real numbers:
+a list would need an allocation by the library.
 The other functions go into docs/c-number-forms.tsv with this reason. No function of the list has an
 exact formula, so each result keeps the type of the plain function.
 """
