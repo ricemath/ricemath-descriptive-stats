@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-quantile	yes	native	-	-	-		&mut [0.0; 4], 0.5, QuantileType::Type7	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-quantile_sorted	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0], 0.5, QuantileType::Type7	uncertain: to do
+quantile	yes	native	-	-	-		&mut [0.0; 4], 0.5, QuantileType::Type7	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+quantile_sorted	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0], 0.5, QuantileType::Type7	uncertain: list input, use Monte Carlo of the caller
 iqr	yes	native	-	-	-			no real parameter
-weighted_quantile	yes	native	-	-	-		&mut [0.0; 3], &mut [0.0; 3], 0.5	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-weighted_quantile_sorted	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[1.0, 0.0, 1.0], 0.5	uncertain: to do
+weighted_quantile	yes	native	-	-	-		&mut [0.0; 3], &mut [0.0; 3], 0.5	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+weighted_quantile_sorted	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[1.0, 0.0, 1.0], 0.5	uncertain: list input, use Monte Carlo of the caller
 weighted_median	yes	native	-	-	-			no real parameter

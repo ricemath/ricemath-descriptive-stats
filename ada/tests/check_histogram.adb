@@ -1,5 +1,6 @@
 --  Given bin-width and bandwidth rows in tests/data/histogram.tsv, replay both precisions.
 with Ada.Text_IO;
+with Ada.Containers.Generic_Array_Sort;
 with Ada.Strings.Unbounded;      use Ada.Strings.Unbounded;
 with Fixture_Reader;             use Fixture_Reader;
 with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
@@ -16,6 +17,7 @@ procedure Check_Histogram with SPARK_Mode => Off is
       package H is new Ricemath_Descriptive_Stats.Histogram (Real);
       subtype Vector is H.Vector;
       use type H.Vector;
+      use type H.Count_Vector;
       subtype Result is H.Result;
       function List (Field : String) return Vector is
          Buffer : Vector (1 .. Field'Length + 1);
@@ -163,6 +165,209 @@ procedure Check_Histogram with SPARK_Mode => Off is
                      pragma Assert (E.Kind = Invalid_Input);
                   end;
 
+                  --  Given generated bin rows, strict, skipping and merged streams
+                  --  must replay the same bin counts and quantile bounds.
+                  declare
+                     State, Part : H.Running_Histogram (List (Edges)'Length);
+                     Initial     : H.Count_Vector (1 .. Bins - 1);
+                     Skipped     : Natural;
+                     Interval    : H.Interval_Result;
+                  begin
+                     H.Create (State, List (Edges), Initial, E);
+                     H.Create (Part, List (Edges), Initial, E);
+                     H.Push_Slice (State, D, E);
+                     pragma Assert (E.Kind = Ok);
+                     for I in 1 .. Bins - 1 loop
+                        pragma Assert (Real (State.Counts (I + 1)) = Want (I));
+                     end loop;
+                     H.Push_Slice
+                       (Part, D (D'First .. D'First + D'Length / 2 - 1), E);
+                     H.Create (State, List (Edges), Initial, E);
+                     H.Push_Slice_Skipping
+                       (State,
+                        D (D'First + D'Length / 2 .. D'Last) & [Ops.NaN],
+                        Skipped,
+                        E);
+                     pragma Assert (E.Kind = Ok and Skipped = 1);
+                     H.Merge (State, Part, E);
+                     pragma Assert (E.Kind = Ok);
+                     for I in 1 .. Bins - 1 loop
+                        pragma Assert (Real (State.Counts (I + 1)) = Want (I));
+                     end loop;
+                     declare
+                        Before : constant H.Count_Vector := State.Counts;
+                     begin
+                        H.Push_Slice (State, [D (D'First), Ops.NaN], E);
+                        pragma Assert (E.Kind = Invalid_Input);
+                        pragma Assert (State.Counts = Before);
+                     end;
+                     declare
+                        Sorted : Vector := D;
+                        procedure Sort is new
+                          Ada.Containers.Generic_Array_Sort
+                            (Positive,
+                             Real,
+                             Vector);
+                     begin
+                        Sort (Sorted);
+                        for I in Sorted'Range loop
+                           Interval :=
+                             H.Quantile_Bins
+                               (State,
+                                (Real (I - Sorted'First) + 0.5)
+                                / Real (Sorted'Length));
+                           if Sorted (I) < State.Edges (1)
+                             or Sorted (I) > State.Edges (State.Edge_Count)
+                           then
+                              pragma Assert (Interval.Fault.Kind = No_Value);
+                           else
+                              pragma Assert (Interval.Fault.Kind = Ok);
+                              pragma
+                                Assert
+                                  (Sorted (I) >= Interval.Lower
+                                     and Sorted (I) <= Interval.Upper);
+                           end if;
+                        end loop;
+                     end;
+                     Interval := H.Quantile_Bins (State, 0.0);
+                     pragma
+                       Assert
+                         (Interval.Fault.Kind
+                            = (if State.Below > 0 then No_Value else Ok));
+                     Interval := H.Quantile_Bins (State, 1.0);
+                     pragma
+                       Assert
+                         (Interval.Fault.Kind
+                            = (if State.Above > 0 then No_Value else Ok));
+                     H.Create (State, List (Edges), Initial, E);
+                     H.Push_Slice
+                       (State,
+                        [State.Edges (1), State.Edges (State.Edge_Count)],
+                        E);
+                     Interval := H.Quantile_Bins (State, 0.0);
+                     pragma
+                       Assert
+                         (Interval.Fault.Kind = Ok
+                            and Interval.Lower = State.Edges (1));
+                     Interval := H.Quantile_Bins (State, 1.0);
+                     pragma
+                       Assert
+                         (Interval.Fault.Kind = Ok
+                            and Interval.Upper
+                                = State.Edges (State.Edge_Count));
+                     Interval := H.Quantile_Bins (State, Ops.NaN);
+                     pragma Assert (Interval.Fault.Kind = Invalid_Input);
+                     declare
+                        Full   : H.Running_Histogram (State.Edge_Count) :=
+                          State;
+                        Before : constant H.Count_Vector := State.Counts;
+                     begin
+                        Full.Counts (Full.Counts'First) := Natural'Last;
+                        H.Merge (State, Full, E);
+                        pragma Assert (E.Kind = Invalid_Input);
+                        pragma Assert (State.Counts = Before);
+                     end;
+                     Part.Edges (Part.Edge_Count) :=
+                       Part.Edges (Part.Edge_Count) + 1.0;
+                     H.Merge (State, Part, E);
+                     pragma Assert (E.Kind = Invalid_Input);
+                  end;
+                  declare
+                     State, Part : H.Running_Sketch (2 * 1024 + 5);
+                     Sorted      : Vector := D;
+                     procedure Sort is new
+                       Ada.Containers.Generic_Array_Sort
+                         (Positive,
+                          Real,
+                          Vector);
+                     Skipped     : Natural;
+                     Got         : H.Sketch_Result;
+                  begin
+                     Sort (Sorted);
+                     H.Create (State, 1.0 / 64.0, 1.0 / 1024.0, E);
+                     pragma Assert (E.Kind = Ok);
+                     Got := H.Quantile (State, 0.5);
+                     pragma Assert (Got.Fault.Kind = Invalid_Input);
+                     H.Create (Part, 1.0 / 64.0, 1.0 / 1024.0, E);
+                     H.Push_Slice
+                       (Part, D (D'First .. D'First + D'Length / 2 - 1), E);
+                     H.Push_Slice_Skipping
+                       (State,
+                        D (D'First + D'Length / 2 .. D'Last)
+                        & [Ops.NaN, Ops.Infinity],
+                        Skipped,
+                        E);
+                     pragma Assert (E.Kind = Ok and Skipped = 2);
+                     H.Merge (State, Part, E);
+                     pragma Assert (E.Kind = Ok);
+                     for I in Sorted'Range loop
+                        Got :=
+                          H.Quantile
+                            (State,
+                             (Real (I - Sorted'First) + 0.5)
+                             / Real (Sorted'Length));
+                        pragma
+                          Assert (Got.Fault.Kind = Ok and Got.Bound_Holds);
+                        pragma
+                          Assert
+                            (abs (Got.Value - Sorted (I))
+                               <= State.Alpha * abs Sorted (I) + Real (Rel));
+                     end loop;
+                     declare
+                        Before : constant H.Count_Vector := State.Counts;
+                     begin
+                        H.Push_Slice (State, [1.0, Ops.NaN], E);
+                        pragma
+                          Assert
+                            (E.Kind = Invalid_Input and State.Counts = Before);
+                        H.Create (State, 0.0, 1.0, E);
+                        pragma
+                          Assert
+                            (E.Kind = Invalid_Input and State.Counts = Before);
+                     end;
+                     declare
+                        Full   : H.Running_Sketch (State.Capacity) := State;
+                        Before : constant H.Count_Vector := State.Counts;
+                     begin
+                        Full.Counts (1) := Natural'Last;
+                        H.Merge (State, Full, E);
+                        pragma Assert (E.Kind = Invalid_Input);
+                        pragma Assert (State.Counts = Before);
+                     end;
+                     H.Create (Part, 1.0 / 32.0, 1.0 / 1024.0, E);
+                     H.Merge (State, Part, E);
+                     pragma Assert (E.Kind = Invalid_Input);
+                     Got := H.Quantile (State, -1.0);
+                     pragma Assert (Got.Fault.Kind = Invalid_Input);
+                     declare
+                        Small : H.Running_Sketch (7);
+                     begin
+                        H.Create (Small, 1.0 / 64.0, 1.0, E);
+                        H.Push_Slice (Small, [-2.0, 2.0], E);
+                        Got := H.Quantile (Small, 0.0);
+                        pragma
+                          Assert
+                            (Got.Fault.Kind = Ok
+                               and Got.Value = -1.0
+                               and not Got.Bound_Holds);
+                        Got := H.Quantile (Small, 1.0);
+                        pragma
+                          Assert
+                            (Got.Fault.Kind = Ok
+                               and Got.Value = 1.0
+                               and not Got.Bound_Holds);
+                        H.Create (Small, 1.0 / 64.0, 0.0, E);
+                        pragma Assert (E.Kind = Invalid_Input);
+                     end;
+                     H.Create (State, 1.0 / 64.0, 1.0, E);
+                     H.Push_Slice (State, [-0.5, 0.0, 0.5], E);
+                     Got := H.Quantile (State, 0.0);
+                     pragma Assert (Got.Value = -1.0 and not Got.Bound_Holds);
+                     Got := H.Quantile (State, 0.5);
+                     pragma Assert (Got.Value = 0.0 and Got.Bound_Holds);
+                     Got := H.Quantile (State, 1.0);
+                     pragma Assert (Got.Value = 1.0 and not Got.Bound_Holds);
+                  end;
                   H.Histogram_Counts (D, List (Edges), Cnt, Inside, E);
                   pragma
                     Assert (E.Kind = Ok and Inside = Natural (Want (Bins)));

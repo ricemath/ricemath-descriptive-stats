@@ -25,6 +25,42 @@
           05 COV-C-WORD BINARY-DOUBLE UNSIGNED OCCURS 8.
        01 RM-EXPONENTIAL-B.
           05 EXP-B-WORD BINARY-DOUBLE UNSIGNED OCCURS 8.
+       01 RM-WEIGHTED-B.
+          05 WEIGHTED-B-WORD BINARY-DOUBLE UNSIGNED OCCURS 8.
+       01 RM-WEIGHTED-C.
+          05 WEIGHTED-C-WORD BINARY-DOUBLE UNSIGNED OCCURS 8.
+       01 M3-WANT COMP-2.
+       01 M4-WANT COMP-2.
+       01 BIAS BINARY-LONG.
+       01 SKETCH-B.
+          05 SKETCH-B-WORD BINARY-DOUBLE UNSIGNED OCCURS 16.
+       01 SKETCH-C.
+          05 SKETCH-C-WORD BINARY-DOUBLE UNSIGNED OCCURS 16.
+       01 POS-TBL.
+          05 POS-N BINARY-DOUBLE UNSIGNED OCCURS 2048.
+       01 NEG-TBL.
+          05 NEG-N BINARY-DOUBLE UNSIGNED OCCURS 2048.
+       01 POS-B-TBL.
+          05 POS-B-N BINARY-DOUBLE UNSIGNED OCCURS 2048.
+       01 NEG-B-TBL.
+          05 NEG-B-N BINARY-DOUBLE UNSIGNED OCCURS 2048.
+       01 POS-C-TBL.
+          05 POS-C-N BINARY-DOUBLE UNSIGNED OCCURS 2048.
+       01 NEG-C-TBL.
+          05 NEG-C-N BINARY-DOUBLE UNSIGNED OCCURS 2048.
+       01 SORTED-TBL.
+          05 SORTED-ROW OCCURS 1 TO 4000 DEPENDING ON A-LEN.
+             10 SORTED-V COMP-2.
+       01 BIN-COUNT BINARY-DOUBLE UNSIGNED VALUE 2048.
+       01 SKIPPED BINARY-DOUBLE UNSIGNED.
+       01 ONE-LEN BINARY-DOUBLE UNSIGNED VALUE 1.
+       01 RELATIVE-ERROR COMP-2 VALUE 0.01.
+       01 MIN-ABS COMP-2 VALUE 1.0E-3.
+       01 Q COMP-2.
+       01 ONE-PASS-QUANTILE COMP-2.
+       01 ONE-PASS-BOUND BINARY-LONG.
+       01 Q-INDEX BINARY-LONG.
+       01 RANK-INDEX BINARY-LONG.
        01 MY-WANT COMP-2.
        01 MX-WANT COMP-2.
        01 MY2-WANT COMP-2.
@@ -208,7 +244,8 @@
            MOVE 1.0E-12 TO TOL
            PERFORM CHECK-MOMENTS-ONE
            MOVE 1.0E-13 TO TOL
-           PERFORM CHECK-MOMENTS-MERGED.
+           PERFORM CHECK-MOMENTS-MERGED
+           PERFORM REPLAY-SKETCH.
 
        CHECK-MOMENTS-ONE.
            CALL STATIC "rm_stats_running_moments_count" USING
@@ -258,7 +295,70 @@
            MOVE RES TO GOT
            MOVE "moments max" TO WHAT
            PERFORM CHECK-CLOSE
-           MOVE 1.0E-12 TO TOL.
+           MOVE 1.0E-12 TO TOL
+           IF N-WANT >= 2
+               CALL STATIC "rm_stats_running_moments_standard_deviation"
+                   USING BY REFERENCE RM-MOMENTS RES RM-ERROR-DETAIL
+                   RETURNING RC
+               PERFORM CHECK-STATUS
+               MOVE RES TO GOT
+               COMPUTE WANT = FUNCTION SQRT(M2-WANT / (N-WANT - 1))
+               MOVE "moments standard deviation" TO WHAT
+               PERFORM CHECK-CLOSE
+               CALL STATIC "rm_stats_running_moments_standard_error"
+                   USING BY REFERENCE RM-MOMENTS RES RM-ERROR-DETAIL
+                   RETURNING RC
+               PERFORM CHECK-STATUS
+               MOVE RES TO GOT
+               COMPUTE WANT = WANT / FUNCTION SQRT(N-WANT)
+               MOVE "moments standard error" TO WHAT
+               PERFORM CHECK-CLOSE
+           END-IF
+           MOVE 7 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO M3-WANT
+           MOVE 8 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO M4-WANT
+           PERFORM VARYING BIAS FROM 0 BY 1 UNTIL BIAS > 1
+               CALL STATIC "rm_stats_running_moments_skewness" USING
+                   BY REFERENCE RM-MOMENTS BY VALUE BIAS
+                   BY REFERENCE RES RM-ERROR-DETAIL RETURNING RC
+               IF M2-WANT = 0 OR (BIAS = 1 AND N-WANT < 3)
+                   IF RC = 0
+                       ADD 1 TO FAILURES
+                       DISPLAY "FAIL: undefined skewness accepted"
+                   END-IF
+               ELSE
+                   PERFORM CHECK-STATUS
+                   COMPUTE WANT = FUNCTION SQRT(N-WANT) * M3-WANT
+                       / (M2-WANT * FUNCTION SQRT(M2-WANT))
+                   IF BIAS = 1
+                       COMPUTE WANT = WANT * FUNCTION SQRT(
+                           N-WANT * (N-WANT - 1)) / (N-WANT - 2)
+                   END-IF
+                   MOVE RES TO GOT MOVE 1 TO FLOOR-V
+                   MOVE "moments skewness" TO WHAT
+                   PERFORM CHECK-CLOSE
+               END-IF
+               CALL STATIC "rm_stats_running_moments_kurtosis" USING
+                   BY REFERENCE RM-MOMENTS BY VALUE BIAS
+                   BY REFERENCE RES RM-ERROR-DETAIL RETURNING RC
+               IF M2-WANT = 0 OR (BIAS = 1 AND N-WANT < 4)
+                   IF RC = 0
+                       ADD 1 TO FAILURES
+                       DISPLAY "FAIL: undefined kurtosis accepted"
+                   END-IF
+               ELSE
+                   PERFORM CHECK-STATUS
+                   COMPUTE WANT = N-WANT * M4-WANT
+                       / (M2-WANT * M2-WANT) - 3
+                   IF BIAS = 1
+                       COMPUTE WANT = (N-WANT - 1)
+                           / ((N-WANT - 2) * (N-WANT - 3))
+                           * ((N-WANT + 1) * WANT + 6)
+                   END-IF
+                   MOVE RES TO GOT MOVE 1 TO FLOOR-V
+                   MOVE "moments kurtosis" TO WHAT
+                   PERFORM CHECK-CLOSE
+               END-IF
+           END-PERFORM.
 
        CHECK-MOMENTS-MERGED.
            MOVE 5 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO WANT
@@ -286,6 +386,40 @@
                BY REFERENCE RM-WEIGHTED BY REFERENCE A-TBL
                BY VALUE A-LEN BY REFERENCE B-TBL
                BY VALUE B-LEN BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+*> Given weighted oracle rows, scalar pushes and merged chunks match the array replay.
+           CALL STATIC "rm_stats_running_weighted_init" USING
+               BY REFERENCE RM-WEIGHTED-B RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           CALL STATIC "rm_stats_running_weighted_init" USING
+               BY REFERENCE RM-WEIGHTED-C RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           COMPUTE HALF = A-LEN / 2
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > A-LEN
+               IF I <= HALF
+                   CALL STATIC "rm_stats_running_weighted_push" USING
+                       BY REFERENCE RM-WEIGHTED-B
+                       BY VALUE A-V(I) B-V(I)
+                       BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+               ELSE
+                   CALL STATIC "rm_stats_running_weighted_push" USING
+                       BY REFERENCE RM-WEIGHTED-C
+                       BY VALUE A-V(I) B-V(I)
+                       BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+               END-IF
+               PERFORM CHECK-STATUS
+           END-PERFORM
+           CALL STATIC "rm_stats_running_weighted_merge" USING
+               BY REFERENCE RM-WEIGHTED-B RM-WEIGHTED-C
+               RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           CALL STATIC "rm_stats_running_weighted_count" USING
+               BY REFERENCE RM-WEIGHTED-B COUNT-OUT RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM CHECK-STATUS
+           IF COUNT-OUT NOT = A-LEN
+               ADD 1 TO FAILURES DISPLAY "FAIL: weighted count"
+           END-IF
            MOVE 0 TO FLOOR-V
            MOVE 1.0E-13 TO TOL
            MOVE 5 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO N-WANT
@@ -311,6 +445,26 @@
            MOVE RES TO GOT
            MOVE 1.0E-12 TO TOL
            MOVE "weighted variance" TO WHAT
+           PERFORM CHECK-CLOSE
+           CALL STATIC "rm_stats_running_weighted_variance" USING
+               BY REFERENCE RM-WEIGHTED-B RES RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM CHECK-STATUS
+           MOVE RES TO GOT MOVE "merged weighted variance" TO WHAT
+           PERFORM CHECK-CLOSE
+           MOVE 6 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO WANT
+           CALL STATIC "rm_stats_running_weighted_mean" USING
+               BY REFERENCE RM-WEIGHTED-B RES RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM CHECK-STATUS
+           MOVE RES TO GOT MOVE "merged weighted mean" TO WHAT
+           PERFORM CHECK-CLOSE
+           MOVE 5 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO WANT
+           CALL STATIC "rm_stats_running_weighted_sum_of_weights" USING
+               BY REFERENCE RM-WEIGHTED-B RES RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM CHECK-STATUS
+           MOVE RES TO GOT MOVE "merged weighted sum" TO WHAT
            PERFORM CHECK-CLOSE.
 
        ROW-COVARIANCE.
@@ -473,3 +627,141 @@
                DISPLAY "FAIL: alpha zero is rejected"
            END-IF
            ADD 1 TO REPLAYED.
+
+*> Given oracle samples, one-pass and merged sketches meet the sorted-sample bound.
+       REPLAY-SKETCH.
+           CALL STATIC "rm_stats_running_sketch_init" USING
+               BY REFERENCE RM-SKETCH BY VALUE RELATIVE-ERROR MIN-ABS
+               BY REFERENCE POS-TBL BY VALUE BIN-COUNT
+               BY REFERENCE NEG-TBL BY VALUE BIN-COUNT
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           CALL STATIC "rm_stats_running_sketch_init" USING
+               BY REFERENCE SKETCH-B BY VALUE RELATIVE-ERROR MIN-ABS
+               BY REFERENCE POS-B-TBL BY VALUE BIN-COUNT
+               BY REFERENCE NEG-B-TBL BY VALUE BIN-COUNT
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           CALL STATIC "rm_stats_running_sketch_init" USING
+               BY REFERENCE SKETCH-C BY VALUE RELATIVE-ERROR MIN-ABS
+               BY REFERENCE POS-C-TBL BY VALUE BIN-COUNT
+               BY REFERENCE NEG-C-TBL BY VALUE BIN-COUNT
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+*> Empty quantiles report an error and do not write the output record.
+           MOVE 17 TO RM-SKETCH-VALUE RM-SKETCH-BOUND-HOLDS
+           MOVE 0.5 TO Q
+           CALL STATIC "rm_stats_running_sketch_quantile" USING
+               BY REFERENCE RM-SKETCH BY VALUE Q
+               BY REFERENCE RM-SKETCH-QUANTILE RM-ERROR-DETAIL
+               RETURNING RC
+           IF RC = 0 OR RM-SKETCH-VALUE NOT = 17
+               OR RM-SKETCH-BOUND-HOLDS NOT = 17
+               ADD 1 TO FAILURES DISPLAY "FAIL: empty sketch quantile"
+           END-IF
+           CALL STATIC "rm_stats_running_sketch_push_array" USING
+               BY REFERENCE RM-SKETCH A-TBL BY VALUE A-LEN
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           COMPUTE HALF = A-LEN / 2
+           COMPUTE REST = A-LEN - HALF
+           CALL STATIC "rm_stats_running_sketch_push_array" USING
+               BY REFERENCE SKETCH-B A-TBL BY VALUE HALF
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > REST
+               COMPUTE PTR = HALF + I
+               MOVE A-V(PTR) TO B-V(I)
+           END-PERFORM
+           CALL STATIC "rm_stats_running_sketch_push_array_skipping"
+               USING BY REFERENCE SKETCH-C B-TBL BY VALUE REST
+               BY REFERENCE SKIPPED RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           IF SKIPPED NOT = 0
+               ADD 1 TO FAILURES DISPLAY "FAIL: finite values skipped"
+           END-IF
+           CALL STATIC "rm_stats_running_sketch_push_array_skipping"
+               USING BY REFERENCE SKETCH-C NAN-VALUE BY VALUE ONE-LEN
+               BY REFERENCE SKIPPED RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           IF SKIPPED NOT = 1
+               ADD 1 TO FAILURES DISPLAY "FAIL: NaN not skipped"
+           END-IF
+           CALL STATIC "rm_stats_running_sketch_merge" USING
+               BY REFERENCE SKETCH-B SKETCH-C RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM CHECK-STATUS
+*> A rejected array containing a finite value before NaN is atomic.
+           MOVE A-V(1) TO B-V(1)
+           MOVE NAN-VALUE TO B-V(2)
+           MOVE 2 TO REST
+           CALL STATIC "rm_stats_running_sketch_push_array" USING
+               BY REFERENCE SKETCH-B B-TBL BY VALUE REST
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           COMPUTE KIND = FUNCTION MOD(RC, 256)
+           IF KIND NOT = RM-STATS-INVALID-INPUT
+               ADD 1 TO FAILURES DISPLAY "FAIL: sketch NaN accepted"
+           END-IF
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > A-LEN
+               MOVE A-V(I) TO SORTED-V(I)
+           END-PERFORM
+           SORT SORTED-ROW ON ASCENDING KEY SORTED-V
+           PERFORM VARYING Q-INDEX FROM 0 BY 1 UNTIL Q-INDEX > 2
+               COMPUTE Q = Q-INDEX / 2
+               COMPUTE RANK-INDEX = FUNCTION MAX(1,
+                   0 - FUNCTION INTEGER(0 - Q * A-LEN))
+               MOVE SORTED-V(RANK-INDEX) TO WANT
+               CALL STATIC "rm_stats_running_sketch_quantile" USING
+                   BY REFERENCE RM-SKETCH BY VALUE Q
+                   BY REFERENCE RM-SKETCH-QUANTILE RM-ERROR-DETAIL
+                   RETURNING RC
+               PERFORM CHECK-STATUS
+               MOVE RM-SKETCH-VALUE TO ONE-PASS-QUANTILE GOT
+               MOVE RM-SKETCH-BOUND-HOLDS TO ONE-PASS-BOUND
+               IF FUNCTION ABS(WANT) >= MIN-ABS
+                   IF RM-SKETCH-BOUND-HOLDS NOT = 1
+                       ADD 1 TO FAILURES
+                       DISPLAY "FAIL: sketch bound flag"
+                   END-IF
+                   MOVE RELATIVE-ERROR TO TOL
+                   MOVE 0 TO FLOOR-V
+                   MOVE "sketch sorted-sample quantile" TO WHAT
+                   PERFORM CHECK-CLOSE
+               ELSE
+                   IF WANT = 0
+                       IF RM-SKETCH-VALUE NOT = 0
+                           OR RM-SKETCH-BOUND-HOLDS NOT = 1
+                           ADD 1 TO FAILURES
+                           DISPLAY "FAIL: sketch zero quantile"
+                       END-IF
+                   ELSE
+                       IF RM-SKETCH-BOUND-HOLDS NOT = 0
+                           OR FUNCTION ABS(RM-SKETCH-VALUE) NOT = MIN-ABS
+                           OR RM-SKETCH-VALUE * WANT <= 0
+                           ADD 1 TO FAILURES
+                           DISPLAY "FAIL: sketch clamped quantile"
+                       END-IF
+                   END-IF
+               END-IF
+               CALL STATIC "rm_stats_running_sketch_quantile" USING
+                   BY REFERENCE SKETCH-B BY VALUE Q
+                   BY REFERENCE RM-SKETCH-QUANTILE RM-ERROR-DETAIL
+                   RETURNING RC
+               PERFORM CHECK-STATUS
+               IF RM-SKETCH-VALUE NOT = ONE-PASS-QUANTILE
+                   OR RM-SKETCH-BOUND-HOLDS NOT = ONE-PASS-BOUND
+                   ADD 1 TO FAILURES
+                   DISPLAY "FAIL: merged sketch differs"
+               END-IF
+           END-PERFORM
+*> Invalid probabilities preserve the caller-owned output record.
+           MOVE 2 TO Q
+           MOVE 17 TO RM-SKETCH-VALUE RM-SKETCH-BOUND-HOLDS
+           CALL STATIC "rm_stats_running_sketch_quantile" USING
+               BY REFERENCE RM-SKETCH BY VALUE Q
+               BY REFERENCE RM-SKETCH-QUANTILE RM-ERROR-DETAIL
+               RETURNING RC
+           IF RC = 0 OR RM-SKETCH-VALUE NOT = 17
+               OR RM-SKETCH-BOUND-HOLDS NOT = 17
+               ADD 1 TO FAILURES DISPLAY "FAIL: sketch invalid q"
+           END-IF.

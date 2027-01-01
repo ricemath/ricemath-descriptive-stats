@@ -54,6 +54,28 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"weighted_quantile": WeightedQuantile[float64], "weighted_quantile_sorted": WeightedQuantileSorted[float64], "weighted_median": WeightedMedian[float64],
 		"mad": Mad[float64], "mad_normal": MadNormal[float64], "sn": Sn[float64], "qn": Qn[float64], "wilcoxon": Wilcoxon[float64],
 	}
+	page, err := fs.ReadFile(repoDir(t, "go"), "README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	omissions := map[string]bool{}
+	_, section, _ := strings.Cut(string(page), "### Forms with uncertainty that are not in this language yet\n")
+	section, _, _ = strings.Cut(section, "\n## ")
+	for _, row := range strings.Split(section, "\n") {
+		cells := strings.Split(row, "|")
+		if len(cells) != 4 {
+			continue
+		}
+		name := strings.Trim(strings.TrimSpace(cells[1]), "`")
+		if name == "Name" || name == "---" {
+			continue
+		}
+		base := strings.TrimSuffix(strings.TrimSuffix(name, "_u"), "_propagate")
+		if base == name || ports[base] == nil || ports[name] != nil || strings.TrimSpace(cells[2]) == "" {
+			t.Fatalf("invalid uncertainty omission: %s", row)
+		}
+		omissions[name] = true
+	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"correlation", "fisher", "location", "mann_whitney", "moments", "order", "quantile", "scale", "wilcoxon"} {
 		data, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
@@ -62,7 +84,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 		text, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(text, -1) {
-			if ports[match[1]] == nil {
+			if ports[match[1]] == nil && !omissions[match[1]] {
 				t.Errorf("missing Go port: %s", match[1])
 			}
 			delete(ports, match[1])

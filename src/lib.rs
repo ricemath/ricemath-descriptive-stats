@@ -43,6 +43,7 @@
 mod error;
 mod float;
 mod number;
+mod numeric_slope;
 mod support;
 mod types;
 
