@@ -42,7 +42,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     assert Path(native.__file__).parent == Path(pyrmathstats.__file__).parent
     assert pyrmathstats.mean is native.mean
     # A name that looks at its types is a package function; the compiled module does the work.
-    assert native.__file__.startswith(str(Path(pyrmathstats.__file__).parent))
+    assert str(native.__file__).startswith(str(Path(pyrmathstats.__file__).parent))
     assert pyrmathstats.kolmogorov_sf(1.5) == native.kolmogorov_sf(1.5)
     assert pyrmathstats.StatsError is native.StatsError
 

@@ -11,6 +11,7 @@ import ctypes as ct
 import functools
 from collections.abc import Callable, MutableMapping
 from fractions import Fraction
+from typing import Any
 
 from . import _errors
 from ._forms import FORMS, NO_FORM
@@ -44,7 +45,7 @@ def _is_f32(value: object) -> bool:
     return kind.__module__ == "numpy" and kind.__name__ == "float32"
 
 
-def _leaves(args: tuple, kinds: list[str]) -> list[object]:
+def _leaves(args: tuple, kinds: list[str]) -> list[Any]:
     """Return the flat argument list; a tuple of a summary is opened, a table is kept."""
     flat: list[object] = []
     for arg in args:
@@ -56,7 +57,7 @@ def _leaves(args: tuple, kinds: list[str]) -> list[object]:
     return flat
 
 
-def _rebuild(args: tuple, flat: list[object], kinds: list[str]) -> list[object]:
+def _rebuild(args: tuple, flat: list[Any], kinds: list[str]) -> list[Any]:
     """Put the converted leaves back into the shape of the original arguments."""
     out, at = [], 0
     for arg in args:
@@ -106,7 +107,7 @@ def _code(slot: str, value: object) -> int:
 
 
 def _call_c(
-    name: str, flat: list[object], form: tuple, records: dict[str, type], suffix: str
+    name: str, flat: list[Any], form: tuple, records: dict[str, Any], suffix: str
 ) -> object:
     """Call `rm_stats_<name>_<suffix>` and return its result."""
     names, kinds, out = form
@@ -116,7 +117,7 @@ def _call_c(
     struct_type = None
     if record is not None:
         struct_type = type("Out", (ct.Structure,), {"_fields_": [(f, ct.c_double) for f in fields]})
-    values: list[object] = []
+    values: list[Any] = []
     types: list[object] = []
     for slot, kind, value in zip(names, kinds, flat, strict=True):
         if kind == "real":
@@ -145,7 +146,7 @@ def _call_c(
     return record(*(getattr(result, f) for f in fields))
 
 
-def _wrap(name: str, plain: Callable, namespace: MutableMapping[str, object]) -> Callable:
+def _wrap(name: str, plain: Callable, namespace: MutableMapping[str, Any]) -> Callable:
     form = FORMS[name]
     names, kinds, _ = form
     f32 = namespace.get(name + "_f32")
@@ -186,7 +187,7 @@ def _wrap(name: str, plain: Callable, namespace: MutableMapping[str, object]) ->
     return public
 
 
-def install(namespace: MutableMapping[str, object]) -> None:
+def install(namespace: MutableMapping[str, Any]) -> None:
     """Replace each public name that has a form by the function that looks at its types."""
     for name in FORMS:
         if name in namespace:
