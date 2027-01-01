@@ -158,22 +158,23 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 | D1.14 | yes | src/error.rs: `#[non_exhaustive]`, InvalidInput { name, reason }, NoValue { reason }, Display; test `display_names_the_argument` |
 | D1.15 | yes | src/lib.rs line 37 `no_std` without `std`, line 38 `forbid(unsafe_code)`; Cargo.toml `publish = false`, only `libm` |
 | D1.16 | yes | recheck 1: `grep -rnE '\bVec\b\|\bBox\b\|\bString\b\|extern crate alloc' src/`: empty; `cargo build --offline --no-default-features`: Finished |
-| D2.1 | yes | `fresh_points_f64_route_o`: mean, 5 fresh rows within 16 eps scale; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks mean 4, weighted_mean 4 (numpy `average`) upstream rows within `k eps scale + |x - o|` |
+| D2.1 | partial (B) | Final recheck: route O and available route X pass; mean and weighted_mean each have ten distinct fresh inputs, below the required twenty per type (F9). |
 | D2.2 | yes | variance (both Bias) 10 fresh rows within 16 eps scale; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks variance 8, skewness 8, kurtosis 7, weighted_variance 4 upstream rows within `k eps scale + |x - o|` |
 | D2.3 | yes | median 5 fresh rows route O; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks median 4, sort_values 29, rank 29 upstream rows within `k eps scale + |x - o|` |
-| D2.4 | yes | quantile types 1 to 9, 45 fresh rows route O within 16 eps scale; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks quantile 36, quantile_sorted 36, iqr 36 (numpy `quantile`) upstream rows within `k eps scale + |x - o|` |
-| D2.5 | yes | `iqr_is_the_quartile_difference`: 4 fresh samples x 9 types within 32 eps scale; 36 iqr fresh rows route O |
+| D2.4 | partial (B) | Final recheck: quantile and quantile_sorted each have ninety input tuples, ten per type, below forty per type (F9). Available route O and X comparisons pass. |
+| D2.5 | partial (B) | `iqr_is_the_quartile_difference` passes on ten median samples times nine types; fifty samples are required (F9). |
 | D2.6 | yes | `fresh_points_f64_route_o`: trimmed_mean and winsorized_mean fresh rows route O (cut count `floor(n p)` of formulas.py); route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks trimmed_mean 4, winsorized_mean 4 (scipy `trim_mean`, `mstats.winsorize`) upstream rows within `k eps scale + |x - o|` |
 | D2.7 | yes | hodges_lehmann 5 fresh rows route O; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks hodges_lehmann 4 (numpy `median` of the Walsh averages) upstream rows within `k eps scale + |x - o|` |
 | D2.8 | yes | hodges_lehmann_shift fresh rows route O (median of x - y, gen_hl_shift.py); `hodges_lehmann_symmetry`: shift of x + 1.5 against x is 1.5 |
 | D2.9 | yes | mad 5 fresh rows route O; MAD_NORMAL row equals the constant (D2.11); route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks mad 4, mad_normal 4 (scipy `median_abs_deviation`) upstream rows within `k eps scale + |x - o|` |
 | D2.10 | yes | sn, qn fresh rows (n = 3, 5, 8, 13) route O times SN_NORMAL, QN_NORMAL within 16 eps scale |
 | D2.11 | yes | rows MAD_NORMAL, SN_NORMAL, QN_NORMAL of fresh_points.tsv (fresh mpmath, `make_consts`) equal the crate constants within 1 eps |
-| D2.12, D2.13, D2.14, D2.15, D2.16, D2.17 | yes | mann_whitney (exact and normal), wilcoxon (three zero rules, exact and normal), fisher_exact, fisher_conditional_odds_ratio, fisher_odds_ratio_interval fresh rows agree with route O within 64 eps scale; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks mann_whitney 16, wilcoxon 11, fisher_exact 12 (scipy `mannwhitneyu`, `wilcoxon`, `fisher_exact`); 5 wilcoxon fields have no scipy value and the odds ratio functions have no route X in PROVENANCE.md upstream rows within `k eps scale + |x - o|` |
+| D2.12, D2.13, D2.14, D2.15, D2.16 | yes | Final recheck: fresh_points_f64_route_o and fresh_points_f64_route_x pass for available exact and asymptotic rank-test and Fisher rows. |
+| D2.17 | partial (B) | Route O passes for the conditional odds ratio and interval; neither has a fresh route X value (F4). |
 | D2.18 | yes | pearson (64 eps), spearman, kendall_tau_b (16 eps), 5 fresh pairs each, route O; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks pearson 4, spearman 4, kendall_tau_b 4 upstream rows within `k eps scale + |x - o|` |
-| D2.19 | yes | `kendall_merge_equals_plain_on_fresh_pairs`: 15 fresh pairs equal within 16 eps |
-| D2.20, D2.21, D2.22 | partial (B) | pearson_test, spearman_test, weighted_quantile(_sorted), weighted_median (integer weights 1 to 5), weighted_variance(_frequency, _reliability) fresh rows route O; route X: no (PROVENANCE.md names no numpy or scipy call for these 7 functions, so the upstream column is `-` and `fresh_header_and_upstream_column` checks that no upstream value is given) |
-| D2.23 | partial (B) | `fresh_points_f32_against_f64`: all 90 rows, f32 within 16 f32 eps scale of f64 on the rounded inputs |
+| D2.19 | partial (B) | `kendall_merge_equals_plain_on_fresh_pairs` passes on the ten fresh pearson pairs; the required hundred pairs are not present (F9). |
+| D2.20, D2.21, D2.22 | partial (B) | Final recheck: route O passes. Neither correlation test, the three weighted quantile functions, nor the two corrected weighted variances has a route X value in the fresh file (F4). |
+| D2.23 | partial (B) | `fresh_points_f32_against_f64` passes for nine selected functions, using Rust f64 on rounded inputs. It does not compare every function with an independent oracle on rounded inputs or prove twenty inputs per function (F10). |
 | D3.1, D3.2 | yes | `range_ends`: empty and too-short data, scratch one too short gives `InvalidInput "scratch"` for 7 scratch functions; `non_finite_inputs_name_the_slice`: NaN, +inf, -inf in each slice of the 36 functions name the slice |
 | D3.3 | yes | `signed_zeros_are_ties`: rank of -0 equals rank of +0 |
 | D3.4, D3.5, D3.6, D3.7, D3.8 | yes | `large_values`, `f32_overflow_is_no_value`, `probability_ends`, `type_1_at_jump_points`, `sorted_input_rules`; the 2^24 length part of D3.5 not run |
@@ -185,7 +186,7 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 | D4.12, D4.13 | yes | `rank_correlations` (cube and exp transforms), `moment_identities` |
 | D4.14 | yes | `fresh_properties`: biased times n/(n - 1) equals corrected; recheck 2: `fresh_weighted_variance_relations` on the fresh variance samples: weights all 0.5, 1 or 3 give the biased variance; integer weights 1, 2, 3 give the biased (weighted_variance) and corrected (weighted_variance_frequency) variance of the repeated data, within 256 eps (variance + mean^2) (passes) |
 | D4.15, D4.16, D4.17, D4.18, D4.19 | yes | `weight_properties`, `limits`, `mad_identities`, `sort_idempotent`, `hodges_lehmann_symmetry` |
-| D4.20 | partial (B) | `fresh_points_f32_against_f64` (as D2.23) |
+| D4.20 | partial (B) | The same nine-function Rust comparison as D2.23 passes; the remaining functions are not covered by this property (F10). |
 | D5.1 | yes | `grep -o 'rm_stats_[a-z0-9_]*(' capi/include/ricemath_descriptive_stats.h`: a pair (f64, `_f32`) for each of the 36 functions, plus version, error_kind, error_kind_name |
 | D5.2, D5.3 | yes | recheck 1: capi/tests/smoke.c (gate step "C library: C99 smoke test", also under ASan) checks the codes with the kind in the low byte (257 invalid input, 513 no value, 771 null pointer), `rm_stats_error_kind` and `rm_stats_error_kind_name` (lines 244 to 247), the detail field and reason, NULL out pointers of mean, pearson_test, fisher_exact, and zero-length calls of mean, median, wilcoxon |
 | D5.4 | yes | capi/tests/replay.rs and mutants_1_text.rs name all 72 `rm_stats_*` math symbols; the capi tests run in the gate |
@@ -203,7 +204,7 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 | D6.2 | yes | recheck 1: `grep -c '^/// Number type:' src/*.rs` gives 36 lines, equal to the `pub fn` count per file (correlation 6, fisher 3, location 4, mann_whitney 1, moments 8, order 3, quantile 6, scale 4, wilcoxon 1); F2 closed |
 | D6.3 | yes | recheck 1: src/scale.rs lines 87, 114, 157: "computes in `f64` and rounds once to `T` (decision D45)" for mad_normal, sn, qn; line 54 and the other files: "computes in the caller's type `T`"; F2 closed |
 | D6.4 | yes | recheck 2: `cargo test --offline --doc`: `38 passed; 0 failed` (FIX-R2-1), at least one per public function; F7 closed. Recheck 1 was: |
-| D6.4 (historical recheck 1, superseded) | no | recheck 1: `cargo test --offline --doc`: `31 passed`, fewer than 36; no doc example before `pub fn` of kendall_tau_b_merge, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, hodges_lehmann_shift, weighted_quantile, weighted_quantile_sorted, weighted_median (F7) |
+| D6.4 (historical recheck 1, superseded) | superseded | Final recheck: all 131 doctests pass, including the seven formerly missing function examples; F7 remains closed. |
 | D6.5 | yes | `grep -n 'read:' spec/*.yaml \| grep -v 'read: none'`: empty |
 | D6.6 | yes | recheck 1: PLAN.md decision 10 names the 36 functions of release 0.1; F1 closed |
 | D6.7 | yes | `grep -rlE '/home/\|/data/' src docs spec README.md`: hits are only relative `../data/` fixture paths and the text of dod.md |
@@ -213,7 +214,7 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 | D7.5 | yes | tests/common/mod.rs `check_value` reads `r.k` and `r.scale` |
 | D7.6 | yes | `cut -f1 tests/fixtures/values.tsv`: the 25 functions of D1.1 have rows; variant combinations not counted one by one |
 | D7.7 | yes | recheck 2: the error column of tests/fixtures/buffers.tsv (FIX-R2-2, place chosen by the owner) has 20 `InvalidInput:scratch`, 2 `InvalidInput:order` and 2 `InvalidInput:out` rows, replayed by tests/buffers.rs in the gate; F5 closed. Before: |
-| D7.7 (historical, superseded) | no | `cut -f8 tests/fixtures/values.tsv \| sort \| uniq -c`: data, method, p, x, y, weights, proportion, table and NoValue have rows; scratch, order and out have none (F5) |
+| D7.7 (historical, superseded) | superseded | Final recheck: buffers.tsv supplies twenty scratch, two order and two out errors; all three tests in tests/buffers.rs pass. F5 remains closed. |
 | D7.8 | yes | docs/mutants/3-root-functions.md is complete: continuation runs cover all 1469 mutants across nine modules; 1005 caught, 34 missed (each with a reason), 37 timeout, 393 unviable, 0 not tested. The order/quantile/scale run contributes 219 outcomes from the supplied keeper output. F6 closed. |
 | D7.9 | pending factory | Historical recheck 3: the unchanged `bash tools/gate.sh` exits 0, last line `GATE GREEN`, with the process-local environment adjustments recorded above. |
 
@@ -262,11 +263,86 @@ have fewer than ten fresh inputs for 33 functions. One tests-only follow-up rema
 ## Final independent recheck (2027-01-01)
 
 Verification base: d4ef5fc343f78d040db72ef175aa64387c385f77 (the assigned base).
-Current results and findings below supersede the historical dispositions above.
-Focused checks are in progress; no current full-gate result is claimed.
-The full gate is reserved for the factory under this run's execution rules.
+This section and the current table supersede historical findings and grades above.
+No library code, numerical tolerance or fixture value was repaired in this recheck.
 
-The grade remains B while the route X, sample-count and rounded-input f32 limits remain open.
-The unavailable optional API tool is a tooling limit, not a failed API test.
+Commands below run with `nice -n 10` for Rust and Go and `-j 2` for Cargo.
+
+- `cargo test --offline --locked -j 2 --test sverif --test reexports --test buffers
+  --test mutants_3_root_functions --test sverif_followups`: the baseline passed
+  43 SVERIF tests, one export test, three buffer tests, one mutation regression
+  and one follow-up accounting test; zero failed or ignored.
+- `cargo test --offline --locked -j 2 --doc`: 131 passed, zero failed or ignored,
+  including all seven formerly missing examples (F2, F7 and historical D6.4).
+  The 36 original function docs still state their number type; the scale docs
+  explicitly state f64 computation followed by one rounding for mad_normal, sn and qn.
+- `python3 -I tools/check_fixtures.py`: nineteen files match the manifest.
+  Counting buffers.tsv gives twenty scratch, two order and two out error rows;
+  tests/buffers.rs replays them in both number types (F5 and historical D7.7).
+- `python3 -I tools/sverif/fresh_points.py`: exit zero; all 853 numeric rows
+  reproduce exactly. The date-only header change was restored. There are 678
+  route X fields across 23 functions; every callable function has at least ten
+  distinct input tuples. The original 354-row subset was already retained by
+  the repair; this recheck proves reproduction of the full current stream.
+  `python3 -I -c 'import mpmath, numpy, scipy; print(mpmath.__version__,
+  numpy.__version__, scipy.__version__)'`: `1.3.0 2.3.5 1.16.3`.
+  System Python imports succeed, so no fallback interpreter is needed.
+- `cargo test --offline --locked -j 2 -p ricemath-descriptive-stats-capi
+  --test replay fresh_points_replay -- --exact --nocapture`: one passed;
+  850 of 853 rows replayed. The three constants have no callable C entry.
+- In go/, `go test -p 2 -parallel 2 -count=1 -run
+  '^TestFreshPointsRustReplay$' -v ./...`: passed; all 853 rows within one ulp.
+- Mutation evidence was checked as structured tables, without reading logfiles.
+  The completed continuation tables in docs/mutants/3-root-functions.md sum to
+  1469 found, 1005 caught, 34 missed, 37 timeout, 393 unviable and zero untested.
+  The reasons for misses are recorded there; `kendall_tau_b_subtracts_the_ties_of_y`
+  passes. This confirms the kept historical accounting, not a new mutation run.
+- `cargo public-api --version`: exits 101, no such command; still SKIPPED.
+  `cargo llvm-cov --version`: cargo-llvm-cov 0.9.1. No new coverage run was needed
+  for these verification-document changes; the earlier percentage is historical.
+- The suggested `mw-test` Rust invocation failed before running tests because
+  its adapter passed unsupported `--collect-only` to Cargo. The named Cargo
+  test targets above were run directly and passed; no check was weakened.
+
+The fresh generator's larger sample set closes the ten-input requirement F8,
+but it does not meet every count in dod.md: mean and weighted_mean have ten
+inputs each, quantile and quantile_sorted have ten per type, the IQR property
+uses ten samples and the Kendall comparison uses ten pairs. Their requirements
+are respectively twenty per type, forty per type, fifty samples and a hundred
+pairs. These are verification limits, not observed numerical failures.
+
+The rounded-input f32 test selects only mean, variance, median, quantile, mad,
+hodges_lehmann, pearson, spearman and kendall_tau_b, and its comparator is the
+library's f64 result. A successful execution does not prove the independent
+rounded-input oracle claim for every function. D2.23 and D4.20 are partial.
+
+## Current finding grades
+
+Closed findings have grade A here; an open verification gap retains B.
+The optional API tool is recorded separately as a limit. None of these limits
+requires a prohibited source; no paid standard or incompatible code is needed.
+The report grades the original 36-function SVERIF scope, not later expansion APIs.
+
+| Finding | Disposition | Grade | Evidence or remaining limit |
+|---|---|---|---|
+| F1 | closed | A | all_functions_at_crate_root passes; PLAN.md decision 10 names all 36 functions. |
+| F2 | closed | A | Thirty-six Number type doc lines inspected; scale rounding rules explicit; 131 doctests pass. |
+| F3 | closed | A | Python fixture replay result recorded below. |
+| F4 | open | B | Available route X passes, but D2.17 and D2.20-D2.22 still lack the required independent comparisons. |
+| F5 | closed | A | buffer_rows_f64, buffer_rows_f32 and rank_needed_length_gives_the_fixture_values pass. |
+| F6 | closed | A | Continuation table arithmetic gives zero untested; documented misses and the tie regression checked. Historical outcomes retained, no fresh mutation claim. |
+| F7 | closed | A | All 131 doctests pass, including the seven formerly missing examples. |
+| F8 | closed | A | fresh_binding_inputs_cover_ten_per_function passes without ignore; binding replay results recorded here. |
+| F9 | open | B | Larger fresh counts in D2.1, D2.4, D2.5 and D2.19 are not met by the generator and property loops. |
+| F10 | open | B | D2.23 and D4.20 cover only nine functions; D2.23 also lacks an independent oracle on rounded inputs. |
+
+## Grade and gate boundary
+
+The lowest grade of the open findings F4, F9 and F10 is B.
+`report_grade_matches_open_findings` checks the current table against the last line;
+it first failed because the current finding table did not yet exist.
+The full gate is reserved for the factory by the execution rules. D7.9 and the
+third acceptance criterion remain pending that run; historical GATE GREEN is
+not evidence of a green gate on this head.
 
 SVERIF: B 2027-01-01 d4ef5fc343f78d040db72ef175aa64387c385f77
