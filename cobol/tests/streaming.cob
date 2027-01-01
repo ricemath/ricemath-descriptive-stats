@@ -25,6 +25,13 @@
           05 COV-C-WORD BINARY-DOUBLE UNSIGNED OCCURS 8.
        01 RM-EXPONENTIAL-B.
           05 EXP-B-WORD BINARY-DOUBLE UNSIGNED OCCURS 8.
+       01 RM-WEIGHTED-B.
+          05 WEIGHTED-B-WORD BINARY-DOUBLE UNSIGNED OCCURS 8.
+       01 RM-WEIGHTED-C.
+          05 WEIGHTED-C-WORD BINARY-DOUBLE UNSIGNED OCCURS 8.
+       01 M3-WANT COMP-2.
+       01 M4-WANT COMP-2.
+       01 BIAS BINARY-LONG.
        01 MY-WANT COMP-2.
        01 MX-WANT COMP-2.
        01 MY2-WANT COMP-2.
@@ -258,7 +265,70 @@
            MOVE RES TO GOT
            MOVE "moments max" TO WHAT
            PERFORM CHECK-CLOSE
-           MOVE 1.0E-12 TO TOL.
+           MOVE 1.0E-12 TO TOL
+           IF N-WANT >= 2
+               CALL STATIC "rm_stats_running_moments_standard_deviation"
+                   USING BY REFERENCE RM-MOMENTS RES RM-ERROR-DETAIL
+                   RETURNING RC
+               PERFORM CHECK-STATUS
+               MOVE RES TO GOT
+               COMPUTE WANT = FUNCTION SQRT(M2-WANT / (N-WANT - 1))
+               MOVE "moments standard deviation" TO WHAT
+               PERFORM CHECK-CLOSE
+               CALL STATIC "rm_stats_running_moments_standard_error"
+                   USING BY REFERENCE RM-MOMENTS RES RM-ERROR-DETAIL
+                   RETURNING RC
+               PERFORM CHECK-STATUS
+               MOVE RES TO GOT
+               COMPUTE WANT = WANT / FUNCTION SQRT(N-WANT)
+               MOVE "moments standard error" TO WHAT
+               PERFORM CHECK-CLOSE
+           END-IF
+           MOVE 7 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO M3-WANT
+           MOVE 8 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO M4-WANT
+           PERFORM VARYING BIAS FROM 0 BY 1 UNTIL BIAS > 1
+               CALL STATIC "rm_stats_running_moments_skewness" USING
+                   BY REFERENCE RM-MOMENTS BY VALUE BIAS
+                   BY REFERENCE RES RM-ERROR-DETAIL RETURNING RC
+               IF M2-WANT = 0 OR (BIAS = 1 AND N-WANT < 3)
+                   IF RC = 0
+                       ADD 1 TO FAILURES
+                       DISPLAY "FAIL: undefined skewness accepted"
+                   END-IF
+               ELSE
+                   PERFORM CHECK-STATUS
+                   COMPUTE WANT = FUNCTION SQRT(N-WANT) * M3-WANT
+                       / (M2-WANT * FUNCTION SQRT(M2-WANT))
+                   IF BIAS = 1
+                       COMPUTE WANT = WANT * FUNCTION SQRT(
+                           N-WANT * (N-WANT - 1)) / (N-WANT - 2)
+                   END-IF
+                   MOVE RES TO GOT MOVE 1 TO FLOOR-V
+                   MOVE "moments skewness" TO WHAT
+                   PERFORM CHECK-CLOSE
+               END-IF
+               CALL STATIC "rm_stats_running_moments_kurtosis" USING
+                   BY REFERENCE RM-MOMENTS BY VALUE BIAS
+                   BY REFERENCE RES RM-ERROR-DETAIL RETURNING RC
+               IF M2-WANT = 0 OR (BIAS = 1 AND N-WANT < 4)
+                   IF RC = 0
+                       ADD 1 TO FAILURES
+                       DISPLAY "FAIL: undefined kurtosis accepted"
+                   END-IF
+               ELSE
+                   PERFORM CHECK-STATUS
+                   COMPUTE WANT = N-WANT * M4-WANT
+                       / (M2-WANT * M2-WANT) - 3
+                   IF BIAS = 1
+                       COMPUTE WANT = (N-WANT - 1)
+                           / ((N-WANT - 2) * (N-WANT - 3))
+                           * ((N-WANT + 1) * WANT + 6)
+                   END-IF
+                   MOVE RES TO GOT MOVE 1 TO FLOOR-V
+                   MOVE "moments kurtosis" TO WHAT
+                   PERFORM CHECK-CLOSE
+               END-IF
+           END-PERFORM.
 
        CHECK-MOMENTS-MERGED.
            MOVE 5 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO WANT
@@ -286,6 +356,40 @@
                BY REFERENCE RM-WEIGHTED BY REFERENCE A-TBL
                BY VALUE A-LEN BY REFERENCE B-TBL
                BY VALUE B-LEN BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+*> Given weighted oracle rows, scalar pushes and merged chunks match the array replay.
+           CALL STATIC "rm_stats_running_weighted_init" USING
+               BY REFERENCE RM-WEIGHTED-B RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           CALL STATIC "rm_stats_running_weighted_init" USING
+               BY REFERENCE RM-WEIGHTED-C RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           COMPUTE HALF = A-LEN / 2
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > A-LEN
+               IF I <= HALF
+                   CALL STATIC "rm_stats_running_weighted_push" USING
+                       BY REFERENCE RM-WEIGHTED-B
+                       BY VALUE A-V(I) B-V(I)
+                       BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+               ELSE
+                   CALL STATIC "rm_stats_running_weighted_push" USING
+                       BY REFERENCE RM-WEIGHTED-C
+                       BY VALUE A-V(I) B-V(I)
+                       BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+               END-IF
+               PERFORM CHECK-STATUS
+           END-PERFORM
+           CALL STATIC "rm_stats_running_weighted_merge" USING
+               BY REFERENCE RM-WEIGHTED-B RM-WEIGHTED-C
+               RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           CALL STATIC "rm_stats_running_weighted_count" USING
+               BY REFERENCE RM-WEIGHTED-B COUNT-OUT RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM CHECK-STATUS
+           IF COUNT-OUT NOT = A-LEN
+               ADD 1 TO FAILURES DISPLAY "FAIL: weighted count"
+           END-IF
            MOVE 0 TO FLOOR-V
            MOVE 1.0E-13 TO TOL
            MOVE 5 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO N-WANT
@@ -311,6 +415,26 @@
            MOVE RES TO GOT
            MOVE 1.0E-12 TO TOL
            MOVE "weighted variance" TO WHAT
+           PERFORM CHECK-CLOSE
+           CALL STATIC "rm_stats_running_weighted_variance" USING
+               BY REFERENCE RM-WEIGHTED-B RES RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM CHECK-STATUS
+           MOVE RES TO GOT MOVE "merged weighted variance" TO WHAT
+           PERFORM CHECK-CLOSE
+           MOVE 6 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO WANT
+           CALL STATIC "rm_stats_running_weighted_mean" USING
+               BY REFERENCE RM-WEIGHTED-B RES RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM CHECK-STATUS
+           MOVE RES TO GOT MOVE "merged weighted mean" TO WHAT
+           PERFORM CHECK-CLOSE
+           MOVE 5 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO WANT
+           CALL STATIC "rm_stats_running_weighted_sum_of_weights" USING
+               BY REFERENCE RM-WEIGHTED-B RES RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM CHECK-STATUS
+           MOVE RES TO GOT MOVE "merged weighted sum" TO WHAT
            PERFORM CHECK-CLOSE.
 
        ROW-COVARIANCE.
