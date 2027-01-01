@@ -2390,6 +2390,72 @@ fun ratioOfMeansPaired(x: DoubleArray, y: DoubleArray, confidence: Double): Rati
 fun ratioOfMeansPaired(x: FloatArray, y: FloatArray, confidence: Float): RatioF32 =
     JStats.ratioOfMeansPaired(x, y, confidence)
 
+/** Describe one sample in one record; work has the length of data or more; confidence is a fraction.
+ * @param data caller array; mutable native buffers are copied back on success
+ * @param confidence option code or value, as described in the user page
+ * @param work caller array; mutable native buffers are copied back on success
+ * @return Describe one sample in one record; work has the length of data or more; confidence is a fraction.
+ * C function: rm_stats_describe_sample
+ */
+
+fun describeSample(data: DoubleArray, confidence: Double, work: DoubleArray): SampleSummary =
+    JStats.describeSample(data, confidence, work)
+
+/** Describe one sample in one record; work has the length of data or more; confidence is a fraction.
+ * @param data caller array; mutable native buffers are copied back on success
+ * @param confidence option code or value, as described in the user page
+ * @param work caller array; mutable native buffers are copied back on success
+ * @return Describe one sample in one record; work has the length of data or more; confidence is a fraction.
+ * C function: rm_stats_describe_sample_f32
+ */
+
+fun describeSample(data: FloatArray, confidence: Float, work: FloatArray): SampleSummaryF32 =
+    JStats.describeSample(data, confidence, work)
+
+/** Compare two independent groups in one record (Welch); confidence is a fraction.
+ * @param x caller array; mutable native buffers are copied back on success
+ * @param y caller array; mutable native buffers are copied back on success
+ * @param confidence option code or value, as described in the user page
+ * @return Compare two independent groups in one record (Welch); confidence is a fraction.
+ * C function: rm_stats_compare_two_groups
+ */
+
+fun compareTwoGroups(x: DoubleArray, y: DoubleArray, confidence: Double): GroupComparison =
+    JStats.compareTwoGroups(x, y, confidence)
+
+/** Compare two independent groups in one record (Welch); confidence is a fraction.
+ * @param x caller array; mutable native buffers are copied back on success
+ * @param y caller array; mutable native buffers are copied back on success
+ * @param confidence option code or value, as described in the user page
+ * @return Compare two independent groups in one record (Welch); confidence is a fraction.
+ * C function: rm_stats_compare_two_groups_f32
+ */
+
+fun compareTwoGroups(x: FloatArray, y: FloatArray, confidence: Float): GroupComparisonF32 =
+    JStats.compareTwoGroups(x, y, confidence)
+
+/** Compare paired values (before, after) in one record; confidence is a fraction.
+ * @param before caller array; mutable native buffers are copied back on success
+ * @param after caller array; mutable native buffers are copied back on success
+ * @param confidence option code or value, as described in the user page
+ * @return Compare paired values (before, after) in one record; confidence is a fraction.
+ * C function: rm_stats_compare_paired
+ */
+
+fun comparePaired(before: DoubleArray, after: DoubleArray, confidence: Double): PairedComparison =
+    JStats.comparePaired(before, after, confidence)
+
+/** Compare paired values (before, after) in one record; confidence is a fraction.
+ * @param before caller array; mutable native buffers are copied back on success
+ * @param after caller array; mutable native buffers are copied back on success
+ * @param confidence option code or value, as described in the user page
+ * @return Compare paired values (before, after) in one record; confidence is a fraction.
+ * C function: rm_stats_compare_paired_f32
+ */
+
+fun comparePaired(before: FloatArray, after: FloatArray, confidence: Float): PairedComparisonF32 =
+    JStats.comparePaired(before, after, confidence)
+
 /** Length in values of the work buffer of a polynomial or multiple fit.
  * @param n number of points
  * @param p number of columns

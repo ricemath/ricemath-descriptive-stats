@@ -141,6 +141,74 @@ and `2^53` for double. See each method for its minimum length and scratch size.
 
 Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
 
+### describeSample
+
+`describeSample(double[] data, double confidence, double[] work)`
+
+**In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape.
+
+**More detail:** The record holds the mean, the spread and a t interval of the mean, as in a [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test). The quartiles use quantile type 7. Skewness and kurtosis use the bias-corrected form.
+
+**How it fits:** It calls [`t_test_one_sample`](#tTestOneSample) for the interval of the mean. For two groups use [`compare_two_groups`](#compareTwoGroups).
+
+**Inputs:** `data` (2 or more finite values), `confidence` (a fraction such as 0.95), `work` (a slice as long as `data` or longer, used for the sorted copy).
+
+**Result:** count, mean, variance, std_dev, std_error, mean_low, mean_high, smallest, q1, median, q3, largest, iqr, skewness and kurtosis (both None for too few values or equal values).
+
+**It fails when:** `data`, `confidence` or `work` is invalid (names the argument).
+
+**Method:** see [the method description](../docs/methods/whole_task.md).
+
+The `float[]` overload uses `float confidence` and returns the corresponding `F32` record.
+
+`SampleSummary` returns `hasSkewness` and `hasKurtosis` flags. A zero flag means that the corresponding value is NaN. Counts are unsigned 64-bit bit patterns in `long`. The input stays unchanged; `work` receives the sorted copy on success.
+
+
+### compareTwoGroups
+
+`compareTwoGroups(double[] x, double[] y, double confidence)`
+
+**In plain words:** Compare the means of two groups with the Welch test, with the effect sizes of Cohen and Hedges.
+
+**More detail:** The test is [Welch's t-test](https://en.wikipedia.org/wiki/Welch%27s_t-test), which does not need equal variances. The effect sizes are Cohen's d and Hedges' g. The interval of g is a large-sample normal interval and is approximate.
+
+**How it fits:** It joins the Welch test and the effect sizes in one record. For matched items use [`compare_paired`](#comparePaired).
+
+**Inputs:** `x`, `y` (2 or more finite values each), `confidence`.
+
+**Result:** counts, means, difference, t, df, p_two_sided, interval of the difference, cohen_d, hedges_g and an approximate interval of g.
+
+**It fails when:** `x`, `y` or `confidence` is invalid (names the argument); both groups are constant (`NoValue`).
+
+**Method:** see [the method description](../docs/methods/whole_task.md).
+
+The `float[]` overload uses `float confidence` and returns the corresponding `F32` record.
+
+The result is `GroupComparison`; the difference is the mean of `x` minus the mean of `y`.
+
+
+### comparePaired
+
+`comparePaired(double[] before, double[] after, double confidence)`
+
+**In plain words:** Compare before and after values of the same items in one record.
+
+**More detail:** The test is a [paired t-test](https://en.wikipedia.org/wiki/Student%27s_t-test#Dependent_t-test_for_paired_samples) on the differences after minus before. The effect size dz is the mean difference divided by its standard deviation. The interval of dz is approximate.
+
+**How it fits:** It is the paired form of [`compare_two_groups`](#compareTwoGroups). One sample is described by [`describe_sample`](#describe_sample).
+
+**Inputs:** `before`, `after` (equal length, 2 or more finite values), `confidence`.
+
+**Result:** count, mean_difference (after minus before), sd_difference, t, df, p_two_sided, interval, effect_dz and an approximate interval of dz.
+
+**It fails when:** `before`, `after` or `confidence` is invalid (names the argument); all differences are equal (`NoValue`).
+
+**Method:** see [the method description](../docs/methods/whole_task.md).
+
+The `float[]` overload uses `float confidence` and returns the corresponding `F32` record.
+
+The result is `PairedComparison`; the differences are `after` minus `before`.
+
 ### pearsonTest
 
 `pearsonTest(double[] x, double[] y, int alternative)`
@@ -1632,9 +1700,9 @@ These C functions have no Java method. It gives a record of several results; the
 - `rm_stats_compare_paired`
 - `rm_stats_compare_paired_f32`
 
-## Missing: running percentiles and histograms
+## Running percentiles and histograms
 
-This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+Use `RunningHistogram` and `QuantileSketch` for running counts and quantiles. Their constructors initialize the state; `pushArraySkipping` adds finite values and returns the number skipped.
 
 ## Release notes
 
