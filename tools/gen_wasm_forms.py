@@ -164,7 +164,7 @@ def outputs(rows: list[dict]) -> dict[Path, str]:
     report += ", ".join(f"`{r['function']}`" for r in missing) + ".\n"
     report += "Forms marked `-` in the shared table are not offered: "
     report += (
-        "; ".join(f"`{r['function']}`" for r in rows if r["f32"] == "-" or r["ratio"] == "-")
+        "; ".join(f"`{r['function']}`" for r in rows if "-" in (r["f32"], r["ratio"]))
         + ".\n"
     )
     report += (
