@@ -3013,6 +3013,8 @@ Returns a hash reference with `value` and `bound_holds` (1 when the relative err
 
 ### t_test_one_sample
 
+**In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
+
 Call `t_test_one_sample` with the arguments below.
 
 `t_test_one_sample($x, $mu0, $confidence)`
@@ -3020,6 +3022,8 @@ Call `t_test_one_sample` with the arguments below.
 Returns a hash reference with statistic, df, p_two_sided, p_less, p_greater, estimate, standard_error, ci_low and ci_high.
 
 ### t_test_one_sample_from_summary
+
+**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
 
 Call `t_test_one_sample_from_summary` with the arguments below.
 
@@ -3029,6 +3033,8 @@ Returns the t test hash reference (see t_test_one_sample) from a mean, standard 
 
 ### t_test_paired
 
+**In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
+
 Call `t_test_paired` with the arguments below.
 
 `t_test_paired($x, $y, $confidence)`
@@ -3037,6 +3043,8 @@ Returns the t test hash reference (see t_test_one_sample) for x minus y.
 
 ### t_test_two_sample
 
+**In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
+
 Call `t_test_two_sample` with the arguments below.
 
 `t_test_two_sample($x, $y, $variances, $confidence)`
@@ -3044,6 +3052,8 @@ Call `t_test_two_sample` with the arguments below.
 Returns the t test hash reference (see t_test_one_sample). `$variances` is 0 for pooled and 1 for Welch.
 
 ### t_test_two_sample_from_summary
+
+**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
 
 Call `t_test_two_sample_from_summary` with the arguments below.
 
