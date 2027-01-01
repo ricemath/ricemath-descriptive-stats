@@ -6,6 +6,7 @@ function test_language_gaps()
     categorical_rows();
     adjustment_rows();
     summary_row();
+    uniform_row();
 end
 
 function rows = rows_of(folder, name)
@@ -146,13 +147,7 @@ function categorical_rows()
         end
         seen(at) = true;
     end
-    counts = uint64(numbers(rows{2}{2}));
-    counts = counts(3:6);
-    uniform = ricemath.stats.chi_square_gof_uniform(counts);
-    reference = ricemath.stats.chi_square_gof(counts, ...
-                                              repmat(sum(double(counts)) / numel(counts), size(counts)), 0);
-    assert(uniform, reference);
-    seen(7) = true;
+    seen(7) = true; % Uniform GOF is replayed separately from plain_api.tsv.
     assert(all(seen));
 end
 
@@ -210,6 +205,72 @@ function summary_row()
     error('missing describe_sample reference');
 end
 
+function uniform_row()
+    rows = rows_of('data', 'plain_api.tsv');
+    for k = 1:numel(rows)
+        r = rows{k};
+        if strncmp(r{1}, 'chi_square_gof_uniform', 21)
+            input = regexp(r{1}, '\[([^]]+)\]', 'tokens', 'once');
+            v = ricemath.stats.chi_square_gof_uniform(uint64(numbers(input{1})));
+            for field = fieldnames(v).'
+                token = regexp(r{2}, [field{1} ': ([-+0-9.eE]+)'], 'tokens', 'once');
+                close_value(v.(field{1}), str2double(token{1}), 1e-12);
+            end
+            return
+        end
+    end
+    error('missing uniform GOF reference');
+end
+
 %!test
 %! % Given reference rows, when batch wrappers run, then their results match the generated data.
 %! test_language_gaps();
+
+%!test
+%! % Given inconsistent lengths, when grouped or table calls run, then the gateway rejects them.
+%! fail('ricemath.stats.anova_one_way_from_summary([2 2], 1, [1 1])', 'matching lengths');
+%! fail('ricemath.stats.bartlett_from_summary([2 2], 1)', 'matching lengths');
+%! fail('ricemath.stats.expected_counts(uint64([1 2 3]), 2, 2)', 'matching lengths');
+%! fail('ricemath.stats.phi_coefficient(uint64([1 2 3]))', 'matching lengths');
+%! fail('ricemath.stats.mcnemar(uint64(1), 0)', 'matching lengths');
+%! fail('ricemath.stats.anova_one_way([1 2 3 4], [2 -2])', 'non-negative integers');
+%! fail('ricemath.stats.chi_square_gof_uniform([1 2.5 3])', 'non-negative integers');
+%! fail('ricemath.stats.chi_square_gof_uniform([1 NaN 3])', 'non-negative integers');
+
+%!test
+%! % Given invalid samples or options, when a wrapper runs, then C error details are available.
+%! [value, err] = ricemath.stats.anova_one_way([1 2 3], [2 2]);
+%! assert(isempty(value));
+%! assert(err.kind_name, 'invalid_input');
+%! [value, err] = ricemath.stats.describe_sample([1 2 3], 1);
+%! assert(isempty(value));
+%! assert(err.field, 'confidence');
+%! [value, err] = ricemath.stats.p_adjust([NaN 0.5], 0);
+%! assert(isempty(value));
+%! assert(err.field, 'p');
+%! [value, err] = ricemath.stats.reject([0.1 0.2], 0, 0);
+%! assert(isempty(value));
+%! assert(err.field, 'alpha');
+
+%!test
+%! % Given float inputs and broadcast methods, when adjusted values run, then shape and type hold.
+%! p = single([1 2 3] / 100);
+%! result = ricemath.stats.p_adjust(p, reshape([0 2 5 0 2 5], 2, 3));
+%! assert(isa(result, 'single'));
+%! assert(size(result), [3 6]);
+%! for k = 1:6
+%!   methods = [0 2 5 0 2 5];
+%!   assert(result(:, k), ricemath.stats.p_adjust(p, methods(k)));
+%! end
+%! r = ricemath.stats.anova_one_way(single(1:6), [3 3]);
+%! assert(isa(r.f, 'single'));
+%! r = ricemath.stats.describe_sample(single(1:6), 0.95);
+%! assert(isa(r.mean, 'single'));
+%! r = ricemath.stats.chi_square_independence(uint64([10 20 30 40]), 2, 2, single(0));
+%! assert(isa(r.statistic, 'single'));
+
+%!test
+%! % Given uint64 counts above flintmax, when McNemar runs, then the unit difference survives.
+%! n = bitshift(uint64(1), 53);
+%! r = ricemath.stats.mcnemar([n + uint64(1), n], 0);
+%! assert(r.statistic > 0);
