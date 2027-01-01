@@ -1,0 +1,1 @@
+- Replace the Perl t-test replay argument chain with a dispatch table so the replay test passes strict Perl lint and formatting checks.
