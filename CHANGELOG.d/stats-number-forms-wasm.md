@@ -1,0 +1,1 @@
+- Generate JavaScript `F32` and `Ratio` methods from the shared number-form table, with bigint validation, typed declarations, per-form example coverage, and documented omissions.

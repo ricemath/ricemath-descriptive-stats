@@ -137,7 +137,7 @@ def outputs(rows: list[dict]) -> dict[Path, str]:
     page_path = ROOT / "wasm/js/README.md"
     page = page_path.read_text()
     page = re.sub(
-        r"<!-- BEGIN NUMBER FORM EXCEPTIONS -->.*?(?:<!-- END NUMBER FORM EXCEPTIONS -->|\Z)",
+        r"<!-- BEGIN NUMBER FORM EXCEPTIONS -->.*?(?:<!-- END NUMBER FORM EXCEPTIONS -->\n*|\Z)",
         "",
         page,
         flags=re.DOTALL,
