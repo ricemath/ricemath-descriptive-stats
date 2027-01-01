@@ -189,3 +189,24 @@ fn exact_inputs_errors_ties_and_single_retained_value() {
     let r = location::trimmed_mean_u(&f32s, 0.25, &mut [0.0; 4]).unwrap();
     assert_eq!(r.value.to_bits(), 3.0_f32.to_bits());
 }
+
+// Given unequal observation errors, when selecting a mean, then discarded errors vanish and winsorized endpoints count twice.
+#[test]
+fn heterogeneous_errors_preserve_observation_identity() {
+    let data = [
+        (9.0, 100.0),
+        (3.0, 0.2),
+        (1.0, 100.0),
+        (7.0, 0.4),
+        (5.0, 0.3),
+        (2.0, 0.1),
+    ]
+    .map(|(x, s)| Measured::new(x, s).unwrap());
+    let mut work = [123.0; 7];
+    let trim = location::trimmed_mean_u(&data, 0.2, &mut work).unwrap();
+    let win = location::winsorized_mean_u(&data, 0.2, &mut work).unwrap();
+    assert!((trim.std_dev - 0.3_f64.sqrt() / 4.0).abs() < 1e-14);
+    assert!((win.std_dev - 0.15).abs() < 1e-14);
+    assert_eq!(work[6], 123.0);
+    assert_eq!(data[0].value(), 9.0);
+}
