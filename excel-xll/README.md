@@ -41,7 +41,7 @@ an unavailable skewness or kurtosis is NaN with its presence flag 0.
 | `STATS.T_TEST_PAIRED` | `x,y,confidence` | Paired t test of x minus y. |
 | `STATS.T_TEST_TWO_SAMPLE` | `x,y,variances,confidence` | Two-sample t test; variances 0 pooled, 1 Welch. |
 | `STATS.T_TEST_TWO_SAMPLE_FROM_SUMMARY` | `mean1,sd1,n1,mean2,sd2,n2,variances,confidence` | Two-sample t test from summaries; variances 0 pooled, 1 Welch. |
-| `STATS.VERSION` | `` | C library version as text. |
+| `STATS.VERSION` | None | C library version as text. |
 
 Record output columns:
 

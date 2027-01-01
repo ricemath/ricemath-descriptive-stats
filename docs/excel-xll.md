@@ -123,7 +123,7 @@ the XLL, not by worksheet formulas. See the [C API](https://github.com/ricemath/
 | `STATS.T_TEST_PAIRED` | `x,y,confidence`: Paired t test of x minus y. | `rm_stats_t_test_paired` |
 | `STATS.T_TEST_TWO_SAMPLE` | `x,y,variances,confidence`: Two-sample t test; variances 0 pooled, 1 Welch. | `rm_stats_t_test_two_sample` |
 | `STATS.T_TEST_TWO_SAMPLE_FROM_SUMMARY` | `mean1,sd1,n1,mean2,sd2,n2,variances,confidence`: Two-sample t test from summaries; variances 0 pooled, 1 Welch. | `rm_stats_t_test_two_sample_from_summary` |
-| `STATS.VERSION` | ``: C library version as text. | `rm_stats_version` |
+| `STATS.VERSION` | No arguments; C library version as text. | `rm_stats_version` |
 
 The five t-test functions return one row: statistic, df, p_two_sided, p_less,
 p_greater, estimate, standard_error, ci_low, ci_high. The estimate, standard
