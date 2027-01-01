@@ -7,3 +7,4 @@ The new weighted-slice test failed to compile as expected. Implemented the metho
 Coverage checker now passes with all 25 requested names removed. Focused Go streaming checks are running; checking shared pages and every binding generator for required synchronization.
 Focused streaming tests passed (0.536s); shared-page validation and C, Kotlin, PHP, Swift, C#, MATLAB and number-form generator checks all passed without generated changes.
 The full Go package tests pass; bibliography, shared text, parts and gap-regression checks pass. Formatting and vet reruns use the Go folder directly. Lint checks need writable cache overrides in this sandbox.
+Go lint found the existing moments replay helper exceeded complexity after adding spread checks; extracted those assertions into a separate helper without adding an exception. Standalone-module and race tests are running.
