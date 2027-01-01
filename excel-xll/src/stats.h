@@ -41,7 +41,7 @@ static int stats_counts(Inputs *in) {
     if (in->counts == NULL) { return 0; }
     for (size_t i = 0; i < in->x.len; ++i) {
         double v = in->x.data[i];
-        if (!(v >= 0 && v < 9007199254740992.0) || floor(v) != v) { return 0; }
+        if (!(v >= 0 && v < 9007199254740992) || floor(v) != v) { return 0; }
         in->counts[i] = (uint64_t)v;
     }
     return 1;

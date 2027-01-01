@@ -53,7 +53,7 @@ static void stats_pairs(HMODULE dll, const StatsSamples *input) {
     size_t count = nx < ny ? nx : ny;
     ry = stats_range(cy, y, count, count); rx = stats_range(cx, x, count, count);
     STATS_CALL(compare_paired, PAI, (&rx, &ry, 0.95), rm_stats_compare_paired(x, count, y, count, 0.95, &paired, NULL), (double)paired.count, paired.mean_difference, paired.sd_difference, paired.t, paired.df, paired.p_two_sided, paired.difference_low, paired.difference_high, paired.effect_dz, paired.dz_low, paired.dz_high);
-    cx[0].xltype = xltypeStr;
+    rx.val.array.lparray[0].xltype = xltypeStr;
     typedef XLOPER12 *(WINAPI *PairFn)(XLOPER12 *, XLOPER12 *);
     PairFn fn; LOAD_PROC(fn, dll, "xll_cohen_d");
     if (fn != NULL) { const XLOPER12 *out = fn(&rx, &ry); stats_check(out->xltype == xltypeErr && out->val.err == xlerrValue, "text cell"); }
@@ -148,7 +148,7 @@ static unsigned check_stats(HMODULE dll) {
         if (strncmp(line, "indep\t2,2,", 10) != 0) { continue; }
         double v[4096]; if (stats_list(line + 6, v) != 7) { continue; }
         stats_categories(dll, v + 2); ++rows;
-        char *at = strchr(line, '\t');
+        const char *at = strchr(line, '\t');
         for (unsigned i = 0; i < 3 && at != NULL; ++i) { at = strchr(at + 1, '\t'); }
         if (at != NULL && np < 4) { p[np++] = strtod(at + 1, NULL); }
     }
