@@ -46,7 +46,7 @@ is
       Coefficients, Standard_Errors, Work : in out Vector;
       Summary                             : out Fit_Summary);
    type Theil_Sen_Result is record
-      Fault : Error;
+      Fault                                      : Error;
       Slope, Intercept, Slope_Lower, Slope_Upper : Real := 0.0;
    end record;
    --  Pairwise slopes, median residual intercept, normal slope interval.

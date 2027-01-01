@@ -169,9 +169,9 @@ procedure Check_Histogram with SPARK_Mode => Off is
                   --  must replay the same bin counts and quantile bounds.
                   declare
                      State, Part : H.Running_Histogram (List (Edges)'Length);
-                     Initial : H.Count_Vector (1 .. Bins - 1);
-                     Skipped : Natural;
-                     Interval : H.Interval_Result;
+                     Initial     : H.Count_Vector (1 .. Bins - 1);
+                     Skipped     : Natural;
+                     Interval    : H.Interval_Result;
                   begin
                      H.Create (State, List (Edges), Initial, E);
                      H.Create (Part, List (Edges), Initial, E);
@@ -180,10 +180,14 @@ procedure Check_Histogram with SPARK_Mode => Off is
                      for I in 1 .. Bins - 1 loop
                         pragma Assert (Real (State.Counts (I + 1)) = Want (I));
                      end loop;
-                     H.Push_Slice (Part, D (D'First .. D'First + D'Length / 2 - 1), E);
+                     H.Push_Slice
+                       (Part, D (D'First .. D'First + D'Length / 2 - 1), E);
                      H.Create (State, List (Edges), Initial, E);
-                     H.Push_Slice_Skipping (State,
-                       D (D'First + D'Length / 2 .. D'Last) & [Ops.NaN], Skipped, E);
+                     H.Push_Slice_Skipping
+                       (State,
+                        D (D'First + D'Length / 2 .. D'Last) & [Ops.NaN],
+                        Skipped,
+                        E);
                      pragma Assert (E.Kind = Ok and Skipped = 1);
                      H.Merge (State, Part, E);
                      pragma Assert (E.Kind = Ok);
@@ -198,32 +202,48 @@ procedure Check_Histogram with SPARK_Mode => Off is
                         pragma Assert (State.Counts = Before);
                      end;
                      Interval := H.Quantile_Bins (State, 0.0);
-                     pragma Assert (Interval.Fault.Kind =
-                       (if State.Below > 0 then No_Value else Ok));
+                     pragma
+                       Assert
+                         (Interval.Fault.Kind
+                            = (if State.Below > 0 then No_Value else Ok));
                      Interval := H.Quantile_Bins (State, 1.0);
-                     pragma Assert (Interval.Fault.Kind =
-                       (if State.Above > 0 then No_Value else Ok));
+                     pragma
+                       Assert
+                         (Interval.Fault.Kind
+                            = (if State.Above > 0 then No_Value else Ok));
                      H.Create (State, List (Edges), Initial, E);
-                     H.Push_Slice (State, [State.Edges (1), State.Edges (State.Edge_Count)], E);
+                     H.Push_Slice
+                       (State,
+                        [State.Edges (1), State.Edges (State.Edge_Count)],
+                        E);
                      Interval := H.Quantile_Bins (State, 0.0);
-                     pragma Assert (Interval.Fault.Kind = Ok
-                       and Interval.Lower = State.Edges (1));
+                     pragma
+                       Assert
+                         (Interval.Fault.Kind = Ok
+                            and Interval.Lower = State.Edges (1));
                      Interval := H.Quantile_Bins (State, 1.0);
-                     pragma Assert (Interval.Fault.Kind = Ok
-                       and Interval.Upper = State.Edges (State.Edge_Count));
+                     pragma
+                       Assert
+                         (Interval.Fault.Kind = Ok
+                            and Interval.Upper
+                                = State.Edges (State.Edge_Count));
                      Interval := H.Quantile_Bins (State, Ops.NaN);
                      pragma Assert (Interval.Fault.Kind = Invalid_Input);
-                     Part.Edges (Part.Edge_Count) := Part.Edges (Part.Edge_Count) + 1.0;
+                     Part.Edges (Part.Edge_Count) :=
+                       Part.Edges (Part.Edge_Count) + 1.0;
                      H.Merge (State, Part, E);
                      pragma Assert (E.Kind = Invalid_Input);
                   end;
                   declare
                      State, Part : H.Running_Sketch (2 * 1024 + 5);
-                     Sorted : Vector := D;
-                     procedure Sort is new Ada.Containers.Generic_Array_Sort
-                       (Positive, Real, Vector);
-                     Skipped : Natural;
-                     Got : H.Sketch_Result;
+                     Sorted      : Vector := D;
+                     procedure Sort is new
+                       Ada.Containers.Generic_Array_Sort
+                         (Positive,
+                          Real,
+                          Vector);
+                     Skipped     : Natural;
+                     Got         : H.Sketch_Result;
                   begin
                      Sort (Sorted);
                      H.Create (State, 1.0 / 64.0, 1.0 / 1024.0, E);
@@ -231,26 +251,41 @@ procedure Check_Histogram with SPARK_Mode => Off is
                      Got := H.Quantile (State, 0.5);
                      pragma Assert (Got.Fault.Kind = Invalid_Input);
                      H.Create (Part, 1.0 / 64.0, 1.0 / 1024.0, E);
-                     H.Push_Slice (Part, D (D'First .. D'First + D'Length / 2 - 1), E);
-                     H.Push_Slice_Skipping (State,
-                       D (D'First + D'Length / 2 .. D'Last) & [Ops.NaN, Ops.Infinity], Skipped, E);
+                     H.Push_Slice
+                       (Part, D (D'First .. D'First + D'Length / 2 - 1), E);
+                     H.Push_Slice_Skipping
+                       (State,
+                        D (D'First + D'Length / 2 .. D'Last)
+                        & [Ops.NaN, Ops.Infinity],
+                        Skipped,
+                        E);
                      pragma Assert (E.Kind = Ok and Skipped = 2);
                      H.Merge (State, Part, E);
                      pragma Assert (E.Kind = Ok);
                      for I in Sorted'Range loop
-                        Got := H.Quantile (State,
-                          (Real (I - Sorted'First) + 0.5) / Real (Sorted'Length));
-                        pragma Assert (Got.Fault.Kind = Ok and Got.Bound_Holds);
-                        pragma Assert (abs (Got.Value - Sorted (I))
-                          <= State.Alpha * abs Sorted (I) + Real (Rel));
+                        Got :=
+                          H.Quantile
+                            (State,
+                             (Real (I - Sorted'First) + 0.5)
+                             / Real (Sorted'Length));
+                        pragma
+                          Assert (Got.Fault.Kind = Ok and Got.Bound_Holds);
+                        pragma
+                          Assert
+                            (abs (Got.Value - Sorted (I))
+                               <= State.Alpha * abs Sorted (I) + Real (Rel));
                      end loop;
                      declare
                         Before : constant H.Count_Vector := State.Counts;
                      begin
                         H.Push_Slice (State, [1.0, Ops.NaN], E);
-                        pragma Assert (E.Kind = Invalid_Input and State.Counts = Before);
+                        pragma
+                          Assert
+                            (E.Kind = Invalid_Input and State.Counts = Before);
                         H.Create (State, 0.0, 1.0, E);
-                        pragma Assert (E.Kind = Invalid_Input and State.Counts = Before);
+                        pragma
+                          Assert
+                            (E.Kind = Invalid_Input and State.Counts = Before);
                      end;
                      H.Create (Part, 1.0 / 32.0, 1.0 / 1024.0, E);
                      H.Merge (State, Part, E);

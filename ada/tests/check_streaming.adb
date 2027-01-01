@@ -73,10 +73,20 @@ procedure Check_Streaming with SPARK_Mode => Off is
                     Tag);
             end if;
             if N >= 2.0 then
-               pragma Assert (Close (S.Standard_Deviation (M).Value,
-                 Sqrt (M2 / (N - 1.0)), 1.0, Tol));
-               pragma Assert (Close (S.Standard_Error (M).Value,
-                 Sqrt (M2 / (N - 1.0) / N), 1.0, Tol));
+               pragma
+                 Assert
+                   (Close
+                      (S.Standard_Deviation (M).Value,
+                       Sqrt (M2 / (N - 1.0)),
+                       1.0,
+                       Tol));
+               pragma
+                 Assert
+                   (Close
+                      (S.Standard_Error (M).Value,
+                       Sqrt (M2 / (N - 1.0) / N),
+                       1.0,
+                       Tol));
             end if;
             if M2 > 0.0 then
                pragma

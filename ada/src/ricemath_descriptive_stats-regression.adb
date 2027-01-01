@@ -392,18 +392,21 @@ package body Ricemath_Descriptive_Stats.Regression is
       return Theil_Sen_Result
    is
       package Normal is new Ricemath_Descriptive_Stats.Wilcoxon (Long_Float);
-      procedure Sort is new Ada.Containers.Generic_Array_Sort
-        (Positive, Real, Vector);
-      R : Theil_Sen_Result;
-      N : constant Natural := X'Length;
+      procedure Sort is new
+        Ada.Containers.Generic_Array_Sort (Positive, Real, Vector);
+      R         : Theil_Sen_Result;
+      N         : constant Natural := X'Length;
       Pairs, Lo : Natural := 0;
-      Left : Long_Float := 0.0;
-      Right : Long_Float := 64.0;
-      Z, C : Long_Float;
-      function Middle (Length : Positive) return Real is
-        (if Length mod 2 = 1 then Work (Work'First + Length / 2)
-         else Support.Midpoint (Work (Work'First + Length / 2 - 1),
-           Work (Work'First + Length / 2)));
+      Left      : Long_Float := 0.0;
+      Right     : Long_Float := 64.0;
+      Z, C      : Long_Float;
+      function Middle (Length : Positive) return Real
+      is (if Length mod 2 = 1
+          then Work (Work'First + Length / 2)
+          else
+            Support.Midpoint
+              (Work (Work'First + Length / 2 - 1),
+               Work (Work'First + Length / 2)));
    begin
       R.Fault := Support.Check_Data (X, 2);
       if R.Fault.Kind /= Ok then
@@ -422,7 +425,8 @@ package body Ricemath_Descriptive_Stats.Regression is
          for J in I + 1 .. N - 1 loop
             if X (X'First + J) /= X (X'First + I) then
                declare
-                  V : constant Real := (Y (Y'First + J) - Y (Y'First + I))
+                  V : constant Real :=
+                    (Y (Y'First + J) - Y (Y'First + I))
                     / (X (X'First + J) - X (X'First + I));
                begin
                   if not Ops.Is_Finite (V) then
@@ -449,12 +453,18 @@ package body Ricemath_Descriptive_Stats.Regression is
             Right := Z;
          end if;
       end loop;
-      C := (Left + Right) / 2.0 * Math.Sqrt
-        (Long_Float (N) * Long_Float (N - 1)
-         * (2.0 * Long_Float (N) + 5.0) / 18.0);
+      C :=
+        (Left + Right)
+        / 2.0
+        * Math.Sqrt
+            (Long_Float (N)
+             * Long_Float (N - 1)
+             * (2.0 * Long_Float (N) + 5.0)
+             / 18.0);
       Z := Long_Float'Floor ((Long_Float (Pairs) - C) / 2.0);
-      Lo := Natural (Long_Float'Max (0.0,
-        Long_Float'Min (Long_Float (Pairs - 1), Z)));
+      Lo :=
+        Natural
+          (Long_Float'Max (0.0, Long_Float'Min (Long_Float (Pairs - 1), Z)));
       R.Slope_Lower := Work (Work'First + Lo);
       R.Slope_Upper := Work (Work'First + Pairs - 1 - Lo);
       for I in 0 .. N - 1 loop

@@ -125,8 +125,10 @@ begin
             E := Robust.Fault;
          elsif Kind = "theil_sen_work_len" then
             Which := 9;
-            pragma Assert (Long_Float (Theil_Sen_Work_Len
-              (Natural'Value (F (4)))) = Parse (Item (F (6), ':', 2)).Value);
+            pragma
+              Assert
+                (Long_Float (Theil_Sen_Work_Len (Natural'Value (F (4))))
+                   = Parse (Item (F (6), ':', 2)).Value);
          elsif Kind = "linear_fit" then
             Fit := Linear_Fit (X, Y);
             E := Fit.Fault;

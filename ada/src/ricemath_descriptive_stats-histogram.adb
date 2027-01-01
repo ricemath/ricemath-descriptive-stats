@@ -563,11 +563,14 @@ is
       end if;
    end Create;
    procedure Merge
-     (State : in out Running_Histogram; Other : Running_Histogram;
+     (State : in out Running_Histogram;
+      Other : Running_Histogram;
       Fault : out Error)
    is
-      Total : Long_Long_Integer := Long_Long_Integer (State.Below)
-        + Long_Long_Integer (State.Above) + Long_Long_Integer (Other.Below)
+      Total : Long_Long_Integer :=
+        Long_Long_Integer (State.Below)
+        + Long_Long_Integer (State.Above)
+        + Long_Long_Integer (Other.Below)
         + Long_Long_Integer (Other.Above);
    begin
       Fault := (Kind => Ok);
@@ -576,7 +579,9 @@ is
          return;
       end if;
       for I in State.Counts'Range loop
-         Total := Total + Long_Long_Integer (State.Counts (I))
+         Total :=
+           Total
+           + Long_Long_Integer (State.Counts (I))
            + Long_Long_Integer (Other.Counts (I));
       end loop;
       if Total > Long_Long_Integer (Natural'Last) then
@@ -591,8 +596,10 @@ is
    end Merge;
 
    procedure Push_Slice_Skipping
-     (State : in out Running_Histogram; Data : Vector;
-      Skipped : out Natural; Fault : out Error)
+     (State   : in out Running_Histogram;
+      Data    : Vector;
+      Skipped : out Natural;
+      Fault   : out Error)
    is
       Part : Running_Histogram (State.Edge_Count);
    begin
@@ -636,9 +643,9 @@ is
    function Quantile_Bins
      (State : Running_Histogram; Q : Real) return Interval_Result
    is
-      N : Long_Long_Integer := Long_Long_Integer (State.Below)
-        + Long_Long_Integer (State.Above);
-      Cum : Natural := State.Below;
+      N      : Long_Long_Integer :=
+        Long_Long_Integer (State.Below) + Long_Long_Integer (State.Above);
+      Cum    : Natural := State.Below;
       Target : Long_Float;
    begin
       if not (Q >= 0.0 and Q <= 1.0) then
@@ -648,58 +655,70 @@ is
          N := N + Long_Long_Integer (C);
       end loop;
       if N = 0 or else Long_Float (N) >= 2.0**Real'Machine_Mantissa then
-         return (Fault => Invalid ("data", "needs an exact positive count"),
-           others => <>);
+         return
+           (Fault  => Invalid ("data", "needs an exact positive count"),
+            others => <>);
       end if;
       Target := Long_Float (Q) * Long_Float (N);
       if Cum > 0 and then Long_Float (Cum) >= Target then
-         return (Fault => No_Value_Error ("quantile below first edge"),
-           others => <>);
+         return
+           (Fault  => No_Value_Error ("quantile below first edge"),
+            others => <>);
       end if;
       for I in State.Counts'Range loop
          Cum := Cum + State.Counts (I);
          if Cum > 0 and then Long_Float (Cum) >= Target then
-            return (Fault => (Kind => Ok), Lower => State.Edges (I - 1),
-              Upper => State.Edges (I));
+            return
+              (Fault => (Kind => Ok),
+               Lower => State.Edges (I - 1),
+               Upper => State.Edges (I));
          end if;
       end loop;
-      return (Fault => No_Value_Error ("quantile above last edge"),
-        others => <>);
+      return
+        (Fault => No_Value_Error ("quantile above last edge"), others => <>);
    end Quantile_Bins;
 
    function Bin_Count (State : Running_Sketch) return Natural;
-   function Bin_Count (State : Running_Sketch) return Natural is
-     ((State.Capacity - 5) / 2);
+   function Bin_Count (State : Running_Sketch) return Natural
+   is ((State.Capacity - 5) / 2);
 
    function Bound (State : Running_Sketch; K : Natural) return Real;
-   function Bound (State : Running_Sketch; K : Natural) return Real is
-     (Real (Long_Float (State.Min_Abs)
-       * Ops64.Exp (Long_Float (K) * Long_Float (State.Log_Gamma))));
+   function Bound (State : Running_Sketch; K : Natural) return Real
+   is (Real
+         (Long_Float (State.Min_Abs)
+          * Ops64.Exp (Long_Float (K) * Long_Float (State.Log_Gamma))));
 
    procedure Create
-     (State : in out Running_Sketch; Relative_Error, Min_Abs : Real;
-      Fault : out Error)
+     (State                   : in out Running_Sketch;
+      Relative_Error, Min_Abs : Real;
+      Fault                   : out Error)
    is
       Gamma, Lg, Top : Long_Float;
    begin
       Fault := (Kind => Ok);
       if State.Capacity < 7 or else State.Capacity mod 2 = 0 then
-         Fault := Invalid ("pos", "capacity must be twice the bin count plus five");
+         Fault :=
+           Invalid ("pos", "capacity must be twice the bin count plus five");
       elsif not (Relative_Error > 0.0 and Relative_Error < 1.0) then
          Fault := Invalid ("relative_error", "must be in (0, 1)");
       elsif not Ops64.Is_Finite (Long_Float (Min_Abs)) or Min_Abs <= 0.0 then
          Fault := Invalid ("min_abs", "must be finite and above zero");
       else
-         Gamma := (1.0 + Long_Float (Relative_Error))
+         Gamma :=
+           (1.0 + Long_Float (Relative_Error))
            / (1.0 - Long_Float (Relative_Error));
          Lg := Ops64.Ln (Gamma);
-         if Lg <= 0.0 or else Lg * Long_Float (Bin_Count (State) - 1)
-           > Ops64.Ln (Long_Float (Real'Last)) - Ops64.Ln (Long_Float (Min_Abs))
+         if Lg <= 0.0
+           or else Lg * Long_Float (Bin_Count (State) - 1)
+                   > Ops64.Ln (Long_Float (Real'Last))
+                     - Ops64.Ln (Long_Float (Min_Abs))
          then
             Fault := Invalid ("pos", "range is not finite for this type");
             return;
          end if;
-         Top := Long_Float (Min_Abs) * Ops64.Exp (Lg * Long_Float (Bin_Count (State) - 1));
+         Top :=
+           Long_Float (Min_Abs)
+           * Ops64.Exp (Lg * Long_Float (Bin_Count (State) - 1));
          if not Ops64.Is_Finite (Top) then
             Fault := Invalid ("pos", "range is not finite");
             return;
@@ -712,20 +731,22 @@ is
    end Create;
 
    procedure Merge
-     (State : in out Running_Sketch; Other : Running_Sketch;
-      Fault : out Error)
+     (State : in out Running_Sketch; Other : Running_Sketch; Fault : out Error)
    is
       Total : Long_Long_Integer := 0;
    begin
       Fault := (Kind => Ok);
-      if Bin_Count (State) /= Bin_Count (Other) or State.Alpha /= Other.Alpha
+      if Bin_Count (State) /= Bin_Count (Other)
+        or State.Alpha /= Other.Alpha
         or State.Min_Abs /= Other.Min_Abs
       then
          Fault := Invalid ("other", "must have equal error, range and length");
          return;
       end if;
       for I in State.Counts'Range loop
-         Total := Total + Long_Long_Integer (State.Counts (I))
+         Total :=
+           Total
+           + Long_Long_Integer (State.Counts (I))
            + Long_Long_Integer (Other.Counts (I));
       end loop;
       if Total > Long_Long_Integer (Natural'Last) then
@@ -738,10 +759,12 @@ is
    end Merge;
 
    procedure Push_Slice_Skipping
-     (State : in out Running_Sketch; Data : Vector;
-      Skipped : out Natural; Fault : out Error)
+     (State   : in out Running_Sketch;
+      Data    : Vector;
+      Skipped : out Natural;
+      Fault   : out Error)
    is
-      Part : Running_Sketch (State.Capacity) := State;
+      Part     : Running_Sketch (State.Capacity) := State;
       K, Index : Natural;
    begin
       Skipped := 0;
@@ -764,12 +787,16 @@ is
                   K := Bin_Count (State) + 1;
                else
                   K := 1;
-                  while K < Bin_Count (State) and then abs X > Bound (State, K - 1) loop
+                  while K < Bin_Count (State)
+                    and then abs X > Bound (State, K - 1)
+                  loop
                      K := K + 1;
                   end loop;
                end if;
-               Index := (if X < 0.0 then Bin_Count (State) + 2 - K
-                         else Bin_Count (State) + 4 + K);
+               Index :=
+                 (if X < 0.0
+                  then Bin_Count (State) + 2 - K
+                  else Bin_Count (State) + 4 + K);
             end if;
             Part.Counts (Index) := Part.Counts (Index) + 1;
          end if;
@@ -789,11 +816,11 @@ is
    end Push_Slice;
 
    function Quantile (State : Running_Sketch; Q : Real) return Sketch_Result is
-      N : Long_Long_Integer := 0;
-      Cum : Natural := 0;
+      N      : Long_Long_Integer := 0;
+      Cum    : Natural := 0;
       Target : Long_Float;
-      K : Integer;
-      R : Sketch_Result;
+      K      : Integer;
+      R      : Sketch_Result;
    begin
       if not (Q >= 0.0 and Q <= 1.0) then
          return (Fault => Invalid ("q", "must be in [0, 1]"), others => <>);
@@ -802,8 +829,9 @@ is
          N := N + Long_Long_Integer (C);
       end loop;
       if N = 0 or else Long_Float (N) >= 2.0**Real'Machine_Mantissa then
-         return (Fault => Invalid ("data", "needs an exact positive count"),
-           others => <>);
+         return
+           (Fault  => Invalid ("data", "needs an exact positive count"),
+            others => <>);
       end if;
       Target := Long_Float (Q) * Long_Float (N);
       for I in State.Counts'Range loop
@@ -813,13 +841,20 @@ is
                R.Value := 0.0;
                R.Bound_Holds := True;
             else
-               K := (if I < Bin_Count (State) + 3 then Bin_Count (State) + 2 - I
-                     else I - Bin_Count (State) - 4);
+               K :=
+                 (if I < Bin_Count (State) + 3
+                  then Bin_Count (State) + 2 - I
+                  else I - Bin_Count (State) - 4);
                R.Bound_Holds := K > 0 and K <= Bin_Count (State);
-               R.Value := (if K = 0 then State.Min_Abs
-                 elsif K > Bin_Count (State) then Bound (State, Bin_Count (State) - 1)
-                 else 2.0 * Bound (State, K - 1)
-                   / (Real (Ops64.Exp (Long_Float (State.Log_Gamma))) + 1.0));
+               R.Value :=
+                 (if K = 0
+                  then State.Min_Abs
+                  elsif K > Bin_Count (State)
+                  then Bound (State, Bin_Count (State) - 1)
+                  else
+                    2.0
+                    * Bound (State, K - 1)
+                    / (Real (Ops64.Exp (Long_Float (State.Log_Gamma))) + 1.0));
                if I < Bin_Count (State) + 3 then
                   R.Value := -R.Value;
                end if;

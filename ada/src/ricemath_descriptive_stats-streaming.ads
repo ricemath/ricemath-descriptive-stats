@@ -91,7 +91,6 @@ is
    procedure Push_Slice
      (S : in out Running_Weighted; Xs, Weights : Vector; Fault : out Error);
 
-
    --  Covariance, correlation and the least-squares line of y on x.
    type Running_Covariance is record
       N   : Count := 0;
