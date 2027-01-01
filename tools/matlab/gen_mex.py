@@ -682,6 +682,12 @@ def bound_and_skipped() -> tuple[list[Entry], list[tuple[str, str]]]:
     bound: list[Entry] = []
     skipped: list[tuple[str, str]] = []
     for name, info in funcs.items():
+        # The number forms of this language come with their own task.
+        base = name.removesuffix("_f32").removesuffix("_ratio").removesuffix("_i64")
+        if base != name.removesuffix("_f32") and base in funcs:
+            continue
+        if name.endswith(("_ratio_f32", "_i64_f32")) and base in funcs:
+            continue
         entry, why = (None, "") if name.endswith("_f32") else classify(info, structs)
         if entry is not None:
             bound.append({**entry, "name": name})
