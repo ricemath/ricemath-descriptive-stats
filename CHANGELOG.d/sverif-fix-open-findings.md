@@ -1,0 +1,1 @@
+- Expand independent verification to ten fresh inputs per original statistics function, retain existing points and bounds, enable the sample-coverage regression, and record evidence and remaining verification limits.

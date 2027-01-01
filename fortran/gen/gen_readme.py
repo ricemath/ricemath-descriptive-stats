@@ -42,7 +42,8 @@ def build(lang: str, example_code: str, example_out: str) -> str:
     c_funcs = {}
     for m in PROTO.finditer(HEADER.read_text(encoding="utf-8")):
         name = m[1]
-        if name.endswith("_f32") or name.startswith("error_kind"):
+        # The number forms (`rm_ratio`, `int64_t`) of this language come with their own task.
+        if name.endswith("_f32") or name.startswith("error_kind") or re.search(r"rm_ratio|int64_t", m[0]):
             continue
         c_funcs[cp.normalize(name)] = (name, [a.strip().split()[-1] for a in m[2].split(",")])
     canonical = {}

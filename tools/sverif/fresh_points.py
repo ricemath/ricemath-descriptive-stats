@@ -159,10 +159,10 @@ def correlation_tests(x: list[float], y: list[float], alt: int) -> list[Row]:
     return rows
 
 
-def tables(src: Iterator[int]) -> list[Row]:
+def tables(src: Iterator[int], count: int = 6) -> list[Row]:
     """fisher_exact, the conditional odds ratio and its interval at fresh 2x2 tables."""
     rows: list[Row] = []
-    for i in range(6):
+    for i in range(count):
         cells = [int(v) for v in ints(src, 4, 1, 40)]
         cf = [float(v) for v in cells]
         rows += base_rows("fisher_exact", [], [*cf, float(i % 3)])
@@ -205,6 +205,13 @@ def main() -> None:
         rows += two_sample(src, n)
     rows += tables(src)
     rows += [(name, [], [], [], "-", o, o, 1, None) for name, (o, _s) in gen.CONSTS.items()]
+    # Keep the original stream and its rows intact. Six more independent samples
+    # give every slice function ten inputs; four more tables complete the Fisher set.
+    extra = stream(SEED + 1)
+    for n in (3, 5, 8, 13, 5, 8):
+        rows += one_sample(extra, n)
+        rows += two_sample(extra, n)
+    rows += tables(extra, 4)
     known = fixture_lines()
     out = ROOT / "tests/sverif/generated/fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)

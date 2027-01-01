@@ -3,7 +3,31 @@
 Base commit a4524b2, 2026-12-07. This row changes no line under src/, capi/, wasm/, go/, python/, spec/,
 tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
 
-## Evidence sources
+## Repair evidence (STATS-SVERIF-FIX-OPEN-FINDINGS)
+
+The sections below retain the earlier checks as history. Current dispositions are
+in followups.md; this repair does not assign a grade.
+
+- `tools/sverif/fresh_points.py` now writes 853 rows. All 354 original numeric rows
+  are retained byte for byte. Six additional sample pairs and four tables use a
+  separate deterministic stream and the same oracle definitions and bounds.
+- Before regeneration, `fresh_binding_inputs_cover_ten_per_function` failed with
+  33 short functions. After regeneration it passes without ignore. The complete
+  `cargo test --offline --locked -j 2 --test sverif` run passes all 43 tests with
+  zero ignored, including route O, route X and rounded-input f32 comparisons.
+- C fresh replay: 850 of 853 rows (the three constants have no callable C entry).
+  WebAssembly: 850 fresh rows and 7726 total fixture rows with equal native bits.
+  Python: 853 fresh rows with identical Rust bits, plus 3077 f64 and 3066 f32
+  fixture rows within their existing bounds. Go: 853 fresh rows within one ulp.
+- Focused Rust checks for follow-up accounting, root exports, buffers and the
+  existing mutation regression pass. All 124 current doctests pass. No new
+  mutation run or external-page fetch was performed.
+- The optional `cargo public-api` command remains unavailable. The absent route X
+  comparisons for D2.20 to D2.22 remain explicitly limited in followups.md.
+- The full gate is reserved for the factory by this task's execution rules;
+  focused results here do not claim a full gate run on this head.
+
+## Evidence sources (historical)
 
 - Fresh points: `python3 -I tools/sverif/fresh_points.py` wrote tests/sverif/generated/fresh_points.tsv
   (90 rows: mean, variance with ddof 0 and 1, median, quantile types 1 to 9, mad, hodges_lehmann, pearson,
@@ -173,7 +197,7 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 | D5.11 | yes | python/ricemath_descriptive_stats/_functions.py builds `__all__ = list(FUNCTIONS)` from the `rm_stats_*` names |
 | D5.12, D5.13 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_error_classes_of_errors_module` (NaN input gives `InvalidInputError`, constant input gives `NoValueError`, f64 and `_f32`); `test_stub_names_equal_all` (`__init__.pyi` names equal `__all__`) |
 | D5.14 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_values_rows_within_bound` replays every row of values.tsv and values_f32.tsv within its route O and route X bound and prints the row count; tests/python_replay.rs runs it in `cargo test` when python3 with pytest is present (F3 fixed) |
-| D5.15 | no | recheck 3: the four harnesses now replay the fresh file (F8 harness repair). The ten-input minimum still fails: `fresh_binding_inputs_cover_ten_per_function` lists 33 functions below ten and is ignored with reason F8. Numerical replay results are recorded in recheck 3; F8 remains grade B for sample coverage. |
+| D5.15 | yes | repair: `fresh_binding_inputs_cover_ten_per_function` passes without ignore for all 36 functions; C and wasm replay all 850 callable fresh rows, Python and Go all 853 including constants. See current repair evidence above. |
 | D5.16 | yes | recheck 3: python/pyo3 is now present; the gate builds it and runs the Python package tests with its native library. The historical absence claim is superseded. |
 | D6.1 | yes | Cargo.toml line 35 `missing_docs = "deny"`; the gate builds |
 | D6.2 | yes | recheck 1: `grep -c '^/// Number type:' src/*.rs` gives 36 lines, equal to the `pub fn` count per file (correlation 6, fisher 3, location 4, mann_whitney 1, moments 8, order 3, quantile 6, scale 4, wilcoxon 1); F2 closed |
@@ -185,7 +209,7 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 | D6.7 | yes | `grep -rlE '/home/\|/data/' src docs spec README.md`: hits are only relative `../data/` fixture paths and the text of dod.md |
 | D7.1, D7.2 | yes | recheck 1: `grep -rnE 'ricemath\|subprocess\|cargo' tools/oracle/*.py`: only the docstrings of formulas.py and gen_fixtures.py (no import, no call); `python3 -I tools/check_fixtures.py`: `6 files match tests/fixtures/MANIFEST`, exit 0 |
 | D7.3 | yes | tests/common/mod.rs `check_value`: bound = `r.k * eps * r.scale` from the row |
-| D7.4 | yes | recheck 3: the only ignored SVERIF test is `fresh_binding_inputs_cover_ten_per_function`, with an explicit F8 (D5.15) reason naming this report; it failed before being ignored. |
+| D7.4 | yes | repair: all 43 SVERIF tests run with zero ignored; the formerly ignored F8 regression failed on the original data and passes after expansion. |
 | D7.5 | yes | tests/common/mod.rs `check_value` reads `r.k` and `r.scale` |
 | D7.6 | yes | `cut -f1 tests/fixtures/values.tsv`: the 25 functions of D1.1 have rows; variant combinations not counted one by one |
 | D7.7 | yes | recheck 2: the error column of tests/fixtures/buffers.tsv (FIX-R2-2, place chosen by the owner) has 20 `InvalidInput:scratch`, 2 `InvalidInput:order` and 2 `InvalidInput:out` rows, replayed by tests/buffers.rs in the gate; F5 closed. Before: |
@@ -205,11 +229,10 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 - F4 (the remaining SKIPPED rows), grade B: closed by FIX-R2-4. Evidence: the route X parts of D2.1 to
   D2.22 are yes (276 upstream rows, `fresh_points_f64_route_x`) or no with reason (D2.20 to D2.22 have no
   route X); D5.15 is now no, with its open part moved to F8.
-- F8 (D5.15), grade B: open, narrowed by FIX-R3-4 and FIX-R3-5. All four harnesses read
-  the fresh file; the remaining gap is its sample count. D5.15 requires ten fresh inputs per
-  function, but 33 functions have fewer (four to eight). Evidence: the failing test
-  `fresh_binding_inputs_cover_ten_per_function` in tests/sverif.rs, now ignored with reason F8.
-  Follow-up SVERIF-FIX-R4-1-TEN-FRESH-INPUTS expands the generator and turns this test on.
+- F8 (D5.15): repaired by this task. All four harnesses replay the expanded fresh file.
+  `fresh_binding_inputs_cover_ten_per_function` now passes without ignore, proving at
+  least ten distinct input tuples for each of the 36 functions. The original failure
+  and current binding results are recorded above and in followups.md.
 - F5 (D7.7), grade B: closed by FIX-R2-2. Evidence: `grep -oE 'InvalidInput:(scratch|order|out)'
   tests/fixtures/buffers.tsv | sort | uniq -c` prints 2 order, 2 out, 20 scratch; tests/buffers.rs
   replays the file in the gate. values.tsv still has none (the owner chose buffers.tsv).
@@ -223,8 +246,8 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
   weighted_quantile, weighted_quantile_sorted and weighted_median have no example. A document finding;
   the code is not changed in this row.
 
-No finding has grade C, D or F: the checked fresh points agree with route O in f64 and f32 agrees
-with f64. The single ignored test records F8 sample coverage, not a numerical disagreement.
+The current fresh points agree with route O in f64 and f32 agrees with f64 on rounded
+inputs within the existing bounds. No SVERIF test remains ignored.
 
 ## Grade
 

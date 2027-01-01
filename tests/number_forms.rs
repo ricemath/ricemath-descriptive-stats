@@ -22,6 +22,101 @@ fn an_integer_that_f64_cannot_hold_is_refused() {
     assert_eq!((1, 0).to_f64(), None);
 }
 
+#[test]
+fn csharp_generator_defers_only_forms_with_a_plain_declaration() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("csharp/generate.py").is_file()
+        || !tool_present::tool_present("python3", "--version")
+    {
+        return;
+    }
+    let script = r"
+import runpy
+module = runpy.run_path('csharp/generate.py')
+prototypes = module['prototypes']
+current = {name for name, _, _ in prototypes()}
+assert len(current) == 200, len(current)
+assert 'kaplan_meier_interval' in current
+assert 'kaplan_meier_interval_f32' in current
+assert 'kaplan_meier_interval_ratio' not in current
+assert 'kaplan_meier_interval_i64' not in current
+prototypes.__globals__['HEADER'] = '''
+int32_t rm_stats_probe(double x, double* out); /* plain */
+int32_t rm_stats_probe_f32(float x, float* out); /* existing single */
+int32_t rm_stats_probe_ratio(rm_ratio x, double* out); /* deferred ratio */
+int32_t rm_stats_probe_i64(int64_t x, double* out); /* deferred integer */
+int32_t rm_stats_orphan_ratio(rm_ratio x, double* out); /* no plain function */
+int32_t rm_stats_probe_batch(rm_future x, double* out); /* unknown type */
+'''
+found = prototypes()
+assert {name for name, _, _ in found} == {
+    'probe', 'probe_f32', 'orphan_ratio', 'probe_batch'
+}
+for name, params, doc in found:
+    if name not in {'orphan_ratio', 'probe_batch'}:
+        continue
+    try:
+        module['Fn'](name, params, doc).native()
+    except KeyError as error:
+        assert error.args[0] in {'rm_ratio', 'rm_future'}, error
+    else:
+        raise AssertionError('unknown C types must remain errors: ' + name)
+";
+    let run = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+}
+
+#[test]
+fn php_generator_records_deferred_forms_and_keeps_orphans_visible() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/gen_php.py").is_file()
+        || !tool_present::tool_present("python3", "--version")
+    {
+        return;
+    }
+    let script = r"
+import runpy
+module = runpy.run_path('tools/gen_php.py')
+is_form = module['is_number_form']
+names = {'rm_stats_probe', 'rm_stats_probe_ratio', 'rm_stats_probe_i64',
+         'rm_stats_orphan_ratio', 'rm_stats_probe_batch'}
+assert is_form('rm_stats_probe_ratio', names)
+assert is_form('rm_stats_probe_i64', names)
+assert not is_form('rm_stats_orphan_ratio', names)
+assert not is_form('rm_stats_probe_batch', names)
+outputs = module['outputs']()
+root = module['ROOT']
+reasons = outputs[root / 'php/not-in-this-package.tsv']
+page = outputs[root / 'php/README.md']
+assert 'rm_stats_kaplan_meier_interval_ratio\t' in reasons
+assert 'rm_stats_kaplan_meier_interval_i64\t' in reasons
+for line in reasons.splitlines():
+    if line.startswith('#'):
+        continue
+    name, reason = line.split('\t')
+    assert reason == 'the forms of this language come with its own task'
+    assert '`' + name + '`' in page
+";
+    let run = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+}
+
 fn tool(root: &Path, args: &[&str]) -> (bool, String) {
     let path = root.join("tools/gen_number_forms.py");
     let run = Command::new("python3")
