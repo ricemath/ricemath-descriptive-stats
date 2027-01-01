@@ -105,7 +105,7 @@ def test_f32_form_and_value_above_the_f32_range() -> None:
     """Given numpy.float32, when the function runs, then the f32 form runs."""
     numpy = pytest.importorskip("numpy")
     assert stats.kolmogorov_sf(numpy.float32(1.5)) == stats.kolmogorov_sf_f32(1.5)
-    with pytest.raises(stats.InvalidInputError):
+    with pytest.raises(stats.InvalidInputError), numpy.errstate(over="ignore"):
         stats.kolmogorov_sf(numpy.float32(1e39))
 
 
