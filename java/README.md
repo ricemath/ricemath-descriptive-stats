@@ -1702,7 +1702,7 @@ These C functions have no Java method. It gives a record of several results; the
 
 ## Missing: running percentiles and histograms
 
-This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+Use `RunningHistogram` and `QuantileSketch` for running counts and quantiles. Their constructors initialize the state; `pushArraySkipping` adds finite values and returns the number skipped.
 
 ## Release notes
 
