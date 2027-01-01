@@ -30,7 +30,7 @@ fn csharp_generator_defers_only_forms_with_a_plain_declaration() {
     {
         return;
     }
-    let script = r#"
+    let script = r"
 import runpy
 module = runpy.run_path('csharp/generate.py')
 prototypes = module['prototypes']
@@ -61,7 +61,7 @@ for name, params, doc in found:
         assert error.args[0] in {'rm_ratio', 'rm_future'}, error
     else:
         raise AssertionError('unknown C types must remain errors: ' + name)
-"#;
+";
     let run = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(root)
