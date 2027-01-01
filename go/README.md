@@ -115,6 +115,9 @@ Each name in the index links to its section. Every function takes slices of `flo
 
 | Function | What it gives |
 |---|---|
+| [`DescribeSample`](#describesample) | Whole-task record; see the result fields below |
+| [`CompareTwoGroups`](#comparetwogroups) | Whole-task record; see the result fields below |
+| [`ComparePaired`](#comparepaired) | Whole-task record; see the result fields below |
 | [`SortValues`](#sortvalues) | U; sorts in place, empty input allowed |
 | [`Median`](#median) | U; sorts in place |
 | [`Rank`](#rank) | 1; writes out, needs n order indexes and n output values |
@@ -2411,6 +2414,86 @@ fmt.Println(flags, count)
 **Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
 
 Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
+
+### `DescribeSample`
+
+**In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape.
+
+**Call:** `func DescribeSample[T Float](data []T, confidence T, work []T) (SampleSummary[T], error)`. The same call accepts `float32` slices.
+
+**Inputs:** `data` needs at least two finite values; `confidence` is finite and strictly between 0 and 1. `work` needs at least `len(data)` elements. The function sorts a copy in `work`; use separate storage to preserve `data`.
+
+**Result:** `SampleSummary[T]` holds `Count`, `Mean`, `Variance`, `StdDev`, `StdError`, `MeanLow`, `MeanHigh`, `Smallest`, `Q1`, `Median`, `Q3`, `Largest`, `IQR`, `Skewness` and `Kurtosis`. Variance uses divisor n−1, quartiles use type 7 and the mean interval uses Student t. Shape fields are pointers: nil means too few values or zero spread. Constant data gives a point interval. Location, spread and interval fields use the data unit; variance uses its square and shape has no unit.
+
+**Errors:** Invalid input names `data`, `confidence` or `work`. A nonfinite calculation gives `ErrNoValue`.
+
+**Method:** Calls the existing moments, quantile and t-test routines; effect-size intervals follow `docs/methods/whole_task.md`.
+
+### `CompareTwoGroups`
+
+**In plain words:** Compare the means of two groups with the Welch test, with the effect sizes of Cohen and Hedges.
+
+**Call:** `func CompareTwoGroups[T Float](x, y []T, confidence T) (GroupComparison[T], error)`. The same call accepts `float32` slices.
+
+**Inputs:** Each sample needs at least two finite values. `confidence` is finite and strictly between 0 and 1.
+
+**Result:** `GroupComparison[T]` holds `CountX`, `CountY`, `MeanX`, `MeanY`, `Difference` (x minus y), `T`, `DF`, `PTwoSided`, `DifferenceLow`, `DifferenceHigh`, `CohenD`, `HedgesG`, `GLow` and `GHigh`. The difference interval uses Welch t. The interval of g uses a normal approximation, which is less accurate below 20 values per group. Means, difference and its interval use the data unit; other real fields have no unit.
+
+**Errors:** Invalid input names `x`, `y` or `confidence`. Both groups constant, or a nonfinite calculation, gives `ErrNoValue`.
+
+**Method:** Calls the existing moments, quantile and t-test routines; effect-size intervals follow `docs/methods/whole_task.md`.
+
+### `ComparePaired`
+
+**In plain words:** Compare before and after values of the same items in one record.
+
+**Call:** `func ComparePaired[T Float](before, after []T, confidence T) (PairedComparison[T], error)`. The same call accepts `float32` slices.
+
+**Inputs:** Both slices need at least two finite values and equal lengths. `confidence` is finite and strictly between 0 and 1.
+
+**Result:** `PairedComparison[T]` holds `Count`, `MeanDifference` (after minus before), `SDDifference`, `T`, `DF`, `PTwoSided`, `DifferenceLow`, `DifferenceHigh`, `EffectDz`, `DzLow` and `DzHigh`. The difference interval uses a paired t test. The dz interval uses a normal approximation, which is less accurate below 20 pairs. Differences, their spread and interval use the data unit; other real fields have no unit.
+
+**Errors:** Invalid input names `before`, `after` or `confidence`. Constant differences, or a nonfinite calculation, gives `ErrNoValue`.
+
+**Method:** Calls the existing moments, quantile and t-test routines; effect-size intervals follow `docs/methods/whole_task.md`.
+
+### Streaming names
+
+The C streaming operations use Go constructors and methods. All accept `float32` and `float64` through the type parameter `T`. The matching names are:
+
+| C header function | Go name |
+|---|---|
+| `exponential_moments_count` | `ExponentialMoments.Count` |
+| `exponential_moments_init` | `NewExponentialMoments` |
+| `exponential_moments_mean` | `ExponentialMoments.Mean` |
+| `exponential_moments_push` | `ExponentialMoments.Push` |
+| `exponential_moments_push_array` | `ExponentialMoments.PushSlice` |
+| `exponential_moments_standard_deviation` | `ExponentialMoments.StandardDeviation` |
+| `exponential_moments_variance` | `ExponentialMoments.Variance` |
+| `running_covariance_correlation` | `RunningCovariance.Correlation` |
+| `running_covariance_count` | `RunningCovariance.Count` |
+| `running_covariance_covariance` | `RunningCovariance.Covariance` |
+| `running_covariance_init` | `NewRunningCovariance` |
+| `running_covariance_intercept` | `RunningCovariance.Intercept` |
+| `running_covariance_merge` | `RunningCovariance.Merge` |
+| `running_covariance_push` | `RunningCovariance.Push` |
+| `running_covariance_push_array` | `RunningCovariance.PushSlice` |
+| `running_covariance_slope` | `RunningCovariance.Slope` |
+| `running_histogram_init` | `NewRunningHistogram` |
+| `running_histogram_merge` | `RunningHistogram.Merge` |
+| `running_histogram_push_array` | `RunningHistogram.PushSlice` |
+| `running_histogram_push_array_skipping` | `RunningHistogram.PushSliceSkipping` |
+| `running_histogram_quantile_bins` | `RunningHistogram.QuantileBins` |
+| `running_moments_count` | `RunningMoments.Count` |
+| `running_moments_init` | `NewRunningMoments` |
+
+`NewRunningMoments[T]()` and `NewRunningCovariance[T]()` return empty states. Their `Count()` methods return exact `uint64` counts. Covariance methods return sample covariance, Pearson correlation, slope and intercept of y on x. Each takes no argument and returns `(T, error)`; covariance uses the product of the data units, slope uses y units per x unit, intercept uses y units, and correlation has no unit. `Push(x, y)` adds one finite pair, `PushSlice(xs, ys)` adds equal-length slices, and `Merge(other)` joins two states. Too few pairs gives invalid input; zero spread for correlation or slope gives `ErrNoValue`.
+
+`NewExponentialMoments[T](alpha)` returns `(*ExponentialMoments[T], error)` and needs finite `0 < alpha <= 1`. `Push(x)` and `PushSlice(xs)` add finite values in order. `Count()` returns `uint64`; `Mean()`, `Variance()` and `StandardDeviation()` return `(T, error)`. An empty state gives invalid input. Mean and standard deviation use the data unit and variance uses its square. Nonfinite results give `ErrNoValue`.
+
+The covariance and exponential `PushSlice` methods stop at the first error and retain earlier valid additions. Unequal covariance slice lengths fail before a change. Empty slices succeed. Counts must stay below the exact count limit of the number type.
+
+`NewRunningHistogram[T](edges)` returns `(*RunningHistogram[T], error)` for finite, strictly increasing edges. `PushSlice(xs)` counts finite values; invalid input leaves the state unchanged. `PushSliceSkipping(xs)` returns `(int, error)`, skipping nonfinite values and reporting their count. `Merge(other)` needs identical edges and checks count overflow. `QuantileBins(q)` returns `(lo, hi T, err error)` for finite `0 <= q <= 1`; a quantile outside the edges gives `ErrNoValue`. Bounds use the data unit and counts have no unit. Bins include their left edge, and the last bin also includes its right edge.
 
 ## Errors
 
