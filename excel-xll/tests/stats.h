@@ -34,8 +34,8 @@ static int stats_equal(const XLOPER12 *out, const double *v, size_t n) {
     if (fn != NULL) { \
         int32_t code = (expression); \
         stats_check(code == 0, #name " reference"); \
-        double expected[] = {__VA_ARGS__}; \
-        stats_check(stats_equal(fn arguments, expected, sizeof expected / sizeof expected[0]), #name); \
+        double wanted_fields[] = {__VA_ARGS__}; \
+        stats_check(stats_equal(fn arguments, wanted_fields, sizeof wanted_fields / sizeof wanted_fields[0]), #name); \
     } \
 } while (0)
 typedef struct { double x[4096]; double y[4096]; size_t nx; size_t ny; } StatsSamples;
