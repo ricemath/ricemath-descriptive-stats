@@ -14,6 +14,22 @@
        WORKING-STORAGE SECTION.
        COPY RMSTATS-CODES.
        COPY RMSTATS-DETAIL.
+       COPY RMSTATS-STREAMING.
+       COPY RMSTATS-RESULTS.
+       01 HIST-B.
+          05 HIST-B-WORD BINARY-DOUBLE UNSIGNED OCCURS 8.
+       01 CNT-B.
+          05 CNT-B-V BINARY-DOUBLE UNSIGNED OCCURS 3000.
+       01 HIST-HALF BINARY-DOUBLE UNSIGNED.
+       01 HIST-REST BINARY-DOUBLE UNSIGNED.
+       01 HIST-START BINARY-LONG.
+       01 SKIPPED BINARY-DOUBLE UNSIGNED.
+       01 BIN-N BINARY-LONG.
+       01 SEEN-COUNT BINARY-DOUBLE UNSIGNED.
+       01 Q COMP-2.
+       01 NAN-BITS BINARY-DOUBLE UNSIGNED VALUE 9221120237041090560.
+       01 NAN-VALUE REDEFINES NAN-BITS COMP-2.
+       01 FINITE-SAVE COMP-2.
        01 WS-PATH                      PIC X(512).
        01 WS-DIR                       PIC X(480) VALUE "tests/data".
        01 WS-FS                        PIC XX.
@@ -252,6 +268,8 @@
                PERFORM COUNTS-TO-OUT
                ADD 1 TO OUT-N
                MOVE INSIDE TO OUT-V(OUT-N)
+               PERFORM COMPARE-ROW
+               PERFORM RUNNING-HISTOGRAM
            WHEN "histogram_density"
                CALL STATIC "rm_stats_histogram_density" USING
                    BY REFERENCE D-TBL BY VALUE D-LEN
@@ -398,3 +416,79 @@
            END-IF
            ADD 1 TO REPLAYED.
        END PROGRAM FUNCTIONS.
+
+*> Given histogram oracle rows, merged chunks and skipped non-finite input preserve expected counts.
+       RUNNING-HISTOGRAM.
+           CALL STATIC "rm_stats_running_histogram_init" USING
+               BY REFERENCE RM-HISTOGRAM E-TBL BY VALUE E-LEN
+               BY REFERENCE CNT-TBL BY VALUE CNT-LEN
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           PERFORM HIST-STATUS
+           CALL STATIC "rm_stats_running_histogram_init" USING
+               BY REFERENCE HIST-B E-TBL BY VALUE E-LEN
+               BY REFERENCE CNT-B BY VALUE CNT-LEN
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           PERFORM HIST-STATUS
+           COMPUTE HIST-HALF = FUNCTION INTEGER(D-LEN / 2)
+           COMPUTE HIST-REST = D-LEN - HIST-HALF
+           COMPUTE HIST-START = HIST-HALF + 1
+           CALL STATIC "rm_stats_running_histogram_push_array" USING
+               BY REFERENCE RM-HISTOGRAM D-TBL BY VALUE HIST-HALF
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           PERFORM HIST-STATUS
+           CALL STATIC "rm_stats_running_histogram_push_array_skipping"
+               USING BY REFERENCE HIST-B D-V(HIST-START)
+               BY VALUE HIST-REST BY REFERENCE SKIPPED RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM HIST-STATUS
+           IF SKIPPED NOT = 0 ADD 1 TO FAILURES END-IF
+           CALL STATIC "rm_stats_running_histogram_merge" USING
+               BY REFERENCE RM-HISTOGRAM HIST-B RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM HIST-STATUS
+           PERFORM COUNTS-TO-OUT
+           ADD 1 TO OUT-N MOVE INSIDE TO OUT-V(OUT-N)
+           PERFORM COMPARE-ROW
+*> Rejected non-finite arrays must leave the accumulated counts intact.
+           MOVE D-V(1) TO FINITE-SAVE
+           MOVE NAN-VALUE TO D-V(1)
+           CALL STATIC "rm_stats_running_histogram_push_array" USING
+               BY REFERENCE RM-HISTOGRAM D-TBL BY VALUE D-LEN
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           IF RC = 0 ADD 1 TO FAILURES END-IF
+           MOVE 1 TO HIST-REST
+           CALL STATIC "rm_stats_running_histogram_push_array_skipping"
+               USING BY REFERENCE RM-HISTOGRAM D-TBL
+               BY VALUE HIST-REST BY REFERENCE SKIPPED RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM HIST-STATUS
+           IF SKIPPED NOT = 1 ADD 1 TO FAILURES END-IF
+           MOVE FINITE-SAVE TO D-V(1)
+           PERFORM COUNTS-TO-OUT
+           ADD 1 TO OUT-N MOVE INSIDE TO OUT-V(OUT-N)
+           PERFORM COMPARE-ROW
+*> q=0 and q=1 select the first and last occupied bins in the oracle counts.
+           PERFORM VARYING BIN-N FROM 1 BY 1 UNTIL BIN-N > CNT-LEN
+               IF WANT-V(BIN-N) > 0 EXIT PERFORM END-IF
+           END-PERFORM
+           MOVE 0 TO Q PERFORM HIST-QUANTILE
+           PERFORM VARYING BIN-N FROM CNT-LEN BY -1 UNTIL BIN-N < 1
+               IF WANT-V(BIN-N) > 0 EXIT PERFORM END-IF
+           END-PERFORM
+           MOVE 1 TO Q PERFORM HIST-QUANTILE.
+
+       HIST-QUANTILE.
+           CALL STATIC "rm_stats_running_histogram_quantile_bins" USING
+               BY REFERENCE RM-HISTOGRAM BY VALUE Q
+               BY REFERENCE RM-INTERVAL RM-ERROR-DETAIL RETURNING RC
+           PERFORM HIST-STATUS
+           COMPUTE HIST-START = BIN-N + 1
+           IF RM-LOWER NOT = E-V(BIN-N)
+               OR RM-UPPER NOT = E-V(HIST-START)
+               ADD 1 TO FAILURES DISPLAY "FAIL: histogram quantile bin"
+           END-IF.
+
+       HIST-STATUS.
+           IF RC NOT = 0
+               ADD 1 TO FAILURES DISPLAY "FAIL: running histogram status " RC
+           END-IF.

@@ -15,8 +15,10 @@
           05 RM-SS-IQR                         COMP-2.
           05 RM-SS-SKEWNESS                    COMP-2.
           05 RM-SS-HAS-SKEWNESS                BINARY-LONG.
+          05 FILLER                           BINARY-LONG.
           05 RM-SS-KURTOSIS                    COMP-2.
           05 RM-SS-HAS-KURTOSIS                BINARY-LONG.
+          05 FILLER                           BINARY-LONG.
        01 RM-SAMPLE-SUMMARY-F32.
           05 RM-SS-COUNT-F32                   BINARY-DOUBLE UNSIGNED.
           05 RM-SS-MEAN-F32                    COMP-1.
