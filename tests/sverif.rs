@@ -1378,5 +1378,5 @@ fn report_grade_matches_open_findings() {
     assert_eq!(fields[0], "SVERIF:");
     assert_eq!(fields[1], lowest.to_string());
     assert_eq!(fields[2], "2027-01-01");
-    assert_eq!(fields[3], "d4ef5fc343f78d040db72ef175aa64387c385f77");
+    assert_eq!(fields[3], "4fe38fc82d771f043b69129e000a904763746968");
 }

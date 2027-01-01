@@ -1,6 +1,6 @@
 # Verification finding dispositions after independent recheck
 
-Grade B, 2027-01-01, verification base d4ef5fc343f78d040db72ef175aa64387c385f77.
+Grade B, 2027-01-01, verification base 4fe38fc82d771f043b69129e000a904763746968.
 Current evidence and commands are in report.md, final independent recheck.
 No numerical implementation change is requested or made by this verification task.
 

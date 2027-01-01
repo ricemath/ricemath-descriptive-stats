@@ -265,7 +265,7 @@ have fewer than ten fresh inputs for 33 functions. One tests-only follow-up rema
 
 ## Final independent recheck (2027-01-01)
 
-Verification base: d4ef5fc343f78d040db72ef175aa64387c385f77 (the assigned base).
+Verification base: 4fe38fc82d771f043b69129e000a904763746968 (the assigned base).
 This section and the current table supersede historical findings and grades above.
 No library code, numerical tolerance or fixture value was repaired in this recheck.
 
@@ -365,4 +365,4 @@ The full gate is reserved for the factory by the execution rules. D7.9 and the
 third acceptance criterion remain pending that run; historical GATE GREEN is
 not evidence of a green gate on this head.
 
-SVERIF: B 2027-01-01 d4ef5fc343f78d040db72ef175aa64387c385f77
+SVERIF: B 2027-01-01 4fe38fc82d771f043b69129e000a904763746968
