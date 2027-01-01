@@ -102,7 +102,10 @@ package body Ricemath_Descriptive_Stats.Regression is
       end if;
       R.R_Squared := Real (1.0 - Rss / Yy);
       R.Residual_Sd := Real (Math.Sqrt (V));
-      R.T_Slope := (if Se > 0.0 then Real (T) else Ops.Infinity);
+      R.T_Slope :=
+        (if Se > 0.0
+         then Real (T)
+         else (if B < 0.0 then -Ops.Infinity else Ops.Infinity));
       R.P_Slope :=
         (if Se > 0.0
          then Real (H.Student_Two_Sided (T, Wide (R.Df)))
@@ -233,6 +236,7 @@ package body Ricemath_Descriptive_Stats.Regression is
          B, C, Z, Scale                      : array (1 .. P) of Wide :=
            [others => 0.0];
          Norm, Dot, Residual, Rss, Sst, Mean : Wide := 0.0;
+         procedure Orthogonalise (J : Positive);
          procedure Orthogonalise (J : Positive) is
          begin
             for Pass in 1 .. 2 loop

@@ -248,8 +248,15 @@ procedure Check_Streaming with SPARK_Mode => Off is
            Assert (E.Kind = Invalid_Input and then Image (E.Name) = "alpha");
          S.Create (X, 1.5, E);
          pragma Assert (E.Kind = Invalid_Input);
+         S.Reset (C);
+         S.Push_Slice (C, [1.0, 2.0], [3.0, NaN], E);
+         pragma Assert (E.Kind = Invalid_Input and then S.Size (C) = 0);
+         S.Push_Slice (C, [1.0], [1.0, 2.0], E);
+         pragma Assert (E.Kind = Invalid_Input and then S.Size (C) = 0);
          S.Create (X, 0.5, E);
          pragma Assert (E.Kind = Ok);
+         S.Push_Slice (X, [1.0, NaN], E);
+         pragma Assert (E.Kind = Invalid_Input and then S.Size (X) = 0);
          R := S.Mean (X);
          pragma Assert (R.Fault.Kind = Invalid_Input);
          M := (others => <>);

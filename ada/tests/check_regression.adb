@@ -222,5 +222,21 @@ begin
    for N of Counts loop
       pragma Assert (N > 0);
    end loop;
+   pragma Assert (Fit_Work_Len (Natural'Last, Natural'Last) = Natural'Last);
+   declare
+      Coeff, Se : Vector (5 .. 6) := [others => 7.0];
+      Work      : Vector (1 .. 1) := [others => 9.0];
+      Summary   : Fit_Summary;
+   begin
+      Multi_Fit
+        ([1.0, 1.0, 1.0], [1.0, 2.0, 3.0], 1, Coeff, Se, Work, Summary);
+      pragma Assert (Summary.Fault.Kind = Invalid_Input);
+      pragma Assert (Coeff = [7.0, 7.0] and Se = [7.0, 7.0]);
+      Multi_Fit ([1.0], [1.0, 2.0], Natural'Last, Coeff, Se, Work, Summary);
+      pragma Assert (Summary.Fault.Kind = Invalid_Input);
+      Poly_Fit
+        ([1.0, 2.0], [1.0, 2.0], Natural'Last, 0.0, Coeff, Se, Work, Summary);
+      pragma Assert (Summary.Fault.Kind = Invalid_Input);
+   end;
    Ada.Text_IO.Put_Line ("Ada regression replay passed");
 end Check_Regression;

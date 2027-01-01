@@ -148,6 +148,17 @@ procedure Check_Histogram with SPARK_Mode => Off is
                      for C of State.Counts loop
                         pragma Assert (C = 0);
                      end loop;
+                     declare
+                        Bad : Vector := List (Edges);
+                     begin
+                        Bad (Bad'Last) := Bad (Bad'First);
+                        Initial := [others => 7];
+                        H.Create (State, Bad, Initial, E);
+                        pragma Assert (E.Kind = Invalid_Input);
+                        for C of Initial loop
+                           pragma Assert (C = 7);
+                        end loop;
+                     end;
                      H.Create (State, [1.0, 1.0], Initial, E);
                      pragma Assert (E.Kind = Invalid_Input);
                   end;
