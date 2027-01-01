@@ -74,7 +74,11 @@ public final class WholeTaskTest {
         require(s.hasSkewness() == 0 && Double.isNaN(s.skewness()), "small skewness");
         require(s.hasKurtosis() == 0 && Double.isNaN(s.kurtosis()), "small kurtosis");
         Stats.SampleSummaryF32 f = Stats.describeSample(new float[] {1, 2}, 0.95f, new float[2]);
-        require(f.count() == 2 && f.hasSkewness() == 0 && Float.isNaN(f.kurtosis()), "small float");
+        require(f.count() == 2 && f.hasSkewness() == 0 && f.hasKurtosis() == 0 && Float.isNaN(f.kurtosis()), "small float");
+        Stats.SampleSummary three = Stats.describeSample(new double[] {1, 2, 4}, 0.95, new double[3]);
+        require(three.hasSkewness() == 1 && three.hasKurtosis() == 0 && Double.isNaN(three.kurtosis()), "three values");
+        Stats.SampleSummary constant = Stats.describeSample(new double[] {3, 3, 3, 3}, 0.95, new double[4]);
+        require(constant.hasSkewness() == 0 && constant.hasKurtosis() == 0 && constant.stdError() == 0, "constant sample");
         invalid(() -> Stats.describeSample(small, 1, work), "confidence");
         invalid(() -> Stats.describeSample(small, 0.95, new double[0]), "work");
         invalid(() -> Stats.describeSample(new double[] {1, Double.NaN}, 0.95, work), "data");
