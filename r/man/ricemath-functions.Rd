@@ -14,6 +14,20 @@
 \alias{rm_brown_forsythe}
 \alias{rm_bartlett}
 \alias{rm_bartlett_from_summary}
+\alias{rm_chi_square_gof}
+\alias{rm_chi_square_gof_uniform}
+\alias{rm_chi_square_independence}
+\alias{rm_g_test_gof}
+\alias{rm_g_test_independence}
+\alias{rm_expected_counts}
+\alias{rm_cramers_v}
+\alias{rm_phi_coefficient}
+\alias{rm_mcnemar}
+\alias{rm_p_adjust}
+\alias{rm_reject}
+\alias{rm_describe_sample}
+\alias{rm_compare_two_groups}
+\alias{rm_compare_paired}
 \alias{rm_pearson_test}
 \alias{rm_spearman_test}
 \alias{rm_pearson}
@@ -86,6 +100,20 @@ rm_sn(x, single = FALSE)
 rm_qn(x, single = FALSE)
 rm_mann_whitney(x, y, alternative = "two.sided", method = "exact", correct = FALSE, single = FALSE)
 rm_wilcoxon(x, zero = "wilcox", alternative = "two.sided", method = "exact", correct = FALSE, single = FALSE)
+rm_chi_square_gof(observed, expected, estimated_parameters = 0, single = FALSE)
+rm_chi_square_gof_uniform(observed, single = FALSE)
+rm_chi_square_independence(table, yates = TRUE, single = FALSE)
+rm_g_test_gof(observed, expected, estimated_parameters = 0, single = FALSE)
+rm_g_test_independence(table, single = FALSE)
+rm_expected_counts(table, single = FALSE)
+rm_cramers_v(table, single = FALSE)
+rm_phi_coefficient(a, b, c, d, single = FALSE)
+rm_mcnemar(b, c, exact = TRUE, single = FALSE)
+rm_p_adjust(p, method = "holm", single = FALSE)
+rm_reject(p, alpha = 0.05, method = "holm", single = FALSE)
+rm_describe_sample(x, confidence = 0.95, single = FALSE)
+rm_compare_two_groups(x, y, confidence = 0.95, single = FALSE)
+rm_compare_paired(before, after, confidence = 0.95, single = FALSE)
 rm_fisher_exact(table, alternative = "two.sided", single = FALSE)
 rm_fisher_conditional_odds_ratio(table, single = FALSE)
 rm_fisher_odds_ratio_interval(table, confidence = 0.95, alternative = "two.sided", single = FALSE)
