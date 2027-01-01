@@ -110,6 +110,24 @@ is
      (Values : Vector; Group_Sizes : Sizes) return Bartlett_Result;
    function Bartlett_From_Summary
      (N : Sizes; Variance : Vector) return Bartlett_Result;
+   type Centre is (Group_Mean, Group_Median, Trimmed);
+   type Levene_Result is record
+      Fault : Error;
+      Statistic, Df1, Df2, P : Real := 0.0;
+   end record;
+   type Kruskal_Result is record
+      Fault : Error;
+      H, Df, P_Value, Tie_Correction : Real := 0.0;
+   end record;
+   function Levene
+     (Values : Vector; Group_Sizes : Sizes; How : Centre;
+      Cut : Real; Work : in out Vector) return Levene_Result;
+   function Brown_Forsythe
+     (Values : Vector; Group_Sizes : Sizes; Work : in out Vector)
+      return Levene_Result;
+   function Kruskal_Wallis
+     (Values : Vector; Group_Sizes : Sizes; Work : in out Vector)
+      return Kruskal_Result;
    --  Distribution helpers shared with the native regression package.
    function Student_Two_Sided (T, Df : Long_Float) return Long_Float;
    function Student_Quantile (Df, Level : Long_Float) return Long_Float;
