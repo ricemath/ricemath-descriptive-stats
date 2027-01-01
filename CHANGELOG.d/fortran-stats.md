@@ -1,0 +1,2 @@
+- Add Fortran bindings for the 18 double-precision statistics calls: t tests, effect sizes, analysis of variance, variance tests, Kruskal-Wallis and whole-sample or group summaries, with record results, replay tests and documentation.
+- Validate regex matches in the Fortran generators before accessing captures, including C parameter declarations, statistics records and README examples.

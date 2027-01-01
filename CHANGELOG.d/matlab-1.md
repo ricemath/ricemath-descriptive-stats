@@ -1,0 +1,1 @@
+- Add MATLAB grouped-sample, categorical, multiplicity and sample-summary wrappers, exact count transport, replay tests, and API documentation.

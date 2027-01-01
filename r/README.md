@@ -1677,6 +1677,202 @@ rm_bartlett_from_summary(n, variance, single = FALSE)
 
 **Method:** The same method as the Rust function `bartlett_from_summary`; see the function reference.
 
+### chi_square_gof
+
+```r
+rm_chi_square_gof(observed, expected, estimated_parameters = 0, single = FALSE)
+```
+
+**In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+**Inputs:** `observed`: whole counts; `expected`: expected counts of the same length; `estimated_parameters`: parameters that you estimated from the data.
+
+**Result:** A list with `statistic`, `df`, `p_value` and `min_expected`.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+### chi_square_gof_uniform
+
+```r
+rm_chi_square_gof_uniform(observed, single = FALSE)
+```
+
+**In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+**Inputs:** `observed`: whole counts.
+
+**Result:** A list with `statistic`, `df`, `p_value` and `min_expected`.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+### chi_square_independence
+
+```r
+rm_chi_square_independence(table, yates = TRUE, single = FALSE)
+```
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+**Inputs:** `table`: a matrix of whole counts; `yates`: `TRUE` to apply the Yates correction.
+
+**Result:** A list with `statistic`, `df`, `p_value` and `min_expected`.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+### g_test_gof
+
+```r
+rm_g_test_gof(observed, expected, estimated_parameters = 0, single = FALSE)
+```
+
+**In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Inputs:** `observed`: whole counts; `expected`: expected counts of the same length; `estimated_parameters`: parameters that you estimated from the data.
+
+**Result:** A list with `statistic`, `df`, `p_value` and `min_expected`.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+### g_test_independence
+
+```r
+rm_g_test_independence(table, single = FALSE)
+```
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Inputs:** `table`: a matrix of whole counts.
+
+**Result:** A list with `statistic`, `df`, `p_value` and `min_expected`.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+### expected_counts
+
+```r
+rm_expected_counts(table, single = FALSE)
+```
+
+**In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+**Inputs:** `table`: a matrix of whole counts.
+
+**Result:** A matrix of the same size with the expected counts.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+### cramers_v
+
+```r
+rm_cramers_v(table, single = FALSE)
+```
+
+**In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+**Inputs:** `table`: a matrix of whole counts.
+
+**Result:** A number from 0 to 1, without a unit.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+### phi_coefficient
+
+```r
+rm_phi_coefficient(a, b, c, d, single = FALSE)
+```
+
+**In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+**Inputs:** `a`, `b`, `c`, `d`: the four counts of a 2 by 2 table.
+
+**Result:** A number without a unit.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+### mcnemar
+
+```r
+rm_mcnemar(b, c, exact = TRUE, single = FALSE)
+```
+
+**In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+**Inputs:** `b`, `c`: the discordant counts; `exact`: `TRUE` for the exact test.
+
+**Result:** A list with `statistic` and `p_value`.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+### p_adjust
+
+```r
+rm_p_adjust(p, method = "holm", single = FALSE)
+```
+
+**In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+**Inputs:** `p`: p-values; `method`: `"bonferroni"`, `"sidak"`, `"holm"`, `"holm-sidak"`, `"hochberg"`, `"bh"` or `"by"`.
+
+**Result:** A vector of adjusted p-values in the order of `p`.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+### reject
+
+```r
+rm_reject(p, alpha = 0.05, method = "holm", single = FALSE)
+```
+
+**In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+**Inputs:** `p`: p-values; `alpha`: the level; `method`: as in `rm_p_adjust`.
+
+**Result:** A logical vector, `TRUE` where the hypothesis is rejected.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+### describe_sample
+
+```r
+rm_describe_sample(x, confidence = 0.95, single = FALSE)
+```
+
+**In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape.
+
+**Inputs:** `x`: numeric vector in any one unit; `confidence`: a fraction.
+
+**Result:** A list with `count`, `mean`, `variance`, `std_dev`, `std_error`, `mean_low`, `mean_high`, `smallest`, `q1`, `median`, `q3`, `largest`, `iqr`, `skewness`, `has_skewness`, `kurtosis` and `has_kurtosis`. A shape field is `NaN` when its flag is `FALSE`.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+### compare_two_groups
+
+```r
+rm_compare_two_groups(x, y, confidence = 0.95, single = FALSE)
+```
+
+**In plain words:** Compare the means of two groups with the Welch test, with the effect sizes of Cohen and Hedges.
+
+**Inputs:** `x`, `y`: numeric vectors in one unit; `confidence`: a fraction.
+
+**Result:** A list with the counts, means, difference, Welch `t`, `df`, `p_two_sided`, the interval, `cohen_d`, `hedges_g` and its interval.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+### compare_paired
+
+```r
+rm_compare_paired(before, after, confidence = 0.95, single = FALSE)
+```
+
+**In plain words:** Compare before and after values of the same items in one record.
+
+**Inputs:** `before`, `after`: numeric vectors of the same length; `confidence`: a fraction.
+
+**Result:** A list with `count`, the mean and sd of the differences, `t`, `df`, `p_two_sided`, the interval, `effect_dz` and its interval.
+
+**It fails when:** an input breaks a rule of the function. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
 ## Running histogram and quantile sketch
 
 - `rm_running_histogram(edges, single = FALSE)` makes a histogram with fixed bin edges (strictly increasing).
@@ -1690,7 +1886,11 @@ rm_bartlett_from_summary(n, variance, single = FALSE)
 - `rm_error_kind(code)` gives the error kind number of a C library code.
 - `rm_error_kind_name(code)` gives the name of that kind.
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, p_adjust, reject, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp
+
+## Running statistics
+
+`rm_running_covariance()` has the methods `count`, `covariance`, `correlation` and `intercept`. `rm_exponential_moments(alpha)` has `push`, `push_array`, `count`, `mean`, `variance` and `standard_deviation`.
 
 ## Missing: running percentiles and histograms
 

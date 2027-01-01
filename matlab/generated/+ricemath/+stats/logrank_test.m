@@ -12,7 +12,7 @@ function varargout = logrank_test(x, x_detected, y, y_detected, censoring, weigh
 %   alternative: integer code; an array broadcasts and keeps its shape.
 %
 % Outputs:
-%   result: column vector of values, one per bin or lag; a single input gives a single result.
+%   result: struct with the fields score, variance, statistic, p_value; a single input gives a single result.
 %   [result, err]: return C error detail instead of throwing; err is [] on success.
 % Errors:
 %   ricemath:stats:<kind name> with the field and reason.
