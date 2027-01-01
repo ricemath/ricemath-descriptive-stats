@@ -36,9 +36,16 @@ an unavailable skewness or kurtosis is NaN with its presence flag 0.
 | `STATS.MCNEMAR` | `discordant,exact` | McNemar test; two discordant counts; exact 0 or 1. |
 | `STATS.P_ADJUST` | `p,method` | Adjusted p-values; method 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 BH, 6 BY. |
 | `STATS.REJECT` | `p,alpha,method` | Rejection flags 0 or 1 in input order followed by the rejection count; alpha in [0,1], adjustment method 0 to 6. |
+| `STATS.T_TEST_ONE_SAMPLE` | `data,mu0,confidence` | One-sample t test against mu0. |
+| `STATS.T_TEST_ONE_SAMPLE_FROM_SUMMARY` | `mean,sd,n,mu0,confidence` | One-sample t test from mean, sample standard deviation and count. |
+| `STATS.T_TEST_PAIRED` | `x,y,confidence` | Paired t test of x minus y. |
+| `STATS.T_TEST_TWO_SAMPLE` | `x,y,variances,confidence` | Two-sample t test; variances 0 pooled, 1 Welch. |
+| `STATS.T_TEST_TWO_SAMPLE_FROM_SUMMARY` | `mean1,sd1,n1,mean2,sd2,n2,variances,confidence` | Two-sample t test from summaries; variances 0 pooled, 1 Welch. |
+| `STATS.VERSION` | None | C library version as text. |
 
 Record output columns:
 
+- `TTestResult`: statistic, df, p_two_sided, p_less, p_greater, estimate, standard_error, ci_low, ci_high. Confidence is strictly between zero and one; summaries use sample standard deviations and integer counts below 2^53.
 - `AnovaResult`: ss_between, ss_within, ss_total, df_between, df_within, ms_between, ms_within, f, p_value, eta_squared, omega_squared.
 - `KruskalWallisResult`: h, df, p_value, tie_correction.
 - `FTestResult`: statistic, df1, df2, p_less, p_greater, p_two_sided.

@@ -295,6 +295,20 @@ func (r *RunningWeighted[T]) Push(x, w T) error {
 	return nil
 }
 
+// PushSlice adds pairs in order. Unequal lengths leave the state unchanged.
+// A failing pair stops the call; earlier valid pairs remain in the state.
+func (r *RunningWeighted[T]) PushSlice(xs, ws []T) error {
+	if len(xs) != len(ws) {
+		return invalid("w", "must have the length of x")
+	}
+	for i, x := range xs {
+		if err := r.Push(x, ws[i]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // Merge joins other into r.
 func (r *RunningWeighted[T]) Merge(other *RunningWeighted[T]) error {
 	if other.n == 0 {

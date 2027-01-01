@@ -11,8 +11,9 @@ const start = source.indexOf('export RICEMATH_ADA_BUILD=');
 const end = source.indexOf('unset RICEMATH_ADA_BUILD', start);
 assert.ok(start >= 0 && end > start);
 const section = source.slice(start, end);
+const functions = source.slice(source.indexOf('fail()'), source.indexOf('# A test may source'));
 
-test('without gprbuild the build steps skip and the AUnit step fails and names gprbuild', () => {
+test('without gprbuild the Ada step fails before running a tool and names gprbuild', () => {
   const directory = mkdtempSync(join(tmpdir(), 'stats-ada-gate-'));
   try {
     for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove', 'gprls']) {
@@ -20,17 +21,13 @@ test('without gprbuild the build steps skip and the AUnit step fails and names g
       writeFileSync(path, '#!/bin/bash\necho "unexpected Ada tool invocation" >&2\nexit 9\n');
       chmodSync(path, 0o755);
     }
-    const result = spawnSync('/bin/bash', ['-euc', `${section}\necho GATE GREEN`], {
+    const result = spawnSync('/bin/bash', ['-euc', `${functions}\n${section}\necho GATE GREEN`], {
       env: { HOME: directory, PATH: directory }, encoding: 'utf8', timeout: 1000,
     });
     assert.ifError(result.error);
-    assert.notEqual(result.status, 0, result.stdout + result.stderr);
-    assert.match(result.stderr, /AUnit step needs gprbuild/);
-    assert.doesNotMatch(result.stdout, /SKIPPED: aunit|GATE GREEN/);
-    assert.deepEqual(result.stdout.trim().split('\n'), [
-      'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
-      'SKIPPED: gnatprove',
-    ]);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.equal(result.stderr, 'MISSING TOOL: gprbuild\n');
+    assert.equal(result.stdout, '');
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -69,7 +66,9 @@ test('without the AUnit project the AUnit step fails and names AUnit', () => {
       writeFileSync(path, `#!/bin/bash\nexit ${code}\n`);
       chmodSync(path, 0o755);
     }
-    const result = spawnSync('/bin/bash', ['-euc', `${section}\necho GATE GREEN`], {
+    const aunit = section.slice(section.indexOf('if ! command -v gprbuild'));
+    assert.ok(aunit.startsWith('if ! command -v gprbuild'));
+    const result = spawnSync('/bin/bash', ['-euc', `${aunit}\necho GATE GREEN`], {
       env: { HOME: directory, PATH: directory }, encoding: 'utf8', timeout: 5000,
     });
     assert.ifError(result.error);

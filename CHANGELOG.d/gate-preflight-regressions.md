@@ -1,0 +1,1 @@
+- Keep prerequisite test stubs in sync with the gate's Java, .NET and R tools, and reject differences between the tested program list and the gate's list.

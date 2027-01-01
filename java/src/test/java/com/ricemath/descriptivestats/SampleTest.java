@@ -177,6 +177,7 @@ public final class SampleTest {
     public static void main(String[] args) throws Exception {
         int count = replay();
         direct();
+        WholeTaskTest.replay();
         System.out.println("Sample tests and limits: " + count + " reference groups ok");
     }
 }

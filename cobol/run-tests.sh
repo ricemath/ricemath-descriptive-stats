@@ -28,6 +28,8 @@ for kind in static shared; do
   "$out/regression-$kind" tests/data
   cobc -x -free -I "$copy" -o "$out/streaming-$kind" "${link[@]}" cobol/tests/streaming.cob
   "$out/streaming-$kind" tests/data
+  cobc -x -free -I "$copy" -o "$out/summaries-$kind" "${link[@]}" cobol/tests/summaries.cob
+  "$out/summaries-$kind" tests/data
   cobc -x -free -I "$copy" -o "$out/example-$kind" "${link[@]}" cobol/examples/example.cob
   "$out/example-$kind" > "$out/example-$kind.txt"
 done
