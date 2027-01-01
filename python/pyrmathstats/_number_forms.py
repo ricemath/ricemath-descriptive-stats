@@ -11,7 +11,6 @@ import ctypes as ct
 import functools
 from collections.abc import Callable, MutableMapping
 from fractions import Fraction
-from typing import Any
 
 from . import _errors
 from ._forms import FORMS, NO_FORM
@@ -27,8 +26,10 @@ class _Ratio(ct.Structure):
 _INT64 = 2**63
 _FIELDS = {
     "Interval": ["lower", "upper"],
-    "TTestResult": "statistic df p_two_sided p_less p_greater estimate standard_error".split()
-    + ["ci_low", "ci_high"],
+    "TTestResult": [
+        *("statistic", "df", "p_two_sided", "p_less", "p_greater"),
+        *("estimate", "standard_error", "ci_low", "ci_high"),
+    ],
 }
 _CODES = {
     "variances": {"pooled": 0, "welch": 1},
@@ -43,9 +44,9 @@ def _is_f32(value: object) -> bool:
     return kind.__module__ == "numpy" and kind.__name__ == "float32"
 
 
-def _leaves(args: tuple, kinds: list[str]) -> list[Any]:
+def _leaves(args: tuple, kinds: list[str]) -> list[object]:
     """Return the flat argument list; a tuple of a summary is opened, a table is kept."""
-    flat: list[Any] = []
+    flat: list[object] = []
     for arg in args:
         slot = kinds[len(flat)] if len(flat) < len(kinds) else "size"
         if isinstance(arg, (tuple, list)) and slot != "table":
@@ -55,7 +56,7 @@ def _leaves(args: tuple, kinds: list[str]) -> list[Any]:
     return flat
 
 
-def _rebuild(args: tuple, flat: list[Any], kinds: list[str]) -> list[Any]:
+def _rebuild(args: tuple, flat: list[object], kinds: list[str]) -> list[object]:
     """Put the converted leaves back into the shape of the original arguments."""
     out, at = [], 0
     for arg in args:
@@ -77,7 +78,7 @@ def _float(value: int | Fraction) -> float:
     return result
 
 
-def _ratio(value: float | int | Fraction) -> _Ratio:
+def _ratio(value: float | Fraction) -> _Ratio:
     """Return a C ratio of an int or a Fraction."""
     fraction = Fraction(value)
     if not (-_INT64 <= fraction.numerator < _INT64 and fraction.denominator < _INT64):
@@ -104,7 +105,9 @@ def _code(slot: str, value: object) -> int:
     return int(value)  # type: ignore[call-overload]
 
 
-def _call_c(name: str, flat: list[Any], form: tuple, records: dict[str, type], suffix: str) -> Any:
+def _call_c(
+    name: str, flat: list[object], form: tuple, records: dict[str, type], suffix: str
+) -> object:
     """Call `rm_stats_<name>_<suffix>` and return its result."""
     names, kinds, out = form
     function = getattr(LIB, f"rm_stats_{name}_{suffix}")
@@ -113,8 +116,8 @@ def _call_c(name: str, flat: list[Any], form: tuple, records: dict[str, type], s
     struct_type = None
     if record is not None:
         struct_type = type("Out", (ct.Structure,), {"_fields_": [(f, ct.c_double) for f in fields]})
-    values: list[Any] = []
-    types: list[Any] = []
+    values: list[object] = []
+    types: list[object] = []
     for slot, kind, value in zip(names, kinds, flat, strict=True):
         if kind == "real":
             types.append(_Ratio if suffix == "ratio" else ct.c_int64)
@@ -142,13 +145,13 @@ def _call_c(name: str, flat: list[Any], form: tuple, records: dict[str, type], s
     return record(*(getattr(result, f) for f in fields))
 
 
-def _wrap(name: str, plain: Callable, namespace: MutableMapping[str, Any]) -> Callable:
+def _wrap(name: str, plain: Callable, namespace: MutableMapping[str, object]) -> Callable:
     form = FORMS[name]
     names, kinds, _ = form
     f32 = namespace.get(name + "_f32")
 
     @functools.wraps(plain)
-    def public(*args: Any, **kwargs: Any) -> Any:
+    def public(*args: object, **kwargs: object) -> object:
         if kwargs:
             bound = dict(zip(names, _leaves(args, kinds), strict=False))
             if set(kwargs) <= set(names) and not set(kwargs) & set(bound):
@@ -182,7 +185,7 @@ def _wrap(name: str, plain: Callable, namespace: MutableMapping[str, Any]) -> Ca
     return public
 
 
-def install(namespace: MutableMapping[str, Any]) -> None:
+def install(namespace: MutableMapping[str, object]) -> None:
     """Replace each public name that has a form by the function that looks at its types."""
     for name in FORMS:
         if name in namespace:

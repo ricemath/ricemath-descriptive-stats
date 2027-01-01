@@ -7,6 +7,7 @@ from pathlib import Path
 import pyrmathstats as stats
 import pytest
 from pyrmathstats import _forms
+from pyrmathstats import _number_forms as runtime
 
 ROOT = Path(__file__).resolve().parents[2]
 LIST = ROOT / "docs" / "number-forms.tsv"
@@ -20,7 +21,7 @@ def rows() -> list[list[str]]:
 
 
 def test_each_form_of_the_list_is_here_or_the_page_says_why_not() -> None:
-    """Given the list, when the coverage test runs, then each ratio or integer form exists or has a reason."""
+    """Given the list, when the coverage test runs, then each form is here or has a reason."""
     assert "## Number types" in README
     for row in rows():
         name, ratio, integer = row[1], row[5], row[6]
@@ -95,8 +96,9 @@ def test_denominator_zero_is_an_error() -> None:
 
 def test_bool_is_refused() -> None:
     """Given a bool, when a function gets it, then it raises TypeError."""
+    flag = bool(1)
     with pytest.raises(TypeError):
-        stats.kolmogorov_sf(True)
+        stats.kolmogorov_sf(flag)
 
 
 def test_f32_form_and_value_above_the_f32_range() -> None:
@@ -109,7 +111,5 @@ def test_f32_form_and_value_above_the_f32_range() -> None:
 
 def test_numpy_is_not_imported_by_the_package() -> None:
     """Given a fresh interpreter state, the runtime does not import numpy itself."""
-    import pyrmathstats._number_forms as runtime
-
     assert "numpy" not in vars(runtime)
     assert sys.modules.get("pyrmathstats") is stats
