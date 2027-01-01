@@ -3,7 +3,7 @@ function varargout = chi_square_independence(counts, rows, cols, yates)
 %   or 1).
 %   result = ricemath.stats.chi_square_independence(counts, rows, cols, yates)
 % Inputs:
-%   counts: real numeric vector; copied before the call.
+%   counts: integer vector, non-negative; uint64 keeps exact counts.
 %   rows: integer code; an array broadcasts and keeps its shape.
 %   cols: integer code; an array broadcasts and keeps its shape.
 %   yates: integer code; an array broadcasts and keeps its shape.

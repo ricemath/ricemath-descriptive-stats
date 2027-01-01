@@ -3,7 +3,7 @@ function varargout = kruskal_wallis(values, sizes)
 %   result = ricemath.stats.kruskal_wallis(values, sizes)
 % Inputs:
 %   values: real numeric vector; copied before the call.
-%   sizes: real numeric vector; copied before the call.
+%   sizes: integer vector, non-negative; uint64 keeps exact counts.
 %
 % Outputs:
 %   result: struct with the fields h, df, p_value, tie_correction; a single input gives a single result.

@@ -2,7 +2,7 @@ function varargout = cramers_v(counts, rows, cols)
 % CRAMERS_V Cramer's V of a row-major table, unitless.
 %   result = ricemath.stats.cramers_v(counts, rows, cols)
 % Inputs:
-%   counts: real numeric vector; copied before the call.
+%   counts: integer vector, non-negative; uint64 keeps exact counts.
 %   rows: integer code; an array broadcasts and keeps its shape.
 %   cols: integer code; an array broadcasts and keeps its shape.
 %

@@ -3,7 +3,7 @@ function varargout = anova_one_way(values, sizes)
 %   result = ricemath.stats.anova_one_way(values, sizes)
 % Inputs:
 %   values: real numeric vector; copied before the call.
-%   sizes: real numeric vector; copied before the call.
+%   sizes: integer vector, non-negative; uint64 keeps exact counts.
 %
 % Outputs:
 %   result: struct with the fields ss_between, ss_within, ss_total, df_between, df_within, ms_between, ms_within, f, p_value, eta_squared, omega_squared; a single input gives a single result.

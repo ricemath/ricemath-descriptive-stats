@@ -2,7 +2,7 @@ function varargout = g_test_independence(counts, rows, cols)
 % G_TEST_INDEPENDENCE G test of independence of a row-major table.
 %   result = ricemath.stats.g_test_independence(counts, rows, cols)
 % Inputs:
-%   counts: real numeric vector; copied before the call.
+%   counts: integer vector, non-negative; uint64 keeps exact counts.
 %   rows: integer code; an array broadcasts and keeps its shape.
 %   cols: integer code; an array broadcasts and keeps its shape.
 %

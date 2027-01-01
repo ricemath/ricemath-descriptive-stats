@@ -3,7 +3,7 @@ function varargout = brown_forsythe(values, sizes)
 %   result = ricemath.stats.brown_forsythe(values, sizes)
 % Inputs:
 %   values: real numeric vector; copied before the call.
-%   sizes: real numeric vector; copied before the call.
+%   sizes: integer vector, non-negative; uint64 keeps exact counts.
 %
 % Outputs:
 %   result: struct with the fields statistic, df1, df2, p; a single input gives a single result.

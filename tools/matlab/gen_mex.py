@@ -886,7 +886,12 @@ def wrapper(e: Entry) -> str:
     text += [f"%   result = ricemath.stats.{head[18:]}", "% Inputs:"]
     text += ["%   table: 2 by 2 matrix of counts (unitless), non-negative integers."] * e["table"]
     for p in e.get("vectors", []):
-        text.append(f"%   {p['name']}: real numeric vector; copied before the call.")
+        if p["name"] in e.get("special", {}).get("integers", {}):
+            text.append(
+                f"%   {p['name']}: integer vector, non-negative; uint64 keeps exact counts."
+            )
+        else:
+            text.append(f"%   {p['name']}: real numeric vector; copied before the call.")
     for p in e["scalars"]:
         kind = "integer code" if p["type"] in INTS else "real value, unitless"
         text.append(f"%   {p['name']}: {kind}; an array broadcasts and keeps its shape.")
@@ -894,6 +899,8 @@ def wrapper(e: Entry) -> str:
     if any(f.endswith("*") for f in e["fields"]):
         out = "struct with the fields " + ", ".join(f.rstrip("*") for f in e["fields"])
         out += " (fields of several values are column vectors)"
+    elif e["name"] in ("p_adjust", "expected_counts"):
+        out = "column vector in input order (tables use row order)"
     elif "special" in e and not e["fields"]:
         out = "column vector of values, one per bin or lag"
     if e.get("vector_out"):

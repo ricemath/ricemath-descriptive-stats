@@ -2,7 +2,7 @@ function varargout = chi_square_gof_uniform(observed)
 % CHI_SQUARE_GOF_UNIFORM Chi-square goodness of fit of counts to equal expected counts.
 %   result = ricemath.stats.chi_square_gof_uniform(observed)
 % Inputs:
-%   observed: real numeric vector; copied before the call.
+%   observed: integer vector, non-negative; uint64 keeps exact counts.
 %
 % Outputs:
 %   result: struct with the fields statistic, df, p_value, min_expected; a single input gives a single result.

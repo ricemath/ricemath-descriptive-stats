@@ -2,7 +2,7 @@ function varargout = mcnemar(counts, exact)
 % MCNEMAR Paired-count test of the discordant counts b and c; exact is 0 or 1.
 %   result = ricemath.stats.mcnemar(counts, exact)
 % Inputs:
-%   counts: real numeric vector; copied before the call.
+%   counts: integer vector, non-negative; uint64 keeps exact counts.
 %   exact: integer code; an array broadcasts and keeps its shape.
 %
 % Outputs:

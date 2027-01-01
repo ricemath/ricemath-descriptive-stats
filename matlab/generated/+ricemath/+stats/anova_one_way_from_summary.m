@@ -2,7 +2,7 @@ function varargout = anova_one_way_from_summary(n, mean, sd)
 % ANOVA_ONE_WAY_FROM_SUMMARY One-way analysis of variance from counts, means and standard deviations.
 %   result = ricemath.stats.anova_one_way_from_summary(n, mean, sd)
 % Inputs:
-%   n: real numeric vector; copied before the call.
+%   n: integer vector, non-negative; uint64 keeps exact counts.
 %   mean: real numeric vector; copied before the call.
 %   sd: real numeric vector; copied before the call.
 %

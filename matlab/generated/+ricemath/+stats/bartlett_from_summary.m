@@ -2,7 +2,7 @@ function varargout = bartlett_from_summary(n, variance)
 % BARTLETT_FROM_SUMMARY Bartlett test from counts and variances.
 %   result = ricemath.stats.bartlett_from_summary(n, variance)
 % Inputs:
-%   n: real numeric vector; copied before the call.
+%   n: integer vector, non-negative; uint64 keeps exact counts.
 %   variance: real numeric vector; copied before the call.
 %
 % Outputs:

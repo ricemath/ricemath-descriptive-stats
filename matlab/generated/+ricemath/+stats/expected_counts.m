@@ -2,12 +2,12 @@ function varargout = expected_counts(counts, rows, cols)
 % EXPECTED_COUNTS Expected counts of a row-major table; out holds rows times cols values.
 %   result = ricemath.stats.expected_counts(counts, rows, cols)
 % Inputs:
-%   counts: real numeric vector; copied before the call.
+%   counts: integer vector, non-negative; uint64 keeps exact counts.
 %   rows: integer code; an array broadcasts and keeps its shape.
 %   cols: integer code; an array broadcasts and keeps its shape.
 %
 % Outputs:
-%   result: column vector of values, one per bin or lag; a single input gives a single result.
+%   result: column vector in input order (tables use row order); a single input gives a single result.
 %   [result, err]: return C error detail instead of throwing; err is [] on success.
 % Errors:
 %   ricemath:stats:<kind name> with the field and reason.

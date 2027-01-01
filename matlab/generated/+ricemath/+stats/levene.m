@@ -3,7 +3,7 @@ function varargout = levene(values, sizes, centre, trim)
 %   result = ricemath.stats.levene(values, sizes, centre, trim)
 % Inputs:
 %   values: real numeric vector; copied before the call.
-%   sizes: real numeric vector; copied before the call.
+%   sizes: integer vector, non-negative; uint64 keeps exact counts.
 %   centre: integer code; an array broadcasts and keeps its shape.
 %   trim: real value, unitless; an array broadcasts and keeps its shape.
 %

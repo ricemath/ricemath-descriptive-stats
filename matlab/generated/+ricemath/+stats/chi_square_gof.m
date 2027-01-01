@@ -2,7 +2,7 @@ function varargout = chi_square_gof(observed, expected, estimated_parameters)
 % CHI_SQUARE_GOF Chi-square goodness of fit of counts to expected counts.
 %   result = ricemath.stats.chi_square_gof(observed, expected, estimated_parameters)
 % Inputs:
-%   observed: real numeric vector; copied before the call.
+%   observed: integer vector, non-negative; uint64 keeps exact counts.
 %   expected: real numeric vector; copied before the call.
 %   estimated_parameters: integer code; an array broadcasts and keeps its shape.
 %

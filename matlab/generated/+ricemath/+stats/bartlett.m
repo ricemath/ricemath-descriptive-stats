@@ -3,7 +3,7 @@ function varargout = bartlett(values, sizes)
 %   result = ricemath.stats.bartlett(values, sizes)
 % Inputs:
 %   values: real numeric vector; copied before the call.
-%   sizes: real numeric vector; copied before the call.
+%   sizes: integer vector, non-negative; uint64 keeps exact counts.
 %
 % Outputs:
 %   result: struct with the fields statistic, df, p; a single input gives a single result.

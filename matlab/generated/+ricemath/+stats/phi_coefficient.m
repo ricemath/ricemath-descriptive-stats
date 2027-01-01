@@ -2,7 +2,7 @@ function varargout = phi_coefficient(counts)
 % PHI_COEFFICIENT Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless.
 %   result = ricemath.stats.phi_coefficient(counts)
 % Inputs:
-%   counts: real numeric vector; copied before the call.
+%   counts: integer vector, non-negative; uint64 keeps exact counts.
 %
 % Outputs:
 %   result: column vector of values, one per bin or lag; a single input gives a single result.
