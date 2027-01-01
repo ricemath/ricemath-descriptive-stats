@@ -133,6 +133,7 @@ unsigned replay(HMODULE dll, const char *path);
 unsigned check_missing(HMODULE dll);
 unsigned check_limits(HMODULE dll);
 unsigned check_ratio(HMODULE dll);
+#include "stats.h"
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     WCHAR path[1024];
@@ -158,6 +159,7 @@ int main(int argc, char **argv) {
     failures += check_missing(dll);
     failures += check_limits(dll);
     failures += check_ratio(dll);
+    failures += check_stats(dll);
     check(frees > 1); check(close() == 1);
     fail_register = 1; check(open() == 0);
     check(FreeLibrary(dll) != 0);

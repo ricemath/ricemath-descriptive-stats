@@ -1,0 +1,1 @@
+- Add 24 XLL statistical worksheet functions with C harness replays and document 15 streaming state API exclusions.

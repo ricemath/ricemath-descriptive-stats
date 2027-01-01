@@ -115,6 +115,8 @@ is
    function Slope (S : Running_Covariance) return Result;
    function Intercept (S : Running_Covariance) return Result;
    procedure Reset (S : out Running_Covariance);
+   procedure Push_Slice
+     (S : in out Running_Covariance; Xs, Ys : Vector; Fault : out Error);
 
    --  Exponentially weighted mean and variance with factor Alpha.
    type Exponential_Moments is record
@@ -135,6 +137,8 @@ is
    function Mean (S : Exponential_Moments) return Result;
    function Variance (S : Exponential_Moments) return Result;
    function Standard_Deviation (S : Exponential_Moments) return Result;
+   procedure Push_Slice
+     (S : in out Exponential_Moments; Xs : Vector; Fault : out Error);
    --  Empties the state and keeps Alpha.
    procedure Reset (S : in out Exponential_Moments);
 end Ricemath_Descriptive_Stats.Streaming;
