@@ -3178,6 +3178,78 @@ Adds finite values and returns state. A rejected array leaves the histogram unch
 
 Adds finite values and returns the number of nonfinite values skipped.
 
+=head2 running_histogram_quantile_bins
+
+    running_histogram_quantile_bins($state, $q)
+
+Returns a hash reference with lower and upper, the edges of the bin that holds the quantile $q in [0, 1].
+
+=head2 running_sketch_init
+
+    running_sketch_init($relative_error, $min_abs, $length)
+
+Returns an opaque state hash that owns the C state and two count buffers of $length values each. Keep it unchanged until the last call.
+
+=head2 running_sketch_merge
+
+    running_sketch_merge($state, $other)
+
+Adds the other sketch to state and returns state. Error, range and length must be equal.
+
+=head2 running_sketch_push_array
+
+    running_sketch_push_array($state, $data)
+
+Adds finite values and returns state. A rejected array leaves the sketch unchanged.
+
+=head2 running_sketch_push_array_skipping
+
+    running_sketch_push_array_skipping($state, $data)
+
+Adds finite values and returns the number of nonfinite values skipped.
+
+=head2 running_sketch_quantile
+
+    running_sketch_quantile($state, $q)
+
+Returns a hash reference with value and bound_holds (1 when the relative error bound holds, else 0) for the quantile $q in [0, 1].
+
+=head2 t_test_one_sample
+
+    t_test_one_sample($x, $mu0, $confidence)
+
+Returns a hash reference with statistic, df, p_two_sided, p_less, p_greater, estimate, standard_error, ci_low and ci_high.
+
+=head2 t_test_one_sample_from_summary
+
+    t_test_one_sample_from_summary($mean, $sd, $n, $mu0, $confidence)
+
+Returns the t test hash reference (see t_test_one_sample) from a mean, standard deviation and count.
+
+=head2 t_test_paired
+
+    t_test_paired($x, $y, $confidence)
+
+Returns the t test hash reference (see t_test_one_sample) for x minus y.
+
+=head2 t_test_two_sample
+
+    t_test_two_sample($x, $y, $variances, $confidence)
+
+Returns the t test hash reference (see t_test_one_sample). $variances is 0 for pooled and 1 for Welch.
+
+=head2 t_test_two_sample_from_summary
+
+    t_test_two_sample_from_summary($mean1, $sd1, $n1, $mean2, $sd2, $n2, $variances, $confidence)
+
+Returns the t test hash reference (see t_test_one_sample) from two summaries. $variances is 0 for pooled and 1 for Welch.
+
+=head2 theil_sen_work_len
+
+    theil_sen_work_len($n)
+
+Returns the number of workspace values of a Theil-Sen fit of n points.
+
 =head1 ERRORS
 
 Nonzero C codes throw an object of a subclass of

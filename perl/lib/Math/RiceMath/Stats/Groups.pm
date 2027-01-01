@@ -23,6 +23,13 @@ sub call {
     my ( $c, $t, @args ) = @_;
     my $name = $c =~ s/\Arm_stats_//xmsr;
     return histogram( $name, @args ) if $name =~ /\Arunning_histogram_/xms;
+    return sketch( $name, @args )    if $name =~ /\Arunning_sketch_/xms;
+    return t_test( $name, @args )    if $name =~ /\At_test_/xms;
+    if ( $name eq 'theil_sen_work_len' ) {
+        return Math::RiceMath::Stats::FFI::library()
+            ->function( $c => ['size_t'] => 'size_t' )
+            ->call( $args[0] );
+    }
     if ( $name eq 'fit_work_len' ) {
         return Math::RiceMath::Stats::FFI::library()
             ->function( $c => [ 'size_t', 'size_t' ] => 'size_t' )
@@ -124,6 +131,90 @@ sub whole {
     return \%result;
 }
 
+my @t_test_fields
+    = qw(statistic df p_two_sided p_less p_greater estimate standard_error ci_low ci_high);
+
+my %t_test_types = (
+    one_sample              => [ 'double[]', 'size_t', 'double',   'double' ],
+    two_sample              => [ 'double[]', 'size_t', 'double[]', 'size_t', 'sint32', 'double' ],
+    paired                  => [ 'double[]', 'size_t', 'double[]', 'size_t', 'double' ],
+    one_sample_from_summary => [ 'double',   'double', 'size_t',   'double', 'double' ],
+    two_sample_from_summary =>
+        [ 'double', 'double', 'size_t', 'double', 'double', 'size_t', 'sint32', 'double' ],
+);
+
+# The argument list of each t test form: the C types, then the caller's values.
+sub t_test {
+    my ( $name, @args ) = @_;
+    my $form  = $name =~ s/\At_test_//xmsr;
+    my @types = @{ $t_test_types{$form} };
+    my @inputs;
+    if ( $form eq 'one_sample' ) {
+        my $x = shift @args;
+        @inputs = ( Math::RiceMath::Stats::Analysis::slice($x), @args );
+    }
+    elsif ( $form eq 'two_sample' || $form eq 'paired' ) {
+        my $x = shift @args;
+        my $y = shift @args;
+        @inputs = (
+            Math::RiceMath::Stats::Analysis::slice($x),
+            Math::RiceMath::Stats::Analysis::slice($y), @args
+        );
+    }
+    else {
+        @inputs = @args;
+    }
+    my $out = [ (0) x scalar @t_test_fields ];
+    Math::RiceMath::Stats::Analysis::invoke(
+        'rm_stats_' . $name,
+        [ @types, 'double[]' ],
+        @inputs, $out
+    );
+    return { map { $t_test_fields[$_] => $out->[$_] } 0 .. $#t_test_fields };
+}
+
+# The sketch state keeps pointers to two count buffers that stay owned by the returned hash.
+sub sketch {
+    my ( $name, $state, @args ) = @_;
+    my $c = 'rm_stats_' . $name;
+    if ( $name eq 'running_sketch_init' ) {
+        my ( $relative_error, $min_abs, $length ) = ( $state, @args );
+        my $self = {
+            state => [ (0) x 16 ],
+            pos   => pack( 'Q*', (0) x ( $length || 1 ) ),
+            neg   => pack( 'Q*', (0) x ( $length || 1 ) ),
+        };
+        my ($pos_ptr) = scalar_to_buffer( $self->{pos} );
+        my ($neg_ptr) = scalar_to_buffer( $self->{neg} );
+        Math::RiceMath::Stats::Analysis::invoke( $c,
+            [ 'uint64[16]', 'double', 'double', 'opaque', 'size_t', 'opaque', 'size_t' ],
+            $self->{state}, $relative_error, $min_abs, $pos_ptr, $length, $neg_ptr, $length );
+        return $self;
+    }
+    if ( $name eq 'running_sketch_merge' ) {
+        Math::RiceMath::Stats::Analysis::invoke( $c, [ 'uint64[16]', 'uint64[16]' ],
+            $state->{state}, $args[0]{state} );
+        return $state;
+    }
+    if ( $name eq 'running_sketch_quantile' ) {
+        my $out = "\0" x 16;
+        my ($out_ptr) = scalar_to_buffer($out);
+        Math::RiceMath::Stats::Analysis::invoke( $c, [ 'uint64[16]', 'double', 'opaque' ],
+            $state->{state}, $args[0], $out_ptr );
+        my ( $value, $holds ) = unpack 'd l', $out;
+        return { value => $value, bound_holds => $holds ? 1 : 0 };
+    }
+    my $skipped = 0;
+    my $skip    = $name eq 'running_sketch_push_array_skipping';
+    Math::RiceMath::Stats::Analysis::invoke(
+        $c, [ 'uint64[16]', 'double[]', 'size_t', ( $skip ? 'size_t*' : () ) ],
+        $state->{state},
+        Math::RiceMath::Stats::Analysis::slice( $args[0] ),
+        ( $skip ? \$skipped : () )
+    );
+    return $skip ? $skipped : $state;
+}
+
 # The C state retains pointers. Packed native buffers stay owned by the returned hash.
 sub histogram {
     my ( $name, $state, @args ) = @_;
@@ -150,6 +241,12 @@ sub histogram {
         Math::RiceMath::Stats::Analysis::invoke( $c, [ 'uint64[8]', 'uint64[8]' ],
             $state->{state}, $args[0]{state} );
         return $state;
+    }
+    if ( $name eq 'running_histogram_quantile_bins' ) {
+        my $out = [ 0, 0 ];
+        Math::RiceMath::Stats::Analysis::invoke( $c, [ 'uint64[8]', 'double', 'double[]' ],
+            $state->{state}, $args[0], $out );
+        return { lower => $out->[0], upper => $out->[1] };
     }
     my $skipped = 0;
     my $skip    = $name eq 'running_histogram_push_array_skipping';
