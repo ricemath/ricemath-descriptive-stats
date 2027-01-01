@@ -2693,6 +2693,8 @@ unsafe fn paired_x<T: Float>((x, xn, y, yn, confidence, out): (*const T, usize, 
 export!("Describe one sample in one record; work has the length of data or more; confidence is a fraction.", rm_stats_describe_sample, rm_stats_describe_sample_f32, (data: input, data_len: len, confidence: scalar, work: scratch, work_len: len, out: sample), describe_x);
 export!("Compare two independent groups in one record (Welch); confidence is a fraction.", rm_stats_compare_two_groups, rm_stats_compare_two_groups_f32, (x: input, x_len: len, y: input, y_len: len, confidence: scalar, out: groups), groups_x);
 export!("Compare paired values (before, after) in one record; confidence is a fraction.", rm_stats_compare_paired, rm_stats_compare_paired_f32, (before: input, before_len: len, after: input, after_len: len, confidence: scalar, out: paired), paired_x);
+mod forms;
+pub use forms::*;
 #[cfg(test)]
 mod tests {
     use super::*;

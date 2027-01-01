@@ -1,0 +1,109 @@
+function	ratio	i64	reason
+rm_stats_anova_one_way	-	-	no form in docs/number-forms.tsv
+rm_stats_anova_one_way_from_summary	-	-	a list of real numbers: the library would have to allocate
+rm_stats_kruskal_wallis	-	-	no form in docs/number-forms.tsv
+rm_stats_autocovariance_biased	-	-	no form in docs/number-forms.tsv
+rm_stats_autocovariance_unbiased	-	-	no form in docs/number-forms.tsv
+rm_stats_autocorrelation_biased	-	-	no form in docs/number-forms.tsv
+rm_stats_autocorrelation_unbiased	-	-	no form in docs/number-forms.tsv
+rm_stats_ljung_box	-	-	a list of real numbers: the library would have to allocate
+rm_stats_chi_square_independence	-	-	no form in docs/number-forms.tsv
+rm_stats_expected_counts	-	-	no form in docs/number-forms.tsv
+rm_stats_chi_square_gof	-	-	a list of real numbers: the library would have to allocate
+rm_stats_chi_square_gof_uniform	-	-	no form in docs/number-forms.tsv
+rm_stats_g_test_gof	-	-	a list of real numbers: the library would have to allocate
+rm_stats_g_test_independence	-	-	no form in docs/number-forms.tsv
+rm_stats_cramers_v	-	-	no form in docs/number-forms.tsv
+rm_stats_phi_coefficient	-	-	no form in docs/number-forms.tsv
+rm_stats_mcnemar	-	-	no form in docs/number-forms.tsv
+rm_stats_kaplan_meier	-	-	no form in docs/number-forms.tsv
+rm_stats_kaplan_meier_at	-	-	a list of real numbers: the library would have to allocate
+rm_stats_kaplan_meier_quantile	-	-	a list of real numbers: the library would have to allocate
+rm_stats_kaplan_meier_mean	-	-	a list of real numbers: the library would have to allocate
+rm_stats_kaplan_meier_interval	yes	yes	
+rm_stats_logrank_test	-	-	a list of real numbers: the library would have to allocate
+rm_stats_generalized_kendall	-	-	a list of real numbers: the library would have to allocate
+rm_stats_pearson_test	-	-	a list of real numbers: the library would have to allocate
+rm_stats_spearman_test	-	-	no form in docs/number-forms.tsv
+rm_stats_pearson	-	-	a list of real numbers: the library would have to allocate
+rm_stats_spearman	-	-	no form in docs/number-forms.tsv
+rm_stats_kendall_tau_b	-	-	a list of real numbers: the library would have to allocate
+rm_stats_kendall_tau_b_merge	-	-	no form in docs/number-forms.tsv
+rm_stats_kolmogorov_sf	yes	yes	
+rm_stats_kuiper_sf	yes	yes	
+rm_stats_ks_one_sample	-	-	no form in docs/number-forms.tsv
+rm_stats_kolmogorov_exact_sf	-	-	no form in docs/number-forms.tsv
+rm_stats_ks_two_sample	-	-	no form in docs/number-forms.tsv
+rm_stats_kuiper_one_sample	-	-	no form in docs/number-forms.tsv
+rm_stats_kuiper_two_sample	-	-	no form in docs/number-forms.tsv
+rm_stats_anderson_darling_sf	yes	yes	
+rm_stats_anderson_darling_sf_at	yes	yes	
+rm_stats_anderson_darling_one_sample	-	-	no form in docs/number-forms.tsv
+rm_stats_anderson_darling_k_sample	-	-	no form in docs/number-forms.tsv
+rm_stats_fisher_exact	-	-	no form in docs/number-forms.tsv
+rm_stats_fisher_conditional_odds_ratio	-	-	no form in docs/number-forms.tsv
+rm_stats_fisher_odds_ratio_interval	yes	yes	
+rm_stats_histogram_counts	-	-	a list of real numbers: the library would have to allocate
+rm_stats_histogram_density	-	-	no form in docs/number-forms.tsv
+rm_stats_histogram_equal_counts	-	-	a list of real numbers: the library would have to allocate
+rm_stats_histogram_equal_density	-	-	no form in docs/number-forms.tsv
+rm_stats_histogram_weighted	-	-	no form in docs/number-forms.tsv
+rm_stats_histogram_weighted_density	-	-	no form in docs/number-forms.tsv
+rm_stats_bin_width_sturges	-	-	a list of real numbers: the library would have to allocate
+rm_stats_bin_width_scott	-	-	a list of real numbers: the library would have to allocate
+rm_stats_bin_width_freedman_diaconis	-	-	no form in docs/number-forms.tsv
+rm_stats_bandwidth_scott	-	-	a list of real numbers: the library would have to allocate
+rm_stats_bandwidth_silverman	-	-	a list of real numbers: the library would have to allocate
+rm_stats_kde_gaussian	-	-	a list of real numbers: the library would have to allocate
+rm_stats_kde_gaussian_cdf	-	-	a list of real numbers: the library would have to allocate
+rm_stats_trimmed_mean	-	-	no form in docs/number-forms.tsv
+rm_stats_winsorized_mean	-	-	no form in docs/number-forms.tsv
+rm_stats_hodges_lehmann	-	-	no form in docs/number-forms.tsv
+rm_stats_hodges_lehmann_shift	-	-	no form in docs/number-forms.tsv
+rm_stats_mann_whitney	-	-	no form in docs/number-forms.tsv
+rm_stats_mean	-	-	a list of real numbers: the library would have to allocate
+rm_stats_variance	-	-	a list of real numbers: the library would have to allocate
+rm_stats_skewness	-	-	a list of real numbers: the library would have to allocate
+rm_stats_kurtosis	-	-	a list of real numbers: the library would have to allocate
+rm_stats_weighted_mean	-	-	a list of real numbers: the library would have to allocate
+rm_stats_weighted_variance	-	-	a list of real numbers: the library would have to allocate
+rm_stats_weighted_variance_frequency	-	-	a list of real numbers: the library would have to allocate
+rm_stats_weighted_variance_reliability	-	-	a list of real numbers: the library would have to allocate
+rm_stats_sort_values	-	-	no form in docs/number-forms.tsv
+rm_stats_median	-	-	no form in docs/number-forms.tsv
+rm_stats_rank	-	-	no form in docs/number-forms.tsv
+rm_stats_p_adjust	-	-	no form in docs/number-forms.tsv
+rm_stats_reject	-	-	a list of real numbers: the library would have to allocate
+rm_stats_quantile	-	-	no form in docs/number-forms.tsv
+rm_stats_quantile_sorted	-	-	a list of real numbers: the library would have to allocate
+rm_stats_iqr	-	-	no form in docs/number-forms.tsv
+rm_stats_weighted_quantile	-	-	no form in docs/number-forms.tsv
+rm_stats_weighted_quantile_sorted	-	-	a list of real numbers: the library would have to allocate
+rm_stats_weighted_median	-	-	no form in docs/number-forms.tsv
+rm_stats_linear_fit	-	-	a list of real numbers: the library would have to allocate
+rm_stats_linear_fit_weighted	-	-	a list of real numbers: the library would have to allocate
+rm_stats_linear_fit_origin	-	-	a list of real numbers: the library would have to allocate
+rm_stats_linear_band	-	-	a list of real numbers: the library would have to allocate
+rm_stats_poly_fit	-	-	no form in docs/number-forms.tsv
+rm_stats_multi_fit	-	-	no form in docs/number-forms.tsv
+rm_stats_theil_sen	-	-	no form in docs/number-forms.tsv
+rm_stats_mad	-	-	no form in docs/number-forms.tsv
+rm_stats_mad_normal	-	-	no form in docs/number-forms.tsv
+rm_stats_sn	-	-	no form in docs/number-forms.tsv
+rm_stats_qn	-	-	no form in docs/number-forms.tsv
+rm_stats_t_test_one_sample	-	-	a list of real numbers: the library would have to allocate
+rm_stats_t_test_paired	-	-	a list of real numbers: the library would have to allocate
+rm_stats_t_test_one_sample_from_summary	yes	yes	
+rm_stats_t_test_two_sample	-	-	a list of real numbers: the library would have to allocate
+rm_stats_t_test_two_sample_from_summary	yes	yes	
+rm_stats_cohen_d	-	-	a list of real numbers: the library would have to allocate
+rm_stats_hedges_g	-	-	a list of real numbers: the library would have to allocate
+rm_stats_f_test_variances	-	-	a list of real numbers: the library would have to allocate
+rm_stats_levene	-	-	no form in docs/number-forms.tsv
+rm_stats_brown_forsythe	-	-	no form in docs/number-forms.tsv
+rm_stats_bartlett	-	-	no form in docs/number-forms.tsv
+rm_stats_bartlett_from_summary	-	-	a list of real numbers: the library would have to allocate
+rm_stats_describe_sample	-	-	no form in docs/number-forms.tsv
+rm_stats_compare_two_groups	-	-	a list of real numbers: the library would have to allocate
+rm_stats_compare_paired	-	-	a list of real numbers: the library would have to allocate
+rm_stats_wilcoxon	-	-	no form in docs/number-forms.tsv
