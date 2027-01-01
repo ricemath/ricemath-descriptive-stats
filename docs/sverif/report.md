@@ -173,7 +173,7 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 | D2.18 | yes | pearson (64 eps), spearman, kendall_tau_b (16 eps), 5 fresh pairs each, route O; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks pearson 4, spearman 4, kendall_tau_b 4 upstream rows within `k eps scale + |x - o|` |
 | D2.19 | yes | `kendall_merge_equals_plain_on_fresh_pairs`: 15 fresh pairs equal within 16 eps |
 | D2.20, D2.21, D2.22 | partial (B) | pearson_test, spearman_test, weighted_quantile(_sorted), weighted_median (integer weights 1 to 5), weighted_variance(_frequency, _reliability) fresh rows route O; route X: no (PROVENANCE.md names no numpy or scipy call for these 7 functions, so the upstream column is `-` and `fresh_header_and_upstream_column` checks that no upstream value is given) |
-| D2.23 | yes | `fresh_points_f32_against_f64`: all 90 rows, f32 within 16 f32 eps scale of f64 on the rounded inputs |
+| D2.23 | partial (B) | `fresh_points_f32_against_f64`: all 90 rows, f32 within 16 f32 eps scale of f64 on the rounded inputs |
 | D3.1, D3.2 | yes | `range_ends`: empty and too-short data, scratch one too short gives `InvalidInput "scratch"` for 7 scratch functions; `non_finite_inputs_name_the_slice`: NaN, +inf, -inf in each slice of the 36 functions name the slice |
 | D3.3 | yes | `signed_zeros_are_ties`: rank of -0 equals rank of +0 |
 | D3.4, D3.5, D3.6, D3.7, D3.8 | yes | `large_values`, `f32_overflow_is_no_value`, `probability_ends`, `type_1_at_jump_points`, `sorted_input_rules`; the 2^24 length part of D3.5 not run |
@@ -185,7 +185,7 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 | D4.12, D4.13 | yes | `rank_correlations` (cube and exp transforms), `moment_identities` |
 | D4.14 | yes | `fresh_properties`: biased times n/(n - 1) equals corrected; recheck 2: `fresh_weighted_variance_relations` on the fresh variance samples: weights all 0.5, 1 or 3 give the biased variance; integer weights 1, 2, 3 give the biased (weighted_variance) and corrected (weighted_variance_frequency) variance of the repeated data, within 256 eps (variance + mean^2) (passes) |
 | D4.15, D4.16, D4.17, D4.18, D4.19 | yes | `weight_properties`, `limits`, `mad_identities`, `sort_idempotent`, `hodges_lehmann_symmetry` |
-| D4.20 | yes | `fresh_points_f32_against_f64` (as D2.23) |
+| D4.20 | partial (B) | `fresh_points_f32_against_f64` (as D2.23) |
 | D5.1 | yes | `grep -o 'rm_stats_[a-z0-9_]*(' capi/include/ricemath_descriptive_stats.h`: a pair (f64, `_f32`) for each of the 36 functions, plus version, error_kind, error_kind_name |
 | D5.2, D5.3 | yes | recheck 1: capi/tests/smoke.c (gate step "C library: C99 smoke test", also under ASan) checks the codes with the kind in the low byte (257 invalid input, 513 no value, 771 null pointer), `rm_stats_error_kind` and `rm_stats_error_kind_name` (lines 244 to 247), the detail field and reason, NULL out pointers of mean, pearson_test, fisher_exact, and zero-length calls of mean, median, wilcoxon |
 | D5.4 | yes | capi/tests/replay.rs and mutants_1_text.rs name all 72 `rm_stats_*` math symbols; the capi tests run in the gate |
@@ -266,7 +266,7 @@ Current results and findings below supersede the historical dispositions above.
 Focused checks are in progress; no current full-gate result is claimed.
 The full gate is reserved for the factory under this run's execution rules.
 
-The grade remains B while the route X and sample-count limits remain open.
+The grade remains B while the route X, sample-count and rounded-input f32 limits remain open.
 The unavailable optional API tool is a tooling limit, not a failed API test.
 
 SVERIF: B 2027-01-01 d4ef5fc343f78d040db72ef175aa64387c385f77
