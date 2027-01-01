@@ -6,3 +6,4 @@ The Go API already implements 24 operations under method names; the weighted sli
 The new weighted-slice test failed to compile as expected. Implemented the method, added all 25 mappings and README contracts, and extended moments replay to standard deviation and standard error.
 Coverage checker now passes with all 25 requested names removed. Focused Go streaming checks are running; checking shared pages and every binding generator for required synchronization.
 Focused streaming tests passed (0.536s); shared-page validation and C, Kotlin, PHP, Swift, C#, MATLAB and number-form generator checks all passed without generated changes.
+The full Go package tests pass; bibliography, shared text, parts and gap-regression checks pass. Formatting and vet reruns use the Go folder directly. Lint checks need writable cache overrides in this sandbox.
