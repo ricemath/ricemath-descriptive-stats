@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { load } from "../../wasm/js/stats.js";
+import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 
 await test("Given the worksheet API, when summaries are requested, then all three bindings exist", (): void => {
@@ -23,5 +25,63 @@ await test("Given stateful C operations, when coverage is read, then each has a 
       const name = `${prefix}_${operation}`;
       assert.ok(coverage.includes(`| excel | ${name} |`), name);
     }
+  }
+});
+
+async function boot(): Promise<void> {
+  const path = process.env.RICEMATH_STATS_WASM;
+  assert.ok(path, "RICEMATH_STATS_WASM is unset");
+  setEngine(await load(await readFile(path)));
+}
+
+await test("Given the reference records, when worksheet summaries run, then each field replays in order", async (): Promise<void> => {
+  await boot();
+  const data = await readFile(new URL("../../tests/data/plain_api.tsv", import.meta.url), "utf8");
+  let checked = 0;
+  for (const line of data.split("\n")) {
+    const [input = "", expected = ""] = line.split("\t");
+    const match = /^(describe_sample|compare_two_groups|compare_paired)\(/.exec(input);
+    if (!match) continue;
+    const samples = [...input.matchAll(/&\[([^\]]+)\]/g)].map((m): number[] => (m[1] ?? "").split(",").map(Number));
+    const confidence = Number(/, (0\.\d+)(?:,|\))/.exec(input)?.[1]);
+    const first = [samples[0] ?? []];
+    const second = [samples[1] ?? []];
+    const original = structuredClone([first, second]);
+    const result = match[1] === "describe_sample"
+      ? functions.describeSample(first, confidence)
+      : match[1] === "compare_two_groups"
+        ? functions.compareTwoGroups(first, second, confidence)
+        : functions.comparePaired(first, second, confidence);
+    const fields = [...expected.matchAll(/(\w+): (?:Some\()?(-?[\d.eE+-]+)/g)];
+    assert.equal(result.length, 1);
+    assert.equal(result[0]?.length, fields.length);
+    fields.forEach((field, index): void => {
+      const want = Number(field[2]);
+      const got = result[0]?.[index] ?? NaN;
+      assert.ok(Math.abs(got - want) <= 1e-12 * Math.max(1, Math.abs(want)), `${match[1]} ${String(field[1])}: ${String(got)} vs ${String(want)}`);
+    });
+    assert.deepEqual([first, second], original);
+    checked++;
+  }
+  assert.equal(checked, 3);
+});
+
+await test("Given short or invalid samples, when summaries run, then undefined moments and input errors stay visible", async (): Promise<void> => {
+  await boot();
+  const summary = functions.describeSample([[1, 2]], 0.95)[0];
+  assert.ok(summary);
+  for (const index of [13, 14]) {
+    const cell: unknown = summary[index];
+    assert.ok(cell instanceof Error);
+    assert.equal(Reflect.get(cell, "code"), "#N/A");
+  }
+  for (const fn of [
+    (): unknown => functions.describeSample([[1, Infinity]], 0.95),
+    (): unknown => functions.describeSample([[1, 2]], 1),
+    (): unknown => functions.compareTwoGroups([[1, 2]], [[1, NaN]], 0.95),
+    (): unknown => functions.comparePaired([[1, 2]], [[1]], 0.95),
+    (): unknown => functions.comparePaired([[1, 1]], [[2, 2]], 0.95),
+  ]) {
+    assert.throws(fn, (error: unknown): boolean => error instanceof Error && error.message.startsWith("#NUM!"));
   }
 });
