@@ -1,0 +1,1 @@
+- Resolve the uncertainty-form marks for 17 correlation, empirical-distribution, histogram, location and Mann–Whitney functions: list inputs use Monte Carlo of the caller. Add a regression test for their recorded reasons.

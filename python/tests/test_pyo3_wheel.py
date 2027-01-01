@@ -40,10 +40,11 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     assert native.__name__ == "pyrmathstats._native_pyo3"
     assert "wheel-venv" in pyrmathstats.__file__
     assert Path(str(native.__file__)).parent == Path(str(pyrmathstats.__file__)).parent
-    assert pyrmathstats.mean is native.mean
-    # A name that looks at its types is a package function; the compiled module does the work.
+    # A name that looks at its types is a package function that calls the compiled one.
+    assert getattr(pyrmathstats.mean, "__wrapped__", pyrmathstats.mean) is native.mean
     assert str(native.__file__).startswith(str(Path(str(pyrmathstats.__file__)).parent))
-    assert pyrmathstats.kolmogorov_sf(1.5) == native.kolmogorov_sf(1.5)
+    sample = [1.5, 2.25, 4.0]
+    assert pyrmathstats.mean(sample).hex() == native.mean(sample).hex()
     assert pyrmathstats.StatsError is native.StatsError
 
 

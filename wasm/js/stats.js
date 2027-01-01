@@ -1,3 +1,4 @@
+import { installForms } from "./number-forms.js";
 /** Named access to the allocation-owning statistics module. No I/O is performed here. */
 /** @typedef {Readonly<{statistic: number, p_value: number}>} TestResult */
 /** @typedef {Readonly<{lower: number, upper: number}>} Interval */
@@ -331,8 +332,12 @@ export async function load(source) {
       /** @param {any[]} args */
       functions[member] = (...args) => call(name, pack(args));
     }
-    return Object.freeze(functions);
+    return functions;
   }
+  const f64 = precision(abi.rm_stats_wasm_call);
+  const f32 = precision(abi.rm_stats_wasm_call_f32);
+  installForms(f64, {...f64}, {...f32}, bad);
+  installForms(f32, {...f64}, {...f32}, bad);
   return {version: text(abi.rm_stats_wasm_version()), exports: instance.exports, functionNames,
-    f64: precision(abi.rm_stats_wasm_call), f32: precision(abi.rm_stats_wasm_call_f32)};
+    f64: Object.freeze(f64), f32: Object.freeze(f32)};
 }

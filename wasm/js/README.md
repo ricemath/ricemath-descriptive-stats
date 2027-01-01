@@ -2603,14 +2603,22 @@ A panic inside the module is a `WebAssembly.RuntimeError`, not a `StatsError`.
 
 ## Number types
 
-- An input number is a JavaScript number. A `Float32Array` or a `Float64Array` is also valid.
-- A table count is a safe integer or a `bigint`.
-- A result is a JavaScript number, an array of numbers or a frozen object (`{ statistic, p_value }` or `{ lower, upper }`).
-- The `f64` members compute in double precision. The `f32` members compute in single precision and round each result to `f32`.
-- The package has no units. A mean, a median or a quantile has the unit of your data. A variance has the
-  square of that unit. Correlations and p-values have no unit.
-- A successful NaN result is always the positive quiet NaN.
-- Use one module instance in each thread. Calls on one instance are synchronous.
+The plain names use JavaScript numbers. For example, `m.f64.mean([1, 2, 3])` returns `2`.
+Add `F32` to round each real input and each real result to single precision:
+`m.f64.meanF32([1, 2, 3])` returns `2`. Options and counts keep their integer meaning.
+Add `Ratio` to pass integers as bigint or fractions with bigint parts, mixed in the same call:
+`m.f64.meanRatio([1n, { num: 5n, den: 2n }, 4n])` returns `2.5`.
+Every ratio form currently listed has a rounded result. An exact result, if added to the list,
+would have bigint `num` and `den` fields. Ratio parts must fit signed 64-bit integers;
+a zero denominator and an integer ratio that cannot be represented exactly as a number are errors.
+Arrays are converted by JavaScript before the existing packed call; no extra allocation is needed
+inside the statistics library. The old `m.f32` methods remain available.
+
+<!-- BEGIN NUMBER FORM EXCEPTIONS -->
+The following core functions have no plain packed binding, so their forms are absent: `mean_batch`, `weighted_mean_batch`, `pearson_batch`, `batch_kernel`, `force_scalar_kernel`, `ks_one_sample_work_len`, `fit_work_len`, `theil_sen_work_len`.
+Forms marked `-` in the shared table are not offered: `anova_one_way`; `kruskal_wallis`; `autocovariance_biased`; `autocovariance_unbiased`; `autocorrelation_biased`; `autocorrelation_unbiased`; `batch_kernel`; `force_scalar_kernel`; `chi_square_independence`; `expected_counts`; `chi_square_gof_uniform`; `g_test_independence`; `cramers_v`; `phi_coefficient`; `mcnemar`; `kaplan_meier`; `spearman_test`; `spearman`; `kendall_tau_b_merge`; `ks_one_sample_work_len`; `ks_one_sample`; `kolmogorov_exact_sf`; `ks_two_sample`; `kuiper_one_sample`; `kuiper_two_sample`; `anderson_darling_one_sample`; `anderson_darling_k_sample`; `fisher_exact`; `fisher_conditional_odds_ratio`; `histogram_density`; `histogram_equal_density`; `histogram_weighted`; `histogram_weighted_density`; `bin_width_freedman_diaconis`; `trimmed_mean`; `winsorized_mean`; `hodges_lehmann`; `hodges_lehmann_shift`; `mann_whitney`; `sort_values`; `median`; `rank`; `p_adjust`; `quantile`; `iqr`; `weighted_quantile`; `weighted_median`; `fit_work_len`; `poly_fit`; `multi_fit`; `theil_sen_work_len`; `theil_sen`; `mad`; `mad_normal`; `sn`; `qn`; `levene`; `brown_forsythe`; `bartlett`; `describe_sample`; `wilcoxon`.
+They are marked absent in docs/number-forms.tsv.
+<!-- END NUMBER FORM EXCEPTIONS -->
 
 ## Accuracy
 

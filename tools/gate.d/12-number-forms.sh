@@ -7,3 +7,7 @@ cargo test --offline --locked --lib number
 cargo test --offline --locked --doc ExactNumber
 # The Python forms (python/pyrmathstats/_forms.py): the table is written from the same list.
 python3 -I tools/gen_python_forms.py --check
+
+# Generated JavaScript forms and metadata-driven coverage.
+python3 -I tools/gen_wasm_forms.py --check
+node wasm/tests/number-forms.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm

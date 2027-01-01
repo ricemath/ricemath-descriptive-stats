@@ -112,7 +112,7 @@ function build(output) {
   const out = resolve(output);
   const result = spawnSync('tsc', ['-p', join(root, 'excel/tsconfig.json'), '--noEmit', 'false', '--rootDir', root, '--outDir', out], { stdio: 'inherit' });
   if (result.error || result.status !== 0) fail('tsc failed');
-  for (const asset of ['wasm/js/stats.js', 'wasm/js/package.json', 'excel/package.json', ...assets.filter(p => !p.endsWith('.js')), 'excel/manifest.xml']) {
+  for (const asset of ['wasm/js/stats.js', 'wasm/js/number-forms.js', 'wasm/js/package.json', 'excel/package.json', ...assets.filter(p => !p.endsWith('.js')), 'excel/manifest.xml']) {
     mkdirSync(dirname(join(out, asset)), { recursive: true });
     copyFileSync(join(root, asset), join(out, asset));
   }

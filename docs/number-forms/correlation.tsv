@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-pearson_test	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[1.0, 2.0, 3.0], Alternative::Greater	uncertain: to do
-spearman_test	yes	native	-	-	-		&[1.0, 3.0, 2.0, 4.0], &[2.0, 6.0, 4.0, 9.0], Alternative::TwoSided, &mut [0.0; 12]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-pearson	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[3.0, 5.0]	uncertain: to do
-spearman	yes	native	-	-	-		&[1.0_f64, 3.0, 2.0], &[2.0, 6.0, 4.0], &mut [0.0; 9]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-kendall_tau_b	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[4.0, 3.0]	uncertain: to do
-kendall_tau_b_merge	yes	native	-	-	-		&[1.0, 3.0, 2.0, 4.0], &[2.0, 6.0, 4.0, 9.0], &mut [0.0; 12]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+pearson_test	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[1.0, 2.0, 3.0], Alternative::Greater	uncertain: list input, use Monte Carlo of the caller
+spearman_test	yes	native	-	-	-		&[1.0, 3.0, 2.0, 4.0], &[2.0, 6.0, 4.0, 9.0], Alternative::TwoSided, &mut [0.0; 12]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+pearson	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[3.0, 5.0]	uncertain: list input, use Monte Carlo of the caller
+spearman	yes	native	-	-	-		&[1.0_f64, 3.0, 2.0], &[2.0, 6.0, 4.0], &mut [0.0; 9]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+kendall_tau_b	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[4.0, 3.0]	uncertain: list input, use Monte Carlo of the caller
+kendall_tau_b_merge	yes	native	-	-	-		&[1.0, 3.0, 2.0, 4.0], &[2.0, 6.0, 4.0, 9.0], &mut [0.0; 12]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
