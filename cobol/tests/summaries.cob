@@ -108,7 +108,7 @@
            PERFORM UNTIL PTR > 60000 OR LIST-IN(PTR:) = SPACES
                MOVE SPACES TO TOK
                UNSTRING LIST-IN DELIMITED BY "," INTO TOK WITH POINTER PTR
-               MOVE TOK TO PARSE-IN
+               MOVE FUNCTION TRIM(TOK) TO PARSE-IN
                PERFORM PARSE-NUM
                ADD 1 TO LN
                MOVE PARSE-OUT TO LV(LN)
@@ -152,8 +152,8 @@
                UNSTRING FUNCTION TRIM(FIELD-TEXT) DELIMITED BY ":"
                    INTO FIELD-KEY FIELD-VAL
                IF FIELD-KEY NOT = SPACES
-                   MOVE FUNCTION SUBSTITUTE(
-                       FUNCTION TRIM(FIELD-VAL), "Some(", "")
+                   MOVE FUNCTION TRIM(FUNCTION SUBSTITUTE(
+                       FUNCTION TRIM(FIELD-VAL), "Some(", " "))
                        TO PARSE-IN
                    PERFORM PARSE-NUM
                    MOVE PARSE-OUT TO WANT
@@ -180,7 +180,7 @@
            IF FUNCTION MOD(RC, 256) NOT = RM-STATS-INVALID-INPUT
                ADD 1 TO FAILURES DISPLAY "FAIL: invalid confidence " FN
            END-IF
-           MOVE 1 TO CONFIDENCE
+           MOVE 0.5 TO CONFIDENCE
            IF FN = "describe_sample"
                CALL STATIC "rm_stats_describe_sample" USING
                    BY REFERENCE A-TBL BY VALUE A-LEN CONFIDENCE

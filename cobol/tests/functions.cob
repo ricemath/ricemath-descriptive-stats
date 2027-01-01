@@ -466,15 +466,19 @@
            PERFORM COUNTS-TO-OUT
            ADD 1 TO OUT-N MOVE INSIDE TO OUT-V(OUT-N)
            PERFORM COMPARE-ROW
-*> q=0 and q=1 select the first and last occupied bins in the oracle counts.
+*> Every occupied oracle bin bounds a quantile at the midpoint of its count range.
+           MOVE 0 TO SEEN-COUNT
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > D-LEN
+               IF D-V(I) < E-V(1) ADD 1 TO SEEN-COUNT END-IF
+           END-PERFORM
            PERFORM VARYING BIN-N FROM 1 BY 1 UNTIL BIN-N > CNT-LEN
-               IF WANT-V(BIN-N) > 0 EXIT PERFORM END-IF
+               IF WANT-V(BIN-N) > 0
+                   COMPUTE Q = (SEEN-COUNT + WANT-V(BIN-N) / 2) / D-LEN
+                   PERFORM HIST-QUANTILE
+               END-IF
+               COMPUTE SEEN-COUNT = SEEN-COUNT + WANT-V(BIN-N)
            END-PERFORM
-           MOVE 0 TO Q PERFORM HIST-QUANTILE
-           PERFORM VARYING BIN-N FROM CNT-LEN BY -1 UNTIL BIN-N < 1
-               IF WANT-V(BIN-N) > 0 EXIT PERFORM END-IF
-           END-PERFORM
-           MOVE 1 TO Q PERFORM HIST-QUANTILE.
+           MOVE 0 TO RC.
 
        HIST-QUANTILE.
            CALL STATIC "rm_stats_running_histogram_quantile_bins" USING
