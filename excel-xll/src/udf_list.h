@@ -211,6 +211,24 @@
 #define REJ_PARAMS XLOPER12 *x, double a, double b
 #define REJ_TYPE XBA_TYPE
 #define REJ_ARGS "p,alpha,method"
+#define T1_PARAMS XLOPER12 *x, double a, double b
+#define T1_TYPE "QQBB$"
+#define T1_ARGS "data,mu0,confidence"
+#define T2_PARAMS RM_PARAMS
+#define T2_TYPE RM_TYPE
+#define T2_ARGS RM_ARGS
+#define TP_PARAMS RP_PARAMS
+#define TP_TYPE RP_TYPE
+#define TP_ARGS RP_ARGS
+#define T1S_PARAMS double m1, double s1, double n1, double a, double b
+#define T1S_TYPE "QBBBBB$"
+#define T1S_ARGS "mean,sd,n,mu0,confidence"
+#define T2S_PARAMS RS_PARAMS
+#define T2S_TYPE RS_TYPE
+#define T2S_ARGS RS_ARGS
+#define VER_PARAMS void
+#define VER_TYPE "Q$"
+#define VER_ARGS ""
 #endif
 /* C name, Excel id, argument shape, function help and output units. */
 UDF(pearson_test, PEARSON_TEST, XYA, "Pearson correlation and its Student-t p-value for x and y. One row: statistic (unitless, -1 to 1), p_value (unitless). alternative: 0 two-sided, 1 less, 2 greater.")
@@ -320,3 +338,9 @@ UDF(phi_coefficient, PHI_COEFFICIENT, PHI, "Phi coefficient; four counts in row 
 UDF(mcnemar, MCNEMAR, MC, "McNemar test; two discordant counts; exact 0 or 1.")
 UDF(p_adjust, P_ADJUST, PA, "Adjusted p-values; method 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 BH, 6 BY.")
 UDF(reject, REJECT, REJ, "Rejection flags 0 or 1 in input order followed by the rejection count; alpha in [0,1], adjustment method 0 to 6.")
+UDF(t_test_one_sample, T_TEST_ONE_SAMPLE, T1, "One-sample t test against mu0; confidence in (0,1). One row in TTestResult field order.")
+UDF(t_test_one_sample_from_summary, T_TEST_ONE_SAMPLE_FROM_SUMMARY, T1S, "One-sample t test from mean, sample sd and count; confidence in (0,1). One row in TTestResult field order.")
+UDF(t_test_two_sample, T_TEST_TWO_SAMPLE, T2, "Two-sample t test; variances 0 pooled, 1 Welch; confidence in (0,1). One row in TTestResult field order.")
+UDF(t_test_two_sample_from_summary, T_TEST_TWO_SAMPLE_FROM_SUMMARY, T2S, "Two-sample t test from means, sample sds and counts; variances 0 pooled, 1 Welch; confidence in (0,1). One row in TTestResult field order.")
+UDF(t_test_paired, T_TEST_PAIRED, TP, "Paired t test of x minus y; confidence in (0,1). One row in TTestResult field order.")
+UDF(version, VERSION, VER, "C library version as text.")
