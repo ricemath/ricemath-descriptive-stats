@@ -24,7 +24,7 @@ static double *rmx_load_d(const mxArray *a, size_t n)
 {
     double *r = rmx_alloc(n, sizeof *r);
     for (size_t i = 0; i < n; i++) {
-        r[i] = mxGetPr(a)[i];
+        r[i] = mxIsUint64(a) ? (double)((const uint64_t *)mxGetData(a))[i] : mxGetPr(a)[i];
     }
     return r;
 }
@@ -33,7 +33,7 @@ static float *rmx_load_f(const mxArray *a, size_t n)
 {
     float *r = rmx_alloc(n, sizeof *r);
     for (size_t i = 0; i < n; i++) {
-        r[i] = (float)mxGetPr(a)[i];
+        r[i] = mxIsUint64(a) ? (float)((const uint64_t *)mxGetData(a))[i] : (float)mxGetPr(a)[i];
     }
     return r;
 }
@@ -46,6 +46,40 @@ static size_t rmx_count(double v)
         return 0;
     }
     return (size_t)v;
+}
+
+/* Count vectors retain all uint64 bits. Floating inputs must be exact integers. */
+static uint64_t *rmx_load_u(const mxArray *a, size_t n)
+{
+    uint64_t *r = rmx_alloc(n, sizeof *r);
+    if (mxIsUint64(a)) {
+        (void)memcpy(r, mxGetData(a), n * sizeof *r);
+        return r;
+    }
+    for (size_t i = 0; i < n; i++) {
+        const double value = mxGetPr(a)[i];
+        if (!(value >= 0.0 && value <= 9007199254740992.0) || value != floor(value)) {
+            mexErrMsgIdAndTxt("ricemath:stats:invalid_input", "counts must be exact non-negative integers; use uint64 for large counts");
+            return r;
+        }
+        r[i] = (uint64_t)value;
+    }
+    return r;
+}
+
+static size_t *rmx_load_z(const mxArray *a, size_t n)
+{
+    size_t *r = rmx_alloc(n, sizeof *r);
+    uint64_t *counts = rmx_load_u(a, n);
+    for (size_t i = 0; i < n; i++) {
+        if (counts[i] > SIZE_MAX) {
+            mexErrMsgIdAndTxt("ricemath:stats:invalid_input", "a group size exceeds size_t");
+            break;
+        }
+        r[i] = (size_t)counts[i];
+    }
+    mxFree(counts);
+    return r;
 }
 
 /* Detection flags of a limit sample: 0 or 1; any other value stays an invalid flag for the C check. */
@@ -114,7 +148,7 @@ static size_t *rmx_sizes_f(const float *v, size_t n)
 static size_t rmx_same(size_t a, size_t b)
 {
     if (a != b) {
-        mexErrMsgIdAndTxt("ricemath:stats:invalid_input", "the step values and the step probabilities need the same length");
+        mexErrMsgIdAndTxt("ricemath:stats:invalid_input", "the input vectors need matching lengths");
     }
     return a;
 }
@@ -161,7 +195,7 @@ static int rmx_args_ok(const rmx_entry *e, const mxArray *prhs[])
         }
         for (size_t i = 0; i < e->nvector; i++) {
             const mxArray *v = mxGetCell(prhs[3], (mwIndex)i);
-            if (v == NULL || !mxIsDouble(v) || mxIsComplex(v) || mxIsSparse(v)
+            if (v == NULL || (!mxIsDouble(v) && !mxIsUint64(v)) || mxIsComplex(v) || mxIsSparse(v)
                 || (mxGetNumberOfElements(v) != 0 && mxGetM(v) != 1 && mxGetN(v) != 1)) {
                 rmx_fail("expected a real full double vector");
                 return 0;
