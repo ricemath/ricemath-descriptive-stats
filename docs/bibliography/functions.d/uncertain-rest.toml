@@ -32,4 +32,3 @@ refs = []
 kind = "definition"
 method = "docs/methods/location.md#winsorized_mean_u"
 refs = []
-

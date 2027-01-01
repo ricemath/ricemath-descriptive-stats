@@ -34,16 +34,16 @@ correlation	pearson	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[3.0, 5.0]	uncer
 correlation	spearman	yes	native	-	-	-		&[1.0_f64, 3.0, 2.0], &[2.0, 6.0, 4.0], &mut [0.0; 9]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 correlation	kendall_tau_b	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[4.0, 3.0]	uncertain: to do
 correlation	kendall_tau_b_merge	yes	native	-	-	-		&[1.0, 3.0, 2.0, 4.0], &[2.0, 6.0, 4.0, 9.0], &mut [0.0; 12]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-ecdf_tests	kolmogorov_sf	yes	native	yes	rounded	yes		1.0_f64	
-ecdf_tests	kuiper_sf	yes	native	yes	rounded	yes		1.5_f64	
+ecdf_tests	kolmogorov_sf	yes	native	yes	rounded	yes		1.0_f64	uncertain: measured tail argument; other settings are exact
+ecdf_tests	kuiper_sf	yes	native	yes	rounded	yes		1.5_f64	uncertain: measured tail argument; other settings are exact
 ecdf_tests	ks_one_sample_work_len	-	-	-	-	-			no real number
 ecdf_tests	ks_one_sample	yes	native	-	-	-			no real parameter
 ecdf_tests	kolmogorov_exact_sf	yes	native	yes	-	-		1, 0.75_f64, &mut [0.0; 3]	ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 ecdf_tests	ks_two_sample	yes	native	-	-	-		&[1.0_f64, 2.0], &[3.0, 4.0], Method::Exact, &mut [0.0; 9]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 ecdf_tests	kuiper_one_sample	yes	native	-	-	-			no real parameter
 ecdf_tests	kuiper_two_sample	yes	native	-	-	-		&[1.0_f64, 2.0], &[3.0, 4.0], &mut [0.0; 4]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-ecdf_tests	anderson_darling_sf	yes	native	yes	rounded	yes		1.0_f64, 1	
-ecdf_tests	anderson_darling_sf_at	yes	native	yes	rounded	yes		1.0_f64, 1, 0.4	
+ecdf_tests	anderson_darling_sf	yes	native	yes	rounded	yes		1.0_f64, 1	uncertain: measured tail argument; other settings are exact
+ecdf_tests	anderson_darling_sf_at	yes	native	yes	rounded	yes		1.0_f64, 1, 0.4	uncertain: measured tail argument; other settings are exact
 ecdf_tests	anderson_darling_one_sample	yes	native	-	-	-			no real parameter
 ecdf_tests	anderson_darling_k_sample	yes	native	-	-	-		&[1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0], &[3, 3], &mut [0.0; 12]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 fisher	fisher_exact	yes	native	-	-	-			no real parameter
