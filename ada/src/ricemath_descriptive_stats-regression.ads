@@ -45,4 +45,13 @@ is
       Center                              : Real;
       Coefficients, Standard_Errors, Work : in out Vector;
       Summary                             : out Fit_Summary);
+   type Theil_Sen_Result is record
+      Fault : Error;
+      Slope, Intercept, Slope_Lower, Slope_Upper : Real := 0.0;
+   end record;
+   --  Pairwise slopes, median residual intercept, normal slope interval.
+   function Theil_Sen_Work_Len (N : Natural) return Natural;
+   function Theil_Sen
+     (X, Y : Vector; Level : Real; Work : in out Vector)
+      return Theil_Sen_Result;
 end Ricemath_Descriptive_Stats.Regression;

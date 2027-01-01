@@ -1,5 +1,7 @@
 with Ada.Numerics.Long_Elementary_Functions;
 with Ricemath_Descriptive_Stats.Hypothesis;
+with Ricemath_Descriptive_Stats.Wilcoxon;
+with Ada.Containers.Generic_Array_Sort;
 with Ricemath_Descriptive_Stats.Float_Ops;
 
 package body Ricemath_Descriptive_Stats.Regression is
@@ -377,4 +379,89 @@ package body Ricemath_Descriptive_Stats.Regression is
             Summary);
       end;
    end Poly_Fit;
+   function Theil_Sen_Work_Len (N : Natural) return Natural is
+   begin
+      if N > 1 and then N > Natural'Last / (N - 1) then
+         return Natural'Last;
+      end if;
+      return Natural'Max (N, N * (if N = 0 then 0 else N - 1) / 2);
+   end Theil_Sen_Work_Len;
+
+   function Theil_Sen
+     (X, Y : Vector; Level : Real; Work : in out Vector)
+      return Theil_Sen_Result
+   is
+      package Normal is new Ricemath_Descriptive_Stats.Wilcoxon (Long_Float);
+      procedure Sort is new Ada.Containers.Generic_Array_Sort
+        (Positive, Real, Vector);
+      R : Theil_Sen_Result;
+      N : constant Natural := X'Length;
+      Pairs, Lo : Natural := 0;
+      Left : Long_Float := 0.0;
+      Right : Long_Float := 64.0;
+      Z, C : Long_Float;
+      function Middle (Length : Positive) return Real is
+        (if Length mod 2 = 1 then Work (Work'First + Length / 2)
+         else Support.Midpoint (Work (Work'First + Length / 2 - 1),
+           Work (Work'First + Length / 2)));
+   begin
+      R.Fault := Support.Check_Data (X, 2);
+      if R.Fault.Kind /= Ok then
+         R.Fault := Invalid ("x", "needs at least two finite values");
+      elsif Y'Length /= N or else Support.Check_Data (Y, 0).Kind /= Ok then
+         R.Fault := Invalid ("y", "needs matching finite values");
+      elsif not (Level > 0.0 and Level < 1.0) then
+         R.Fault := Invalid ("level", "must be in (0, 1)");
+      elsif Work'Length < Theil_Sen_Work_Len (N) then
+         R.Fault := Invalid ("work", "is too short");
+      end if;
+      if R.Fault.Kind /= Ok then
+         return R;
+      end if;
+      for I in 0 .. N - 1 loop
+         for J in I + 1 .. N - 1 loop
+            if X (X'First + J) /= X (X'First + I) then
+               declare
+                  V : constant Real := (Y (Y'First + J) - Y (Y'First + I))
+                    / (X (X'First + J) - X (X'First + I));
+               begin
+                  if not Ops.Is_Finite (V) then
+                     R.Fault := No_Value_Error ("the slope is not finite");
+                     return R;
+                  end if;
+                  Work (Work'First + Pairs) := V;
+                  Pairs := Pairs + 1;
+               end;
+            end if;
+         end loop;
+      end loop;
+      if Pairs = 0 then
+         R.Fault := Invalid ("x", "all x are equal");
+         return R;
+      end if;
+      Sort (Work (Work'First .. Work'First + Pairs - 1));
+      R.Slope := Middle (Pairs);
+      for I in 1 .. 100 loop
+         Z := (Left + Right) / 2.0;
+         if 1.0 - 2.0 * Normal.Normal_Sf (Z) < Long_Float (Level) then
+            Left := Z;
+         else
+            Right := Z;
+         end if;
+      end loop;
+      C := (Left + Right) / 2.0 * Math.Sqrt
+        (Long_Float (N) * Long_Float (N - 1)
+         * (2.0 * Long_Float (N) + 5.0) / 18.0);
+      Z := Long_Float'Floor ((Long_Float (Pairs) - C) / 2.0);
+      Lo := Natural (Long_Float'Max (0.0,
+        Long_Float'Min (Long_Float (Pairs - 1), Z)));
+      R.Slope_Lower := Work (Work'First + Lo);
+      R.Slope_Upper := Work (Work'First + Pairs - 1 - Lo);
+      for I in 0 .. N - 1 loop
+         Work (Work'First + I) := Y (Y'First + I) - R.Slope * X (X'First + I);
+      end loop;
+      Sort (Work (Work'First .. Work'First + N - 1));
+      R.Intercept := Middle (N);
+      return R;
+   end Theil_Sen;
 end Ricemath_Descriptive_Stats.Regression;
