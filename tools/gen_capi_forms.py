@@ -33,7 +33,7 @@ HEAD = """\
 //! The `_ratio` and `_i64` forms of the C functions that take only single real numbers.
 use super::{
     Fault, RM_STATS_INVALID_INPUT, RmStatsErrorDetail, RmStatsInterval, RmStatsTTestResult, finish, positioned, run,
-};
+{bodies}};
 use ricemath_descriptive_stats::ExactNumber;
 
 /// An exact ratio `num / den` of two 64-bit integers; `den` must not be 0.
@@ -114,7 +114,8 @@ pub unsafe extern "C" fn {name}_{form}({", ".join(args)}) -> i32 {{
 def build() -> tuple[str, str]:
     """Return the text of forms.rs and of the report."""
     table = exports()
-    text = HEAD
+    text = ""
+    bodies: set[str] = set()
     report = ["function\tratio\ti64\treason"]
     for row in rows():
         name = "rm_stats_" + row["function"]
@@ -130,9 +131,11 @@ def build() -> tuple[str, str]:
         elif row["formula"]:
             report.append(f"{name}\t-\t-\texact formula: not written yet")
         else:
+            bodies.add(body)
             for form in wants:
                 text += function_text(name, doc, params, body, form)
             report.append(f"{name}\t{'yes' if 'ratio' in wants else '-'}\t{'yes' if 'i64' in wants else '-'}\t")
+    text = HEAD.replace("{bodies}", "".join(f"    {b},\n" for b in sorted(bodies))) + text
     return text, "\n".join(report) + "\n"
 
 
