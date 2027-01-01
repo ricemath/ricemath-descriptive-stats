@@ -1,1 +1,8 @@
-- Added independent first-order uncertainty forms for five ECDF tails and the trimmed and winsorized means; documented reasons for the other requested sample and confidence functions.
+- Added `kolmogorov_sf_u` for independent first-order measurement uncertainty.
+- Added `kuiper_sf_u` for independent first-order measurement uncertainty.
+- Added `anderson_darling_sf_u` for independent first-order measurement uncertainty.
+- Added `anderson_darling_sf_at_u` for independent first-order measurement uncertainty.
+- Added `kolmogorov_exact_sf_u` for independent first-order measurement uncertainty.
+- Added `trimmed_mean_u` for independent first-order measurement uncertainty.
+- Added `winsorized_mean_u` for independent first-order measurement uncertainty.
+- Recorded uncertainty-form omission reasons for the other 19 audited functions.

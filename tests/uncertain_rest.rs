@@ -31,8 +31,8 @@ fn tail_form_matches_an_independent_analytic_series() {
     let sd = 0.01;
     let derivative: f64 = (1..20)
         .map(|j| {
+            let sign = if j % 2 == 1 { 1.0 } else { -1.0 };
             let j = f64::from(j);
-            let sign = if j % 2.0 == 1.0 { 1.0 } else { -1.0 };
             -8.0 * x * sign * j * j * (-2.0 * j * j * x * x).exp()
         })
         .sum();
