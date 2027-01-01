@@ -26,7 +26,9 @@ static int t_matches(const XLOPER12 *out, char **f) {
     double scale = fabs(strtod(f[11], NULL)) + fabs(strtod(f[14], NULL) - strtod(f[13], NULL)) / 2;
     for (size_t i = 0; i < 9; ++i) {
         double want = strtod(f[i + 6], NULL); const XLOPER12 *cell = &out->val.array.lparray[i];
-        double tol = i < 2 ? 1e-12 : i < 5 ? 1e-10 * fabs(want) : 1e-10 * scale;
+        double tol = 1e-10 * scale;
+        if (i < 2) { tol = 1e-12; }
+        else if (i < 5) { tol = 1e-10 * fabs(want); }
         if (cell->xltype != xltypeNum || !(fabs(cell->val.num - want) <= tol)) { return 0; }
     }
     return 1;
@@ -68,6 +70,18 @@ static void t_edges(HMODULE dll) {
         const XLOPER12 *out = t_invoke(dll, kind, x, 3, y, 3, 0, 0.5, 0.95);
         stats_check(out != NULL && out->xltype == xltypeErr && out->val.err == xlerrNum, "t-test fractional variances option");
     }
+    const double invalid_counts[] = {-1, NAN, INFINITY, 9007199254740992};
+    for (size_t i = 0; i < sizeof invalid_counts / sizeof invalid_counts[0]; ++i) {
+        x[2] = invalid_counts[i];
+        const XLOPER12 *out = t_invoke(dll, 3, x, 3, y, 3, 0, 1, 0.95);
+        stats_check(out != NULL && out->xltype == xltypeErr && out->val.err == xlerrNum, "t-test invalid summary count");
+        x[2] = 3; y[2] = invalid_counts[i];
+        out = t_invoke(dll, 4, x, 3, y, 3, 0, 1, 0.95);
+        stats_check(out != NULL && out->xltype == xltypeErr && out->val.err == xlerrNum, "t-test invalid second summary count");
+    }
+    x[2] = 4194305;
+    const XLOPER12 *large = t_invoke(dll, 3, x, 3, y, 3, 0, 1, 0.95);
+    stats_check(large != NULL && large->xltype == xltypeMulti, "summary count above cell allocation limit");
     typedef XLOPER12 *(WINAPI *VersionFn)(void); VersionFn version;
     LOAD_PROC(version, dll, "xll_version");
     stats_check(version != NULL && same_text(version(), rm_stats_version()), "version text equals C version");
