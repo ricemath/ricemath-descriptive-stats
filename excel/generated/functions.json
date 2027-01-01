@@ -567,6 +567,64 @@
       }
     },
     {
+      "id": "COMPARE_PAIRED",
+      "name": "COMPARE_PAIRED",
+      "description": "Compare paired measurements using differences after minus before.",
+      "parameters": [
+        {
+          "name": "before",
+          "description": "Finite sample values in the data unit; at least two values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "after",
+          "description": "Finite sample values in the data unit; at least two values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "confidence",
+          "description": "Confidence fraction, finite and strictly between zero and one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPARE_TWO_GROUPS",
+      "name": "COMPARE_TWO_GROUPS",
+      "description": "Compare two independent groups with a Welch interval and effect sizes.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite sample values in the data unit; at least two values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Finite sample values in the data unit; at least two values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "confidence",
+          "description": "Confidence fraction, finite and strictly between zero and one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "CRAMERS_V",
       "name": "CRAMERS_V",
       "description": "Cramer's V, the strength of the association in a table of counts.",
@@ -581,6 +639,29 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DESCRIBE_SAMPLE",
+      "name": "DESCRIBE_SAMPLE",
+      "description": "Describe one sample with location, spread, quartiles and a mean interval.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Finite sample values in the data unit; at least two values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "confidence",
+          "description": "Confidence fraction, finite and strictly between zero and one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
