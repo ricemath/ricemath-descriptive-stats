@@ -38,7 +38,10 @@ fn no_function_of_the_task_has_the_mark_to_do() {
             .lines()
             .find(|l| l.split('\t').next() == Some(name))
             .unwrap_or_else(|| panic!("{module}::{name}: line absent"));
-        let reason = row.split('\t').last().unwrap_or("");
-        assert!(!reason.contains("to do"), "{module}::{name}: reason has `to do`");
+        let reason = row.split('\t').next_back().unwrap_or("");
+        assert!(
+            !reason.contains("to do"),
+            "{module}::{name}: reason has `to do`"
+        );
     }
 }
