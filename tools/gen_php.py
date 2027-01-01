@@ -72,7 +72,7 @@ def parse_param(text: str) -> Param:
 
 
 def is_number_form(name: str, names: set[str]) -> bool:
-    """True for `NAME_ratio` or `NAME_i64` when `NAME` is a function: its forms come with their own task."""
+    """Tell if a name is `NAME_ratio` or `NAME_i64` of a present `NAME`."""
     return re.sub(r"_(ratio|i64)$", "", name) in names - {name}
 
 

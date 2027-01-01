@@ -147,7 +147,7 @@ def parse_param(text: str) -> Param:
 
 
 def is_number_form(name: str, names: set[str]) -> bool:
-    """True for `NAME_ratio` or `NAME_i64` when `NAME` is a function: its forms come with their own task."""
+    """Tell if a name is `NAME_ratio` or `NAME_i64` of a present `NAME`."""
     return re.sub(r"_(ratio|i64)$", "", name) in names - {name}
 
 
@@ -741,7 +741,8 @@ def render_tsv(covered: set[str]) -> str:
         if name in covered:
             continue
         forms = "the forms of this language come with its own task"
-        reason = NOT_HERE.get(name) or (forms if is_number_form(name, set(header_names())) else HISTORY_REASON)
+        is_form = is_number_form(name, set(header_names()))
+        reason = NOT_HERE.get(name) or (forms if is_form else HISTORY_REASON)
         rows.append(f"{name}\t{reason}\n")
     return "".join(rows)
 
