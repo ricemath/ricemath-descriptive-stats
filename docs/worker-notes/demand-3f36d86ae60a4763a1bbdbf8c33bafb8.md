@@ -9,3 +9,4 @@ Coverage table now maps the 23 constructor/method names; missing functions have 
 Gap regeneration and checker self-test pass; exactly 26 gaps removed. Added comparison oracle replay, full summary replay and edge cases.
 Page checks and shared wording self-test pass. Whole-task oracle replay and edge tests pass; running Go lint and package tests next.
 The wrapper attempted cargo for Go files; direct Go tests are used. Lint found complexity limits, now resolved by smaller helpers and tests. One refactor command used the wrong directory and was rerun from the checkout root.
+Summary and comparison replays pass in both float types; all 26 task gaps are removed with zero new gaps. Page checks pass. Race tests and final lint are running.
