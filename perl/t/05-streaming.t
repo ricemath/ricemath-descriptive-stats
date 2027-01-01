@@ -76,15 +76,15 @@ for my $row ( rows('cov') ) {
     my $one = Math::RiceMath::Stats::RunningCovariance->new;
     $one->push( $xs->[$_], $ys->[$_] ) for 0 .. $#{$xs};
     my $half = int( @{$xs} / 2 );
-    my $left
+    my $front_cov
         = Math::RiceMath::Stats::RunningCovariance->new->push_array( [ @{$xs}[ 0 .. $half - 1 ] ],
         [ @{$ys}[ 0 .. $half - 1 ] ] );
-    my $right
+    my $back_cov
         = Math::RiceMath::Stats::RunningCovariance->new->push_array( [ @{$xs}[ $half .. $#{$xs} ] ],
         [ @{$ys}[ $half .. $#{$ys} ] ] );
-    $left->merge($right);
+    $front_cov->merge($back_cov);
 
-    for my $state ( $one, $left ) {
+    for my $state ( $one, $front_cov ) {
         is( $state->count, scalar @{$xs}, 'covariance count' );
         near( $state->correlation, $row->[8] / sqrt( $row->[6] * $row->[7] ),
             1e-12, 1, 'covariance correlation' );

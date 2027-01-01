@@ -108,7 +108,7 @@ sub replay_plain {
         }
         my $got = Math::RiceMath::Stats->can($name)->(@args);
         if ( ref $got ) {
-            while ( $expected =~ /(\w+): (?:Some\()?([-+\deE.]+)/xmsg ) {
+            while ( $expected =~ /(\w+):\s+(?:Some\()?([-+\deE.]+)/xmsg ) {
                 near( $got->{$1}, $2, 1e-12, "$name $1" );
             }
         }
@@ -150,6 +150,17 @@ sub replay_histogram {
         is( Math::RiceMath::Stats::running_histogram_push_array_skipping( $state, [ 'nan' + 0 ] ),
             1, 'nonfinite input is counted as skipped' );
         is( [ unpack 'Q*', $state->{counts} ], $before, 'skipped input preserves counts' );
+        is( Math::RiceMath::Stats::running_histogram_push_array_skipping(
+                $state, [ @{$values}, 'nan' + 0 ]
+            ),
+            1,
+            'mixed input skips only the nonfinite value'
+        );
+        is( [ unpack 'Q*', $state->{counts} ],
+            [ map { 2 * $_ } @want ],
+            'mixed input adds every finite value'
+        );
+
     }
     return;
 }
