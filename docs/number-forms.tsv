@@ -1,0 +1,117 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+anova	anova_one_way	yes	native	-	-	-			ratio: the groups are a list of lists; uncertain: to do
+anova	anova_one_way_from_summary	yes	native	-	rounded	yes		&[3, 3], &[2.0_f64, 5.0], &[1.0, 1.0]	uncertain: to do
+anova	kruskal_wallis	yes	native	-	-	-			ratio: the groups are a list of lists; uncertain: to do
+autocorr	autocovariance_biased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+autocorr	autocovariance_unbiased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+autocorr	autocorrelation_biased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+autocorr	autocorrelation_unbiased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+autocorr	ljung_box	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], 1	uncertain: to do
+batch	mean_batch	yes	native	-	rounded	yes		&[1.0, 3.0, 2.0, 6.0], 2, &mut [Ok(0.0); 2]	uncertain: to do
+batch	weighted_mean_batch	yes	native	-	rounded	yes		&[1.0, 3.0], &[1.0, 3.0], 2, &mut [Ok(0.0); 1]	uncertain: to do
+batch	pearson_batch	yes	native	-	rounded	yes		&[1.0, 2.0], &[3.0, 5.0], 2, &mut [Ok(0.0); 1]	uncertain: to do
+batch/kernel	batch_kernel	-	-	-	-	-			no real number
+batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
+categorical	chi_square_independence	yes	native	-	-	-			no real parameter
+categorical	expected_counts	-	native	-	-	-			no real number
+categorical	chi_square_gof	yes	native	-	rounded	yes		&[10, 20, 30], &[15.0, 15.0, 30.0], 0	uncertain: to do
+categorical	chi_square_gof_uniform	yes	native	-	-	-			no real parameter
+categorical	g_test_gof	yes	native	-	rounded	yes		&[10, 20, 30], &[15.0, 15.0, 30.0], 0	uncertain: to do
+categorical	g_test_independence	yes	native	-	-	-			no real parameter
+categorical	cramers_v	yes	native	-	-	-			no real parameter
+categorical	phi_coefficient	yes	native	-	-	-			no real parameter
+categorical	mcnemar	yes	native	-	-	-			no real parameter
+censored	kaplan_meier	yes	native	-	-	-		&[1.0, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3], &mut [0.0; 3], &mut [0.0; 3], &mut [0.0; 3]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+censored	kaplan_meier_at	yes	native	-	rounded	yes		2.5_f64, &[1.0, 2.0, 3.0], &[0.2, 0.4, 0.7], 0.0	uncertain: to do
+censored	kaplan_meier_quantile	yes	native	-	rounded	yes		0.5_f64, &[1.0, 2.0, 3.0], &[0.2, 0.4, 0.7], 0.0	uncertain: to do
+censored	kaplan_meier_mean	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3]	uncertain: to do
+censored	kaplan_meier_interval	yes	native	-	rounded	yes		0.4_f64, 0.02, Censoring::Right, 0.95	uncertain: to do
+censored	logrank_test	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0], &[true; 3], &[1.5, 2.5, 3.5], &[true; 3], Censoring::Right, CensoredWeight::Logrank, Alternative::TwoSided, &mut [0; 6]	uncertain: to do
+censored	generalized_kendall	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], &[true; 4], Censoring::Right, &[1.0, 3.0, 2.0, 4.0], &[true; 4], Censoring::Right, Alternative::TwoSided	uncertain: to do
+correlation	pearson_test	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[1.0, 2.0, 3.0], Alternative::Greater	uncertain: to do
+correlation	spearman_test	yes	native	-	-	-		&[1.0, 3.0, 2.0, 4.0], &[2.0, 6.0, 4.0, 9.0], Alternative::TwoSided, &mut [0.0; 12]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+correlation	pearson	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[3.0, 5.0]	uncertain: to do
+correlation	spearman	yes	native	-	-	-		&[1.0_f64, 3.0, 2.0], &[2.0, 6.0, 4.0], &mut [0.0; 9]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+correlation	kendall_tau_b	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[4.0, 3.0]	uncertain: to do
+correlation	kendall_tau_b_merge	yes	native	-	-	-		&[1.0, 3.0, 2.0, 4.0], &[2.0, 6.0, 4.0, 9.0], &mut [0.0; 12]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+ecdf_tests	kolmogorov_sf	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+ecdf_tests	kuiper_sf	yes	native	-	rounded	yes		1.5_f64	uncertain: to do
+ecdf_tests	ks_one_sample_work_len	-	-	-	-	-			no real number
+ecdf_tests	ks_one_sample	yes	native	-	-	-			no real parameter
+ecdf_tests	kolmogorov_exact_sf	yes	native	-	-	-		1, 0.75_f64, &mut [0.0; 3]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+ecdf_tests	ks_two_sample	yes	native	-	-	-		&[1.0_f64, 2.0], &[3.0, 4.0], Method::Exact, &mut [0.0; 9]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+ecdf_tests	kuiper_one_sample	yes	native	-	-	-			no real parameter
+ecdf_tests	kuiper_two_sample	yes	native	-	-	-		&[1.0_f64, 2.0], &[3.0, 4.0], &mut [0.0; 4]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+ecdf_tests	anderson_darling_sf	yes	native	-	rounded	yes		1.0_f64, 1	uncertain: to do
+ecdf_tests	anderson_darling_sf_at	yes	native	-	rounded	yes		1.0_f64, 1, 0.4	uncertain: to do
+ecdf_tests	anderson_darling_one_sample	yes	native	-	-	-			no real parameter
+ecdf_tests	anderson_darling_k_sample	yes	native	-	-	-		&[1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0], &[3, 3], &mut [0.0; 12]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+fisher	fisher_exact	yes	native	-	-	-			no real parameter
+fisher	fisher_conditional_odds_ratio	yes	native	-	-	-			no real parameter
+fisher	fisher_odds_ratio_interval	yes	native	-	rounded	yes		[[0, 0], [1, 1]], 0.95_f64, Alternative::TwoSided	uncertain: to do
+histogram	histogram_counts	yes	native	-	rounded	yes		&[0.5, 1.0, 2.0, 9.0], &[0.0, 1.0, 2.0], &mut [0; 2]	uncertain: the result is not a real number
+histogram	histogram_density	yes	native	-	-	-		&[0.5, 1.0, 2.0, 9.0], &[0.0, 1.0, 2.0], &mut [0; 2], &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+histogram	histogram_equal_counts	yes	native	-	rounded	yes		&[0.0, 1.0, 1.5, 3.0, 4.0], 0.0, 4.0, 4, &mut [0; 4]	uncertain: the result is not a real number
+histogram	histogram_equal_density	yes	native	-	-	-		&[0.0, 1.0, 1.5, 3.0, 4.0], 0.0, 4.0, 4, &mut [0; 4], &mut [0.0; 4]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+histogram	histogram_weighted	yes	native	-	-	-		&[0.5, 1.5], &[1.0, 2.0], &[0.0, 1.0, 2.0], &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+histogram	histogram_weighted_density	yes	native	-	-	-		&[0.5, 1.5], &[1.0, 2.0], &[0.0, 1.0, 2.0], &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+histogram	bin_width_sturges	yes	native	-	rounded	yes		&[0.0_f64, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0]	uncertain: to do
+histogram	bin_width_scott	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0, 5.0]	uncertain: to do
+histogram	bin_width_freedman_diaconis	yes	native	-	-	-			no real parameter
+histogram	bandwidth_scott	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0, 5.0]	uncertain: to do
+histogram	bandwidth_silverman	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0, 5.0]	uncertain: to do
+histogram	kde_gaussian	yes	native	-	rounded	yes		&[0.0_f64], 1.0, 0.0	uncertain: to do
+histogram	kde_gaussian_cdf	yes	native	-	rounded	yes		&[0.0_f64], 1.0, 0.0	uncertain: to do
+location	trimmed_mean	yes	native	-	-	-		&mut [0.0; 4], 0.25	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+location	winsorized_mean	yes	native	-	-	-		&mut [0.0; 4], 0.25	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+location	hodges_lehmann	yes	native	-	-	-		&[1.0, 2.0, 4.0], &mut [0.0; 6]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+location	hodges_lehmann_shift	yes	native	-	-	-		&[1.0, 2.0], &[3.0, 5.0], &mut [0.0; 4]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+mann_whitney	mann_whitney	yes	native	-	-	-		&[1.0_f64], &[2.0, 3.0], Alternative::Less, Method::Exact, false, &mut [0.0; 3]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+moments	mean	yes	native	-	rounded	yes		&[1.0_f64, 3.0]	uncertain: to do
+moments	variance	yes	native	-	rounded	yes		&[1.0_f64, 3.0], Bias::Biased	uncertain: to do
+moments	skewness	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], Bias::Biased	uncertain: to do
+moments	kurtosis	yes	native	-	rounded	yes		&[1.0_f64, 3.0], Bias::Biased	uncertain: to do
+moments	weighted_mean	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 3.0]	uncertain: to do
+moments	weighted_variance	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 1.0]	uncertain: to do
+moments	weighted_variance_frequency	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 1.0]	uncertain: to do
+moments	weighted_variance_reliability	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 3.0]	uncertain: to do
+order	sort_values	-	native	-	-	-			no real number
+order	median	yes	native	-	-	-			no real parameter
+order	rank	yes	native	-	-	-		&[3.0, 1.0, 2.0], TieMethod::Average, &mut [0; 3], &mut [0.0; 3]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+p_adjust	p_adjust	yes	native	-	-	-		&[0.01, 0.02, 0.03], AdjustMethod::Bonferroni, &mut [0.0; 3], &mut [0; 3]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+p_adjust	reject	yes	native	-	rounded	yes		&[0.01, 0.02, 0.03], 0.05, AdjustMethod::Bonferroni, &mut [false; 3], &mut [0; 3]	uncertain: the result is not a real number
+quantile	quantile	yes	native	-	-	-		&mut [0.0; 4], 0.5, QuantileType::Type7	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+quantile	quantile_sorted	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0], 0.5, QuantileType::Type7	uncertain: to do
+quantile	iqr	yes	native	-	-	-			no real parameter
+quantile	weighted_quantile	yes	native	-	-	-		&mut [0.0; 3], &mut [0.0; 3], 0.5	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+quantile	weighted_quantile_sorted	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[1.0, 0.0, 1.0], 0.5	uncertain: to do
+quantile	weighted_median	yes	native	-	-	-			no real parameter
+regression	linear_fit	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0]	uncertain: to do
+regression	linear_fit_weighted	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], &[1.0, 1.0, 2.0, 1.0]	uncertain: to do
+regression	linear_fit_origin	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[2.0, 4.0, 6.0]	uncertain: to do
+regression	linear_band	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], 2.5, 0.95	uncertain: to do
+regression	fit_work_len	-	-	-	-	-			no real number
+regression	poly_fit	yes	native	-	-	-		&[1.0, 2.0, 3.0, 4.0, 5.0], &[1.0, 4.0, 9.0, 16.0, 25.5], 2, 3.0, &mut [0.0; 40], &mut [0.0; 3], &mut [0.0; 3]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+regression	multi_fit	yes	native	-	-	-		&[1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 3.0, 4.0], 2, &[2.0, 4.1, 5.9, 8.0], &mut [0.0; 40], &mut [0.0; 2], &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+regression	theil_sen_work_len	-	-	-	-	-			no real number
+regression	theil_sen	yes	native	-	-	-		&[1.0, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], 0.95, &mut [0.0; 12]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+scale	mad	yes	native	-	-	-			no real parameter
+scale	mad_normal	yes	native	-	-	-			no real parameter
+scale	sn	yes	native	-	-	-		&[3.0_f64, 3.0], &mut [0.0; 4]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+scale	qn	yes	native	-	-	-		&[3.0_f64, 3.0], &mut [0.0; 1]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+t_tests	t_test_one_sample	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], 2.0, 0.95	uncertain: to do
+t_tests	t_test_paired	yes	native	-	rounded	yes		&[2.0_f64, 3.0, 5.0, 4.0], &[1.0, 3.0, 3.0, 2.0], 0.95	uncertain: to do
+t_tests	t_test_one_sample_from_summary	yes	native	-	rounded	yes		5.0_f64, 2.0, 16, 4.0, 0.95	uncertain: to do
+t_tests	t_test_two_sample	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[4.0, 6.0, 8.0], Variances::Welch, 0.95	uncertain: to do
+t_tests	t_test_two_sample_from_summary	yes	native	-	rounded	yes		20.14458_f64, 6.41470, 249, 30.48101, 6.10771, 79, Variances::Pooled, 0.95	uncertain: to do
+t_tests	cohen_d	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[2.0, 3.0, 4.0]	uncertain: to do
+t_tests	hedges_g	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[2.0, 3.0, 4.0]	uncertain: to do
+variance_tests	f_test_variances	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0, 8.0], &[1.0, 2.0, 3.0, 4.0]	uncertain: to do
+variance_tests	levene	yes	native	-	-	-			uncertain: to do; ratio and integer: nested group slices are not supported by the generator
+variance_tests	brown_forsythe	yes	native	-	-	-			uncertain: to do; ratio and integer: nested group slices are not supported by the generator
+variance_tests	bartlett	yes	native	-	-	-			uncertain: to do; ratio and integer: nested group slices are not supported by the generator
+variance_tests	bartlett_from_summary	yes	native	-	rounded	yes		&[5, 5], &[1.0_f64, 1.0]	uncertain: to do
+whole_task	describe_sample	yes	native	-	-	-		&[2.0_f64, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0], 0.95, &mut [0.0; 8]	uncertain: to do; ratio and integer: generated scratch tests have unused f32 buffers and fail strict lint compilation
+whole_task	compare_two_groups	yes	native	-	rounded	yes		&[10.0_f64, 12.0, 14.0], &[11.0, 13.0, 15.0, 17.0], 0.90	uncertain: to do
+whole_task	compare_paired	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], &[2.0, 2.0, 5.0, 7.0], 0.90	uncertain: to do
+wilcoxon	wilcoxon	yes	native	-	-	-		&[1.0_f64, 2.0, 3.0], ZeroMethod::Wilcox, Alternative::Greater, Method::Exact, false, &mut [0.0; 4]	uncertain: to do; ratio and integer: generated scratch tests have unused f32 buffers and fail strict lint compilation
