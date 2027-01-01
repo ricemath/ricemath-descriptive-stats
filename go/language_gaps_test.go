@@ -83,30 +83,7 @@ func TestWholeTaskComparisonReplay(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			d, err := CohenD(x, y)
-			if err != nil {
-				t.Fatal(err)
-			}
-			g, err := HedgesG(x, y)
-			if err != nil {
-				t.Fatal(err)
-			}
-			mx, err := Mean(x)
-			if err != nil {
-				t.Fatal(err)
-			}
-			my, err := Mean(y)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if c.CohenD != d || c.HedgesG != g || c.MeanX != mx || c.MeanY != my || c.CountX != len(x) || c.CountY != len(y) {
-				t.Fatalf("group record: %+v", c)
-			}
-			n1, n2 := float64(len(x)), float64(len(y))
-			hw := normalQuantile(conf) * sqrt((n1+n2)/(n1*n2)+g*g/(2*(n1+n2)))
-			if c.GLow != g-hw || c.GHigh != g+hw {
-				t.Fatal("g interval")
-			}
+			checkGroupRecord(t, c, x, y, conf)
 			stat, df, p, estimate, low, high = c.T, c.DF, c.PTwoSided, c.Difference, c.DifferenceLow, c.DifferenceHigh
 
 		case "t_test_paired":
@@ -138,6 +115,34 @@ func TestWholeTaskComparisonReplay(t *testing.T) {
 	}
 	if counts["t_test_paired"] == 0 || counts["t_test_two_sample"] == 0 {
 		t.Fatal("no comparison replay rows")
+	}
+}
+
+func checkGroupRecord(t *testing.T, c GroupComparison[float64], x, y []float64, conf float64) {
+	t.Helper()
+	d, err := CohenD(x, y)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g, err := HedgesG(x, y)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mx, err := Mean(x)
+	if err != nil {
+		t.Fatal(err)
+	}
+	my, err := Mean(y)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.CohenD != d || c.HedgesG != g || c.MeanX != mx || c.MeanY != my || c.CountX != len(x) || c.CountY != len(y) {
+		t.Fatalf("group record: %+v", c)
+	}
+	n1, n2 := float64(len(x)), float64(len(y))
+	hw := normalQuantile(conf) * sqrt((n1+n2)/(n1*n2)+g*g/(2*(n1+n2)))
+	if c.GLow != g-hw || c.GHigh != g+hw {
+		t.Fatal("g interval")
 	}
 }
 
@@ -210,19 +215,7 @@ func TestWholeTaskEdges(t *testing.T) {
 	check(err, "data")
 	_, err = ComparePaired(x, x[:3], 0.95)
 	check(err, "after")
-	for _, value := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-		bad := []float64{1, value}
-		_, err = DescribeSample(bad, 0.95, make([]float64, 2))
-		check(err, "data")
-		_, err = CompareTwoGroups(bad, x, 0.95)
-		check(err, "x")
-		_, err = CompareTwoGroups(x, bad, 0.95)
-		check(err, "y")
-		_, err = ComparePaired(bad, x, 0.95)
-		check(err, "before")
-		_, err = ComparePaired(x, bad, 0.95)
-		check(err, "after")
-	}
+
 	for _, values := range [][]float64{{1, 2}, {1, 2, 4}, {3, 3, 3, 3}} {
 		s, err := DescribeSample(values, 0.95, make([]float64, len(values)))
 		if err != nil {
@@ -325,6 +318,10 @@ func TestLanguageGapsFloat32(t *testing.T) {
 	if len(counts) != 3 {
 		t.Fatal("missing float32 cases")
 	}
+}
+
+// Given single-precision streaming samples, when a slice is pushed, then the state equals individual pushes.
+func TestStreamingSliceFloat32(t *testing.T) {
 	for _, row := range sRows(t, "cov") {
 		x, y := parseList[float32](row[2]), parseList[float32](row[3])
 		a, b := NewRunningCovariance[float32](), NewRunningCovariance[float32]()
@@ -358,5 +355,31 @@ func TestLanguageGapsFloat32(t *testing.T) {
 		if *a != b {
 			t.Fatal("float32 exponential")
 		}
+	}
+}
+
+// Given nonfinite data, when each record is requested, then the error names the invalid argument.
+func TestWholeTaskInvalidData(t *testing.T) {
+	x := []float64{1, 2, 4, 8}
+	var err error
+	check := func(err error, name string) {
+		t.Helper()
+		var bad *InvalidInputError
+		if !errors.As(err, &bad) || bad.Name != name {
+			t.Fatalf("want %s, got %v", name, err)
+		}
+	}
+	for _, value := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		bad := []float64{1, value}
+		_, err = DescribeSample(bad, 0.95, make([]float64, 2))
+		check(err, "data")
+		_, err = CompareTwoGroups(bad, x, 0.95)
+		check(err, "x")
+		_, err = CompareTwoGroups(x, bad, 0.95)
+		check(err, "y")
+		_, err = ComparePaired(bad, x, 0.95)
+		check(err, "before")
+		_, err = ComparePaired(x, bad, 0.95)
+		check(err, "after")
 	}
 }

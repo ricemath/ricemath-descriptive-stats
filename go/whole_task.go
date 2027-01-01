@@ -77,24 +77,29 @@ func DescribeSample[T Float](data []T, confidence T, work []T) (SampleSummary[T]
 	}
 	s.IQR = s.Q3 - s.Q1
 	if len(data) >= 3 {
-		value, err := Skewness(data, BiasCorrected)
-		if err != nil && !errors.Is(err, ErrNoValue) {
+		s.Skewness, err = summaryShape(Skewness(data, BiasCorrected))
+		if err != nil {
 			return SampleSummary[T]{}, err
-		}
-		if err == nil {
-			s.Skewness = &value
 		}
 	}
 	if len(data) >= 4 {
-		value, err := Kurtosis(data, BiasCorrected)
-		if err != nil && !errors.Is(err, ErrNoValue) {
+		s.Kurtosis, err = summaryShape(Kurtosis(data, BiasCorrected))
+		if err != nil {
 			return SampleSummary[T]{}, err
-		}
-		if err == nil {
-			s.Kurtosis = &value
 		}
 	}
 	return s, nil
+}
+
+// summaryShape represents undefined shape by a nil field, preserving other errors.
+func summaryShape[T Float](value T, err error) (*T, error) {
+	if errors.Is(err, ErrNoValue) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &value, nil
 }
 
 // CompareTwoGroups returns Welch's test, the difference interval, d and g.
