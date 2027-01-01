@@ -19,6 +19,15 @@
           05 RM-MOMENTS-B-WORD         BINARY-DOUBLE UNSIGNED OCCURS 8.
        01 RM-MOMENTS-C.
           05 RM-MOMENTS-C-WORD         BINARY-DOUBLE UNSIGNED OCCURS 8.
+       01 RM-COVARIANCE-B.
+          05 COV-B-WORD BINARY-DOUBLE UNSIGNED OCCURS 8.
+       01 RM-COVARIANCE-C.
+          05 COV-C-WORD BINARY-DOUBLE UNSIGNED OCCURS 8.
+       01 RM-EXPONENTIAL-B.
+          05 EXP-B-WORD BINARY-DOUBLE UNSIGNED OCCURS 8.
+       01 MY-WANT COMP-2.
+       01 MX-WANT COMP-2.
+       01 MY2-WANT COMP-2.
        01 WS-PATH                      PIC X(512).
        01 WS-DIR                       PIC X(480) VALUE "tests/data".
        01 WS-FS                        PIC XX.
@@ -330,6 +339,49 @@
                BY REFERENCE RM-ERROR-DETAIL RETURNING RC
            MOVE RES TO GOT
            MOVE "covariance" TO WHAT
+           PERFORM CHECK-CLOSE
+*> Given oracle pairs, split scalar and array pushes then merge; compare with the oracle.
+           CALL STATIC "rm_stats_running_covariance_init" USING
+               BY REFERENCE RM-COVARIANCE-B RM-ERROR-DETAIL RETURNING RC
+           CALL STATIC "rm_stats_running_covariance_init" USING
+               BY REFERENCE RM-COVARIANCE-C RM-ERROR-DETAIL RETURNING RC
+           COMPUTE HALF = FUNCTION INTEGER(A-LEN / 2)
+           COMPUTE REST = A-LEN - HALF
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > HALF
+               CALL STATIC "rm_stats_running_covariance_push" USING
+                   BY REFERENCE RM-COVARIANCE-B BY VALUE A-V(I) B-V(I)
+                   BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+               PERFORM CHECK-STATUS
+           END-PERFORM
+           COMPUTE PTR = HALF + 1
+           CALL STATIC "rm_stats_running_covariance_push_array" USING
+               BY REFERENCE RM-COVARIANCE-C A-V(PTR) BY VALUE REST
+               BY REFERENCE B-V(PTR) BY VALUE REST
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           CALL STATIC "rm_stats_running_covariance_merge" USING
+               BY REFERENCE RM-COVARIANCE-B RM-COVARIANCE-C
+               RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           CALL STATIC "rm_stats_running_covariance_count" USING
+               BY REFERENCE RM-COVARIANCE-B COUNT-OUT RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM CHECK-STATUS
+           IF COUNT-OUT NOT = A-LEN ADD 1 TO FAILURES END-IF
+           MOVE 8 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO MY2-WANT
+           COMPUTE WANT = N-WANT / FUNCTION SQRT(M2-WANT * MY2-WANT)
+           CALL STATIC "rm_stats_running_covariance_correlation" USING
+               BY REFERENCE RM-COVARIANCE-B RES RM-ERROR-DETAIL
+               RETURNING RC
+           MOVE RES TO GOT MOVE "correlation" TO WHAT
+           PERFORM CHECK-CLOSE
+           MOVE 5 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO MX-WANT
+           MOVE 6 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO MY-WANT
+           COMPUTE WANT = MY-WANT - N-WANT / M2-WANT * MX-WANT
+           CALL STATIC "rm_stats_running_covariance_intercept" USING
+               BY REFERENCE RM-COVARIANCE-B RES RM-ERROR-DETAIL
+               RETURNING RC
+           MOVE RES TO GOT MOVE "intercept" TO WHAT
            PERFORM CHECK-CLOSE.
 
        ROW-EXPONENTIAL.
@@ -350,7 +402,45 @@
            MOVE 1 TO FLOOR-V
            MOVE 1.0E-13 TO TOL
            MOVE "exponential mean" TO WHAT
+           PERFORM CHECK-CLOSE
+*> Given oracle values, scalar pushes must give the same mean and variance as the ordered array.
+           CALL STATIC "rm_stats_exponential_moments_init" USING
+               BY REFERENCE RM-EXPONENTIAL-B BY VALUE ALPHA
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           PERFORM CHECK-STATUS
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > A-LEN
+               CALL STATIC "rm_stats_exponential_moments_push" USING
+                   BY REFERENCE RM-EXPONENTIAL-B BY VALUE A-V(I)
+                   BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+               PERFORM CHECK-STATUS
+           END-PERFORM
+           CALL STATIC "rm_stats_exponential_moments_mean" USING
+               BY REFERENCE RM-EXPONENTIAL-B RES RM-ERROR-DETAIL
+               RETURNING RC
+           MOVE RES TO GOT PERFORM CHECK-CLOSE
+           CALL STATIC "rm_stats_exponential_moments_count" USING
+               BY REFERENCE RM-EXPONENTIAL-B COUNT-OUT RM-ERROR-DETAIL
+               RETURNING RC
+           PERFORM CHECK-STATUS
+           IF COUNT-OUT NOT = A-LEN ADD 1 TO FAILURES END-IF
+           MOVE 6 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO WANT
+           CALL STATIC "rm_stats_exponential_moments_variance" USING
+               BY REFERENCE RM-EXPONENTIAL-B RES RM-ERROR-DETAIL
+               RETURNING RC
+           MOVE RES TO GOT MOVE "exponential variance" TO WHAT
+           PERFORM CHECK-CLOSE
+           COMPUTE WANT = FUNCTION SQRT(WANT)
+           CALL STATIC "rm_stats_exponential_moments_standard_deviation"
+               USING BY REFERENCE RM-EXPONENTIAL-B RES RM-ERROR-DETAIL
+               RETURNING RC
+           MOVE RES TO GOT MOVE "exponential standard deviation" TO WHAT
            PERFORM CHECK-CLOSE.
+
+       CHECK-STATUS.
+           IF RC NOT = 0
+               ADD 1 TO FAILURES
+               DISPLAY "FAIL: streaming status " RC
+           END-IF.
 
        REJECTED-INPUT.
            CALL STATIC "rm_stats_running_moments_init" USING

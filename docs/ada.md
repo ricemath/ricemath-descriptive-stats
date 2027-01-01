@@ -1556,9 +1556,247 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 **Example:** `R := Bartlett_From_Summary ([4, 4, 4], Variances);` gives `R.Statistic` and `R.P_Value`. The test `ada/tests/check_hypothesis.adb` replays the reference rows.
 
+### Anderson_Darling_K_Sample
+
+**In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
+
+**Ada call:** `Ecdf.Anderson_Darling_K_Sample`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Anderson_Darling_One_Sample
+
+**In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
+
+**Ada call:** `Ecdf.Anderson_Darling_One_Sample`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Anderson_Darling_Sf
+
+**In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
+
+**Ada call:** `Ecdf.Anderson_Darling_Sf`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Anderson_Darling_Sf_At
+
+**In plain words:** Find the Anderson-Darling tail probability with a chosen contour position.
+
+**Ada call:** `Ecdf.Anderson_Darling_Sf_At`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Brown_Forsythe
+
+**In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
+
+**Ada call:** `Hypothesis.Brown_Forsythe`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Compare_Paired
+
+**In plain words:** Compare before and after values of the same items in one record.
+
+**Ada call:** `Whole_Task.Compare_Paired`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Compare_Two_Groups
+
+**In plain words:** Compare the means of two groups with the Welch test, with the effect sizes of Cohen and Hedges.
+
+**Ada call:** `Whole_Task.Compare_Two_Groups`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Describe_Sample
+
+**In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape.
+
+**Ada call:** `Whole_Task.Describe_Sample`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Fit_Work_Len
+
+**In plain words:** Tell how much work memory a QR fit needs. Use this to size the work slice.
+
+**Ada call:** `Regression.Fit_Work_Len`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Kruskal_Wallis
+
+**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
+
+**Ada call:** `Hypothesis.Kruskal_Wallis`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Levene
+
+**In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
+
+**Ada call:** `Hypothesis.Levene`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Linear_Band
+
+**In plain words:** Give the range around the line at one `x`. Use this to show where the line, or a new observation, is likely to fall.
+
+**Ada call:** `Regression.Linear_Band`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Linear_Fit
+
+**In plain words:** Draw the best straight line through paired points, with how sure the line is. Use this for a trend of `y` against `x`.
+
+**Ada call:** `Regression.Linear_Fit`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Linear_Fit_Origin
+
+**In plain words:** Fit a straight line that must pass through the point (0, 0). Use this when zero input must give zero output.
+
+**Ada call:** `Regression.Linear_Fit_Origin`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Linear_Fit_Weighted
+
+**In plain words:** Fit the best straight line when some points count more than others. Use this when each point has its own reliability.
+
+**Ada call:** `Regression.Linear_Fit_Weighted`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Multi_Fit
+
+**In plain words:** Fit several predictors at once. Use this when `y` depends on more than one measurement.
+
+**Ada call:** `Regression.Multi_Fit`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
+### Poly_Fit
+
+**In plain words:** Fit a curve of chosen degree through paired points. Use this for a curved trend.
+
+**Ada call:** `Regression.Poly_Fit`. See [Ada API details](../ada/README.md).
+
+**Inputs:** As in the C header; vectors use Ada bounds and counts use `Natural`.
+
+**Result:** Native Ada record or value. Each result has `Fault`.
+
+**It fails when:** Inputs violate the package specification.
+
+**Method:** Same statistical definition as the shared function page.
+
 ## Not in this language
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, levene, brown_forsythe, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample, linear_fit, linear_fit_weighted, linear_fit_origin, linear_band, poly_fit, multi_fit, theil_sen, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample, linear_fit, linear_fit_weighted, linear_fit_origin, linear_band, poly_fit, multi_fit, theil_sen, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, theil_sen, theil_sen, theil_sen
 
 `kruskal_wallis`, `levene` and `brown_forsythe` have no Ada code yet. They need the rank and median routines of the Order and Quantile packages with a caller-owned work array, and the Ada port of these three is the task that follows this one.
 

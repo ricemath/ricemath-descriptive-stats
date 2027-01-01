@@ -6,6 +6,9 @@ with Fixture_Reader;
 with Check_Autocorr;
 with Check_Correlation;
 with Check_Ecdf;
+with Check_Regression;
+with Check_Whole_Task;
+with Check_Histogram;
 with Check_Fisher;
 with Check_Hypothesis;
 with Check_Categorical;
@@ -138,5 +141,8 @@ begin
    Check_Wilcoxon;
    Check_Hypothesis;
    Check_Ecdf;
+   Check_Regression;
+   Check_Whole_Task;
+   Check_Histogram;
    Ada.Text_IO.Put_Line ("Ada reader, replay, and float checks passed");
 end Check_Helpers;

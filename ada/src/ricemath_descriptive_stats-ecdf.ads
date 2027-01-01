@@ -40,4 +40,20 @@ is
    --  Kuiper test of two samples. Scratch: Length (X) + Length (Y) values.
    function Kuiper_Two_Sample
      (X, Y : Vector; Scratch : in out Vector) return Outcome;
+   type Sizes is array (Positive range <>) of Natural;
+   type Ad_K_Result is record
+      Fault                              : Error;
+      Statistic, Mean, Variance, P_Value : Real := 0.0;
+   end record;
+   function Anderson_Darling_Sf
+     (X : Real; Copies : Natural) return Support.Result;
+   function Anderson_Darling_Sf_At
+     (X : Real; Copies : Natural; C : Real) return Support.Result;
+   --  Strictly interior CDF values, sorted in place.
+   function Anderson_Darling_One_Sample
+     (Cdf_Values : in out Vector) return Outcome;
+   --  Data preserved, scratch at least 2N; approximate tail with ties.
+   function Anderson_Darling_K_Sample
+     (Data : Vector; Group_Sizes : Sizes; Scratch : in out Vector)
+      return Ad_K_Result;
 end Ricemath_Descriptive_Stats.Ecdf;

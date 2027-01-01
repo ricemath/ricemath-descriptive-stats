@@ -1,0 +1,1 @@
+- Go: add sample summaries, independent-group and paired comparisons, and slice updates for running covariance and exponential moments. Record the Go constructor and method names for the 26 C API operations and replay their results against the existing reference data.

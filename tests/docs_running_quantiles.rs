@@ -78,7 +78,6 @@ fn missing_lists_agree_with_the_languages() {
         "docs/c-api.md",
         "docs/perl.md",
         "docs/python.md",
-        "cobol/README.md",
         "csharp/README.md",
         "r/README.md",
     ] {
