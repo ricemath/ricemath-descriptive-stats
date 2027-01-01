@@ -89,7 +89,7 @@ test("the Node examples run on the packed package and print the output of their 
   const target = resolve(root, process.env.CARGO_TARGET_DIR ?? "target");
   const staged = join(work, "package");
   mkdirSync(staged);
-  for (const f of ["package.json", "stats.js", "stats.d.ts", "README.md"]) copyFileSync(join(pkgDir, f), join(staged, f));
+  for (const f of ["package.json", "stats.js", "stats.d.ts", "number-forms.js", "README.md"]) copyFileSync(join(pkgDir, f), join(staged, f));
   for (const f of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) copyFileSync(join(root, f), join(staged, f));
   copyFileSync(join(target, "wasm32-unknown-unknown", "release", "ricemath_descriptive_stats_wasm.wasm"), join(staged, "stats.wasm"));
   const packed = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", work], staged));

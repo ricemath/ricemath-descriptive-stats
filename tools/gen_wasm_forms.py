@@ -69,6 +69,45 @@ def declarations(rows: list[dict]) -> str:
     return "\n".join([*lines, "  // END NUMBER FORMS\n"])
 
 
+def expression(text: str) -> str:
+    """Translate the numeric subset of Rust examples to JavaScript expressions."""
+    text = text.strip()
+    if text.startswith(("&", "[")):
+        inner = re.sub(r"^&(?:mut )?", "", text).strip()[1:-1]
+        if ";" in inner:
+            item, count = inner.rsplit(";", 1)
+            return "[" + ", ".join([expression(item)] * int(count)) + "]"
+        return "[" + ", ".join(expression(x) for x in RUST["split_top"](inner)) + "]"
+    if "::" in text:
+        variant = text.rsplit("::", 1)[1]
+        if variant.startswith("Type"):
+            return str(int(variant[4:]) - 1)
+        return {"Greater": "2", "Less": "1", "Welch": "1"}.get(variant, "0")
+    if text in ("true", "false"):
+        return text
+    value = RUST["number"](text)
+    if value is None:
+        raise ValueError(text)
+    return str(float(value))
+
+
+def examples(rows: list[dict]) -> str:
+    """Generate calls from the table examples, omitting caller-owned scratch buffers."""
+    lines = [MARK.rstrip(), "export const examples = {"]
+    for row in rows:
+        if "params" not in row or not row["example"]:
+            continue
+        function = next(f for f in RUST["read_module"](row["module"]) if f.name == row["function"])
+        args = RUST["split_top"](row["example"])
+        by_name = {normalized(p.name): a for p, a in zip(function.params, args, strict=True)}
+        keys = [normalized(p.split(":")[0].strip("?")) for p in row["params"]]
+        if not all(k in by_name for k in keys):
+            sys.exit(f"gen_wasm_forms: example parameter mismatch: {row['function']}")
+        call = ", ".join(expression(by_name[k]) for k in keys)
+        lines.append(f"  {row['member']}: [{call}],")
+    return "\n".join([*lines, "};", ""])
+
+
 def outputs(rows: list[dict]) -> dict[Path, str]:
     """Build generated code, declarations and the page's missing-form list."""
     configs = [
@@ -105,7 +144,10 @@ def outputs(rows: list[dict]) -> dict[Path, str]:
         )
         + ".\n"
     )
-    return {ROOT / "wasm/js/number-forms.js": js, path: dts, page_path: page}
+    return {
+        ROOT / "wasm/js/number-forms.js": js, path: dts, page_path: page,
+        ROOT / "wasm/tests/number-form-examples.mjs": examples(rows),
+    }
 
 
 def main() -> None:
