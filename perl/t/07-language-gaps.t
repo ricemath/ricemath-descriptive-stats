@@ -179,15 +179,16 @@ sub replay_t_tests {
         my $variances = $kind eq 'welch' ? 1 : 0;
         my @summary   = map { [ split /,/xms, $_ ] } ( $xs, $ys );
         my %args      = (
-            t_test_one_sample              => [ list($xs), $mu0,      $confidence ],
-            t_test_two_sample              => [ list($xs), list($ys), $variances, $confidence ],
-            t_test_paired                  => [ list($xs),        list($ys), $confidence ],
-            t_test_one_sample_from_summary => [ @{ $summary[0] }, $mu0,      $confidence ],
+            t_test_one_sample => sub { return ( list($xs), $mu0,      $confidence ); },
+            t_test_two_sample => sub { return ( list($xs), list($ys), $variances, $confidence ); },
+            t_test_paired     => sub { return ( list($xs), list($ys), $confidence ); },
+            t_test_one_sample_from_summary =>
+                sub { return ( @{ $summary[0] }, $mu0, $confidence ); },
             t_test_two_sample_from_summary =>
-                [ @{ $summary[0] }, @{ $summary[1] }, $variances, $confidence ],
+                sub { return ( @{ $summary[0] }, @{ $summary[1] }, $variances, $confidence ); },
         );
         next if !exists $args{$name};
-        my $got = Math::RiceMath::Stats->can($name)->( @{ $args{$name} } );
+        my $got = Math::RiceMath::Stats->can($name)->( $args{$name}->() );
         near( $got->{ $fields[$_] }, $want[$_], 1e-9, "$name $fields[$_]" ) for 0 .. $#fields;
         $seen{$name} = 1;
     }
