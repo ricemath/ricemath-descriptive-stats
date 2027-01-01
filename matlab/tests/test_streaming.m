@@ -172,4 +172,4 @@ end
 %!error <vary|variance> ricemath.stats.running_moments().push_array([1 1 1 1]).skewness(0);
 %!error <length> ricemath.stats.running_weighted().push_array([1 2], [1]);
 %!error <length> ricemath.stats.running_covariance().push_array([1 2], [1]);
-%!error <weight|zero> ricemath.stats.running_weighted().push(1, -1);
+%!error <w: must be finite and above 0> ricemath.stats.running_weighted().push(1, -1);
