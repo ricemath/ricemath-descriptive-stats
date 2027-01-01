@@ -1900,8 +1900,7 @@ set it to `TRUE` for single precision. The constructor is the C `init` operation
 | `rm_running_covariance()` | `push(x, y)`, `push_array(x, y)`, `merge(other)`, `count()`, `covariance()`, `correlation()`, `slope()`, `intercept()` |
 | `rm_exponential_moments(alpha)` | `push(x)`, `push_array(x)`, `count()`, `mean()`, `variance()`, `standard_deviation()` |
 
-For weighted objects, `y` supplies the non-negative weights. `count()` counts values
-with positive weights; `variance()` divides by the sum of weights. For moments,
+For weighted objects, `y` supplies the strictly positive weights. `count()` counts values; `variance()` divides by the sum of weights. For moments,
 `variance()` is sample variance and `variance_population()` divides by the count.
 The shape methods give skewness and excess kurtosis, with an optional sample correction.
 
