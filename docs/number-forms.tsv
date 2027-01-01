@@ -67,18 +67,18 @@ location	winsorized_mean	yes	native	yes	-	-		&mut [0.0; 4], 0.25	ratio: off, the
 location	hodges_lehmann	yes	native	-	-	-		&[1.0, 2.0, 4.0], &mut [0.0; 6]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 location	hodges_lehmann_shift	yes	native	-	-	-		&[1.0, 2.0], &[3.0, 5.0], &mut [0.0; 4]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 mann_whitney	mann_whitney	yes	native	-	-	-		&[1.0_f64], &[2.0, 3.0], Alternative::Less, Method::Exact, false, &mut [0.0; 3]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-moments	mean	yes	native	-	rounded	yes		&[1.0_f64, 3.0]	uncertain: to do
-moments	variance	yes	native	-	rounded	yes		&[1.0_f64, 3.0], Bias::Biased	uncertain: to do
-moments	skewness	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], Bias::Biased	uncertain: to do
-moments	kurtosis	yes	native	-	rounded	yes		&[1.0_f64, 3.0], Bias::Biased	uncertain: to do
-moments	weighted_mean	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 3.0]	uncertain: to do
-moments	weighted_variance	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 1.0]	uncertain: to do
-moments	weighted_variance_frequency	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 1.0]	uncertain: to do
-moments	weighted_variance_reliability	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 3.0]	uncertain: to do
+moments	mean	yes	native	-	rounded	yes		&[1.0_f64, 3.0]	uncertain: list input, use Monte Carlo of the caller
+moments	variance	yes	native	-	rounded	yes		&[1.0_f64, 3.0], Bias::Biased	uncertain: list input, use Monte Carlo of the caller
+moments	skewness	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], Bias::Biased	uncertain: list input, use Monte Carlo of the caller
+moments	kurtosis	yes	native	-	rounded	yes		&[1.0_f64, 3.0], Bias::Biased	uncertain: list input, use Monte Carlo of the caller
+moments	weighted_mean	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 3.0]	uncertain: list input, use Monte Carlo of the caller
+moments	weighted_variance	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 1.0]	uncertain: list input, use Monte Carlo of the caller
+moments	weighted_variance_frequency	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 1.0]	uncertain: list input, use Monte Carlo of the caller
+moments	weighted_variance_reliability	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[1.0, 3.0]	uncertain: list input, use Monte Carlo of the caller
 order	sort_values	-	native	-	-	-			no real number
 order	median	yes	native	-	-	-			no real parameter
-order	rank	yes	native	-	-	-		&[3.0, 1.0, 2.0], TieMethod::Average, &mut [0; 3], &mut [0.0; 3]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-p_adjust	p_adjust	yes	native	-	-	-		&[0.01, 0.02, 0.03], AdjustMethod::Bonferroni, &mut [0.0; 3], &mut [0; 3]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+order	rank	yes	native	-	-	-		&[3.0, 1.0, 2.0], TieMethod::Average, &mut [0; 3], &mut [0.0; 3]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+p_adjust	p_adjust	yes	native	-	-	-		&[0.01, 0.02, 0.03], AdjustMethod::Bonferroni, &mut [0.0; 3], &mut [0; 3]	uncertain: the inputs are probabilities of a test, not measured values; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 p_adjust	reject	yes	native	-	rounded	yes		&[0.01, 0.02, 0.03], 0.05, AdjustMethod::Bonferroni, &mut [false; 3], &mut [0; 3]	uncertain: the result is not a real number
 quantile	quantile	yes	native	-	-	-		&mut [0.0; 4], 0.5, QuantileType::Type7	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 quantile	quantile_sorted	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0], 0.5, QuantileType::Type7	uncertain: list input, use Monte Carlo of the caller
@@ -86,19 +86,19 @@ quantile	iqr	yes	native	-	-	-			no real parameter
 quantile	weighted_quantile	yes	native	-	-	-		&mut [0.0; 3], &mut [0.0; 3], 0.5	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 quantile	weighted_quantile_sorted	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[1.0, 0.0, 1.0], 0.5	uncertain: list input, use Monte Carlo of the caller
 quantile	weighted_median	yes	native	-	-	-			no real parameter
-regression	linear_fit	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0]	uncertain: to do
-regression	linear_fit_weighted	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], &[1.0, 1.0, 2.0, 1.0]	uncertain: to do
-regression	linear_fit_origin	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[2.0, 4.0, 6.0]	uncertain: to do
+regression	linear_fit	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0]	uncertain: list input, use Monte Carlo of the caller
+regression	linear_fit_weighted	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], &[1.0, 1.0, 2.0, 1.0]	uncertain: list input, use Monte Carlo of the caller
+regression	linear_fit_origin	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[2.0, 4.0, 6.0]	uncertain: list input, use Monte Carlo of the caller
 regression	linear_band	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], 2.5, 0.95	uncertain: list input, use Monte Carlo of the caller
 regression	fit_work_len	-	-	-	-	-			no real number
 regression	poly_fit	yes	native	-	-	-		&[1.0, 2.0, 3.0, 4.0, 5.0], &[1.0, 4.0, 9.0, 16.0, 25.5], 2, 3.0, &mut [0.0; 40], &mut [0.0; 3], &mut [0.0; 3]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-regression	multi_fit	yes	native	-	-	-		&[1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 3.0, 4.0], 2, &[2.0, 4.1, 5.9, 8.0], &mut [0.0; 40], &mut [0.0; 2], &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+regression	multi_fit	yes	native	-	-	-		&[1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 3.0, 4.0], 2, &[2.0, 4.1, 5.9, 8.0], &mut [0.0; 40], &mut [0.0; 2], &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 regression	theil_sen_work_len	-	-	-	-	-			no real number
 regression	theil_sen	yes	native	-	-	-		&[1.0, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], 0.95, &mut [0.0; 12]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 scale	mad	yes	native	-	-	-			no real parameter
 scale	mad_normal	yes	native	-	-	-			no real parameter
-scale	sn	yes	native	-	-	-		&[3.0_f64, 3.0], &mut [0.0; 4]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-scale	qn	yes	native	-	-	-		&[3.0_f64, 3.0], &mut [0.0; 1]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+scale	sn	yes	native	-	-	-		&[3.0_f64, 3.0], &mut [0.0; 4]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+scale	qn	yes	native	-	-	-		&[3.0_f64, 3.0], &mut [0.0; 1]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 t_tests	t_test_one_sample	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], 2.0, 0.95	uncertain: list input, use Monte Carlo of the caller
 t_tests	t_test_paired	yes	native	-	rounded	yes		&[2.0_f64, 3.0, 5.0, 4.0], &[1.0, 3.0, 3.0, 2.0], 0.95	uncertain: list input, use Monte Carlo of the caller
 t_tests	t_test_one_sample_from_summary	yes	native	-	rounded	yes		5.0_f64, 2.0, 16, 4.0, 0.95	uncertain: to do
