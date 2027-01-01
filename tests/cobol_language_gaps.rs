@@ -1,5 +1,5 @@
 //! COBOL declarations and replay coverage for the remaining streaming C functions.
-use std::error::Error;
+use core::error::Error;
 use std::fs;
 use std::path::Path;
 

@@ -727,6 +727,21 @@
                    MOVE 0 TO FLOOR-V
                    MOVE "sketch sorted-sample quantile" TO WHAT
                    PERFORM CHECK-CLOSE
+               ELSE
+                   IF WANT = 0
+                       IF RM-SKETCH-VALUE NOT = 0
+                           OR RM-SKETCH-BOUND-HOLDS NOT = 1
+                           ADD 1 TO FAILURES
+                           DISPLAY "FAIL: sketch zero quantile"
+                       END-IF
+                   ELSE
+                       IF RM-SKETCH-BOUND-HOLDS NOT = 0
+                           OR FUNCTION ABS(RM-SKETCH-VALUE) NOT = MIN-ABS
+                           OR RM-SKETCH-VALUE * WANT <= 0
+                           ADD 1 TO FAILURES
+                           DISPLAY "FAIL: sketch clamped quantile"
+                       END-IF
+                   END-IF
                END-IF
                CALL STATIC "rm_stats_running_sketch_quantile" USING
                    BY REFERENCE SKETCH-B BY VALUE Q
