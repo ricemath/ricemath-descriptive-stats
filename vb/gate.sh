@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 command -v cargo >/dev/null 2>&1 || { echo "ERROR: Visual Basic gate: cargo is not installed" >&2; exit 1; }
 command -v python3 >/dev/null 2>&1 || { echo "ERROR: Visual Basic gate: python3 is not installed" >&2; exit 1; }
 
