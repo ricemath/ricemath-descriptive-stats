@@ -5,6 +5,103 @@ module ricemath_stats_generated
   use ricemath_stats_types
   implicit none
   private
+  type, bind(c), public :: rm_t_test_result
+    real(c_double) :: statistic = 0
+    real(c_double) :: df = 0
+    real(c_double) :: p_two_sided = 0
+    real(c_double) :: p_less = 0
+    real(c_double) :: p_greater = 0
+    real(c_double) :: estimate = 0
+    real(c_double) :: standard_error = 0
+    real(c_double) :: ci_low = 0
+    real(c_double) :: ci_high = 0
+  end type rm_t_test_result
+  type, bind(c), public :: rm_anova_result
+    real(c_double) :: ss_between = 0
+    real(c_double) :: ss_within = 0
+    real(c_double) :: ss_total = 0
+    real(c_double) :: df_between = 0
+    real(c_double) :: df_within = 0
+    real(c_double) :: ms_between = 0
+    real(c_double) :: ms_within = 0
+    real(c_double) :: f = 0
+    real(c_double) :: p_value = 0
+    real(c_double) :: eta_squared = 0
+    real(c_double) :: omega_squared = 0
+  end type rm_anova_result
+  type, bind(c), public :: rm_kruskal_wallis_result
+    real(c_double) :: h = 0
+    real(c_double) :: df = 0
+    real(c_double) :: p_value = 0
+    real(c_double) :: tie_correction = 0
+  end type rm_kruskal_wallis_result
+  type, bind(c), public :: rm_f_test_result
+    real(c_double) :: statistic = 0
+    real(c_double) :: df1 = 0
+    real(c_double) :: df2 = 0
+    real(c_double) :: p_less = 0
+    real(c_double) :: p_greater = 0
+    real(c_double) :: p_two_sided = 0
+  end type rm_f_test_result
+  type, bind(c), public :: rm_levene_result
+    real(c_double) :: statistic = 0
+    real(c_double) :: df1 = 0
+    real(c_double) :: df2 = 0
+    real(c_double) :: p = 0
+  end type rm_levene_result
+  type, bind(c), public :: rm_bartlett_result
+    real(c_double) :: statistic = 0
+    real(c_double) :: df = 0
+    real(c_double) :: p = 0
+  end type rm_bartlett_result
+  type, bind(c), public :: rm_sample_summary
+    integer(c_int64_t) :: count = 0
+    real(c_double) :: mean = 0
+    real(c_double) :: variance = 0
+    real(c_double) :: std_dev = 0
+    real(c_double) :: std_error = 0
+    real(c_double) :: mean_low = 0
+    real(c_double) :: mean_high = 0
+    real(c_double) :: smallest = 0
+    real(c_double) :: q1 = 0
+    real(c_double) :: median = 0
+    real(c_double) :: q3 = 0
+    real(c_double) :: largest = 0
+    real(c_double) :: iqr = 0
+    real(c_double) :: skewness = 0
+    integer(c_int32_t) :: has_skewness = 0
+    real(c_double) :: kurtosis = 0
+    integer(c_int32_t) :: has_kurtosis = 0
+  end type rm_sample_summary
+  type, bind(c), public :: rm_group_comparison
+    integer(c_int64_t) :: count_x = 0
+    integer(c_int64_t) :: count_y = 0
+    real(c_double) :: mean_x = 0
+    real(c_double) :: mean_y = 0
+    real(c_double) :: difference = 0
+    real(c_double) :: t = 0
+    real(c_double) :: df = 0
+    real(c_double) :: p_two_sided = 0
+    real(c_double) :: difference_low = 0
+    real(c_double) :: difference_high = 0
+    real(c_double) :: cohen_d = 0
+    real(c_double) :: hedges_g = 0
+    real(c_double) :: g_low = 0
+    real(c_double) :: g_high = 0
+  end type rm_group_comparison
+  type, bind(c), public :: rm_paired_comparison
+    integer(c_int64_t) :: count = 0
+    real(c_double) :: mean_difference = 0
+    real(c_double) :: sd_difference = 0
+    real(c_double) :: t = 0
+    real(c_double) :: df = 0
+    real(c_double) :: p_two_sided = 0
+    real(c_double) :: difference_low = 0
+    real(c_double) :: difference_high = 0
+    real(c_double) :: effect_dz = 0
+    real(c_double) :: dz_low = 0
+    real(c_double) :: dz_high = 0
+  end type rm_paired_comparison
   interface
     function c_rm_stats_pearson_test(x, x_len, y, y_len, alternative, out, detail) bind(c, name='rm_stats_pearson_test')
       import
@@ -1294,6 +1391,173 @@ module ricemath_stats_generated
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_ljung_box_f32
     end function c_rm_stats_ljung_box_f32
+    function c_rm_stats_t_test_one_sample(x, x_len, mu0, confidence, out, detail) bind(c, name='rm_stats_t_test_one_sample')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), value :: mu0
+      real(c_double), value :: confidence
+      type(rm_t_test_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_t_test_one_sample
+    end function c_rm_stats_t_test_one_sample
+    function c_rm_stats_t_test_two_sample(x, x_len, y, y_len, variances, confidence, out, detail) bind(c, name='rm_stats_t_test_two_sample')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      integer(c_int32_t), value :: variances
+      real(c_double), value :: confidence
+      type(rm_t_test_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_t_test_two_sample
+    end function c_rm_stats_t_test_two_sample
+    function c_rm_stats_t_test_paired(x, x_len, y, y_len, confidence, out, detail) bind(c, name='rm_stats_t_test_paired')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_double), value :: confidence
+      type(rm_t_test_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_t_test_paired
+    end function c_rm_stats_t_test_paired
+    function c_rm_stats_t_test_one_sample_from_summary(mean, sd, n, mu0, confidence, out, detail) bind(c, name='rm_stats_t_test_one_sample_from_summary')
+      import
+      real(c_double), value :: mean
+      real(c_double), value :: sd
+      integer(c_size_t), value :: n
+      real(c_double), value :: mu0
+      real(c_double), value :: confidence
+      type(rm_t_test_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_t_test_one_sample_from_summary
+    end function c_rm_stats_t_test_one_sample_from_summary
+    function c_rm_stats_t_test_two_sample_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, out, detail) bind(c, name='rm_stats_t_test_two_sample_from_summary')
+      import
+      real(c_double), value :: mean1
+      real(c_double), value :: sd1
+      integer(c_size_t), value :: n1
+      real(c_double), value :: mean2
+      real(c_double), value :: sd2
+      integer(c_size_t), value :: n2
+      integer(c_int32_t), value :: variances
+      real(c_double), value :: confidence
+      type(rm_t_test_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_t_test_two_sample_from_summary
+    end function c_rm_stats_t_test_two_sample_from_summary
+    function c_rm_stats_cohen_d(x, x_len, y, y_len, out, detail) bind(c, name='rm_stats_cohen_d')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_cohen_d
+    end function c_rm_stats_cohen_d
+    function c_rm_stats_hedges_g(x, x_len, y, y_len, out, detail) bind(c, name='rm_stats_hedges_g')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_hedges_g
+    end function c_rm_stats_hedges_g
+    function c_rm_stats_anova_one_way(values, values_len, sizes, group_count, out, detail) bind(c, name='rm_stats_anova_one_way')
+      import
+      real(c_double), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      integer(c_size_t), intent(in) :: sizes(*)
+      integer(c_size_t), value :: group_count
+      type(rm_anova_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_anova_one_way
+    end function c_rm_stats_anova_one_way
+    function c_rm_stats_anova_one_way_from_summary(n, mean, sd, group_count, out, detail) bind(c, name='rm_stats_anova_one_way_from_summary')
+      import
+      integer(c_size_t), intent(in) :: n(*)
+      real(c_double), intent(in) :: mean(*)
+      real(c_double), intent(in) :: sd(*)
+      integer(c_size_t), value :: group_count
+      type(rm_anova_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_anova_one_way_from_summary
+    end function c_rm_stats_anova_one_way_from_summary
+    function c_rm_stats_kruskal_wallis(values, values_len, sizes, group_count, scratch, scratch_len, order, order_len, out, detail) bind(c, name='rm_stats_kruskal_wallis')
+      import
+      real(c_double), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      integer(c_size_t), intent(in) :: sizes(*)
+      integer(c_size_t), value :: group_count
+      real(c_double), intent(inout) :: scratch(*)
+      integer(c_size_t), value :: scratch_len
+      integer(c_size_t), intent(inout) :: order(*)
+      integer(c_size_t), value :: order_len
+      type(rm_kruskal_wallis_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kruskal_wallis
+    end function c_rm_stats_kruskal_wallis
+    function c_rm_stats_f_test_variances(x, x_len, y, y_len, out, detail) bind(c, name='rm_stats_f_test_variances')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      type(rm_f_test_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_f_test_variances
+    end function c_rm_stats_f_test_variances
+    function c_rm_stats_levene(values, values_len, sizes, group_count, centre, trim, work, work_len, out, detail) bind(c, name='rm_stats_levene')
+      import
+      real(c_double), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      integer(c_size_t), intent(in) :: sizes(*)
+      integer(c_size_t), value :: group_count
+      integer(c_int32_t), value :: centre
+      real(c_double), value :: trim
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      type(rm_levene_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_levene
+    end function c_rm_stats_levene
+    function c_rm_stats_brown_forsythe(values, values_len, sizes, group_count, work, work_len, out, detail) bind(c, name='rm_stats_brown_forsythe')
+      import
+      real(c_double), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      integer(c_size_t), intent(in) :: sizes(*)
+      integer(c_size_t), value :: group_count
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      type(rm_levene_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_brown_forsythe
+    end function c_rm_stats_brown_forsythe
+    function c_rm_stats_bartlett(values, values_len, sizes, group_count, out, detail) bind(c, name='rm_stats_bartlett')
+      import
+      real(c_double), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      integer(c_size_t), intent(in) :: sizes(*)
+      integer(c_size_t), value :: group_count
+      type(rm_bartlett_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_bartlett
+    end function c_rm_stats_bartlett
+    function c_rm_stats_bartlett_from_summary(n, variance, group_count, out, detail) bind(c, name='rm_stats_bartlett_from_summary')
+      import
+      integer(c_size_t), intent(in) :: n(*)
+      real(c_double), intent(in) :: variance(*)
+      integer(c_size_t), value :: group_count
+      type(rm_bartlett_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_bartlett_from_summary
+    end function c_rm_stats_bartlett_from_summary
     function c_rm_stats_kolmogorov_sf(x, out, detail) bind(c, name='rm_stats_kolmogorov_sf')
       import
       real(c_double), value :: x
@@ -1762,6 +2026,39 @@ module ricemath_stats_generated
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_ratio_of_means_paired_f32
     end function c_rm_stats_ratio_of_means_paired_f32
+    function c_rm_stats_describe_sample(data, data_len, confidence, work, work_len, out, detail) bind(c, name='rm_stats_describe_sample')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), value :: confidence
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      type(rm_sample_summary), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_describe_sample
+    end function c_rm_stats_describe_sample
+    function c_rm_stats_compare_two_groups(x, x_len, y, y_len, confidence, out, detail) bind(c, name='rm_stats_compare_two_groups')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_double), value :: confidence
+      type(rm_group_comparison), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_compare_two_groups
+    end function c_rm_stats_compare_two_groups
+    function c_rm_stats_compare_paired(before, before_len, after, after_len, confidence, out, detail) bind(c, name='rm_stats_compare_paired')
+      import
+      real(c_double), intent(in) :: before(*)
+      integer(c_size_t), value :: before_len
+      real(c_double), intent(in) :: after(*)
+      integer(c_size_t), value :: after_len
+      real(c_double), value :: confidence
+      type(rm_paired_comparison), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_compare_paired
+    end function c_rm_stats_compare_paired
   end interface
   public :: rm_pearson_test
   public :: rm_pearson_test_f32
@@ -1885,6 +2182,21 @@ module ricemath_stats_generated
   public :: rm_autocorrelation_unbiased_f32
   public :: rm_ljung_box
   public :: rm_ljung_box_f32
+  public :: rm_t_test_one_sample
+  public :: rm_t_test_two_sample
+  public :: rm_t_test_paired
+  public :: rm_t_test_one_sample_from_summary
+  public :: rm_t_test_two_sample_from_summary
+  public :: rm_cohen_d
+  public :: rm_hedges_g
+  public :: rm_anova_one_way
+  public :: rm_anova_one_way_from_summary
+  public :: rm_kruskal_wallis
+  public :: rm_f_test_variances
+  public :: rm_levene
+  public :: rm_brown_forsythe
+  public :: rm_bartlett
+  public :: rm_bartlett_from_summary
   public :: rm_kolmogorov_sf
   public :: rm_kolmogorov_sf_f32
   public :: rm_kuiper_sf
@@ -1927,6 +2239,9 @@ module ricemath_stats_generated
   public :: rm_ratio_of_means_from_summary_f32
   public :: rm_ratio_of_means_paired
   public :: rm_ratio_of_means_paired_f32
+  public :: rm_describe_sample
+  public :: rm_compare_two_groups
+  public :: rm_compare_paired
 contains
   subroutine rm_pearson_test(x, y, alternative, res, status, detail)
     real(c_double), intent(in) :: x(:)
@@ -3344,6 +3659,212 @@ contains
     status = c_rm_stats_ljung_box_f32(data, int(size(data), c_size_t), max_lag, res, local)
     if (present(detail)) detail = local
   end subroutine rm_ljung_box_f32
+  subroutine rm_t_test_one_sample(x, mu0, confidence, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: mu0
+    real(c_double), intent(in) :: confidence
+    type(rm_t_test_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_t_test_one_sample(x, int(size(x), c_size_t), mu0, confidence, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_t_test_one_sample
+  subroutine rm_t_test_two_sample(x, y, variances, confidence, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    integer(c_int32_t), intent(in) :: variances
+    real(c_double), intent(in) :: confidence
+    type(rm_t_test_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_t_test_two_sample(x, int(size(x), c_size_t), y, int(size(y), c_size_t), variances, confidence, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_t_test_two_sample
+  subroutine rm_t_test_paired(x, y, confidence, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    real(c_double), intent(in) :: confidence
+    type(rm_t_test_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_t_test_paired(x, int(size(x), c_size_t), y, int(size(y), c_size_t), confidence, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_t_test_paired
+  subroutine rm_t_test_one_sample_from_summary(mean, sd, n, mu0, confidence, res, status, detail)
+    real(c_double), intent(in) :: mean
+    real(c_double), intent(in) :: sd
+    integer(c_size_t), intent(in) :: n
+    real(c_double), intent(in) :: mu0
+    real(c_double), intent(in) :: confidence
+    type(rm_t_test_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_t_test_one_sample_from_summary(mean, sd, n, mu0, confidence, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_t_test_one_sample_from_summary
+  subroutine rm_t_test_two_sample_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, res, status, detail)
+    real(c_double), intent(in) :: mean1
+    real(c_double), intent(in) :: sd1
+    integer(c_size_t), intent(in) :: n1
+    real(c_double), intent(in) :: mean2
+    real(c_double), intent(in) :: sd2
+    integer(c_size_t), intent(in) :: n2
+    integer(c_int32_t), intent(in) :: variances
+    real(c_double), intent(in) :: confidence
+    type(rm_t_test_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_t_test_two_sample_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_t_test_two_sample_from_summary
+  subroutine rm_cohen_d(x, y, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_cohen_d(x, int(size(x), c_size_t), y, int(size(y), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_cohen_d
+  subroutine rm_hedges_g(x, y, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_hedges_g(x, int(size(x), c_size_t), y, int(size(y), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_hedges_g
+  subroutine rm_anova_one_way(values, sizes, res, status, detail)
+    real(c_double), intent(in) :: values(:)
+    integer(c_size_t), intent(in) :: sizes(:)
+    type(rm_anova_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_anova_one_way(values, int(size(values), c_size_t), sizes, int(size(sizes), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_anova_one_way
+  subroutine rm_anova_one_way_from_summary(n, mean, sd, res, status, detail)
+    integer(c_size_t), intent(in) :: n(:)
+    real(c_double), intent(in) :: mean(:)
+    real(c_double), intent(in) :: sd(:)
+    type(rm_anova_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    if (size(mean) /= size(n)) then
+      status = RM_INVALID_INPUT
+      local%code = status
+      local%field(:len('mean')) = transfer('mean', local%field(:len('mean')))
+      if (present(detail)) detail = local
+      return
+    end if
+    if (size(sd) /= size(n)) then
+      status = RM_INVALID_INPUT
+      local%code = status
+      local%field(:len('sd')) = transfer('sd', local%field(:len('sd')))
+      if (present(detail)) detail = local
+      return
+    end if
+    status = c_rm_stats_anova_one_way_from_summary(n, mean, sd, int(size(n), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_anova_one_way_from_summary
+  subroutine rm_kruskal_wallis(values, sizes, scratch, order, res, status, detail)
+    real(c_double), intent(in) :: values(:)
+    integer(c_size_t), intent(in) :: sizes(:)
+    real(c_double), intent(inout) :: scratch(:)
+    integer(c_size_t), intent(inout) :: order(:)
+    type(rm_kruskal_wallis_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kruskal_wallis(values, int(size(values), c_size_t), sizes, int(size(sizes), c_size_t), scratch, int(size(scratch), c_size_t), order, int(size(order), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kruskal_wallis
+  subroutine rm_f_test_variances(x, y, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    type(rm_f_test_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_f_test_variances(x, int(size(x), c_size_t), y, int(size(y), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_f_test_variances
+  subroutine rm_levene(values, sizes, centre, trim, work, res, status, detail)
+    real(c_double), intent(in) :: values(:)
+    integer(c_size_t), intent(in) :: sizes(:)
+    integer(c_int32_t), intent(in) :: centre
+    real(c_double), intent(in) :: trim
+    real(c_double), intent(inout) :: work(:)
+    type(rm_levene_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_levene(values, int(size(values), c_size_t), sizes, int(size(sizes), c_size_t), centre, trim, work, int(size(work), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_levene
+  subroutine rm_brown_forsythe(values, sizes, work, res, status, detail)
+    real(c_double), intent(in) :: values(:)
+    integer(c_size_t), intent(in) :: sizes(:)
+    real(c_double), intent(inout) :: work(:)
+    type(rm_levene_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_brown_forsythe(values, int(size(values), c_size_t), sizes, int(size(sizes), c_size_t), work, int(size(work), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_brown_forsythe
+  subroutine rm_bartlett(values, sizes, res, status, detail)
+    real(c_double), intent(in) :: values(:)
+    integer(c_size_t), intent(in) :: sizes(:)
+    type(rm_bartlett_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_bartlett(values, int(size(values), c_size_t), sizes, int(size(sizes), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_bartlett
+  subroutine rm_bartlett_from_summary(n, variance, res, status, detail)
+    integer(c_size_t), intent(in) :: n(:)
+    real(c_double), intent(in) :: variance(:)
+    type(rm_bartlett_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    if (size(variance) /= size(n)) then
+      status = RM_INVALID_INPUT
+      local%code = status
+      local%field(:len('variance')) = transfer('variance', local%field(:len('variance')))
+      if (present(detail)) detail = local
+      return
+    end if
+    status = c_rm_stats_bartlett_from_summary(n, variance, int(size(n), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_bartlett_from_summary
   subroutine rm_kolmogorov_sf(x, res, status, detail)
     real(c_double), intent(in) :: x
     real(c_double), intent(out) :: res
@@ -3944,4 +4465,40 @@ contains
     status = c_rm_stats_ratio_of_means_paired_f32(x, int(size(x), c_size_t), y, int(size(y), c_size_t), confidence, res, local)
     if (present(detail)) detail = local
   end subroutine rm_ratio_of_means_paired_f32
+  subroutine rm_describe_sample(data, confidence, work, res, status, detail)
+    real(c_double), intent(in) :: data(:)
+    real(c_double), intent(in) :: confidence
+    real(c_double), intent(inout) :: work(:)
+    type(rm_sample_summary), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_describe_sample(data, int(size(data), c_size_t), confidence, work, int(size(work), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_describe_sample
+  subroutine rm_compare_two_groups(x, y, confidence, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    real(c_double), intent(in) :: confidence
+    type(rm_group_comparison), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_compare_two_groups(x, int(size(x), c_size_t), y, int(size(y), c_size_t), confidence, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_compare_two_groups
+  subroutine rm_compare_paired(before, after, confidence, res, status, detail)
+    real(c_double), intent(in) :: before(:)
+    real(c_double), intent(in) :: after(:)
+    real(c_double), intent(in) :: confidence
+    type(rm_paired_comparison), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_compare_paired(before, int(size(before), c_size_t), after, int(size(after), c_size_t), confidence, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_compare_paired
 end module ricemath_stats_generated

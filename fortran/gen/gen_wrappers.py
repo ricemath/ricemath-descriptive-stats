@@ -44,6 +44,20 @@ RESULT_TYPES = {
     "RmStatsRatio*": "rm_ratio_result",
     "RmStatsRatioF32*": "rm_ratio_result_f32",
 }
+# Statistics records follow the field order of the public C header.
+STATS_TYPES = {
+    "RmStatsTTestResult": "rm_t_test_result",
+    "RmStatsAnovaResult": "rm_anova_result",
+    "RmStatsKruskalWallisResult": "rm_kruskal_wallis_result",
+    "RmStatsFTestResult": "rm_f_test_result",
+    "RmStatsLeveneResult": "rm_levene_result",
+    "RmStatsBartlettResult": "rm_bartlett_result",
+    "RmStatsSampleSummary": "rm_sample_summary",
+    "RmStatsGroupComparison": "rm_group_comparison",
+    "RmStatsPairedComparison": "rm_paired_comparison",
+}
+RESULT_TYPES.update({name + "*": value for name, value in STATS_TYPES.items()})
+
 RAW = {
     "const double*": "real(c_double), intent(in) :: {n}(*)",
     "double*": "real(c_double), intent(inout) :: {n}(*)",
@@ -92,7 +106,13 @@ def one_param(
     nxt = params[i + 1][1] if i + 1 < len(params) else ""
     if n == "detail" or (n == "out_len" and has_out_len):
         return i + 1, [], [], ["local" if n == "detail" else "int(size(ranks), c_size_t)"]
-    if nxt == n + "_len":
+    summary = any(m == "group_count" for _, m in params) and any(m == "n" for _, m in params)
+    if summary and n == "group_count":
+        return i + 1, [], [], ["int(size(n), c_size_t)"]
+    if summary and t.startswith("const"):
+        base = "integer(c_size_t)" if t.endswith("size_t*") else f"real({wp})"
+        return i + 1, [n], [f"{base}, intent(in) :: {n}(:)"], [n]
+    if nxt == n + "_len" or (n == "sizes" and nxt == "group_count"):
         intent = "in" if t.startswith("const") else "inout"
         base = "integer(c_size_t)" if t.endswith("size_t*") else f"real({wp})"
         return i + 2, [n], [f"{base}, intent({intent}) :: {n}(:)"], [n, f"int(size({n}), c_size_t)"]
@@ -131,6 +151,25 @@ def flag_checks(params: list[tuple[str, str]]) -> list[str]:
     return lines
 
 
+def summary_checks(params: list[tuple[str, str]]) -> list[str]:
+    """Reject summary arrays that are shorter than the count array before calling C."""
+    if not any(n == "group_count" for _, n in params) or not any(n == "n" for _, n in params):
+        return []
+    lines = []
+    for t, n in params:
+        if t.startswith("const") and n != "n":
+            lines += [
+                f"    if (size({n}) /= size(n)) then",
+                "      status = RM_INVALID_INPUT",
+                "      local%code = status",
+                f"      local%field(:len('{n}')) = transfer('{n}', local%field(:len('{n}')))",
+                "      if (present(detail)) detail = local",
+                "      return",
+                "    end if",
+            ]
+    return lines
+
+
 def wrapper(cname: str, params: list[tuple[str, str]]) -> tuple[str, str]:
     """Write the Fortran subroutine that calls one C function."""
     wp = "c_float" if cname.endswith("_f32") else "c_double"
@@ -152,6 +191,7 @@ def wrapper(cname: str, params: list[tuple[str, str]]) -> tuple[str, str]:
         "    type(rm_error_detail) :: local",
         "    local = rm_error_detail()",
         *flag_checks(params),
+        *summary_checks(params),
         f"    status = c_{cname}({', '.join(call)})",
         "    if (present(detail)) detail = local",
         f"  end subroutine {name}",
@@ -168,6 +208,11 @@ def main() -> None:
         for m in PROTO.finditer(text)
         # The streaming accumulators and quantile sketches come from gen_streaming.py.
         if m[1] != "rm_stats_error_kind" and not STREAMING.match(m[1])
+        # Single-precision statistics are a separate language-gap task.
+        and not (m[1].endswith("_f32") and (
+            any(t.removesuffix("F32*") in STATS_TYPES for t, _ in split(m[2]))
+            or m[1] in ("rm_stats_cohen_d_f32", "rm_stats_hedges_g_f32")
+        ))
     ]
     out = [
         (
@@ -180,8 +225,17 @@ def main() -> None:
         "  use ricemath_stats_types",
         "  implicit none",
         "  private",
-        "  interface",
     ]
+    kinds = {"double": "real(c_double)", "uint64_t": "integer(c_int64_t)", "int32_t": "integer(c_int32_t)"}
+    for cname, name in STATS_TYPES.items():
+        body = re.search(r"typedef struct " + cname + r" \{(.*?)\}", text)[1]
+        out += [f"  type, bind(c), public :: {name}"]
+        for field in body.split(";"):
+            if field.strip():
+                ctype, member = field.split()
+                out += [f"    {kinds[ctype]} :: {member} = 0"]
+        out += [f"  end type {name}"]
+    out += ["  interface"]
     for cname, params in funcs:
         args = ", ".join(n for _, n in params)
         out.extend(
