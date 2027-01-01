@@ -192,6 +192,36 @@ and each list only becomes shorter. A language with no gap has no file.
 | matlab | ks_one_sample_work_len | the gateway sizes its work buffers itself with mxCalloc, so a caller has no length to ask for |
 | matlab | running_covariance_correlation | the name is ricemath.stats.running_covariance.correlation |
 | matlab | running_covariance_count | the name is ricemath.stats.running_covariance.count |
+| matlab | running_covariance_covariance | the name is ricemath.stats.running_covariance.covariance |
+| matlab | running_covariance_init | the name is ricemath.stats.running_covariance |
+| matlab | running_covariance_intercept | the name is ricemath.stats.running_covariance.intercept |
+| matlab | running_covariance_merge | the name is ricemath.stats.running_covariance.merge |
+| matlab | running_covariance_push | the name is ricemath.stats.running_covariance.push |
+| matlab | running_covariance_push_array | the name is ricemath.stats.running_covariance.push_array |
+| matlab | running_covariance_slope | the name is ricemath.stats.running_covariance.slope |
+| matlab | running_moments_count | the name is ricemath.stats.running_moments.count |
+| matlab | running_moments_init | the name is ricemath.stats.running_moments |
+| matlab | running_moments_kurtosis | the name is ricemath.stats.running_moments.kurtosis |
+| matlab | running_moments_max | the name is ricemath.stats.running_moments.max |
+| matlab | running_moments_mean | the name is ricemath.stats.running_moments.mean |
+| matlab | running_moments_merge | the name is ricemath.stats.running_moments.merge |
+| matlab | running_moments_min | the name is ricemath.stats.running_moments.min |
+| matlab | running_moments_push | the name is ricemath.stats.running_moments.push |
+| matlab | running_moments_push_array | the name is ricemath.stats.running_moments.push_array |
+| matlab | running_moments_skewness | the name is ricemath.stats.running_moments.skewness |
+| matlab | running_moments_standard_deviation | the name is ricemath.stats.running_moments.standard_deviation |
+| matlab | running_moments_standard_error | the name is ricemath.stats.running_moments.standard_error |
+| matlab | running_moments_variance | the name is ricemath.stats.running_moments.variance |
+| matlab | running_moments_variance_population | the name is ricemath.stats.running_moments.variance_population |
+| matlab | running_weighted_count | the name is ricemath.stats.running_weighted.count |
+| matlab | running_weighted_init | the name is ricemath.stats.running_weighted |
+| matlab | running_weighted_mean | the name is ricemath.stats.running_weighted.mean |
+| matlab | running_weighted_merge | the name is ricemath.stats.running_weighted.merge |
+| matlab | running_weighted_push | the name is ricemath.stats.running_weighted.push |
+| matlab | running_weighted_push_array | the name is ricemath.stats.running_weighted.push_array |
+| matlab | running_weighted_sum_of_weights | the name is ricemath.stats.running_weighted.sum_of_weights |
+| matlab | running_weighted_variance | the name is ricemath.stats.running_weighted.variance |
+| matlab | theil_sen_work_len | the gateway sizes and allocates the Theil–Sen work buffer internally, so callers pass only samples and the confidence level |
 | perl | exponential_moments_count | the name is Math::RiceMath::Stats::ExponentialMoments->count |
 | perl | exponential_moments_init | the name is Math::RiceMath::Stats::ExponentialMoments->new |
 | perl | exponential_moments_mean | the name is Math::RiceMath::Stats::ExponentialMoments->mean |
