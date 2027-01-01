@@ -1,3 +1,4 @@
+with Ada.Numerics;
 with Ada.Numerics.Long_Elementary_Functions;
 with Ricemath_Descriptive_Stats.Quantile;
 with Ricemath_Descriptive_Stats.Streaming;
@@ -8,6 +9,35 @@ package body Ricemath_Descriptive_Stats.Whole_Task is
    package Q is new Ricemath_Descriptive_Stats.Quantile (Real);
    package S is new Ricemath_Descriptive_Stats.Streaming (Real);
    package M is new Ricemath_Descriptive_Stats.Moments (Real);
+
+   function Normal_Quantile (Level : Real) return Long_Float;
+   function Normal_Quantile (Level : Real) return Long_Float is
+      Low                       : Long_Float := 0.0;
+      High                      : Long_Float := 9.0;
+      X, Term, Sum, Probability : Long_Float;
+   begin
+      for Iteration in 1 .. 64 loop
+         X := (Low + High) / 2.0;
+         Term := X;
+         Sum := X;
+         for K in 1 .. 500 loop
+            Term := Term * X * X / Long_Float (2 * K + 1);
+            Sum := Sum + Term;
+            exit when Term <= Long_Float'Model_Epsilon * Sum;
+         end loop;
+         Probability :=
+           2.0
+           * Math.Exp (-X * X / 2.0)
+           * Sum
+           / Math.Sqrt (2.0 * Ada.Numerics.Pi);
+         if Probability < Long_Float (Level) then
+            Low := X;
+         else
+            High := X;
+         end if;
+      end loop;
+      return (Low + High) / 2.0;
+   end Normal_Quantile;
 
    function Describe_Sample
      (Data : Vector; Confidence : Real; Work : in out Vector)
@@ -92,8 +122,7 @@ package body Ricemath_Descriptive_Stats.Whole_Task is
       R.Mean_Y := S.Mean (B).Value;
       Total := N1 + N2;
       G := Long_Float (R.Hedges_G);
-      --  Approximate normal quantile from the Student distribution.
-      Z := Tests.Student_Quantile (1.0E12, Long_Float (Confidence));
+      Z := Normal_Quantile (Confidence);
       Hw := Z * Math.Sqrt (Total / (N1 * N2) + G * G / (2.0 * Total));
       R.Count_X := X'Length;
       R.Count_Y := Y'Length;
@@ -123,7 +152,7 @@ package body Ricemath_Descriptive_Stats.Whole_Task is
       N := Long_Float (Before'Length);
       Sd := Long_Float (Tr.Standard_Error) * Math.Sqrt (N);
       Dz := Long_Float (Tr.Estimate) / Sd;
-      Z := Tests.Student_Quantile (1.0E12, Long_Float (Confidence));
+      Z := Normal_Quantile (Confidence);
       Hw := Z * Math.Sqrt (1.0 / N + Dz * Dz / (2.0 * N));
       R.Count := Before'Length;
       R.Mean_Difference := Tr.Estimate;
