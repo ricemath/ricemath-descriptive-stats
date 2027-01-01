@@ -355,6 +355,16 @@ System Python imports mpmath, numpy and scipy successfully, with the same versio
 recorded above. The optional public-api command is still unavailable.
 The mw-test adapter again fails on unsupported Cargo `--collect-only`; the named
 Rust targets were run directly with offline, locked Cargo and two jobs.
+C replay again passes with 850 of 853 fresh rows. Go replay passes with all
+853 rows within one ulp. Python fixture replay passes all four tests in 3.79
+seconds: 853 fresh rows with identical Rust bits, 3077 f64 and 3066 f32 fixture
+rows within their existing bounds. The release WebAssembly build and native
+reference generation succeed; Node replays 7726 fixture rows with equal bits,
+including 850 callable fresh rows. These use the same named commands as above;
+this replay uses the debug C shared library and the release WebAssembly output.
+The three completed mutation continuation tables independently sum again to
+1469 found, 1005 caught, 34 missed, 37 timeouts, 393 unviable and zero untested;
+the retained reasons were inspected, without reading logfiles or rerunning mutants.
 These focused results preserve the grade B limits F4, F9 and F10 and do not
 claim a full gate run. The factory must still check the final head.
 
