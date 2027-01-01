@@ -96,7 +96,8 @@ is
       Fault        : Error;
       Lower, Upper : Real := 0.0;
    end record;
-   --  Strict input validates all values first; skipping reports nonfinite values.
+   --  Strict input validates all values first.
+   --  Skipping reports nonfinite values.
    procedure Push_Slice
      (State : in out Running_Histogram; Data : Vector; Fault : out Error);
    procedure Push_Slice_Skipping
