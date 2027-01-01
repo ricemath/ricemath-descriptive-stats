@@ -7,3 +7,4 @@ Existing-name audit found 21 methods/constructors; five entry points are now imp
 Coverage table now maps the 23 constructor/method names; missing functions have initial passing replay tests. Expanding whole-task field and error checks next.
 - 2027-01-01T02:16:01Z launcher: no commit for 64 s; 277 s elapsed. Files changed so far: docs/language-coverage.md, docs/worker-notes/demand-3f36d86ae60a4763a1bbdbf8c33bafb8.md, go/language_gaps_test.go, go/streaming.go, go/whole_task.go, tools/language_gaps/go.txt.
 Gap regeneration and checker self-test pass; exactly 26 gaps removed. Added comparison oracle replay, full summary replay and edge cases.
+Page checks and shared wording self-test pass. Whole-task oracle replay and edge tests pass; running Go lint and package tests next.
