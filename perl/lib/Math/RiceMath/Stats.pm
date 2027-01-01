@@ -3070,6 +3070,114 @@ folders, C<FFI::CheckLib>, system library paths, and the repository release fold
 The Alien and CheckLib modules are optional.
 Linux uses F<.so> files. macOS uses F<.dylib> files. Windows uses F<.dll> files.
 
+=head2 anova_one_way
+
+    anova_one_way($values, $sizes)
+
+Returns a hash reference with the named C result fields. Workspace is allocated internally. Group inputs are a flat values array and an array of group sizes.
+
+=head2 anova_one_way_from_summary
+
+    anova_one_way_from_summary($counts, $means, $standard_deviations)
+
+Returns a hash reference with the named C result fields. Workspace is allocated internally. Group inputs are a flat values array and an array of group sizes.
+
+=head2 bartlett
+
+    bartlett($values, $sizes)
+
+Returns a hash reference with the named C result fields. Workspace is allocated internally. Group inputs are a flat values array and an array of group sizes.
+
+=head2 bartlett_from_summary
+
+    bartlett_from_summary($counts, $variances)
+
+Returns a hash reference with the named C result fields. Workspace is allocated internally. Group inputs are a flat values array and an array of group sizes.
+
+=head2 brown_forsythe
+
+    brown_forsythe($values, $sizes)
+
+Returns a hash reference with the named C result fields. Workspace is allocated internally. Group inputs are a flat values array and an array of group sizes.
+
+=head2 cohen_d
+
+    cohen_d($x, $y)
+
+Returns a scalar effect size.
+
+=head2 compare_paired
+
+    compare_paired($before, $after, $confidence)
+
+Returns a hash reference with counts, differences, test results, intervals and effect size.
+
+=head2 compare_two_groups
+
+    compare_two_groups($x, $y, $confidence)
+
+Returns a hash reference with counts, means, test results, intervals and effect sizes.
+
+=head2 describe_sample
+
+    describe_sample($data, $confidence)
+
+Returns a hash reference with the C summary fields; absent skewness and kurtosis are undef.
+
+=head2 f_test_variances
+
+    f_test_variances($x, $y)
+
+Returns a hash reference with the named C result fields. Workspace is allocated internally. Group inputs are a flat values array and an array of group sizes.
+
+=head2 fit_work_len
+
+    fit_work_len($n, $p)
+
+Returns the number of workspace values for a fit; overflow returns the C size limit.
+
+=head2 hedges_g
+
+    hedges_g($x, $y)
+
+Returns a scalar effect size.
+
+=head2 kruskal_wallis
+
+    kruskal_wallis($values, $sizes)
+
+Returns a hash reference with the named C result fields. Workspace is allocated internally. Group inputs are a flat values array and an array of group sizes.
+
+=head2 levene
+
+    levene($values, $sizes, $centre, $trim)
+
+Returns a hash reference with the named C result fields. Workspace is allocated internally. Group inputs are a flat values array and an array of group sizes.
+
+=head2 running_histogram_init
+
+    running_histogram_init($edges)
+
+Returns an opaque state hash that owns the C state and its edge and count buffers. Keep it unchanged until the last call. The input edges are copied.
+
+=head2 running_histogram_merge
+
+    running_histogram_merge($state, $other)
+
+Adds the other histogram to state and returns state. Both histograms must have identical edges.
+
+=head2 running_histogram_push_array
+
+    running_histogram_push_array($state, $data)
+
+Adds finite values and returns state. A rejected array leaves the histogram unchanged.
+
+=head2 running_histogram_push_array_skipping
+
+    running_histogram_push_array_skipping($state, $data)
+
+Adds finite values and returns the number of nonfinite values skipped.
+
 =head1 ERRORS
 
 Nonzero C codes throw an object of a subclass of
