@@ -7,7 +7,7 @@ function varargout = anova_one_way_from_summary(n, mean, sd)
 %   sd: real numeric vector; copied before the call.
 %
 % Outputs:
-%   result: column vector of values, one per bin or lag; a single input gives a single result.
+%   result: struct with the fields ss_between, ss_within, ss_total, df_between, df_within, ms_between, ms_within, f, p_value, eta_squared, omega_squared; a single input gives a single result.
 %   [result, err]: return C error detail instead of throwing; err is [] on success.
 % Errors:
 %   ricemath:stats:<kind name> with the field and reason.

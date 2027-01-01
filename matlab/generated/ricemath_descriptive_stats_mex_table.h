@@ -308,10 +308,10 @@ static int32_t rmx_chi_square_gof(int single, const uint64_t *table,
         RmStatsCategorical r = {0};
         code = rm_stats_chi_square_gof(observed, observed_len, expected, expected_len, (size_t)s[0], &r, d);
         if (code == 0) {
-            o[0] = (double)r.statistic;
-            o[1] = (double)r.df;
-            o[2] = (double)r.p_value;
-            o[3] = (double)r.min_expected;
+            o[0] = r.statistic;
+            o[1] = r.df;
+            o[2] = r.p_value;
+            o[3] = r.min_expected;
         }
         mxFree(expected);
         mxFree(observed);
@@ -343,10 +343,10 @@ static int32_t rmx_chi_square_gof_uniform(int single, const uint64_t *table,
         RmStatsCategorical r = {0};
         code = rm_stats_chi_square_gof_uniform(observed, observed_len, &r, d);
         if (code == 0) {
-            o[0] = (double)r.statistic;
-            o[1] = (double)r.df;
-            o[2] = (double)r.p_value;
-            o[3] = (double)r.min_expected;
+            o[0] = r.statistic;
+            o[1] = r.df;
+            o[2] = r.p_value;
+            o[3] = r.min_expected;
         }
         mxFree(observed);
     }
@@ -378,10 +378,10 @@ static int32_t rmx_chi_square_independence(int single, const uint64_t *table,
         RmStatsCategorical r = {0};
         code = rm_stats_chi_square_independence(counts, (size_t)s[0], (size_t)s[1], (int32_t)s[2], &r, d);
         if (code == 0) {
-            o[0] = (double)r.statistic;
-            o[1] = (double)r.df;
-            o[2] = (double)r.p_value;
-            o[3] = (double)r.min_expected;
+            o[0] = r.statistic;
+            o[1] = r.df;
+            o[2] = r.p_value;
+            o[3] = r.min_expected;
         }
         mxFree(counts);
     }
@@ -414,7 +414,7 @@ static int32_t rmx_expected_counts(int single, const uint64_t *table,
         code = rm_stats_expected_counts(counts, (size_t)s[0], (size_t)s[1], r, counts_len, d);
         if (code == 0) {
             for (size_t i = 0; i < counts_len; i++) {
-                o[i] = (double)r[i];
+                o[i] = r[i];
             }
         }
         mxFree(r);
@@ -451,10 +451,10 @@ static int32_t rmx_g_test_gof(int single, const uint64_t *table,
         RmStatsCategorical r = {0};
         code = rm_stats_g_test_gof(observed, observed_len, expected, expected_len, (size_t)s[0], &r, d);
         if (code == 0) {
-            o[0] = (double)r.statistic;
-            o[1] = (double)r.df;
-            o[2] = (double)r.p_value;
-            o[3] = (double)r.min_expected;
+            o[0] = r.statistic;
+            o[1] = r.df;
+            o[2] = r.p_value;
+            o[3] = r.min_expected;
         }
         mxFree(expected);
         mxFree(observed);
@@ -487,10 +487,10 @@ static int32_t rmx_g_test_independence(int single, const uint64_t *table,
         RmStatsCategorical r = {0};
         code = rm_stats_g_test_independence(counts, (size_t)s[0], (size_t)s[1], &r, d);
         if (code == 0) {
-            o[0] = (double)r.statistic;
-            o[1] = (double)r.df;
-            o[2] = (double)r.p_value;
-            o[3] = (double)r.min_expected;
+            o[0] = r.statistic;
+            o[1] = r.df;
+            o[2] = r.p_value;
+            o[3] = r.min_expected;
         }
         mxFree(counts);
     }
@@ -519,7 +519,7 @@ static int32_t rmx_cramers_v(int single, const uint64_t *table,
         double r = {0};
         code = rm_stats_cramers_v(counts, (size_t)s[0], (size_t)s[1], &r, d);
         if (code == 0) {
-            o[0] = (double)r;
+            o[0] = r;
         }
         mxFree(counts);
     }
@@ -549,7 +549,7 @@ static int32_t rmx_phi_coefficient(int single, const uint64_t *table,
         double r = {0};
         code = rm_stats_phi_coefficient(counts[0], counts[1], counts[2], counts[3], &r, d);
         if (code == 0) {
-            o[0] = (double)r;
+            o[0] = r;
         }
         mxFree(counts);
     }
@@ -579,8 +579,8 @@ static int32_t rmx_mcnemar(int single, const uint64_t *table,
         RmStatsTestResult r = {0};
         code = rm_stats_mcnemar(counts[0], counts[1], (int32_t)s[0], &r, d);
         if (code == 0) {
-            o[0] = (double)r.statistic;
-            o[1] = (double)r.p_value;
+            o[0] = r.statistic;
+            o[1] = r.p_value;
         }
         mxFree(counts);
     }
@@ -614,7 +614,7 @@ static int32_t rmx_p_adjust(int single, const uint64_t *table,
         code = rm_stats_p_adjust(p, p_len, (int32_t)s[0], r, p_len, work, p_len, d);
         if (code == 0) {
             for (size_t i = 0; i < p_len; i++) {
-                o[i] = (double)r[i];
+                o[i] = r[i];
             }
         }
         mxFree(work);
@@ -2895,17 +2895,17 @@ static int32_t rmx_anova_one_way(int single, const uint64_t *table,
         RmStatsAnovaResult r = {0};
         code = rm_stats_anova_one_way(values, values_len, sizes, sizes_len, &r, d);
         if (code == 0) {
-            o[0] = (double)r.ss_between;
-            o[1] = (double)r.ss_within;
-            o[2] = (double)r.ss_total;
-            o[3] = (double)r.df_between;
-            o[4] = (double)r.df_within;
-            o[5] = (double)r.ms_between;
-            o[6] = (double)r.ms_within;
-            o[7] = (double)r.f;
-            o[8] = (double)r.p_value;
-            o[9] = (double)r.eta_squared;
-            o[10] = (double)r.omega_squared;
+            o[0] = r.ss_between;
+            o[1] = r.ss_within;
+            o[2] = r.ss_total;
+            o[3] = r.df_between;
+            o[4] = r.df_within;
+            o[5] = r.ms_between;
+            o[6] = r.ms_within;
+            o[7] = r.f;
+            o[8] = r.p_value;
+            o[9] = r.eta_squared;
+            o[10] = r.omega_squared;
         }
         mxFree(sizes);
         mxFree(values);
@@ -2958,17 +2958,17 @@ static int32_t rmx_anova_one_way_from_summary(int single, const uint64_t *table,
         RmStatsAnovaResult r = {0};
         code = rm_stats_anova_one_way_from_summary(n, mean, sd, n_len, &r, d);
         if (code == 0) {
-            o[0] = (double)r.ss_between;
-            o[1] = (double)r.ss_within;
-            o[2] = (double)r.ss_total;
-            o[3] = (double)r.df_between;
-            o[4] = (double)r.df_within;
-            o[5] = (double)r.ms_between;
-            o[6] = (double)r.ms_within;
-            o[7] = (double)r.f;
-            o[8] = (double)r.p_value;
-            o[9] = (double)r.eta_squared;
-            o[10] = (double)r.omega_squared;
+            o[0] = r.ss_between;
+            o[1] = r.ss_within;
+            o[2] = r.ss_total;
+            o[3] = r.df_between;
+            o[4] = r.df_within;
+            o[5] = r.ms_between;
+            o[6] = r.ms_within;
+            o[7] = r.f;
+            o[8] = r.p_value;
+            o[9] = r.eta_squared;
+            o[10] = r.omega_squared;
         }
         mxFree(sd);
         mxFree(mean);
@@ -3014,10 +3014,10 @@ static int32_t rmx_kruskal_wallis(int single, const uint64_t *table,
         RmStatsKruskalWallisResult r = {0};
         code = rm_stats_kruskal_wallis(values, values_len, sizes, sizes_len, scratch, scratch_len, order, values_len, &r, d);
         if (code == 0) {
-            o[0] = (double)r.h;
-            o[1] = (double)r.df;
-            o[2] = (double)r.p_value;
-            o[3] = (double)r.tie_correction;
+            o[0] = r.h;
+            o[1] = r.df;
+            o[2] = r.p_value;
+            o[3] = r.tie_correction;
         }
         mxFree(scratch);
         mxFree(order);
@@ -3098,10 +3098,10 @@ static int32_t rmx_levene(int single, const uint64_t *table,
         RmStatsLeveneResult r = {0};
         code = rm_stats_levene(values, values_len, sizes, sizes_len, (int32_t)s[0], (double)s[1], work, values_len, &r, d);
         if (code == 0) {
-            o[0] = (double)r.statistic;
-            o[1] = (double)r.df1;
-            o[2] = (double)r.df2;
-            o[3] = (double)r.p;
+            o[0] = r.statistic;
+            o[1] = r.df1;
+            o[2] = r.df2;
+            o[3] = r.p;
         }
         mxFree(work);
         mxFree(sizes);
@@ -3142,10 +3142,10 @@ static int32_t rmx_brown_forsythe(int single, const uint64_t *table,
         RmStatsLeveneResult r = {0};
         code = rm_stats_brown_forsythe(values, values_len, sizes, sizes_len, work, values_len, &r, d);
         if (code == 0) {
-            o[0] = (double)r.statistic;
-            o[1] = (double)r.df1;
-            o[2] = (double)r.df2;
-            o[3] = (double)r.p;
+            o[0] = r.statistic;
+            o[1] = r.df1;
+            o[2] = r.df2;
+            o[3] = r.p;
         }
         mxFree(work);
         mxFree(sizes);
@@ -3182,9 +3182,9 @@ static int32_t rmx_bartlett(int single, const uint64_t *table,
         RmStatsBartlettResult r = {0};
         code = rm_stats_bartlett(values, values_len, sizes, sizes_len, &r, d);
         if (code == 0) {
-            o[0] = (double)r.statistic;
-            o[1] = (double)r.df;
-            o[2] = (double)r.p;
+            o[0] = r.statistic;
+            o[1] = r.df;
+            o[2] = r.p;
         }
         mxFree(sizes);
         mxFree(values);
@@ -3222,9 +3222,9 @@ static int32_t rmx_bartlett_from_summary(int single, const uint64_t *table,
         RmStatsBartlettResult r = {0};
         code = rm_stats_bartlett_from_summary(n, variance, n_len, &r, d);
         if (code == 0) {
-            o[0] = (double)r.statistic;
-            o[1] = (double)r.df;
-            o[2] = (double)r.p;
+            o[0] = r.statistic;
+            o[1] = r.df;
+            o[2] = r.p;
         }
         mxFree(variance);
         mxFree(n);
@@ -4028,21 +4028,21 @@ static int32_t rmx_describe_sample(int single, const uint64_t *table,
         code = rm_stats_describe_sample(data, data_len, (double)s[0], work, data_len, &r, d);
         if (code == 0) {
             o[0] = (double)r.count;
-            o[1] = (double)r.mean;
-            o[2] = (double)r.variance;
-            o[3] = (double)r.std_dev;
-            o[4] = (double)r.std_error;
-            o[5] = (double)r.mean_low;
-            o[6] = (double)r.mean_high;
-            o[7] = (double)r.smallest;
-            o[8] = (double)r.q1;
-            o[9] = (double)r.median;
-            o[10] = (double)r.q3;
-            o[11] = (double)r.largest;
-            o[12] = (double)r.iqr;
-            o[13] = (double)r.skewness;
+            o[1] = r.mean;
+            o[2] = r.variance;
+            o[3] = r.std_dev;
+            o[4] = r.std_error;
+            o[5] = r.mean_low;
+            o[6] = r.mean_high;
+            o[7] = r.smallest;
+            o[8] = r.q1;
+            o[9] = r.median;
+            o[10] = r.q3;
+            o[11] = r.largest;
+            o[12] = r.iqr;
+            o[13] = r.skewness;
             o[14] = (double)r.has_skewness;
-            o[15] = (double)r.kurtosis;
+            o[15] = r.kurtosis;
             o[16] = (double)r.has_kurtosis;
         }
         mxFree(work);

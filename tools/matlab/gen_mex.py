@@ -445,8 +445,8 @@ def batch_entries() -> dict[str, Entry]:
             "decl": [*(decl or []), (result if result == "{real}" else result + "{sfx}") + " r = {{0}};"],
             "call": call + ", &r",
             "out": [],
-            "tail": [f"o[{i}] = (double)r.{f};" for i, f in enumerate(fields)]
-                    if fields else ["o[0] = (double)r;"],
+            "tail": [f"o[{i}] = {"(double)" if (result, f) in WIDE_FIELDS or f.startswith("has_") else "{cast}"}r.{f};" for i, f in enumerate(fields)]
+                    if fields else ["o[0] = {cast}r;"],
             "free": free or [], "integers": integers or {},
         }
 
@@ -511,7 +511,7 @@ def batch_entries() -> dict[str, Entry]:
             sp.update(len="rmx_product(rmx_count(s[0]), rmx_count(s[1]))",
                       decl=[sp["decl"][0], "{real} *r = rmx_alloc(counts_len, sizeof *r);"],
                       call="counts, (size_t)s[0], (size_t)s[1], r, counts_len",
-                      out=["o[i] = (double)r[i];"], tail=[], loop="counts_len", free=["r"])
+                      out=["o[i] = {cast}r[i];"], tail=[], loop="counts_len", free=["r"])
             continue
         reject = name == "reject"
         scalars = [("alpha", "double"), ("method", "int32_t")] if reject else [("method", "int32_t")]
@@ -523,7 +523,7 @@ def batch_entries() -> dict[str, Entry]:
                      *(["size_t count = 0;"] if reject else [])],
             "call": "p, p_len, " + ("({real})s[0], (int32_t)s[1]" if reject else "(int32_t)s[0]")
                     + ", r, p_len, work, p_len" + (", &count" if reject else ""),
-            "out": ["o[i] = (double)r[i];"],
+            "out": ["o[i] = (double)r[i];" if reject else "o[i] = {cast}r[i];"],
             "tail": ["o[p_len] = (double)count;"] if reject else [],
             "loop": "p_len", "free": ["work", "r"],
         }
@@ -812,7 +812,7 @@ def wrapper(e: Entry) -> str:
     if any(f.endswith("*") for f in e["fields"]):
         out = "struct with the fields " + ", ".join(f.rstrip("*") for f in e["fields"])
         out += " (fields of several values are column vectors)"
-    elif "special" in e:
+    elif "special" in e and not e["fields"]:
         out = "column vector of values, one per bin or lag"
     if e.get("vector_out"):
         out = "column vector (one column per broadcast option)"

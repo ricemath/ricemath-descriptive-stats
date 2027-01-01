@@ -7,7 +7,7 @@ function varargout = describe_sample(data, confidence)
 %   confidence: real value, unitless; an array broadcasts and keeps its shape.
 %
 % Outputs:
-%   result: column vector of values, one per bin or lag; a single input gives a single result.
+%   result: struct with the fields count, mean, variance, std_dev, std_error, mean_low, mean_high, smallest, q1, median, q3, largest, iqr, skewness, has_skewness, kurtosis, has_kurtosis; a single input gives a single result.
 %   [result, err]: return C error detail instead of throwing; err is [] on success.
 % Errors:
 %   ricemath:stats:<kind name> with the field and reason.
