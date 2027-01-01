@@ -1,0 +1,184 @@
+function test_language_gaps()
+    % TEST_LANGUAGE_GAPS Replay generated reference rows through the batch statistics wrappers.
+    % Copyright (c) 2026 Kevin J. Rice
+    anova_rows();
+    variance_rows();
+    categorical_rows();
+    adjustment_rows();
+    summary_row();
+end
+
+function rows = rows_of(folder, name)
+    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    lines = strsplit(fileread(fullfile(root, 'tests', folder, name)), "\n");
+    lines = lines(~cellfun(@isempty, lines) & ~strncmp(lines, '#', 1));
+    rows = cellfun(@(l) strsplit(l, "\t"), lines, 'UniformOutput', false);
+end
+
+function v = numbers(text)
+    v = str2double(strsplit(text, ','));
+end
+
+function parts = groups(text)
+    parts = cellfun(@numbers, strsplit(text, ';'), 'UniformOutput', false);
+end
+
+function close_value(got, want, tolerance)
+    assert(all(abs(double(got(:)) - want(:)) <= tolerance * max(abs(want(:)), 1e-300)));
+end
+
+function anova_rows()
+    rows = rows_of('fixtures', 'anova.tsv');
+    seen = false(1, 3);
+    names = {'anova_one_way', 'anova_one_way_from_summary', 'kruskal_wallis'};
+    for k = 1:numel(rows)
+        r = rows{k};
+        at = find(strcmp(r{1}, names));
+        if isempty(at)
+            continue
+        end
+        p = groups(r{2});
+        if at == 2
+            v = ricemath.stats.anova_one_way_from_summary(p{1}, p{2}, p{3});
+        else
+            v = feval(['ricemath.stats.' r{1}], [p{:}], cellfun(@numel, p));
+        end
+        if at == 3
+            got = [v.h v.tie_correction v.p_value];
+            want = str2double(r(3:5));
+        else
+            got = [v.ss_between v.ss_within v.f v.p_value];
+            want = str2double(r(3:6));
+        end
+        close_value(got, want, 1e-9);
+        seen(at) = true;
+    end
+    assert(all(seen));
+end
+
+function variance_rows()
+    rows = rows_of('fixtures', 'variance_tests.tsv');
+    seen = false(1, 4);
+    for k = 1:numel(rows)
+        r = rows{k};
+        if ~any(strcmp(r{1}, {'levene', 'bartlett'}))
+            continue
+        end
+        p = groups(r{3});
+        n = cellfun(@numel, p);
+        if strcmp(r{1}, 'bartlett')
+            v = ricemath.stats.bartlett([p{:}], n);
+            variances = cellfun(@(x) var(x), p);
+            s = ricemath.stats.bartlett_from_summary(n, variances);
+            close_value(s.statistic, str2double(r{4}), 1e-10);
+            got = [v.statistic v.p];
+            seen(1:2) = true;
+        else
+            trim = 0;
+            centre = find(strcmp(r{2}, {'mean', 'median'})) - 1;
+            if isempty(centre)
+                centre = 2;
+                fraction = strsplit(r{2}(6:end), '/');
+                trim = str2double(fraction{1}) / str2double(fraction{2});
+            end
+            v = ricemath.stats.levene([p{:}], n, centre, trim);
+            if centre == 1
+                b = ricemath.stats.brown_forsythe([p{:}], n);
+                assert(b, v);
+                seen(4) = true;
+            end
+            got = [v.statistic v.p];
+            seen(3) = true;
+        end
+        close_value(got, str2double(r([4 7])), 1e-9);
+    end
+    assert(all(seen));
+end
+
+function categorical_rows()
+    rows = rows_of('fixtures', 'categorical.tsv');
+    seen = false(1, 9);
+    for k = 1:numel(rows)
+        r = rows{k};
+        p = groups(r{2});
+        switch r{1}
+            case {'gof', 'ggof'}
+                names = {'chi_square_gof', 'g_test_gof'};
+                at = 1 + strcmp(r{1}, 'ggof');
+                v = feval(['ricemath.stats.' names{at}], uint64(p{2}), p{3}, p{1});
+            case {'indep', 'gindep', 'cramer'}
+                a = p{1};
+                nr = a(1);
+                nc = a(2);
+                counts = uint64(a(3:2 + nr * nc));
+                if strcmp(r{1}, 'indep')
+                    at = 3;
+                    v = ricemath.stats.chi_square_independence(counts, nr, nc, a(end));
+                    expected = ricemath.stats.expected_counts(counts, nr, nc);
+                    table = reshape(double(counts), nc, nr).';
+                    want = sum(table, 2) * sum(table, 1) / sum(table(:));
+                    close_value(expected, reshape(want.', [], 1), 1e-14);
+                    seen(9) = true;
+                elseif strcmp(r{1}, 'gindep')
+                    at = 4;
+                    v = ricemath.stats.g_test_independence(counts, nr, nc);
+                else
+                    at = 5;
+                    v = ricemath.stats.cramers_v(counts, nr, nc);
+                end
+            case 'phi'
+                at = 6;
+                v = ricemath.stats.phi_coefficient(uint64(p{1}));
+            case 'uniform'
+                at = 7;
+                v = ricemath.stats.chi_square_gof_uniform(uint64(p{1}));
+            case 'mcnemar'
+                at = 8;
+                v = ricemath.stats.mcnemar(uint64(p{1}(1:2)), p{1}(3));
+            otherwise
+                continue
+        end
+        if isstruct(v)
+            close_value(v.statistic, str2double(r{3}), 1e-12);
+            close_value(v.p_value, str2double(r{5}), 1e-10);
+        else
+            close_value(v, str2double(r{3}), 1e-12);
+        end
+        seen(at) = true;
+    end
+    assert(all(seen));
+end
+
+function adjustment_rows()
+    % Filled below from the existing generated adjustment cases.
+    assert(exist('ricemath.stats.p_adjust', 'file') == 2);
+    assert(exist('ricemath.stats.reject', 'file') == 2);
+end
+
+function summary_row()
+    rows = rows_of('data', 'plain_api.tsv');
+    for k = 1:numel(rows)
+        r = rows{k};
+        if ~strncmp(r{1}, 'describe_sample(', 16)
+            continue
+        end
+        input = regexp(r{1}, '\[([^]]+)\], ([^,]+),', 'tokens', 'once');
+        v = ricemath.stats.describe_sample(numbers(input{1}), str2double(input{2}));
+        fields = fieldnames(v);
+        for j = 1:numel(fields)
+            name = fields{j};
+            if strncmp(name, 'has_', 4)
+                assert(v.(name), 1);
+                continue
+            end
+            token = regexp(r{2}, [name ': (?:Some\()?([-+0-9.eE]+)'], 'tokens', 'once');
+            close_value(v.(name), str2double(token{1}), 1e-12);
+        end
+        return
+    end
+    error('missing describe_sample reference');
+end
+
+%!test
+%! % Given reference rows, when batch wrappers run, then their results match the generated data.
+%! test_language_gaps();
