@@ -26,3 +26,58 @@ assert.throws(() => module.f64.meanF32([2 ** 128]), StatsError);
 assert.equal(module.f64.meanF32([1, 2, 3]), 2);
 assert.equal(module.f64.meanRatio([1n, {num: 5n, den: 2n}, 4n]), 2.5);
 console.log("number forms: table coverage and input boundaries passed");
+
+// Given the table's examples (or the existing page example where its cell is empty),
+// every generated form agrees with the corresponding plain precision call.
+const { examples, positions } = await import("./number-form-examples.mjs");
+const pageExamples = {};
+const proxy = new Proxy({...module.f64}, {
+  get(target, key) {
+    // The target is frozen; a new object avoids proxy invariants for readonly methods.
+    return (...args) => { pageExamples[key] ??= args; return target[key](...args); };
+  },
+});
+const capture = new Proxy({}, {get: (_, key) => proxy[key]});
+const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
+const section = page.split("\n## Functions\n")[1].split("\n## Errors\n")[0];
+for (const match of section.matchAll(/^### `(\w+)`\n[\s\S]*?^ {2}```js\n([\s\S]*?)^ {2}```$/gm)) {
+  // The examples are repository code and use the existing plain API.
+  await new AsyncFunction("m", "console", match[2].replace(/^ {2}/gm, ""))({f64: capture}, {log() {}});
+}
+function mapReal(value, convert) {
+  return Array.isArray(value) || ArrayBuffer.isView(value) ? Array.from(value, v => mapReal(v, convert)) : convert(value);
+}
+function roundResult(value) {
+  if (typeof value === "number") return Math.fround(value);
+  if (Array.isArray(value)) return value.map(roundResult);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, roundResult(v)]));
+  return value;
+}
+function asRatio(value) {
+  if (Number.isInteger(value)) return BigInt(value);
+  // Decimal examples are small: recover their decimal spelling as an exact bigint fraction.
+  const [integer, fraction = ""] = String(value).split(".");
+  return {num: BigInt(integer + fraction), den: 10n ** BigInt(fraction.length)};
+}
+function outcome(call) {
+  try { return {value: call()}; } catch (error) {
+    assert.ok(error instanceof StatsError);
+    return {error: error.code, input: error.input};
+  }
+}
+let calls = 0;
+for (const row of rows) {
+  const member = camel(row.function);
+  if (!(member in positions)) continue;
+  for (const args of [examples[member], pageExamples[member]].filter(Boolean)) {
+    for (const [column, suffix, convert] of [["f32", "F32", Math.fround], ["ratio", "Ratio", asRatio]]) {
+      if (row[column] === "-") continue;
+      const input = args.map((v, i) => positions[member].includes(i) ? mapReal(v, convert) : v);
+      const expected = column === "f32" ? () => roundResult(module.f32[member](...input)) : () => module.f64[member](...args);
+      assert.deepEqual(outcome(() => module.f64[member + suffix](...input)), outcome(expected), member + suffix);
+      calls++;
+    }
+  }
+  assert.ok(examples[member] || pageExamples[member], `no example for ${member}`);
+}
+console.log(`number forms: ${calls} example comparisons passed`);

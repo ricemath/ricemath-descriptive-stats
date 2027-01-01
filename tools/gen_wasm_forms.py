@@ -100,12 +100,15 @@ def examples(rows: list[dict]) -> str:
         function = next(f for f in RUST["read_module"](row["module"]) if f.name == row["function"])
         args = RUST["split_top"](row["example"])
         by_name = {normalized(p.name): a for p, a in zip(function.params, args, strict=True)}
+        if row["function"] == "kolmogorov_exact_sf":
+            by_name["n"] = by_name["len"]
         keys = [normalized(p.split(":")[0].strip("?")) for p in row["params"]]
         if not all(k in by_name for k in keys):
             sys.exit(f"gen_wasm_forms: example parameter mismatch: {row['function']}")
         call = ", ".join(expression(by_name[k]) for k in keys)
         lines.append(f"  {row['member']}: [{call}],")
-    return "\n".join([*lines, "};", ""])
+    positions = {r["member"]: r["positions"] for r in rows if "params" in r}
+    return "\n".join([*lines, "};", "export const positions = " + json.dumps(positions) + ";", ""])
 
 
 def outputs(rows: list[dict]) -> dict[Path, str]:
@@ -145,7 +148,9 @@ def outputs(rows: list[dict]) -> dict[Path, str]:
         + ".\n"
     )
     return {
-        ROOT / "wasm/js/number-forms.js": js, path: dts, page_path: page,
+        ROOT / "wasm/js/number-forms.js": js,
+        path: dts,
+        page_path: page,
         ROOT / "wasm/tests/number-form-examples.mjs": examples(rows),
     }
 
