@@ -27,7 +27,10 @@ impl Simulation {
 
     // Uniform perturbations have population variance sd^2; no propagated derivative is used.
     fn perturbation(&mut self, sd: f64) -> f64 {
-        self.seed = self.seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        self.seed = self
+            .seed
+            .wrapping_mul(1_664_525)
+            .wrapping_add(1_013_904_223);
         let uniform = (f64::from(self.seed) + 0.5) / (f64::from(u32::MAX) + 1.0);
         (2.0 * uniform - 1.0) * 3.0_f64.sqrt() * sd
     }
@@ -42,7 +45,10 @@ impl Simulation {
     fn check(&self, name: &str, propagated: f64) {
         assert_eq!(self.count, DRAWS);
         let simulated = (self.squared_deviations / f64::from(self.count - 1)).sqrt();
-        assert!(propagated > 0.0 && simulated > 0.0, "{name}: nonpositive spread");
+        assert!(
+            propagated > 0.0 && simulated > 0.0,
+            "{name}: nonpositive spread"
+        );
         let relative_error = (propagated / simulated - 1.0).abs();
         assert!(
             relative_error < RELATIVE_TOLERANCE,
@@ -57,9 +63,8 @@ impl Simulation {
 fn location_forms_match_fixed_seed_monte_carlo() {
     let values = [9.0, 3.0, 1.0, 7.0, 5.0];
     let errors = [0.003, 0.002, 0.004, 0.001, 0.005];
-    let measured = core::array::from_fn::<_, 5, _>(|i| {
-        Measured::new(values[i], errors[i]).unwrap()
-    });
+    let measured =
+        core::array::from_fn::<_, 5, _>(|i| Measured::new(values[i], errors[i]).unwrap());
     for proportion in [0.0, 0.2, 0.4] {
         for winsorized in [false, true] {
             let predicted = if winsorized {
@@ -129,12 +134,9 @@ fn exact_kolmogorov_form_matches_fixed_seed_monte_carlo() {
     for (n, center) in [(1, 0.75), (8, 0.3)] {
         let sd = 0.0001;
         let mut work = [0.0; 256];
-        let predicted = ecdf_tests::kolmogorov_exact_sf_u(
-            n,
-            Measured::new(center, sd).unwrap(),
-            &mut work,
-        )
-        .unwrap();
+        let predicted =
+            ecdf_tests::kolmogorov_exact_sf_u(n, Measured::new(center, sd).unwrap(), &mut work)
+                .unwrap();
         let mut simulation = Simulation::new();
         for _ in 0..DRAWS {
             let sample = center + simulation.perturbation(sd);
