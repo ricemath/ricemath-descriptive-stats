@@ -24,7 +24,8 @@ is
    function Linear_Fit (X, Y : Vector) return Linear_Result;
    --  Reliability weights, nonnegative, at least three positive weights.
    function Linear_Fit_Weighted (X, Y, Weights : Vector) return Linear_Result;
-   --  Least squares through zero; at least two pairs. Intercept fields are zero.
+   --  Least squares through zero, at least two pairs.
+   --  Intercept fields are zero.
    function Linear_Fit_Origin (X, Y : Vector) return Linear_Result;
    --  Confidence and prediction bands for the unweighted line, level in (0,1).
    function Linear_Band (X, Y : Vector; At_X, Level : Real) return Band_Result;

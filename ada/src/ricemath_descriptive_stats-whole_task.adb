@@ -92,7 +92,7 @@ package body Ricemath_Descriptive_Stats.Whole_Task is
       R.Mean_Y := S.Mean (B).Value;
       Total := N1 + N2;
       G := Long_Float (R.Hedges_G);
-      --  A very large Student df gives the normal quantile by the same beta law.
+      --  Approximate normal quantile from the Student distribution.
       Z := Tests.Student_Quantile (1.0E12, Long_Float (Confidence));
       Hw := Z * Math.Sqrt (Total / (N1 * N2) + G * G / (2.0 * Total));
       R.Count_X := X'Length;
