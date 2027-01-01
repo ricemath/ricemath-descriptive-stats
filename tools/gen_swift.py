@@ -740,7 +740,8 @@ def render_tsv(covered: set[str]) -> str:
     for name in header_names():
         if name in covered:
             continue
-        reason = NOT_HERE.get(name, HISTORY_REASON)
+        forms = "the forms of this language come with its own task"
+        reason = NOT_HERE.get(name) or (forms if is_number_form(name, set(header_names())) else HISTORY_REASON)
         rows.append(f"{name}\t{reason}\n")
     return "".join(rows)
 

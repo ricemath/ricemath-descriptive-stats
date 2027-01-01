@@ -1,19 +1,19 @@
-rm_stats_anderson_darling_sf_at_i64	the state keeps pointers to buffers of the caller; the package has no safe call
-rm_stats_anderson_darling_sf_at_ratio	the state keeps pointers to buffers of the caller; the package has no safe call
-rm_stats_anderson_darling_sf_i64	the state keeps pointers to buffers of the caller; the package has no safe call
-rm_stats_anderson_darling_sf_ratio	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_anderson_darling_sf_at_i64	the forms of this language come with its own task
+rm_stats_anderson_darling_sf_at_ratio	the forms of this language come with its own task
+rm_stats_anderson_darling_sf_i64	the forms of this language come with its own task
+rm_stats_anderson_darling_sf_ratio	the forms of this language come with its own task
 rm_stats_error_kind	the package reads the kind from the code of each error
 rm_stats_error_kind_name	the package names the kind with its own enum
-rm_stats_fisher_odds_ratio_interval_i64	the state keeps pointers to buffers of the caller; the package has no safe call
-rm_stats_fisher_odds_ratio_interval_ratio	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_fisher_odds_ratio_interval_i64	the forms of this language come with its own task
+rm_stats_fisher_odds_ratio_interval_ratio	the forms of this language come with its own task
 rm_stats_fit_work_len	the package sizes the work buffers by itself
-rm_stats_kaplan_meier_interval_i64	the state keeps pointers to buffers of the caller; the package has no safe call
-rm_stats_kaplan_meier_interval_ratio	the state keeps pointers to buffers of the caller; the package has no safe call
-rm_stats_kolmogorov_sf_i64	the state keeps pointers to buffers of the caller; the package has no safe call
-rm_stats_kolmogorov_sf_ratio	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_kaplan_meier_interval_i64	the forms of this language come with its own task
+rm_stats_kaplan_meier_interval_ratio	the forms of this language come with its own task
+rm_stats_kolmogorov_sf_i64	the forms of this language come with its own task
+rm_stats_kolmogorov_sf_ratio	the forms of this language come with its own task
 rm_stats_ks_one_sample_work_len	the package sizes the work buffers by itself
-rm_stats_kuiper_sf_i64	the state keeps pointers to buffers of the caller; the package has no safe call
-rm_stats_kuiper_sf_ratio	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_kuiper_sf_i64	the forms of this language come with its own task
+rm_stats_kuiper_sf_ratio	the forms of this language come with its own task
 rm_stats_running_histogram_init	the state keeps pointers to buffers of the caller; the package has no safe call
 rm_stats_running_histogram_init_f32	the state keeps pointers to buffers of the caller; the package has no safe call
 rm_stats_running_histogram_merge	the state keeps pointers to buffers of the caller; the package has no safe call
@@ -34,8 +34,8 @@ rm_stats_running_sketch_push_array_skipping	the state keeps pointers to buffers 
 rm_stats_running_sketch_push_array_skipping_f32	the state keeps pointers to buffers of the caller; the package has no safe call
 rm_stats_running_sketch_quantile	the state keeps pointers to buffers of the caller; the package has no safe call
 rm_stats_running_sketch_quantile_f32	the state keeps pointers to buffers of the caller; the package has no safe call
-rm_stats_t_test_one_sample_from_summary_i64	the state keeps pointers to buffers of the caller; the package has no safe call
-rm_stats_t_test_one_sample_from_summary_ratio	the state keeps pointers to buffers of the caller; the package has no safe call
-rm_stats_t_test_two_sample_from_summary_i64	the state keeps pointers to buffers of the caller; the package has no safe call
-rm_stats_t_test_two_sample_from_summary_ratio	the state keeps pointers to buffers of the caller; the package has no safe call
+rm_stats_t_test_one_sample_from_summary_i64	the forms of this language come with its own task
+rm_stats_t_test_one_sample_from_summary_ratio	the forms of this language come with its own task
+rm_stats_t_test_two_sample_from_summary_i64	the forms of this language come with its own task
+rm_stats_t_test_two_sample_from_summary_ratio	the forms of this language come with its own task
 rm_stats_theil_sen_work_len	the package sizes the work buffers by itself
