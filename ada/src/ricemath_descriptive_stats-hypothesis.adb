@@ -1,3 +1,4 @@
+with Ada.Containers.Generic_Array_Sort;
 with Ada.Numerics;
 with Ada.Numerics.Generic_Elementary_Functions;
 
@@ -118,7 +119,6 @@ is
       end if;
    end Inc_Beta;
 
-   function Student_Two_Sided (T, Df : F64) return F64;
    function Student_Two_Sided (T, Df : F64) return F64 is
       T2 : constant F64 := T * T;
       S  : constant F64 := Df + T2;
@@ -131,7 +131,6 @@ is
       return Inc_Beta (Df * 0.5, 0.5, Df / S, T2 / S);
    end Student_Two_Sided;
 
-   function Student_Quantile (Df, Level : F64) return F64;
    function Student_Quantile (Df, Level : F64) return F64 is
       Target : constant F64 := 1.0 - Level;
       Lo     : F64 := 0.0;
@@ -184,7 +183,6 @@ is
    end F_Sf;
 
    --  Upper tail of the chi-square distribution.
-   function Chi_Square_Sf (X0, Df : F64) return F64;
    function Chi_Square_Sf (X0, Df : F64) return F64 is
       A     : constant F64 := Df * 0.5;
       X     : constant F64 := X0 * 0.5;
@@ -605,6 +603,9 @@ is
          if S = 0 then
             return Invalid ("groups", "a group is empty");
          end if;
+         if S > Values'Length - Total then
+            return Invalid ("groups", "sizes do not add up to the values");
+         end if;
          Total := Total + S;
       end loop;
       if Total /= Values'Length then
@@ -884,4 +885,131 @@ is
       end loop;
       return Bartlett_Core (N, Variance);
    end Bartlett_From_Summary;
+   function Levene
+     (Values      : Vector;
+      Group_Sizes : Sizes;
+      How         : Centre;
+      Cut         : Real;
+      Work        : in out Vector) return Levene_Result
+   is
+      procedure Sort is new
+        Ada.Containers.Generic_Array_Sort (Positive, Real, Vector);
+      E     : Error := Check_Groups (Values, Group_Sizes);
+      First : Positive := Values'First;
+      C     : Real;
+      Trim  : Natural;
+      A     : Anova_Result;
+   begin
+      if E.Kind = Ok and then Work'Length < Values'Length then
+         E := Invalid ("work", "is too short");
+      end if;
+      if E.Kind = Ok
+        and then How = Trimmed
+        and then not (Cut >= 0.0 and Cut < 0.5)
+      then
+         E := Invalid ("centre", "trim fraction must be in zero to one half");
+      end if;
+      if E.Kind /= Ok then
+         return (Fault => E, others => <>);
+      end if;
+      declare
+         Z : Vector (Values'Range) := Values;
+      begin
+         for N of Group_Sizes loop
+            Sort (Z (First .. First + N - 1));
+            C := 0.0;
+            if How = Group_Median then
+               C := Z (First + N / 2);
+               if N mod 2 = 0 then
+                  C := C / 2.0 + Z (First + N / 2 - 1) / 2.0;
+               end if;
+            else
+               Trim :=
+                 (if How = Trimmed
+                  then Natural (Real'Floor (Real (N) * Cut))
+                  else 0);
+               for I in First + Trim .. First + N - Trim - 1 loop
+                  C := C + Z (I) / Real (N - 2 * Trim);
+               end loop;
+            end if;
+            for I in First .. First + N - 1 loop
+               Work (Work'First + I - Values'First) := abs (Values (I) - C);
+            end loop;
+            First := First + N;
+         end loop;
+      end;
+      A :=
+        Anova_One_Way
+          (Work (Work'First .. Work'First + Values'Length - 1), Group_Sizes);
+      return
+        (Fault     => A.Fault,
+         Statistic => A.F,
+         Df1       => A.DF_Between,
+         Df2       => A.DF_Within,
+         P         => A.P_Value);
+   end Levene;
+
+   function Brown_Forsythe
+     (Values : Vector; Group_Sizes : Sizes; Work : in out Vector)
+      return Levene_Result is
+   begin
+      return Levene (Values, Group_Sizes, Group_Median, 0.0, Work);
+   end Brown_Forsythe;
+
+   function Kruskal_Wallis
+     (Values : Vector; Group_Sizes : Sizes; Work : in out Vector)
+      return Kruskal_Result
+   is
+      E                                 : Error :=
+        Check_Groups (Values, Group_Sizes);
+      N                                 : constant F64 := F64 (Values'Length);
+      Less, Equal                       : Natural;
+      Ties, Sum_Ranks, Stat, Correction : F64 := 0.0;
+      First                             : Positive := Values'First;
+   begin
+      if E.Kind = Ok and then Work'Length < Values'Length then
+         E := Invalid ("work", "is too short");
+      end if;
+      if E.Kind /= Ok then
+         return (Fault => E, others => <>);
+      end if;
+      for I in Values'Range loop
+         Less := 0;
+         Equal := 0;
+         for V of Values loop
+            if V < Values (I) then
+               Less := Less + 1;
+            elsif V = Values (I) then
+               Equal := Equal + 1;
+            end if;
+         end loop;
+         Work (Work'First + I - Values'First) :=
+           Real (Less) + Real (Equal + 1) / 2.0;
+         Ties := Ties + F64 (Equal * Equal - 1);
+      end loop;
+      Correction := 1.0 - Ties / (N * N * N - N);
+      if Correction <= 0.0 then
+         return (Fault => No_Value_Error ("all values equal"), others => <>);
+      end if;
+      for Count of Group_Sizes loop
+         Sum_Ranks := 0.0;
+         for I in First .. First + Count - 1 loop
+            Sum_Ranks :=
+              Sum_Ranks + F64 (Work (Work'First + I - Values'First));
+         end loop;
+         Stat := Stat + Sum_Ranks * Sum_Ranks / F64 (Count);
+         First := First + Count;
+      end loop;
+      Stat :=
+        F64'Max
+          (0.0,
+           (12.0 * Stat / (N * (N + 1.0)) - 3.0 * (N + 1.0)) / Correction);
+      return
+        (Fault          => (Kind => Ok),
+         H              => Real (Stat),
+         Df             => Real (Group_Sizes'Length - 1),
+         P_Value        =>
+           Real (Chi_Square_Sf (Stat, F64 (Group_Sizes'Length - 1))),
+         Tie_Correction => Real (Correction));
+   end Kruskal_Wallis;
 end Ricemath_Descriptive_Stats.Hypothesis;

@@ -164,6 +164,10 @@ procedure Check_Streaming with SPARK_Mode => Off is
          end loop;
          S.Merge (A, B, E);
          pragma Assert (E.Kind = Ok);
+         S.Reset (W);
+         pragma Assert (S.Size (W) = 0);
+         S.Push_Slice (W, Xs, Ys, E);
+         pragma Assert (E.Kind = Ok and then Long_Float (S.Size (W)) = N);
          Both := [W, A];
          for M of Both loop
             pragma
@@ -205,6 +209,14 @@ procedure Check_Streaming with SPARK_Mode => Off is
            Assert
              (abs (Long_Float (S.Variance (M).Value) - V)
                 <= Tol * Long_Float'Max (V, 1.0E-3));
+         pragma Assert (S.Size (M) = S.Count (Xs'Length));
+         pragma
+           Assert (Close (S.Standard_Deviation (M).Value, Sqrt (V), 1.0, Tol));
+         S.Reset (M);
+         S.Push_Slice (M, Xs, E);
+         pragma Assert (E.Kind = Ok);
+         pragma Assert (Close (S.Mean (M).Value, Num (G (5)), 1.0, Tol));
+         pragma Assert (Close (S.Variance (M).Value, V, 1.0, Tol));
          Counts (4) := Counts (4) + 1;
       end Exponential;
 
@@ -236,8 +248,15 @@ procedure Check_Streaming with SPARK_Mode => Off is
            Assert (E.Kind = Invalid_Input and then Image (E.Name) = "alpha");
          S.Create (X, 1.5, E);
          pragma Assert (E.Kind = Invalid_Input);
+         S.Reset (C);
+         S.Push_Slice (C, [1.0, 2.0], [3.0, NaN], E);
+         pragma Assert (E.Kind = Invalid_Input and then S.Size (C) = 0);
+         S.Push_Slice (C, [1.0], [1.0, 2.0], E);
+         pragma Assert (E.Kind = Invalid_Input and then S.Size (C) = 0);
          S.Create (X, 0.5, E);
          pragma Assert (E.Kind = Ok);
+         S.Push_Slice (X, [1.0, NaN], E);
+         pragma Assert (E.Kind = Invalid_Input and then S.Size (X) = 0);
          R := S.Mean (X);
          pragma Assert (R.Fault.Kind = Invalid_Input);
          M := (others => <>);

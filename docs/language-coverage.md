@@ -7,6 +7,23 @@ and each list only becomes shorter. A language with no gap has no file.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | exponential_moments_count | the name is Streaming.Size for Exponential_Moments |
+| ada | exponential_moments_init | the name is Streaming.Create for Exponential_Moments |
+| ada | exponential_moments_mean | the name is Streaming.Mean for Exponential_Moments |
+| ada | exponential_moments_push | the name is Streaming.Push for Exponential_Moments |
+| ada | exponential_moments_push_array | the name is Streaming.Push_Slice for Exponential_Moments |
+| ada | exponential_moments_standard_deviation | the name is Streaming.Standard_Deviation for Exponential_Moments |
+| ada | exponential_moments_variance | the name is Streaming.Variance for Exponential_Moments |
+| ada | running_covariance_correlation | the name is Streaming.Correlation for Running_Covariance |
+| ada | running_covariance_count | the name is Streaming.Size for Running_Covariance |
+| ada | running_covariance_covariance | the name is Streaming.Covariance for Running_Covariance |
+| ada | running_covariance_init | the name is Streaming.Reset for Running_Covariance |
+| ada | running_covariance_intercept | the name is Streaming.Intercept for Running_Covariance |
+| ada | running_covariance_merge | the name is Streaming.Merge for Running_Covariance |
+| ada | running_covariance_push | the name is Streaming.Push for Running_Covariance |
+| ada | running_covariance_push_array | the name is Streaming.Push_Slice for Running_Covariance |
+| ada | running_covariance_slope | the name is Streaming.Slope for Running_Covariance |
+| ada | running_histogram_init | the name is Histogram.Create for Running_Histogram |
 | excel | exponential_moments_count | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
 | excel | exponential_moments_init | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
 | excel | exponential_moments_mean | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
