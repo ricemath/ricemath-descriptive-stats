@@ -84,7 +84,21 @@ def expression(text: str) -> str:
         variant = text.rsplit("::", 1)[1]
         if variant.startswith("Type"):
             return str(int(variant[4:]) - 1)
-        return {"Greater": "2", "Less": "1", "Welch": "1"}.get(variant, "0")
+        codes = {
+            "Alternative::TwoSided": "0",
+            "Alternative::Less": "1",
+            "Alternative::Greater": "2",
+            "Method::Exact": "0",
+            "Bias::Biased": "0",
+            "TieMethod::Average": "0",
+            "ZeroMethod::Wilcox": "0",
+            "Variances::Pooled": "0",
+            "Variances::Welch": "1",
+            "Censoring::Right": "0",
+            "CensoredWeight::Logrank": "0",
+            "AdjustMethod::Bonferroni": "0",
+        }
+        return codes[text]
     if text in ("true", "false"):
         return text
     value = RUST["number"](text)
