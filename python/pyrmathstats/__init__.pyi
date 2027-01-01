@@ -20,12 +20,11 @@ from ._samples import Censoring as Censoring
 
 __version__: str
 
-@dataclass(frozen=True)
 # The form follows the types: float, int or Fraction, or numpy.float32 (see the Number types page).
 Real: TypeAlias = float | int | Fraction | SupportsFloat
 RealSummary: TypeAlias = tuple[Real, Real, int]
 
-
+@dataclass(frozen=True)
 class TestResult:
     statistic: float
     p_value: float
@@ -408,9 +407,7 @@ def kaplan_meier_mean(values: S, detected: Sequence[int], censoring: int) -> Kap
 def kaplan_meier_mean_f32(
     values: S, detected: Sequence[int], censoring: int
 ) -> KaplanMeierMean: ...
-def kaplan_meier_interval(
-    cdf: Real, variance: Real, censoring: int, level: Real
-) -> Interval: ...
+def kaplan_meier_interval(cdf: Real, variance: Real, censoring: int, level: Real) -> Interval: ...
 def kaplan_meier_interval_f32(
     cdf: float, variance: float, censoring: int, level: float
 ) -> Interval: ...
