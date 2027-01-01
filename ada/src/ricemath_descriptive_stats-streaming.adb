@@ -483,4 +483,17 @@ is
       end loop;
       S := Copy;
    end Push_Slice;
+   procedure Push_Slice
+     (S : in out Running_Weighted; Xs, Weights : Vector; Fault : out Error) is
+   begin
+      Fault := (Kind => Ok);
+      if Xs'Length /= Weights'Length then
+         Fault := Invalid ("weights", "must have the length of data");
+         return;
+      end if;
+      for I in Xs'Range loop
+         Push (S, Xs (I), Weights (Weights'First + I - Xs'First), Fault);
+         exit when Fault.Kind /= Ok;
+      end loop;
+   end Push_Slice;
 end Ricemath_Descriptive_Stats.Streaming;

@@ -1,4 +1,4 @@
-//! Documents agree on the running percentiles and histograms in Go and JavaScript:
+//! Documents agree on the running percentiles and histograms in each language:
 //! the function page, README, CHANGELOG, the two user pages and the lists of missing functions.
 
 use std::fs;
@@ -73,7 +73,6 @@ fn user_pages_have_the_example() {
 #[test]
 fn missing_lists_agree_with_the_languages() {
     for path in [
-        "docs/ada.md",
         "docs/excel.md",
         "docs/c-api.md",
         "docs/perl.md",
@@ -125,4 +124,56 @@ fn fortran_and_matlab_have_the_new_functions() {
     assert!(page.contains("Python, R, Java, C#, Fortran and MATLAB call it"));
     let readme = read("README.md");
     assert!(readme.contains("Fortran and MATLAB have both types"));
+}
+
+#[test]
+fn ada_has_the_new_functions() {
+    if !std::path::Path::new("ada").is_dir() {
+        println!("SKIPPED: Ada sources are not shipped in the library crate");
+        return;
+    }
+    // Given native Ada histograms and sketches, when their guide is read, then it documents support.
+    let guide = read("docs/ada.md");
+    assert!(!guide.contains("## Missing: running percentiles"));
+    assert!(guide.contains("## Running percentiles and histograms"));
+    for name in [
+        "Running_Histogram",
+        "Running_Sketch",
+        "Create",
+        "Push_Slice",
+        "Push_Slice_Skipping",
+        "Merge",
+        "Quantile_Bins",
+        "Quantile",
+        "Bound_Holds",
+    ] {
+        assert!(guide.contains(&format!("`{name}`")), "{name}");
+    }
+    // Given the operation table, when C names are looked up, then each names its Ada replay test.
+    let api = read("ada/README.md");
+    for (name, operation) in [
+        ("running_histogram_init", "Histogram.Create"),
+        ("running_histogram_merge", "Histogram.Merge"),
+        ("running_histogram_push_array", "Histogram.Push_Slice"),
+        (
+            "running_histogram_push_array_skipping",
+            "Histogram.Push_Slice_Skipping",
+        ),
+        ("running_histogram_quantile_bins", "Histogram.Quantile_Bins"),
+        ("running_sketch_init", "Histogram.Create"),
+        ("running_sketch_merge", "Histogram.Merge"),
+        ("running_sketch_push_array", "Histogram.Push_Slice"),
+        (
+            "running_sketch_push_array_skipping",
+            "Histogram.Push_Slice_Skipping",
+        ),
+        ("running_sketch_quantile", "Histogram.Quantile"),
+    ] {
+        let row = api
+            .lines()
+            .find(|line| line.starts_with(&format!("| `{name}` |")))
+            .unwrap_or_else(|| panic!("{name}"));
+        assert!(row.contains(operation), "{name} {operation}");
+        assert!(row.contains("`tests/check_histogram.adb`"), "{name}");
+    }
 }
