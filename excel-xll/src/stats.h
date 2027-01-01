@@ -73,4 +73,8 @@ static XLOPER12 *stats_flags(Inputs *in) {
     for (size_t i = 0; i < in->x.len; ++i) { in->o.data[i] = in->fx[i]; }
     return vector(&in->o);
 }
-#define MAKE_REJ(name) WRAP(name, REJ, RX && alloc_out(&in, in.x.len) && order_alloc(&in, in.x.len) && (in.fx = calloc(in.x.len + 1, sizeof *in.fx)) != NULL, read_code(b, &cb), rm_stats_##name(DX, a, cb, in.fx, in.x.len, in.order, in.x.len, &sa, NULL), stats_flags(&in))
+static int stats_flag_alloc(Inputs *in) {
+    in->fx = calloc(in->x.len + 1, sizeof *in->fx);
+    return in->fx != NULL;
+}
+#define MAKE_REJ(name) WRAP(name, REJ, RX && alloc_out(&in, in.x.len) && order_alloc(&in, in.x.len) && stats_flag_alloc(&in), read_code(b, &cb), rm_stats_##name(DX, a, cb, in.fx, in.x.len, in.order, in.x.len, &sa, NULL), stats_flags(&in))

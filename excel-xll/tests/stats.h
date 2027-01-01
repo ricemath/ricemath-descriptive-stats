@@ -27,7 +27,7 @@ static int stats_equal(const XLOPER12 *out, const double *v, size_t n) {
     }
     return 1;
 }
-#define STATS_CALL(name, shape, arguments, expression, ...) do { \
+#define STATS_CALL(name, shape, arguments, expression, ...) { \
     typedef XLOPER12 *(WINAPI *StatsFn)(shape##_PARAMS); \
     StatsFn fn; LOAD_PROC(fn, dll, "xll_" #name); \
     stats_check(fn != NULL, #name " export"); \
@@ -37,7 +37,7 @@ static int stats_equal(const XLOPER12 *out, const double *v, size_t n) {
         double wanted_fields[] = {__VA_ARGS__}; \
         stats_check(stats_equal(fn arguments, wanted_fields, sizeof wanted_fields / sizeof wanted_fields[0]), #name); \
     } \
-} while (0)
+}
 typedef struct { double x[4096]; double y[4096]; size_t nx; size_t ny; } StatsSamples;
 static void stats_pairs(HMODULE dll, const StatsSamples *input) {
     XLOPER12 cx[4096], cy[4096];
