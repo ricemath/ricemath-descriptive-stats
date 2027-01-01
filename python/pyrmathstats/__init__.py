@@ -94,3 +94,10 @@ except OSError:  # the C library is absent
     pass
 else:
     globals()["__all__"] = [*globals().get("__all__", []), *_STREAMING]
+
+try:
+    from . import _number_forms
+except OSError:  # the C library is absent: the ratio and integer forms are not offered
+    pass
+else:
+    _number_forms.install(globals())
