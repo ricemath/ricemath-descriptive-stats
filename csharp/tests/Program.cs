@@ -119,12 +119,60 @@ internal static class Program
         return null;
     }
 
+    private static bool BoundMethod(string name, HashSet<string> methods, Dictionary<string, string> helpers)
+    {
+        if (StreamingMethod(name) is { } streaming)
+        {
+            return streaming;
+        }
+
+        string? method = helpers.GetValueOrDefault(name);
+        if (method == null)
+        {
+            int at = Array.IndexOf(Replay.Names, name);
+            // Count tests and adjustments are bound in Counts.g.cs, outside the replay table.
+            method = at >= 0 ? Replay.Methods[at] : string.Concat(name.Replace("_f32", string.Empty).Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+        }
+
+        return methods.Contains(method);
+    }
+
+    private static bool DeferredNumberForm(string name, HashSet<string> declared, HashSet<string> bound)
+    {
+        // The number forms of this language come with their own task.
+        foreach (string suffix in new[] { "_f32", "_ratio", "_i64" })
+        {
+            if (name.EndsWith(suffix, StringComparison.Ordinal))
+            {
+                string plain = name[..^suffix.Length];
+                return declared.Contains(plain) && bound.Contains(plain) && !bound.Contains(name);
+            }
+        }
+
+        return false;
+    }
+
+    private static void NumberFormCoverage()
+    {
+        var declared = new HashSet<string> { "mean", "mean_f32", "mean_ratio", "mean_i64", "missing_ratio" };
+        var bound = new HashSet<string> { "mean", "mean_f32" };
+        Require(DeferredNumberForm("mean_ratio", declared, bound), "defer ratio with a bound plain function");
+        Require(DeferredNumberForm("mean_i64", declared, bound), "defer integer with a bound plain function");
+        Require(!DeferredNumberForm("mean_f32", declared, bound), "existing f32 bindings retain coverage");
+        Require(DeferredNumberForm("mean_f32", declared, new HashSet<string> { "mean" }), "defer absent f32 with a bound plain function");
+        Require(!DeferredNumberForm("missing_ratio", declared, bound), "a form without its plain declaration stays an error");
+        Require(!DeferredNumberForm("mean_ratio", declared, new HashSet<string>()), "a form without its plain binding stays an error");
+        Require(!DeferredNumberForm("mean_ratio", new HashSet<string>(), bound), "a bound name alone cannot replace a C declaration");
+        Require(!DeferredNumberForm("mean_batch", declared, bound), "other missing forms stay errors");
+        Require(!DeferredNumberForm("mean", declared, bound), "plain functions retain coverage");
+        Console.WriteLine("Number form coverage guards: ok");
+    }
+
     private static void Coverage()
     {
         string text = File.ReadAllText(Header);
         string readme = File.ReadAllText("csharp/README.md");
         var declared = Regex.Matches(text, @"rm_stats_(\w+)\(").Select(m => m.Groups[1].Value).ToList();
-        var exceptions = new HashSet<string>();
         var helpers = new Dictionary<string, string>
         {
             ["version"] = "Version",
@@ -135,29 +183,16 @@ internal static class Program
             ["ks_one_sample_work_len"] = "KsOneSampleWorkLen",
         };
         var methods = typeof(Stats).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).ToHashSet();
+        var bound = declared.Where(name => BoundMethod(name, methods, helpers)).ToHashSet();
+        var declarations = declared.ToHashSet();
         foreach (string name in declared)
         {
-            string? method = helpers.GetValueOrDefault(name);
-            if (StreamingMethod(name) is { } streaming)
+            if (DeferredNumberForm(name, declarations, bound))
             {
-                Require(streaming, "no streaming method for " + name);
-                Require(readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
                 continue;
             }
 
-            if (method == null)
-            {
-                int at = Array.IndexOf(Replay.Names, name);
-                method = at >= 0 ? Replay.Methods[at] : null;
-                if (at < 0)
-                {
-                    // Count tests and adjustments are bound in Counts.g.cs, outside the replay table.
-                    string pascal = string.Concat(name.Replace("_f32", string.Empty).Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
-                    method = methods.Contains(pascal) ? pascal : null;
-                }
-            }
-
-            Require(exceptions.Contains(name) || (method != null && methods.Contains(method)), "no method for " + name);
+            Require(bound.Contains(name), "no method for " + name);
             Require(readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
         }
 
@@ -278,6 +313,7 @@ internal static class Program
         try
         {
             LoadSamples();
+            NumberFormCoverage();
             Coverage();
             ReplayFile(false);
             ReplayFile(true);
