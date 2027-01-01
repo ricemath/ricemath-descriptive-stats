@@ -60,7 +60,7 @@ end
 %!   row = rows{k};
 %!   c = ricemath.stats.running_covariance();
 %!   c.push_array(streaming_list(row{3}), streaming_list(row{4}));
-%!   assert(c.count(), uint64(numel(streaming_list(row{3}))));
+%!   assert(c.count(), numel(streaming_list(row{3})));
 %!   want_correlation = str2double(row{9}) / sqrt(str2double(row{7}) * str2double(row{8}));
 %!   assert(c.correlation(), want_correlation, 1e-12);
 %!   want = str2double(row{9}) / str2double(row{7});
@@ -76,7 +76,7 @@ end
 %!     one.push(x);
 %!   end
 %!   for state = {e, one}
-%!     assert(state{1}.count(), uint64(numel(xs)));
+%!     assert(state{1}.count(), numel(xs));
 %!     assert(state{1}.mean(), str2double(row{5}), ...
 %!            1e-13 * max(abs(str2double(row{5})), 1));
 %!     assert(state{1}.variance(), str2double(row{6}), ...

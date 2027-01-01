@@ -430,6 +430,17 @@ def read_header() -> tuple[dict[str, Entry], dict[str, list[str]]]:
     return funcs, structs
 
 
+def batch_fields(result: str, fields: list[str]) -> list[str]:
+    """Result assignments with explicit casts for integer members."""
+    tail = []
+    for i, field in enumerate(fields):
+        cast = (
+            "(double)" if (result, field) in WIDE_FIELDS or field.startswith("has_") else "{cast}"
+        )
+        tail.append(f"o[{i}] = {cast}r.{field};")
+    return tail
+
+
 def batch_entries() -> dict[str, Entry]:
     """Shapes of grouped samples, count tables and adjusted probability outputs."""
     _, structs = read_header()
@@ -441,32 +452,22 @@ def batch_entries() -> dict[str, Entry]:
         scalars: list[tuple[str, str]],
         result: str,
         call: str,
-        *,
-        decl: list[str] | None = None,
-        free: list[str] | None = None,
-        integers: dict[str, str] | None = None,
+        **options: Any,
     ) -> None:
         fields = structs.get(result, [])
-        tail = []
-        for i, field in enumerate(fields):
-            cast = (
-                "(double)"
-                if (result, field) in WIDE_FIELDS or field.startswith("has_")
-                else "{cast}"
-            )
-            tail.append(f"o[{i}] = {cast}r.{field};")
+        tail = batch_fields(result, fields)
         c_type = result if result == "{real}" else result + "{sfx}"
         entries[name] = {
             "vectors": vectors,
             "scalars": scalars,
             "fields": fields,
             "len": str(max(1, len(fields))),
-            "decl": [*(decl or []), c_type + " r = {{0}};"],
+            "decl": [*options.get("decl", []), c_type + " r = {{0}};"],
             "call": call + ", &r",
             "out": [],
             "tail": tail if fields else ["o[0] = {cast}r;"],
-            "free": free or [],
-            "integers": integers or {},
+            "free": options.get("free", []),
+            "integers": options.get("integers", {}),
         }
 
     for name, result in (
