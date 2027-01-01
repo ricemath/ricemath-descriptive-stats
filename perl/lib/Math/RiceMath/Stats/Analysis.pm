@@ -5,6 +5,7 @@ use warnings;
 use Carp qw(croak);
 use Math::RiceMath::Stats::FFI;
 use Math::RiceMath::Stats::Error;
+use Math::RiceMath::Stats::Groups;
 
 # A C result record of one float type is a run of that type, so it is read as an array.
 my %FIELDS = (
@@ -19,6 +20,25 @@ my %FIELDS = (
 
 # Each row: C name, kind of the handler.
 my @table = (
+    [ anova_one_way => 'groups', 1 ],
+    [ anova_one_way_from_summary => 'groups', 1 ],
+    [ bartlett => 'groups', 1 ],
+    [ bartlett_from_summary => 'groups', 1 ],
+    [ brown_forsythe => 'groups', 1 ],
+    [ cohen_d => 'groups', 1 ],
+    [ compare_paired => 'groups', 1 ],
+    [ compare_two_groups => 'groups', 1 ],
+    [ describe_sample => 'groups', 1 ],
+    [ f_test_variances => 'groups', 1 ],
+    [ fit_work_len => 'groups', 1 ],
+    [ hedges_g => 'groups', 1 ],
+    [ kruskal_wallis => 'groups', 1 ],
+    [ levene => 'groups', 1 ],
+    [ running_histogram_init => 'groups', 1 ],
+    [ running_histogram_merge => 'groups', 1 ],
+    [ running_histogram_push_array => 'groups', 1 ],
+    [ running_histogram_push_array_skipping => 'groups', 1 ],
+
     [ autocorrelation_biased      => 'lagged' ],
     [ autocorrelation_unbiased    => 'lagged' ],
     [ autocovariance_biased       => 'lagged' ],
@@ -47,7 +67,7 @@ my @table = (
 );
 
 sub names {
-    return map { ( $_->[0], $_->[0] . '_f32' ) } @table;
+    return map { $_->[2] ? $_->[0] : ( $_->[0], $_->[0] . '_f32' ) } @table;
 }
 
 # A copy of an input array and its length; an empty array still gives a valid pointer.
@@ -84,6 +104,7 @@ sub record_of {
 
 # Handlers: each gets the C name, the float type and the caller's arguments.
 my %handler = (
+    groups => sub { return Math::RiceMath::Stats::Groups::call(@_) },
     lagged => sub {
         my ( $c, $t, $data, $lag ) = @_;
         my ( $out, $count ) = zeros( $lag + 1 );
@@ -242,7 +263,7 @@ sub _fitted {
 
 for my $row (@table) {
     my ( $name, $kind ) = @{$row};
-    for my $single ( 0, 1 ) {
+    for my $single ( $row->[2] ? (0) : ( 0, 1 ) ) {
         my $public = $name . ( $single ? '_f32' : '' );
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public functions.
         *{$public} = sub {
