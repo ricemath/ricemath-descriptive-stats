@@ -50,6 +50,12 @@ function test_replay()
     end
     fprintf('MATLAB replay: %d rows, %d errors, %d differences\n', rows, errors, differences);
     assert(strcmp(lines{end}, sprintf('END %d', rows + listed_rows)), 'END count differs');
+    check_catalog(names);
+    assert(all(seen(:)), 'a bound function or precision has no fixture row');
+    assert(differences == 0, '%d fixture differences', differences);
+end
+
+function check_catalog(names)
     bound = ricemath_descriptive_stats_mex('functions');
     % These bound functions are replayed from tests/data by the other languages; here they are
     % only listed, so that a change of the gateway catalog is noticed.
@@ -77,8 +83,6 @@ function test_replay()
               'phi_coefficient', 'mcnemar', 'p_adjust', 'reject', 'describe_sample'};
     % The comparison records and new batch statistics have dedicated replay tests.
     assert(isequal(sort(bound), sort([names listed])), 'bound function catalog differs');
-    assert(all(seen(:)), 'a bound function or precision has no fixture row');
-    assert(differences == 0, '%d fixture differences', differences);
 end
 
 function values = unpack(text)
