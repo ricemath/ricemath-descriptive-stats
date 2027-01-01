@@ -15,7 +15,12 @@ static XLOPER12 stats_range(XLOPER12 *cells, const double *v, size_t n, size_t c
     XLOPER12 out = {.val.array = {cells, (int32_t)(cols == 0 ? 0 : n / cols), (int32_t)cols}, .xltype = xltypeMulti};
     return out;
 }
-static int stats_equal(const XLOPER12 *out, const double *v, size_t n) {
+static int stats_error(const XLOPER12 *out, int32_t code) {
+    int32_t kind = rm_stats_error_kind(code);
+    return out != NULL && out->xltype == xltypeErr && out->val.err == (kind == 1 || kind == 2 ? xlerrNum : xlerrValue);
+}
+static int stats_equal(const XLOPER12 *out, const double *v, size_t n, int32_t code) {
+    if (code != 0) { return stats_error(out, code); }
     if (out == NULL) { return 0; }
     const XLOPER12 *c = out;
     if (n != 1) {
@@ -27,10 +32,6 @@ static int stats_equal(const XLOPER12 *out, const double *v, size_t n) {
     }
     return 1;
 }
-static int stats_error(const XLOPER12 *out, int32_t code) {
-    int32_t kind = rm_stats_error_kind(code);
-    return out != NULL && out->xltype == xltypeErr && out->val.err == (kind == 1 || kind == 2 ? xlerrNum : xlerrValue);
-}
 #define STATS_CALL(name, shape, arguments, expression, ...) { \
     typedef XLOPER12 *(WINAPI *StatsFn)(shape##_PARAMS); \
     StatsFn fn; LOAD_PROC(fn, dll, "xll_" #name); \
@@ -39,7 +40,7 @@ static int stats_error(const XLOPER12 *out, int32_t code) {
         int32_t code = (expression); \
         double wanted_fields[] = {__VA_ARGS__}; \
         const XLOPER12 *actual = fn arguments; \
-        stats_check(code == 0 ? stats_equal(actual, wanted_fields, sizeof wanted_fields / sizeof wanted_fields[0]) : stats_error(actual, code), #name); \
+        stats_check(stats_equal(actual, wanted_fields, sizeof wanted_fields / sizeof wanted_fields[0], code), #name); \
     } \
 }
 typedef struct { double x[4096]; double y[4096]; size_t nx; size_t ny; } StatsSamples;
@@ -54,6 +55,10 @@ static void stats_pairs(HMODULE dll, const StatsSamples *input) {
     STATS_CALL(f_test_variances, FT, (&rx, &ry), rm_stats_f_test_variances(x, nx, y, ny, &ft, NULL), ft.statistic, ft.df1, ft.df2, ft.p_less, ft.p_greater, ft.p_two_sided);
     STATS_CALL(compare_two_groups, CMP, (&rx, &ry, 0.95), rm_stats_compare_two_groups(x, nx, y, ny, 0.95, &cmp, NULL), (double)cmp.count_x, (double)cmp.count_y, cmp.mean_x, cmp.mean_y, cmp.difference, cmp.t, cmp.df, cmp.p_two_sided, cmp.difference_low, cmp.difference_high, cmp.cohen_d, cmp.hedges_g, cmp.g_low, cmp.g_high);
     STATS_CALL(describe_sample, DESC, (&rx, 0.95), rm_stats_describe_sample(x, nx, 0.95, work, nx, &desc, NULL), (double)desc.count, desc.mean, desc.variance, desc.std_dev, desc.std_error, desc.mean_low, desc.mean_high, desc.smallest, desc.q1, desc.median, desc.q3, desc.largest, desc.iqr, desc.skewness, (double)desc.has_skewness, desc.kurtosis, (double)desc.has_kurtosis);
+    for (size_t small = 2; small < 4; ++small) {
+        rx = stats_range(cx, x, small, small);
+        STATS_CALL(describe_sample, DESC, (&rx, 0.95), rm_stats_describe_sample(x, small, 0.95, work, small, &desc, NULL), (double)desc.count, desc.mean, desc.variance, desc.std_dev, desc.std_error, desc.mean_low, desc.mean_high, desc.smallest, desc.q1, desc.median, desc.q3, desc.largest, desc.iqr, desc.skewness, (double)desc.has_skewness, desc.kurtosis, (double)desc.has_kurtosis);
+    }
     size_t count = nx < ny ? nx : ny;
     ry = stats_range(cy, y, count, count); rx = stats_range(cx, x, count, count);
     STATS_CALL(compare_paired, PAI, (&rx, &ry, 0.95), rm_stats_compare_paired(x, count, y, count, 0.95, &paired, NULL), (double)paired.count, paired.mean_difference, paired.sd_difference, paired.t, paired.df, paired.p_two_sided, paired.difference_low, paired.difference_high, paired.effect_dz, paired.dz_low, paired.dz_high);
