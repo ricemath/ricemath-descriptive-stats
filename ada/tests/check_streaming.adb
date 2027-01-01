@@ -72,6 +72,12 @@ procedure Check_Streaming with SPARK_Mode => Off is
                    (Close (S.Variance (M).Value, M2 / (N - 1.0), 0.0, Tol),
                     Tag);
             end if;
+            if N >= 2.0 then
+               pragma Assert (Close (S.Standard_Deviation (M).Value,
+                 Sqrt (M2 / (N - 1.0)), 1.0, Tol));
+               pragma Assert (Close (S.Standard_Error (M).Value,
+                 Sqrt (M2 / (N - 1.0) / N), 1.0, Tol));
+            end if;
             if M2 > 0.0 then
                pragma
                  Assert
@@ -106,7 +112,11 @@ procedure Check_Streaming with SPARK_Mode => Off is
          end loop;
          S.Merge (A, B, E);
          pragma Assert (E.Kind = Ok);
-         Verify (W, "push " & G (2));
+         S.Reset (W);
+         pragma Assert (S.Size (W) = 0);
+         S.Push_Slice (W, Xs, E);
+         pragma Assert (E.Kind = Ok);
+         Verify (W, "slice " & G (2));
          Verify (A, "merge " & G (2));
          Counts (1) := Counts (1) + 1;
       end Moments;
@@ -132,6 +142,11 @@ procedure Check_Streaming with SPARK_Mode => Off is
          end loop;
          S.Merge (A, B, E);
          pragma Assert (E.Kind = Ok);
+         S.Reset (W);
+         pragma Assert (S.Size (W) = 0);
+         S.Push_Slice (W, Xs, Ws, E);
+         pragma Assert (E.Kind = Ok);
+         pragma Assert (S.Size (W) = S.Count (Xs'Length));
          Both := [W, A];
          pragma Assert (Close (S.Sum_Of_Weights (W), Sw, 0.0, Tol));
          for M of Both loop
