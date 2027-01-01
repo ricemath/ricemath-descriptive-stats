@@ -3,3 +3,4 @@ Read repository rules and Excel coverage before choosing wrappers or technical e
 Keep core Rust and the C header unchanged; regenerate the Excel gap list.
 Run focused Excel, coverage, and page checks; the factory runs the full gate.
 Excel guide excludes mutable running states; record summaries can spill numeric rows. Writing replay and coverage tests first.
+New tests failed on missing summary bindings and coverage rows. Added three spill wrappers and 24 explicit technical exclusions; generating metadata and gap list next.

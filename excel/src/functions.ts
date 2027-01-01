@@ -1588,3 +1588,49 @@ export function bartlettFromSummary(n: number[][], variance: number[][]): number
     return [[r.statistic, r.df, r.p]];
   });
 }
+
+/** Describe one sample with location, spread, quartiles and a mean interval.
+ * @customfunction DESCRIBE_SAMPLE
+ * @param data Finite sample values in the data unit; at least two values.
+ * @param confidence Confidence fraction, finite and strictly between zero and one.
+ * @returns One row: count, mean, variance, std_dev, std_error, mean_low, mean_high, smallest, q1, median, q3, largest, iqr, skewness, kurtosis. Undefined moments give #N/A cells.
+ */
+export function describeSample(data: number[][], confidence: number): number[][] {
+  return call((): number[][] => {
+    const r = engine().f64.describeSample(cells(data), confidence);
+    return [[r.count, r.mean, r.variance, r.std_dev, r.std_error, r.mean_low, r.mean_high, r.smallest, r.q1, r.median, r.q3, r.largest, r.iqr, optionalCell(r.skewness), optionalCell(r.kurtosis)]];
+  });
+}
+
+/** Compare two independent groups with a Welch interval and effect sizes.
+ * @customfunction COMPARE_TWO_GROUPS
+ * @param x Finite sample values in the data unit; at least two values.
+ * @param y Finite sample values in the data unit; at least two values.
+ * @param confidence Confidence fraction, finite and strictly between zero and one.
+ * @returns One row: count_x, count_y, mean_x, mean_y, difference, t, df, p_two_sided, difference_low, difference_high, cohen_d, hedges_g, g_low, g_high. Undefined moments give #N/A cells.
+ */
+export function compareTwoGroups(x: number[][], y: number[][], confidence: number): number[][] {
+  return call((): number[][] => {
+    const r = engine().f64.compareTwoGroups(cells(x), cells(y), confidence);
+    return [[r.count_x, r.count_y, r.mean_x, r.mean_y, r.difference, r.t, r.df, r.p_two_sided, r.difference_low, r.difference_high, r.cohen_d, r.hedges_g, r.g_low, r.g_high]];
+  });
+}
+
+/** Compare paired measurements using differences after minus before.
+ * @customfunction COMPARE_PAIRED
+ * @param before Finite sample values in the data unit; at least two values.
+ * @param after Finite sample values in the data unit; at least two values.
+ * @param confidence Confidence fraction, finite and strictly between zero and one.
+ * @returns One row: count, mean_difference, sd_difference, t, df, p_two_sided, difference_low, difference_high, effect_dz, dz_low, dz_high. Undefined moments give #N/A cells.
+ */
+export function comparePaired(before: number[][], after: number[][], confidence: number): number[][] {
+  return call((): number[][] => {
+    const r = engine().f64.comparePaired(cells(before), cells(after), confidence);
+    return [[r.count, r.mean_difference, r.sd_difference, r.t, r.df, r.p_two_sided, r.difference_low, r.difference_high, r.effect_dz, r.dz_low, r.dz_high]];
+  });
+}
+
+/** Preserve an undefined moment as an Excel error cell. */
+function optionalCell(value: number | null): number {
+  return value ?? (absent() as unknown as number);
+}
