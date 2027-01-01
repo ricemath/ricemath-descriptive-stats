@@ -82,7 +82,10 @@ def functions(root: Path) -> list[str]:
         if count < max(0.9 * len(parts), 3):
             break
         parts = [p[1:] if p[0] == first and len(p) > 1 else p for p in parts]
-    return sorted({n for p in parts if not HELPER.fullmatch(n := "_".join(p))})
+    found = {n for p in parts if not HELPER.fullmatch(n := "_".join(p))}
+    # The number forms of a language come with their own task: leave out `NAME_ratio` and `NAME_i64`
+    # when `NAME` is there. A name without its plain function stays.
+    return sorted(n for n in found if n not in {f"{b}{e}" for b in found for e in ("_ratio", "_i64")})
 
 
 def spellings(name: str) -> set[str]:
