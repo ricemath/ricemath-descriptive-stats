@@ -41,12 +41,12 @@ deferred_number_forms <- function(names, bound) {
 }
 
 test_that("number forms defer only when their plain C and R functions exist", {
-  names <- c("mean", "mean_f32", "mean_ratio", "mean_i64", "missing_ratio", "mean_batch")
+  names <- c("mean", "mean_f32", "mean_ratio", "mean_i64", "missing_ratio", "mean_batch", "missing_f32")
   bound <- c("rm_mean", "rm_mean_f32")
   expect_identical(deferred_number_forms(names, bound),
-                   c(FALSE, FALSE, TRUE, TRUE, FALSE, FALSE))
+                   c(FALSE, FALSE, TRUE, TRUE, FALSE, FALSE, FALSE))
   expect_identical(deferred_number_forms(names, "rm_mean"),
-                   c(FALSE, TRUE, TRUE, TRUE, FALSE, FALSE))
+                   c(FALSE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE))
   expect_false(any(deferred_number_forms(names, character())))
   expect_false(any(deferred_number_forms("mean_ratio", bound)))
 })
@@ -55,9 +55,9 @@ test_that("every function of the header has an R function", {
   header <- readLines(file.path(repo_root(), "capi/include/ricemath_descriptive_stats.h"))
   found <- regmatches(header, regexpr("rm_stats_[a-z0-9_]+\\(", header))
   names <- unique(sub("^rm_stats_(.*)\\($", "\\1", found))
+  declared <- names
   bound <- getNamespaceExports("ricemath")
   names <- names[!deferred_number_forms(names, bound)]
-  names <- unique(sub("_f32$", "", names))
   # The streaming functions are methods of the four constructors, which are exported.
   names <- names[!grepl("^(running_|exponential_moments_)", names)]
   # Count tests and p-value adjustments: the R binding is a later row.
@@ -68,7 +68,7 @@ test_that("every function of the header has an R function", {
     # It gives a record of several results; the single functions that it joins are in this language.
     "describe_sample", "compare_two_groups", "compare_paired"
   )
-  names <- setdiff(names, pending)
+  names <- setdiff(names, c(pending, paste0(intersect(pending, declared), "_f32")))
   expect_gt(length(names), 30)
   expect_identical(setdiff(paste0("rm_", names), getNamespaceExports("ricemath")), character())
 })
