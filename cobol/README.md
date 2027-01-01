@@ -1255,6 +1255,10 @@ Use `RMSTATS-SUMMARIES` for summary result records and `RMSTATS-STREAMING` for c
 
 **Call:** `CALL STATIC "rm_stats_running_histogram_quantile_bins" USING ... RETURNING RC`; arguments: state, q, out, detail. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
 
+## Streaming call reference
+
+Use `COPY RMSTATS-STREAMING.` and `COPY RMSTATS-DETAIL.` for the records below. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). Declare `OTHER-STATE` with the same layout as its destination, and separate count buffers for sketches. `RC` is BINARY-LONG. The replay in `cobol/tests/streaming.cob` uses `tests/data/streaming.tsv` for the moment and weighted results and for the sketch samples.
+
 ### running_moments_count
 
 **In plain words:** Number of values pushed.
@@ -1265,8 +1269,6 @@ CALL STATIC "rm_stats_running_moments_count" USING
     BY REFERENCE COUNT-OUT
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
-
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
 
 ### running_moments_kurtosis
 
@@ -1280,8 +1282,6 @@ CALL STATIC "rm_stats_running_moments_kurtosis" USING
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
 
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
-
 ### running_moments_max
 
 **In plain words:** Largest value, in the unit of the data.
@@ -1293,8 +1293,6 @@ CALL STATIC "rm_stats_running_moments_max" USING
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
 
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
-
 ### running_moments_min
 
 **In plain words:** Smallest value, in the unit of the data.
@@ -1305,8 +1303,6 @@ CALL STATIC "rm_stats_running_moments_min" USING
     BY REFERENCE RES
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
-
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
 
 ### running_moments_skewness
 
@@ -1320,8 +1316,6 @@ CALL STATIC "rm_stats_running_moments_skewness" USING
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
 
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
-
 ### running_moments_standard_deviation
 
 **In plain words:** Sample standard deviation, in the unit of the data.
@@ -1332,8 +1326,6 @@ CALL STATIC "rm_stats_running_moments_standard_deviation" USING
     BY REFERENCE RES
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
-
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
 
 ### running_moments_standard_error
 
@@ -1346,8 +1338,6 @@ CALL STATIC "rm_stats_running_moments_standard_error" USING
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
 
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
-
 ### running_moments_variance
 
 **In plain words:** Sample variance (divisor n - 1), in the squared unit.
@@ -1359,8 +1349,6 @@ CALL STATIC "rm_stats_running_moments_variance" USING
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
 
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
-
 ### running_moments_variance_population
 
 **In plain words:** Population variance (divisor n), in the squared unit.
@@ -1371,8 +1359,6 @@ CALL STATIC "rm_stats_running_moments_variance_population" USING
     BY REFERENCE RES
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
-
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
 
 ### running_sketch_init
 
@@ -1390,8 +1376,6 @@ CALL STATIC "rm_stats_running_sketch_init" USING
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
 
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
-
 ### running_sketch_merge
 
 **In plain words:** Merge the sketch `other` into `state`; the error, range and length must be equal.
@@ -1402,8 +1386,6 @@ CALL STATIC "rm_stats_running_sketch_merge" USING
     BY REFERENCE OTHER-STATE
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
-
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
 
 ### running_sketch_push_array
 
@@ -1416,8 +1398,6 @@ CALL STATIC "rm_stats_running_sketch_push_array" USING
     BY VALUE DATA-LEN
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
-
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
 
 ### running_sketch_push_array_skipping
 
@@ -1432,8 +1412,6 @@ CALL STATIC "rm_stats_running_sketch_push_array_skipping" USING
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
 
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
-
 ### running_sketch_quantile
 
 **In plain words:** Quantile `q` in [0, 1] of the values: the value, and whether the relative error bound holds for it.
@@ -1446,8 +1424,6 @@ CALL STATIC "rm_stats_running_sketch_quantile" USING
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
 
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
-
 ### running_weighted_count
 
 **In plain words:** Number of values pushed.
@@ -1459,8 +1435,6 @@ CALL STATIC "rm_stats_running_weighted_count" USING
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
 
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
-
 ### running_weighted_init
 
 **In plain words:** Start a running weighted mean and variance. Call it before the first push.
@@ -1470,8 +1444,6 @@ CALL STATIC "rm_stats_running_weighted_init" USING
     BY REFERENCE RM-WEIGHTED
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
-
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
 
 ### running_weighted_mean
 
@@ -1484,8 +1456,6 @@ CALL STATIC "rm_stats_running_weighted_mean" USING
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
 
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
-
 ### running_weighted_merge
 
 **In plain words:** Merge the state `other` into `state`.
@@ -1496,8 +1466,6 @@ CALL STATIC "rm_stats_running_weighted_merge" USING
     BY REFERENCE OTHER-STATE
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
-
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
 
 ### running_weighted_push
 
@@ -1510,8 +1478,6 @@ CALL STATIC "rm_stats_running_weighted_push" USING
     BY VALUE WEIGHT
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
-
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
 
 ### running_weighted_push_array
 
@@ -1527,8 +1493,6 @@ CALL STATIC "rm_stats_running_weighted_push_array" USING
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
 
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
-
 ### running_weighted_sum_of_weights
 
 **In plain words:** Sum of the weights.
@@ -1540,8 +1504,6 @@ CALL STATIC "rm_stats_running_weighted_sum_of_weights" USING
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
 
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
-
 ### running_weighted_variance
 
 **In plain words:** Weighted variance (weighted sum divided by the sum of weights), in the squared unit.
@@ -1552,8 +1514,6 @@ CALL STATIC "rm_stats_running_weighted_variance" USING
     BY REFERENCE RES
     BY REFERENCE RM-ERROR-DETAIL RETURNING RC
 ```
-
-Use the records in `RMSTATS-STREAMING`. Real scalars and results are COMP-2; lengths and counts are BINARY-DOUBLE UNSIGNED; bias is BINARY-LONG (0 biased, 1 corrected). `OTHER-STATE` has the same record layout as the destination and its own buffers when applicable. The streaming replay tests these calls against `tests/data/streaming.tsv`.
 
 ### version
 
