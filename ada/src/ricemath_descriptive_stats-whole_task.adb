@@ -135,6 +135,22 @@ package body Ricemath_Descriptive_Stats.Whole_Task is
         (Fault => Tr.Fault, others => <>);
       N, Sd, Dz, Hw, Z : Long_Float;
    begin
+      declare
+         E : Error := Q.Support.Check_Data (Q.Vector (Before), 2);
+      begin
+         if E.Kind /= Ok then
+            R.Fault := Invalid ("before", "needs at least two finite values");
+            return R;
+         end if;
+         E := Q.Support.Check_Data (Q.Vector (After), 2);
+         if E.Kind /= Ok then
+            R.Fault := Invalid ("after", "needs at least two finite values");
+            return R;
+         elsif Before'Length /= After'Length then
+            R.Fault := Invalid ("after", "must have the length of before");
+            return R;
+         end if;
+      end;
       if R.Fault.Kind /= Ok then
          return R;
       end if;

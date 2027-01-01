@@ -603,6 +603,9 @@ is
          if S = 0 then
             return Invalid ("groups", "a group is empty");
          end if;
+         if S > Values'Length - Total then
+            return Invalid ("groups", "sizes do not add up to the values");
+         end if;
          Total := Total + S;
       end loop;
       if Total /= Values'Length then
