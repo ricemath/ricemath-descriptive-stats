@@ -348,7 +348,7 @@ fn wilcoxon_reflection_swaps_tails_and_positive_scaling_preserves_ranks() {
                     let (r, z) = match zero {
                         ZeroMethod::Wilcox => (ranked, 0),
                         ZeroMethod::Pratt => (x.len(), x.len() - ranked),
-                        _ => (x.len(), 0),
+                        ZeroMethod::Zsplit => (x.len(), 0),
                     };
                     let total = f64::from(u32::try_from((r * (r + 1) - z * (z + 1)) / 2).unwrap());
                     let input = (&x, zero, method, alternative, continuity);
