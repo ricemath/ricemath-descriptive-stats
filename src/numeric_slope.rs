@@ -101,3 +101,72 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
         Err(NO_SLOPE)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{slope, std_devs};
+    use crate::Float;
+
+    #[test]
+    fn smooth_functions_have_the_analytic_slope() {
+        let near = |a: Option<f64>, b: f64| {
+            assert!((a.unwrap() - b).abs() <= 1e-8 * b.abs().max(1.0));
+        };
+        near(slope(&|x| Some(libm::sin(x)), 1.2, 0.01), libm::cos(1.2));
+        near(slope(&|x| Some(x * x), 0.0, 0.5), 0.0);
+        near(slope(&|x| Some(libm::exp(x)), 5.0, 1e-9), libm::exp(5.0));
+        near(
+            slope(&|x| (x >= 0.0).then(|| libm::pow(x, 1.5)), 4.0, 9.0),
+            3.0,
+        );
+        near(slope(&|x: f64| Some((x - 1.0).abs()), 1.0001, 0.1), 1.0);
+    }
+
+    #[test]
+    fn an_edge_of_the_domain_uses_one_side() {
+        let s = slope(&|x| (x >= 0.0).then(|| libm::sin(x)), 0.0, 0.1).unwrap();
+        assert!((s - 1.0).abs() < 1e-7);
+        let s = slope(&|x| (x <= 2.0).then_some(x * x), 2.0, 0.1).unwrap();
+        assert!((s - 4.0).abs() < 1e-7);
+    }
+
+    #[test]
+    fn a_corner_a_step_and_an_infinite_slope_have_no_result() {
+        assert_eq!(slope(&|x: f64| Some(x.abs()), 0.0, 0.1), None);
+        assert_eq!(
+            slope(
+                &|x| Some(if x < 1.0 { x } else { 1.01 * x - 0.01 }),
+                1.0,
+                0.1
+            ),
+            None
+        );
+        assert_eq!(
+            slope(&|x| Some(if x < 3.0 { 0.0 } else { 1.0 }), 3.0, 0.1),
+            None
+        );
+        assert_eq!(
+            slope(&|x| (x >= 0.0).then(|| libm::sqrt(x)), 0.0, 0.1),
+            None
+        );
+    }
+
+    #[test]
+    fn independent_outputs_exact_inputs_and_domain_warnings() {
+        let (s, w) = std_devs(
+            |&[x, y]| Some([x + y, x - y]),
+            &["x", "y"],
+            &[1.0, 2.0],
+            &[0.3, 0.4],
+        )
+        .unwrap();
+        assert!((s[0] - 0.5).abs() < 1e-10 && (s[1] - 0.5).abs() < 1e-10);
+        assert!(w.is_none());
+        let (s, _) = std_devs(|&[x]| Some([x.abs()]), &["x"], &[0.0], &[0.0]).unwrap();
+        assert_eq!(s, [0.0]);
+        assert!(std_devs(|&[x]| Some([x.abs()]), &["x"], &[0.0], &[0.1]).is_err());
+        assert!(std_devs(|&[x]| Some([x]), &["x"], &[1.0], &[f64::MAX]).is_err());
+        let (_, w) = std_devs(|&[x]| (x >= 0.0).then_some([x]), &["x"], &[0.1], &[0.1]).unwrap();
+        assert_eq!(w.unwrap().input, "x");
+    }
+}

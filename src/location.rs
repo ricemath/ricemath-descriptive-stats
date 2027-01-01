@@ -379,7 +379,7 @@ fn measured_mean<T: Float + num_core::measured::MeasuredFloat>(
         let last = sorted.partition_point(|v| *v <= input.value()) - 1;
         let derivative = weight(first);
         // A tied block can cross both boundaries, even when its endpoint weights agree.
-        if (first..=last).any(|i| weight(i) != derivative) {
+        if (first..=last).any(|i| weight(i).to_bits() != derivative.to_bits()) {
             return Err(no_value("no single finite slope at a selection tie"));
         }
         std_dev = libm::hypot(std_dev, derivative * input.std_dev().to_f64());
