@@ -23,7 +23,6 @@ and each list only becomes shorter. A language with no gap has no file.
 | ada | running_covariance_push | the name is Streaming.Push for Running_Covariance |
 | ada | running_covariance_push_array | the name is Streaming.Push_Slice for Running_Covariance |
 | ada | running_covariance_slope | the name is Streaming.Slope for Running_Covariance |
-
 | ada | running_histogram_init | the name is Histogram.Create for Running_Histogram |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
