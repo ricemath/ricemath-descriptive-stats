@@ -26,7 +26,8 @@ const FUNCTIONS: [(&str, &str); 17] = [
 #[test]
 fn no_function_of_the_task_has_the_mark_to_do() {
     let root = PathBuf::from(
-        std::env::var("CARGO_MANIFEST_DIR").expect("Cargo supplies the repository root at run time"),
+        std::env::var("CARGO_MANIFEST_DIR")
+            .expect("Cargo supplies the repository root at run time"),
     );
     let dir = root.join("docs").join("number-forms");
     if !dir.is_dir() {
@@ -41,9 +42,10 @@ fn no_function_of_the_task_has_the_mark_to_do() {
             .find(|l| l.split('\t').next() == Some(name))
             .unwrap_or_else(|| panic!("{module}::{name}: line absent"));
         assert!(
-            row.split('\t').next_back().unwrap_or("").starts_with(
-                "uncertain: list input, use Monte Carlo of the caller"
-            ),
+            row.split('\t')
+                .next_back()
+                .unwrap_or("")
+                .starts_with("uncertain: list input, use Monte Carlo of the caller"),
             "{module}::{name}: the list input needs the caller's Monte Carlo"
         );
         let reason = row.split('\t').next_back().unwrap_or("");
