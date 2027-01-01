@@ -150,7 +150,7 @@ function categorical_rows()
     counts = counts(3:6);
     uniform = ricemath.stats.chi_square_gof_uniform(counts);
     reference = ricemath.stats.chi_square_gof(counts, ...
-                    repmat(sum(double(counts)) / numel(counts), size(counts)), 0);
+                                              repmat(sum(double(counts)) / numel(counts), size(counts)), 0);
     assert(uniform, reference);
     seen(7) = true;
     assert(all(seen));
