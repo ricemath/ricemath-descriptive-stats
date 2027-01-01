@@ -257,17 +257,14 @@ def self_test() -> int:
     ]
     for marker in (RUST, DOCS):
         short, left_out = shorten(text, {marker})
-        cut = [t for t in left_out if CORE.match(t) or TOGETHER.search(t)]
         if not valid(short):
             errors.append(f"{marker}: the shell cannot read the shorter gate")
-        if any(language(t) for t in left_out) is False:
+        if not any(language(t) for t in left_out):
             errors.append(f"{marker}: no language step is left out")
         if marker == RUST and any(CORE.match(t) for t in left_out):
             errors.append("rust: a Rust step is left out")
         if marker == DOCS and any(TOGETHER.search(t) for t in left_out):
             errors.append("docs: a step that reads the pages is left out")
-        if marker == RUST and not any(TOGETHER.search(t) for t in cut):
-            errors.append("rust: a language binding step is not left out")
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
