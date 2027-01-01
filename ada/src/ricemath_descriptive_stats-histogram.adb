@@ -562,4 +562,265 @@ is
          Counts := [others => 0];
       end if;
    end Create;
+   procedure Merge
+     (State : in out Running_Histogram; Other : Running_Histogram;
+      Fault : out Error)
+   is
+      Total : Long_Long_Integer := Long_Long_Integer (State.Below)
+        + Long_Long_Integer (State.Above) + Long_Long_Integer (Other.Below)
+        + Long_Long_Integer (Other.Above);
+   begin
+      Fault := (Kind => Ok);
+      if State.Edges /= Other.Edges then
+         Fault := Invalid ("other", "must have equal edges");
+         return;
+      end if;
+      for I in State.Counts'Range loop
+         Total := Total + Long_Long_Integer (State.Counts (I))
+           + Long_Long_Integer (Other.Counts (I));
+      end loop;
+      if Total > Long_Long_Integer (Natural'Last) then
+         Fault := Invalid ("data", "has too many values for this type");
+         return;
+      end if;
+      for I in State.Counts'Range loop
+         State.Counts (I) := State.Counts (I) + Other.Counts (I);
+      end loop;
+      State.Below := State.Below + Other.Below;
+      State.Above := State.Above + Other.Above;
+   end Merge;
+
+   procedure Push_Slice_Skipping
+     (State : in out Running_Histogram; Data : Vector;
+      Skipped : out Natural; Fault : out Error)
+   is
+      Part : Running_Histogram (State.Edge_Count);
+   begin
+      Skipped := 0;
+      Fault := (Kind => Ok);
+      if State.Edge_Count < 2 then
+         Fault := Invalid ("state", "needs at least two edges");
+         return;
+      end if;
+      Part.Edges := State.Edges;
+      for X of Data loop
+         if not Ops64.Is_Finite (Long_Float (X)) then
+            Skipped := Skipped + 1;
+         elsif X < Part.Edges (1) then
+            Part.Below := Part.Below + 1;
+         elsif X > Part.Edges (Part.Edge_Count) then
+            Part.Above := Part.Above + 1;
+         else
+            for I in Part.Counts'Range loop
+               if X < Part.Edges (I) or I = Part.Edge_Count then
+                  Part.Counts (I) := Part.Counts (I) + 1;
+                  exit;
+               end if;
+            end loop;
+         end if;
+      end loop;
+      Merge (State, Part, Fault);
+   end Push_Slice_Skipping;
+
+   procedure Push_Slice
+     (State : in out Running_Histogram; Data : Vector; Fault : out Error)
+   is
+      Skipped : Natural;
+   begin
+      Fault := Check_Data (Data, 0);
+      if Fault.Kind = Ok then
+         Push_Slice_Skipping (State, Data, Skipped, Fault);
+      end if;
+   end Push_Slice;
+
+   function Quantile_Bins
+     (State : Running_Histogram; Q : Real) return Interval_Result
+   is
+      N : Long_Long_Integer := Long_Long_Integer (State.Below)
+        + Long_Long_Integer (State.Above);
+      Cum : Natural := State.Below;
+      Target : Long_Float;
+   begin
+      if not (Q >= 0.0 and Q <= 1.0) then
+         return (Fault => Invalid ("q", "must be in [0, 1]"), others => <>);
+      end if;
+      for C of State.Counts loop
+         N := N + Long_Long_Integer (C);
+      end loop;
+      if N = 0 or else Long_Float (N) >= 2.0**Real'Machine_Mantissa then
+         return (Fault => Invalid ("data", "needs an exact positive count"),
+           others => <>);
+      end if;
+      Target := Long_Float (Q) * Long_Float (N);
+      if Cum > 0 and then Long_Float (Cum) >= Target then
+         return (Fault => No_Value_Error ("quantile below first edge"),
+           others => <>);
+      end if;
+      for I in State.Counts'Range loop
+         Cum := Cum + State.Counts (I);
+         if Cum > 0 and then Long_Float (Cum) >= Target then
+            return (Fault => (Kind => Ok), Lower => State.Edges (I - 1),
+              Upper => State.Edges (I));
+         end if;
+      end loop;
+      return (Fault => No_Value_Error ("quantile above last edge"),
+        others => <>);
+   end Quantile_Bins;
+
+   function Bound (State : Running_Sketch; K : Natural) return Real;
+   function Bound (State : Running_Sketch; K : Natural) return Real is
+     (Real (Long_Float (State.Min_Abs)
+       * Ops64.Exp (Long_Float (K) * Long_Float (State.Log_Gamma))));
+
+   procedure Create
+     (State : in out Running_Sketch; Relative_Error, Min_Abs : Real;
+      Fault : out Error)
+   is
+      Gamma, Lg, Top : Long_Float;
+   begin
+      Fault := (Kind => Ok);
+      if not (Relative_Error > 0.0 and Relative_Error < 1.0) then
+         Fault := Invalid ("relative_error", "must be in (0, 1)");
+      elsif not Ops64.Is_Finite (Long_Float (Min_Abs)) or Min_Abs <= 0.0 then
+         Fault := Invalid ("min_abs", "must be finite and above zero");
+      else
+         Gamma := (1.0 + Long_Float (Relative_Error))
+           / (1.0 - Long_Float (Relative_Error));
+         Lg := Ops64.Ln (Gamma);
+         if Lg <= 0.0 or else Lg * Long_Float (State.Bins - 1)
+           > Ops64.Ln (Long_Float (Real'Last)) - Ops64.Ln (Long_Float (Min_Abs))
+         then
+            Fault := Invalid ("pos", "range is not finite for this type");
+            return;
+         end if;
+         Top := Long_Float (Min_Abs) * Ops64.Exp (Lg * Long_Float (State.Bins - 1));
+         if not Ops64.Is_Finite (Top) then
+            Fault := Invalid ("pos", "range is not finite");
+            return;
+         end if;
+         State.Alpha := Relative_Error;
+         State.Min_Abs := Min_Abs;
+         State.Log_Gamma := Real (Lg);
+         State.Counts := [others => 0];
+      end if;
+   end Create;
+
+   procedure Merge
+     (State : in out Running_Sketch; Other : Running_Sketch;
+      Fault : out Error)
+   is
+      Total : Long_Long_Integer := 0;
+   begin
+      Fault := (Kind => Ok);
+      if State.Bins /= Other.Bins or State.Alpha /= Other.Alpha
+        or State.Min_Abs /= Other.Min_Abs
+      then
+         Fault := Invalid ("other", "must have equal error, range and length");
+         return;
+      end if;
+      for I in State.Counts'Range loop
+         Total := Total + Long_Long_Integer (State.Counts (I))
+           + Long_Long_Integer (Other.Counts (I));
+      end loop;
+      if Total > Long_Long_Integer (Natural'Last) then
+         Fault := Invalid ("data", "has too many values for this type");
+         return;
+      end if;
+      for I in State.Counts'Range loop
+         State.Counts (I) := State.Counts (I) + Other.Counts (I);
+      end loop;
+   end Merge;
+
+   procedure Push_Slice_Skipping
+     (State : in out Running_Sketch; Data : Vector;
+      Skipped : out Natural; Fault : out Error)
+   is
+      Part : Running_Sketch (State.Bins) := State;
+      K, Index : Natural;
+   begin
+      Skipped := 0;
+      Fault := (Kind => Ok);
+      if State.Min_Abs <= 0.0 then
+         Fault := Invalid ("state", "must be initialized");
+         return;
+      end if;
+      Part.Counts := [others => 0];
+      for X of Data loop
+         if not Ops64.Is_Finite (Long_Float (X)) then
+            Skipped := Skipped + 1;
+         else
+            if X = 0.0 then
+               Index := State.Bins + 3;
+            else
+               if abs X < State.Min_Abs then
+                  K := 0;
+               elsif abs X > Bound (State, State.Bins - 1) then
+                  K := State.Bins + 1;
+               else
+                  K := 1;
+                  while K < State.Bins and then abs X > Bound (State, K - 1) loop
+                     K := K + 1;
+                  end loop;
+               end if;
+               Index := (if X < 0.0 then State.Bins + 2 - K
+                         else State.Bins + 4 + K);
+            end if;
+            Part.Counts (Index) := Part.Counts (Index) + 1;
+         end if;
+      end loop;
+      Merge (State, Part, Fault);
+   end Push_Slice_Skipping;
+
+   procedure Push_Slice
+     (State : in out Running_Sketch; Data : Vector; Fault : out Error)
+   is
+      Skipped : Natural;
+   begin
+      Fault := Check_Data (Data, 0);
+      if Fault.Kind = Ok then
+         Push_Slice_Skipping (State, Data, Skipped, Fault);
+      end if;
+   end Push_Slice;
+
+   function Quantile (State : Running_Sketch; Q : Real) return Sketch_Result is
+      N : Long_Long_Integer := 0;
+      Cum : Natural := 0;
+      Target : Long_Float;
+      K : Integer;
+      R : Sketch_Result;
+   begin
+      if not (Q >= 0.0 and Q <= 1.0) then
+         return (Fault => Invalid ("q", "must be in [0, 1]"), others => <>);
+      end if;
+      for C of State.Counts loop
+         N := N + Long_Long_Integer (C);
+      end loop;
+      if N = 0 or else Long_Float (N) >= 2.0**Real'Machine_Mantissa then
+         return (Fault => Invalid ("data", "needs an exact positive count"),
+           others => <>);
+      end if;
+      Target := Long_Float (Q) * Long_Float (N);
+      for I in State.Counts'Range loop
+         Cum := Cum + State.Counts (I);
+         if Cum > 0 and then Long_Float (Cum) >= Target then
+            if I = State.Bins + 3 then
+               R.Value := 0.0;
+               R.Bound_Holds := True;
+            else
+               K := (if I < State.Bins + 3 then State.Bins + 2 - I
+                     else I - State.Bins - 4);
+               R.Bound_Holds := K > 0 and K <= State.Bins;
+               R.Value := (if K = 0 then State.Min_Abs
+                 elsif K > State.Bins then Bound (State, State.Bins - 1)
+                 else 2.0 * Bound (State, K - 1)
+                   / (Real (Ops64.Exp (Long_Float (State.Log_Gamma))) + 1.0));
+               if I < State.Bins + 3 then
+                  R.Value := -R.Value;
+               end if;
+            end if;
+            return R;
+         end if;
+      end loop;
+      return (Fault => Invalid ("data", "invalid counts"), others => <>);
+   end Quantile;
 end Ricemath_Descriptive_Stats.Histogram;
