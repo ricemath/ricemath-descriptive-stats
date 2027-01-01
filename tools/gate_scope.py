@@ -56,6 +56,11 @@ CORE = re.compile(
 TOGETHER = re.compile(
     r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
 )
+# Markers in the result of kept(): "rust" keeps the Rust steps, "docs" keeps the steps that read
+# every language together (they read the pages).
+RUST, DOCS = "rust", "docs"
+PAGES = re.compile(r"(AGENTS\.md|README\.md|docs/.+\.md)")
+PARTS = re.compile(r"tools/(gate\.d|language_gaps|lint)/.+")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
@@ -74,6 +79,18 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith("tests/"):
+        return RUST
+    if PARTS.fullmatch(name):
+        # A gate part, a language gap list or a lint file that names one language.
+        found = {
+            lang
+            for lang, (_, _, stems) in LANGUAGES.items()
+            if set(stems) & set(re.split(r"[-_./]", name.split("/", 2)[2]))
+        }
+        return found.pop() if len(found) == 1 else None
+    if PAGES.fullmatch(name):
+        return DOCS
     return None
 
 
@@ -163,7 +180,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and RUST not in langs)
+            or (TOGETHER.search(title) and DOCS not in langs)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -216,9 +237,37 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/a.rs"], {RUST}),
+            (["tests/a.rs", "perl/a.pm"], {RUST, "perl"}),
+            (["src/lib.rs"], None),
+            (["capi/a.c"], None),
+            (["tests/a.rs", "capi/a.c"], None),
+            (["tools/gate.d/90-perl.sh"], {"perl"}),
+            (["tools/gate.d/64-language-gate-tools.sh"], None),
+            (["tools/language_gaps/cobol.txt"], {"cobol"}),
+            (["tools/language_gaps/unknown.txt"], None),
+            (["tools/lint/baseline.d/go.txt"], {"go"}),
+            (["tools/lint/ruff.toml"], None),
+            (["README.md", "AGENTS.md", "docs/guide/a.md"], {DOCS}),
+            (["docs/c-number-forms.tsv"], None),
+            (["tools/unknown.py"], None),
+            (["kotlin/a.kt"], {"kotlin", "java"}),
         )
         if kept(files) != want
     ]
+    for marker in (RUST, DOCS):
+        short, left_out = shorten(text, {marker})
+        cut = [t for t in left_out if CORE.match(t) or TOGETHER.search(t)]
+        if not valid(short):
+            errors.append(f"{marker}: the shell cannot read the shorter gate")
+        if any(language(t) for t in left_out) is False:
+            errors.append(f"{marker}: no language step is left out")
+        if marker == RUST and any(CORE.match(t) for t in left_out):
+            errors.append("rust: a Rust step is left out")
+        if marker == DOCS and any(TOGETHER.search(t) for t in left_out):
+            errors.append("docs: a step that reads the pages is left out")
+        if marker == RUST and not any(TOGETHER.search(t) for t in cut):
+            errors.append("rust: a language binding step is not left out")
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
