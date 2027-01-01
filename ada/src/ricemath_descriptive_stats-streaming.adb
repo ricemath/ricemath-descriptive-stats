@@ -450,4 +450,37 @@ is
       S.Mean := 0.0;
       S.Var := 0.0;
    end Reset;
+   procedure Push_Slice
+     (S : in out Running_Covariance; Xs, Ys : Vector; Fault : out Error)
+   is
+      Copy : Running_Covariance := S;
+   begin
+      Fault := (Kind => Ok);
+      if Xs'Length /= Ys'Length then
+         Fault := Invalid ("y", "must have the length of x");
+         return;
+      end if;
+      for I in 0 .. Xs'Length - 1 loop
+         Push (Copy, Xs (Xs'First + I), Ys (Ys'First + I), Fault);
+         if Fault.Kind /= Ok then
+            return;
+         end if;
+      end loop;
+      S := Copy;
+   end Push_Slice;
+
+   procedure Push_Slice
+     (S : in out Exponential_Moments; Xs : Vector; Fault : out Error)
+   is
+      Copy : Exponential_Moments := S;
+   begin
+      Fault := (Kind => Ok);
+      for X of Xs loop
+         Push (Copy, X, Fault);
+         if Fault.Kind /= Ok then
+            return;
+         end if;
+      end loop;
+      S := Copy;
+   end Push_Slice;
 end Ricemath_Descriptive_Stats.Streaming;
