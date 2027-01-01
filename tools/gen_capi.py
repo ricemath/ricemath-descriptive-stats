@@ -12,6 +12,8 @@ HEADER_NAME = "capi/include/ricemath_descriptive_stats.h"
 BASE = {
     "f64": "double",
     "f32": "float",
+    "i64": "int64_t",
+    "RmRatio": "rm_ratio",
     "i32": "int32_t",
     "u8": "uint8_t",
     "u32": "uint32_t",
@@ -23,7 +25,8 @@ CONST_RE = re.compile(r"pub const (RM_STATS_\w+): (i32|u32) = (\d+);")
 STRUCT_RE = re.compile(r"pub struct (\w+)(<T = f64>)? \{")
 FIELD_RE = re.compile(r'\s*(?:#\[doc = "(.*)"\] )?pub (\w+): (.+),')
 EXPORT_RE = re.compile(r'export!\("(.*)", (\w+), (\w+), \((.*)\), \w+\);')
-FIXED_RE = re.compile(r'pub extern "C" fn (\w+)\((.*)\) -> (.+) \{')
+FORMS = ROOT / "capi" / "src" / "forms.rs"
+FIXED_RE = re.compile(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*)\) -> (.+) \{')
 TYPE_RE = re.compile(r"(\*const |\*mut )?(\w+)(?:<(\w+)>)?")
 PARAM_RE = re.compile(r"(\w+): (.+)")
 GENERIC_ARM_RE = re.compile(r"\(\$t:ty, (\w+)\) => \{ ([^}]*?) \}")
@@ -216,6 +219,11 @@ def read_fixed(lines: list[str], known: set[str]) -> list[tuple[str, str, str]]:
                 fail(name, f"cannot read parameter {param}")
             args.append(decl(c_type(pmatch.group(2), "f64", known), pmatch.group(1)))
         doc = doc_above(lines, i)
+        if "unsafe extern" in line:
+            top = i - 1
+            while lines[top - 1].startswith(("///", "#[")):
+                top -= 1
+            doc = lines[top][3:].strip()
         if not doc:
             fail(name, "no doc sentence")
         head = decl(c_type(ret, "f64", known), name)
@@ -229,13 +237,18 @@ def build() -> str:
     lines = lines[: lines.index("#[cfg(test)]")]
     known = struct_names(lines)
     arms = read_arms(lines)
-    funcs = read_exports(lines, arms, known) + read_fixed(lines, known)
+    forms = FORMS.read_text(encoding="utf-8").split("\n")
+    funcs = read_exports(lines, arms, known) + read_fixed(lines, known) + read_fixed(forms, known)
     names = [name for name, _, _ in funcs]
     for name in sorted(set(names)):
         if names.count(name) > 1:
             fail(name, "two equal names")
     out = [PREAMBLE.rstrip("\n"), *read_rules(lines), " */"]
     out += read_consts(lines) + read_structs(lines, known)
+    out += [
+        "/* An exact ratio num / den of two 64-bit integers; den must not be 0. */",
+        "typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;",
+    ]
     for _, doc, text in funcs:
         out.append(f"{text} /* {doc} */")
     return "\n".join([*out, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])

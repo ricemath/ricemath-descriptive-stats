@@ -146,16 +146,22 @@ def parse_param(text: str) -> Param:
     return Param(match[2].strip(), match[4], bool(match[1]), bool(match[3]))
 
 
+def is_number_form(name: str, names: set[str]) -> bool:
+    """Tell if a name is `NAME_ratio` or `NAME_i64` of a present `NAME`."""
+    return re.sub(r"_(ratio|i64)$", "", name) in names - {name}
+
+
 def read_header() -> tuple[list[Fn], dict[str, list[tuple[str, str]]]]:
     """Read the functions and the result structs of the header."""
     text = HEADER.read_text(encoding="utf-8")
     funcs = [
         Fn(m[1], [parse_param(p) for p in m[2].split(",") if p.strip()], m[3] or "")
         for m in CALL.finditer(text)
+        if not is_number_form(m[1], {c[0] for c in CALL.findall(text)})  # forms: own task
     ]
     structs: dict[str, list[tuple[str, str]]] = {}
     for m in STRUCT.finditer(text):
-        if m[3] == "RmStatsErrorDetail" or "words[" in m[2]:
+        if m[3] in ("RmStatsErrorDetail", "rm_ratio") or "words[" in m[2]:
             continue
         fields = [tuple(f.strip().rsplit(" ", 1)) for f in m[2].split(";") if f.strip()]
         structs[m[3]] = [(t, n) for t, n in fields]
@@ -734,7 +740,9 @@ def render_tsv(covered: set[str]) -> str:
     for name in header_names():
         if name in covered:
             continue
-        reason = NOT_HERE.get(name, HISTORY_REASON)
+        forms = "the forms of this language come with its own task"
+        is_form = is_number_form(name, set(header_names()))
+        reason = NOT_HERE.get(name) or (forms if is_form else HISTORY_REASON)
         rows.append(f"{name}\t{reason}\n")
     return "".join(rows)
 

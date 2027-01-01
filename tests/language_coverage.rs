@@ -28,6 +28,15 @@ fn header_names(header: &str, prefixes: &[&str]) -> Vec<String> {
             names.push(name.to_owned());
         }
     }
+    // The number forms of a language come with their own task: leave out `NAME_ratio` and
+    // `NAME_i64` when `NAME` is there.
+    let all = names.clone();
+    names.retain(|n| {
+        !["_ratio", "_i64"].iter().any(|e| {
+            n.strip_suffix(e)
+                .is_some_and(|base| all.iter().any(|a| a == base))
+        })
+    });
     names
 }
 
