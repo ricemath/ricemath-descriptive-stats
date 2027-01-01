@@ -270,7 +270,9 @@ end
 %! assert(isa(r.statistic, 'single'));
 
 %!test
-%! % Given uint64 counts above flintmax, when McNemar runs, then the unit difference survives.
+%! % Given counts above the core limit, when McNemar runs, then its C error is preserved.
 %! n = bitshift(uint64(1), 53);
-%! r = ricemath.stats.mcnemar([n + uint64(1), n], 0);
-%! assert(r.statistic > 0);
+%! [value, err] = ricemath.stats.mcnemar([n + uint64(1), n], 0);
+%! assert(isempty(value));
+%! assert(err.field, 'table');
+%! assert(~isempty(strfind(err.reason, 'count is too large')));

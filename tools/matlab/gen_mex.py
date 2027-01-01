@@ -435,97 +435,178 @@ def batch_entries() -> dict[str, Entry]:
     _, structs = read_header()
     entries: dict[str, Entry] = {}
 
-    def add(name: str, vectors: list[str], scalars: list[tuple[str, str]],
-            result: str, call: str, decl: list[str] | None = None,
-            free: list[str] | None = None, integers: dict[str, str] | None = None) -> None:
+    def add(
+        name: str,
+        vectors: list[str],
+        scalars: list[tuple[str, str]],
+        result: str,
+        call: str,
+        *,
+        decl: list[str] | None = None,
+        free: list[str] | None = None,
+        integers: dict[str, str] | None = None,
+    ) -> None:
         fields = structs.get(result, [])
+        tail = []
+        for i, field in enumerate(fields):
+            cast = (
+                "(double)"
+                if (result, field) in WIDE_FIELDS or field.startswith("has_")
+                else "{cast}"
+            )
+            tail.append(f"o[{i}] = {cast}r.{field};")
+        c_type = result if result == "{real}" else result + "{sfx}"
         entries[name] = {
-            "vectors": vectors, "scalars": scalars, "fields": fields,
+            "vectors": vectors,
+            "scalars": scalars,
+            "fields": fields,
             "len": str(max(1, len(fields))),
-            "decl": [*(decl or []), (result if result == "{real}" else result + "{sfx}") + " r = {{0}};"],
+            "decl": [*(decl or []), c_type + " r = {{0}};"],
             "call": call + ", &r",
             "out": [],
-            "tail": [f"o[{i}] = {"(double)" if (result, f) in WIDE_FIELDS or f.startswith("has_") else "{cast}"}r.{f};" for i, f in enumerate(fields)]
-                    if fields else ["o[0] = {cast}r;"],
-            "free": free or [], "integers": integers or {},
+            "tail": tail if fields else ["o[0] = {cast}r;"],
+            "free": free or [],
+            "integers": integers or {},
         }
 
-    for name, result in (("anova_one_way", "RmStatsAnovaResult"),
-                         ("bartlett", "RmStatsBartlettResult"),
-                         ("kruskal_wallis", "RmStatsKruskalWallisResult"),
-                         ("levene", "RmStatsLeveneResult"),
-                         ("brown_forsythe", "RmStatsLeveneResult")):
+    for name, result in (
+        ("anova_one_way", "RmStatsAnovaResult"),
+        ("bartlett", "RmStatsBartlettResult"),
+        ("kruskal_wallis", "RmStatsKruskalWallisResult"),
+        ("levene", "RmStatsLeveneResult"),
+        ("brown_forsythe", "RmStatsLeveneResult"),
+    ):
         scalars = [("centre", "int32_t"), ("trim", "double")] if name == "levene" else []
         call = "values, values_len, sizes, sizes_len"
         decl, free = [], []
         if name == "levene":
             call += ", (int32_t)s[0], ({real})s[1]"
         if name == "kruskal_wallis":
-            decl = ["const size_t scratch_len = rmx_product(2, values_len);",
-                    "{real} *scratch = rmx_alloc(scratch_len, sizeof *scratch);",
-                    "size_t *order = rmx_alloc(values_len, sizeof *order);"]
+            decl = [
+                "const size_t scratch_len = rmx_product(2, values_len);",
+                "{real} *scratch = rmx_alloc(scratch_len, sizeof *scratch);",
+                "size_t *order = rmx_alloc(values_len, sizeof *order);",
+            ]
             call += ", scratch, scratch_len, order, values_len"
             free = ["scratch", "order"]
         elif name in ("levene", "brown_forsythe"):
             decl = ["{real} *work = rmx_alloc(values_len, sizeof *work);"]
             call += ", work, values_len"
             free = ["work"]
-        add(name, ["values", "sizes"], scalars, result, call, decl, free, {"sizes": "size_t"})
+        add(
+            name,
+            ["values", "sizes"],
+            scalars,
+            result,
+            call,
+            decl=decl,
+            free=free,
+            integers={"sizes": "size_t"},
+        )
     for name, vectors, result in (
         ("anova_one_way_from_summary", ["n", "mean", "sd"], "RmStatsAnovaResult"),
         ("bartlett_from_summary", ["n", "variance"], "RmStatsBartlettResult"),
     ):
         checks = [f"(void)rmx_same(n_len, {v}_len);" for v in vectors[1:]]
-        add(name, vectors, [], result, ", ".join(vectors) + ", n_len", checks,
-            integers={"n": "size_t"})
+        add(
+            name,
+            vectors,
+            [],
+            result,
+            ", ".join(vectors) + ", n_len",
+            decl=checks,
+            integers={"n": "size_t"},
+        )
     for name in ("chi_square_gof", "g_test_gof", "chi_square_gof_uniform"):
         uniform = name.endswith("uniform")
         vectors = ["observed"] if uniform else ["observed", "expected"]
         scalars = [] if uniform else [("estimated_parameters", "size_t")]
-        call = "observed, observed_len" + ("" if uniform else
-                ", expected, expected_len, (size_t)s[0]")
-        add(name, vectors, scalars, "RmStatsCategorical", call,
-            integers={"observed": "uint64_t"})
+        call = "observed, observed_len" + (
+            "" if uniform else ", expected, expected_len, (size_t)s[0]"
+        )
+        add(name, vectors, scalars, "RmStatsCategorical", call, integers={"observed": "uint64_t"})
     for name in ("chi_square_independence", "g_test_independence", "cramers_v", "expected_counts"):
         scalars = [("rows", "size_t"), ("cols", "size_t")]
         call = "counts, (size_t)s[0], (size_t)s[1]"
         if name == "chi_square_independence":
             scalars += [("yates", "int32_t")]
             call += ", (int32_t)s[2]"
-        add(name, ["counts"], scalars,
+        add(
+            name,
+            ["counts"],
+            scalars,
             "{real}" if name in ("cramers_v", "expected_counts") else "RmStatsCategorical",
-            call, ["(void)rmx_same(counts_len, rmx_product((size_t)s[0], (size_t)s[1]));"],
-            integers={"counts": "uint64_t"})
-    add("phi_coefficient", ["counts"], [], "{real}",
+            call,
+            decl=["(void)rmx_same(counts_len, rmx_product((size_t)s[0], (size_t)s[1]));"],
+            integers={"counts": "uint64_t"},
+        )
+    add(
+        "phi_coefficient",
+        ["counts"],
+        [],
+        "{real}",
         "counts[0], counts[1], counts[2], counts[3]",
-        ["(void)rmx_same(counts_len, 4);"], integers={"counts": "uint64_t"})
-    add("mcnemar", ["counts"], [("exact", "int32_t")], "RmStatsTestResult",
+        decl=["(void)rmx_same(counts_len, 4);"],
+        integers={"counts": "uint64_t"},
+    )
+    add(
+        "mcnemar",
+        ["counts"],
+        [("exact", "int32_t")],
+        "RmStatsTestResult",
         "counts[0], counts[1], (int32_t)s[0]",
-        ["(void)rmx_same(counts_len, 2);"], integers={"counts": "uint64_t"})
-    add("describe_sample", ["data"], [("confidence", "double")], "RmStatsSampleSummary",
+        decl=["(void)rmx_same(counts_len, 2);"],
+        integers={"counts": "uint64_t"},
+    )
+    add(
+        "describe_sample",
+        ["data"],
+        [("confidence", "double")],
+        "RmStatsSampleSummary",
         "data, data_len, ({real})s[0], work, data_len",
-        ["{real} *work = rmx_alloc(data_len, sizeof *work);"], ["work"])
-    for name in ("expected_counts", "p_adjust", "reject"):
-        if name == "expected_counts":
-            sp = entries[name]
-            sp.update(len="rmx_product(rmx_count(s[0]), rmx_count(s[1]))",
-                      decl=[sp["decl"][0], "{real} *r = rmx_alloc(counts_len, sizeof *r);"],
-                      call="counts, (size_t)s[0], (size_t)s[1], r, counts_len",
-                      out=["o[i] = {cast}r[i];"], tail=[], loop="counts_len", free=["r"])
-            continue
+        decl=["{real} *work = rmx_alloc(data_len, sizeof *work);"],
+        free=["work"],
+    )
+    sp = entries["expected_counts"]
+    sp.update(
+        len="rmx_product(rmx_count(s[0]), rmx_count(s[1]))",
+        decl=[sp["decl"][0], "{real} *r = rmx_alloc(counts_len, sizeof *r);"],
+        call="counts, (size_t)s[0], (size_t)s[1], r, counts_len",
+        out=["o[i] = {cast}r[i];"],
+        tail=[],
+        loop="counts_len",
+        free=["r"],
+    )
+    entries.update(adjustment_entries())
+    return entries
+
+
+def adjustment_entries() -> dict[str, Entry]:
+    """Shapes and buffers of adjusted p-values and rejection flags."""
+    entries: dict[str, Entry] = {}
+    for name in ("p_adjust", "reject"):
         reject = name == "reject"
-        scalars = [("alpha", "double"), ("method", "int32_t")] if reject else [("method", "int32_t")]
+        scalars = (
+            [("alpha", "double"), ("method", "int32_t")] if reject else [("method", "int32_t")]
+        )
         entries[name] = {
-            "vectors": ["p"], "scalars": scalars, "fields": ["flags*", "count"] if reject else [],
+            "vectors": ["p"],
+            "scalars": scalars,
+            "fields": ["flags*", "count"] if reject else [],
             "len": "p_len + 1" if reject else "p_len",
-            "decl": ["size_t *work = rmx_alloc(p_len, sizeof *work);",
-                     ("uint8_t" if reject else "{real}") + " *r = rmx_alloc(p_len, sizeof *r);",
-                     *(["size_t count = 0;"] if reject else [])],
-            "call": "p, p_len, " + ("({real})s[0], (int32_t)s[1]" if reject else "(int32_t)s[0]")
-                    + ", r, p_len, work, p_len" + (", &count" if reject else ""),
+            "decl": [
+                "size_t *work = rmx_alloc(p_len, sizeof *work);",
+                ("uint8_t" if reject else "{real}") + " *r = rmx_alloc(p_len, sizeof *r);",
+                *(["size_t count = 0;"] if reject else []),
+            ],
+            "call": "p, p_len, "
+            + ("({real})s[0], (int32_t)s[1]" if reject else "(int32_t)s[0]")
+            + ", r, p_len, work, p_len"
+            + (", &count" if reject else ""),
             "out": ["o[i] = (double)r[i];" if reject else "o[i] = {cast}r[i];"],
             "tail": ["o[p_len] = (double)count;"] if reject else [],
-            "loop": "p_len", "free": ["work", "r"],
+            "loop": "p_len",
+            "free": ["work", "r"],
         }
     return entries
 
