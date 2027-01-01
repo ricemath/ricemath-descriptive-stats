@@ -118,6 +118,18 @@ the XLL, not by worksheet formulas. See the [C API](https://github.com/ricemath/
 | `STATS.RATIO_OF_MEANS` | `x`, `y`: samples of two or more finite values; `variances`: 0 pooled, 1 Welch; `confidence`: in (0, 1). One row of eight cells: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is the `#N/A` error in its cell, never a number; the status text (`bounded`, `outside`, `at_most`, `at_least`, `unlimited`) says which limits exist. | `rm_stats_ratio_of_means` |
 | `STATS.RATIO_OF_MEANS_FROM_SUMMARY` | `mean1`, `sd1`, `n1`, `mean2`, `sd2`, `n2`: means, standard deviations and counts; `variances`, `confidence`: as above. Same row of eight cells and the same `#N/A` rule. | `rm_stats_ratio_of_means_from_summary` |
 | `STATS.RATIO_OF_MEANS_PAIRED` | `x`, `y`: paired samples of equal length; `confidence`: in (0, 1). Same row of eight cells and the same `#N/A` rule. | `rm_stats_ratio_of_means_paired` |
+| `STATS.T_TEST_ONE_SAMPLE` | `data,mu0,confidence`: One-sample t test against mu0. | `rm_stats_t_test_one_sample` |
+| `STATS.T_TEST_ONE_SAMPLE_FROM_SUMMARY` | `mean,sd,n,mu0,confidence`: One-sample t test from mean, sample standard deviation and count. | `rm_stats_t_test_one_sample_from_summary` |
+| `STATS.T_TEST_PAIRED` | `x,y,confidence`: Paired t test of x minus y. | `rm_stats_t_test_paired` |
+| `STATS.T_TEST_TWO_SAMPLE` | `x,y,variances,confidence`: Two-sample t test; variances 0 pooled, 1 Welch. | `rm_stats_t_test_two_sample` |
+| `STATS.T_TEST_TWO_SAMPLE_FROM_SUMMARY` | `mean1,sd1,n1,mean2,sd2,n2,variances,confidence`: Two-sample t test from summaries; variances 0 pooled, 1 Welch. | `rm_stats_t_test_two_sample_from_summary` |
+| `STATS.VERSION` | ``: C library version as text. | `rm_stats_version` |
+
+The five t-test functions return one row: statistic, df, p_two_sided, p_less,
+p_greater, estimate, standard_error, ci_low, ci_high. The estimate, standard
+error and interval endpoints have the data unit; the other fields are unitless.
+Confidence is strictly between zero and one. Summary inputs use sample standard
+deviations and whole counts below 2^53. `STATS.VERSION()` returns version text.
 
 The 25 functions from `STATS.AUTOCORRELATION_BIASED` to `STATS.MULTI_FIT` return one row of numbers. Histogram counts return one value per bin; the count of values inside the edges is not returned. Lags, bins and degree are whole unitless numbers. Invalid input gives `#NUM!`; a text cell gives `#VALUE!`. Example: `STATS.LJUNG_BOX(data, 6)` gives one unitless number.
 
