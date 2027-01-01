@@ -62,6 +62,56 @@ Every subroutine ends with `status` and an optional `detail`. `rm_error_kind(sta
 
 Every function has a single-precision twin with the suffix `_f32`.
 
+### anova_one_way
+
+**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
+
+**Call:** `call rm_anova_one_way(values, sizes, group_count, res, detail, status)`
+
+**Result:** An `AnovaResult`: `ss_between`, `ss_within` and `ss_total` in U squared; `df_between` = k - 1 and `df_within` = N - k; `ms_between`, `ms_within`, `f`, `p_value` in [0, 1], `eta_squared` and `omega_squared`, all unit-free except the sums and mean squares. When the within variance is zero and the means differ, `f` is infinity and `p_value` is 0. Inputs stay unchanged. The p-value is computed in `f64`.
+
+**It fails when:** A group count below 2, an empty group, a value that is not finite, or N not above k gives an input error named `groups`. All values equal gives a no-value error.
+
+### anova_one_way_from_summary
+
+**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
+
+**Call:** `call rm_anova_one_way_from_summary(n, mean, sd, group_count, res, detail, status)`
+
+**Result:** An `AnovaResult`, as for `anova_one_way`.
+
+**It fails when:** `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative. All values equal gives a no-value error.
+
+### bartlett
+
+**In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
+
+**Call:** `call rm_bartlett(values, sizes, group_count, res, detail, status)`
+
+**Result:** `BartlettResult` with `statistic` T, `df = k - 1` and `p`, the upper tail of chi-square. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.7.
+
+**It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance.
+
+### bartlett_from_summary
+
+**In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
+
+**Call:** `call rm_bartlett_from_summary(n, variance, group_count, res, detail, status)`
+
+**Result:** The same `BartlettResult` as `bartlett`. No unit.
+
+**It fails when:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0.
+
+### brown_forsythe
+
+**In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
+
+**Call:** `call rm_brown_forsythe(values, sizes, group_count, work, res, detail, status)`
+
+**Result:** The same `LeveneResult` as `levene` with the median centre. No unit.
+
+**It fails when:** the inputs of `levene` are invalid.
+
 ### chi_square_gof
 
 **In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
@@ -91,6 +141,16 @@ Every function has a single-precision twin with the suffix `_f32`.
 **Result:** A `CategoricalTest` with the unit-free statistic, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count. An independent table gives 0 and 1.
 
 **It fails when:** The table has the wrong length, a zero row or column sum, a zero total or a count the type cannot hold; rows or cols is below 2; yates is set for a table that is not 2 x 2.
+
+### cohen_d
+
+**In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
+
+**Call:** `call rm_cohen_d(x, y, res, detail, status)`
+
+**Result:** Cohen's d, unit-free: (mean(x) - mean(y)) / sp with the pooled standard deviation sp. This is a definition in common use; it was not read from a source.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`).
 
 ### cramers_v
 
@@ -142,6 +202,16 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 **It fails when:** The table total overflows or exceeds its permitted range. Confidence is invalid.
 
+### f_test_variances
+
+**In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
+
+**Call:** `call rm_f_test_variances(x, y, res, detail, status)`
+
+**Result:** `FTestResult` with `statistic` F = s1^2/s2^2 (no unit), `df1`, `df2`, `p_less` (lower tail), `p_greater` (upper tail) and `p_two_sided = min(1, 2 min(p_less, p_greater))`. The test is a definition, not read from a source.
+
+**It fails when:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0.
+
 ### generalized_kendall
 
 **In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
@@ -171,6 +241,16 @@ Every function has a single-precision twin with the suffix `_f32`.
 **Result:** A `CategoricalTest` with G, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count.
 
 **It fails when:** The table is rejected for the reasons of `chi_square_independence`.
+
+### hedges_g
+
+**In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
+
+**Call:** `call rm_hedges_g(x, y, res, detail, status)`
+
+**Result:** Hedges' g, unit-free: `cohen_d` times (1 - 3 / (4 (n1 + n2) - 9)). This is a definition in common use; it was not read from a source.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`).
 
 ### hodges_lehmann
 
@@ -272,6 +352,16 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 **It fails when:** A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the common count limit. Scratch is too short or its size overflows.
 
+### kruskal_wallis
+
+**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
+
+**Call:** `call rm_kruskal_wallis(values, sizes, group_count, scratch, order, res, detail, status)`
+
+**Result:** A `KruskalWallisResult`: unit-free `h`, `df` = k - 1, `p_value` in [0, 1] and `tie_correction` (1 without ties). Inputs stay unchanged.
+
+**It fails when:** A group count below 2, an empty group, or a value that is not finite gives an input error named `groups`; a short `scratch` or `order` gives an input error with that name. All values equal gives a no-value error.
+
 ### kurtosis
 
 **In plain words:** Measure how strongly the tails of your measurements differ from a bell-shaped distribution. Use this to describe the influence of unusually distant values.
@@ -281,6 +371,16 @@ Every function has a single-precision twin with the suffix `_f32`.
 **Result:** Unit-free excess kurtosis; a normal distribution has reference value zero. Data stay unchanged.
 
 **It fails when:** A common data rule is broken. The calculated result is not finite. Zero spread prevents this result.
+
+### levene
+
+**In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
+
+**Call:** `call rm_levene(values, sizes, group_count, centre, trim, work, res, detail, status)`
+
+**Result:** `LeveneResult` with `statistic` W, `df1 = k - 1`, `df2 = N - k` and `p`, the upper tail of F. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.10.
+
+**It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal.
 
 ### logrank_test
 
@@ -422,36 +522,6 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 **It fails when:** A common data rule is broken. The probability is invalid. The input is not in increasing order.
 
-### ratio_of_means
-
-**In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
-
-**Call:** `call rm_ratio_of_means(x, y, variances, confidence, res, status, detail)`
-
-**Result:** `res` is an `rm_ratio_result` (`rm_ratio_result_f32` for the `_f32` form) with `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` and `kind`. `kind` is `RM_RATIO_BOUNDED`, `RM_RATIO_OUTSIDE`, `RM_RATIO_AT_MOST`, `RM_RATIO_AT_LEAST` or `RM_RATIO_UNLIMITED`. A limit that does not exist is NaN; `rm_limit_exists(limit)` is false for it.
-
-**It fails when:** A common data rule is broken, a group has fewer than 2 values, `confidence` is outside (0, 1), or the mean of the second group is 0.
-
-### ratio_of_means_from_summary
-
-**In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
-
-**Call:** `call rm_ratio_of_means_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, res, status, detail)`
-
-**Result:** `res` is an `rm_ratio_result` (`rm_ratio_result_f32` for the `_f32` form) with `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` and `kind`. `kind` is `RM_RATIO_BOUNDED`, `RM_RATIO_OUTSIDE`, `RM_RATIO_AT_MOST`, `RM_RATIO_AT_LEAST` or `RM_RATIO_UNLIMITED`. A limit that does not exist is NaN; `rm_limit_exists(limit)` is false for it.
-
-**It fails when:** A common data rule is broken, a group has fewer than 2 values, `confidence` is outside (0, 1), or the mean of the second group is 0.
-
-### ratio_of_means_paired
-
-**In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
-
-**Call:** `call rm_ratio_of_means_paired(x, y, confidence, res, status, detail)`
-
-**Result:** `res` is an `rm_ratio_result` (`rm_ratio_result_f32` for the `_f32` form) with `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` and `kind`. `kind` is `RM_RATIO_BOUNDED`, `RM_RATIO_OUTSIDE`, `RM_RATIO_AT_MOST`, `RM_RATIO_AT_LEAST` or `RM_RATIO_UNLIMITED`. A limit that does not exist is NaN; `rm_limit_exists(limit)` is false for it.
-
-**It fails when:** A common data rule is broken, a group has fewer than 2 values, `confidence` is outside (0, 1), or the mean of the second group is 0.
-
 ### rank
 
 **In plain words:** Find where each measurement stands in a sorted list. Choose how equal values share their positions.
@@ -531,6 +601,56 @@ Every function has a single-precision twin with the suffix `_f32`.
 **Result:** A mean in U; it sorts `data` in place.
 
 **It fails when:** A common data rule is broken. The calculated result is not finite. The cut proportion is invalid.
+
+### t_test_one_sample
+
+**In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
+
+**Call:** `call rm_t_test_one_sample(x, mu0, confidence, res, detail, status)`
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is the mean.
+
+**It fails when:** `x` has fewer than 2 values or a value that is not finite (name `x`). `mu0` is not finite (name `mu0`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All values of `x` are equal, so the statistic is not defined (`NoValue`).
+
+### t_test_one_sample_from_summary
+
+**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
+
+**Call:** `call rm_t_test_one_sample_from_summary(mean, sd, n, mu0, confidence, res, detail, status)`
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data.
+
+**It fails when:** `mean`, `sd` or `mu0` is not finite, or `sd` is negative (names `mean`, `sd`, `mu0`). `n` is below 2 (name `n`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). `sd` is 0 (`NoValue`).
+
+### t_test_paired
+
+**In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
+
+**Call:** `call rm_t_test_paired(x, y, confidence, res, detail, status)`
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is the mean of x_i - y_i.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `y` has another length than `x` (name `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All differences are equal (`NoValue`).
+
+### t_test_two_sample
+
+**In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
+
+**Call:** `call rm_t_test_two_sample(x, y, variances, confidence, res, detail, status)`
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is mean(x) - mean(y). `df` is a float; the Welch value is not a whole number in general.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both groups have zero variance, so the statistic is not defined (`NoValue`).
+
+### t_test_two_sample_from_summary
+
+**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Call:** `call rm_t_test_two_sample_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, res, detail, status)`
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data.
+
+**It fails when:** A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`). A count is below 2 (names `n1`, `n2`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both standard deviations are 0 (`NoValue`).
 
 ### variance
 
@@ -634,7 +754,7 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 ## Not in this language
 
-Not in this language: abs, anova_one_way, anova_one_way_from_summary, bartlett, bartlett_from_summary, brown_forsythe, cohen_d, erfc, exp, f_test_variances, floor, from_f64, from_number, hedges_g, is_finite, is_nan, kruskal_wallis, levene, ln, ln_gamma, max, min, mul_add, number, sqrt, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, to_f64, total_cmp
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp
 
 The reason: the C library does not export these. They are Rust helpers or need a Rust type, so a program in this language cannot call them.
 
@@ -653,6 +773,37 @@ print *, rm_moments_mean(m)
 
 The test `fortran/test/test_streaming.f90` replays `tests/data/streaming.tsv` and tests invalid input.
 
+## Statistics bindings
+
+The following double-precision calls are available through `use ricemath_stats`:
+
+| Function | Fortran call before `status` and optional `detail` | Result record |
+| --- | --- | --- |
+| `t_test_one_sample` | `rm_t_test_one_sample(x, mu0, confidence, res)` | `rm_t_test_result` |
+| `t_test_two_sample` | `rm_t_test_two_sample(x, y, variances, confidence, res)` | `rm_t_test_result` |
+| `t_test_paired` | `rm_t_test_paired(x, y, confidence, res)` | `rm_t_test_result` |
+| `t_test_one_sample_from_summary` | `rm_t_test_one_sample_from_summary(mean, sd, n, mu0, confidence, res)` | `rm_t_test_result` |
+| `t_test_two_sample_from_summary` | `rm_t_test_two_sample_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, res)` | `rm_t_test_result` |
+| `cohen_d` | `rm_cohen_d(x, y, res)` | `real(c_double)` |
+| `hedges_g` | `rm_hedges_g(x, y, res)` | `real(c_double)` |
+| `anova_one_way` | `rm_anova_one_way(values, sizes, res)` | `rm_anova_result` |
+| `anova_one_way_from_summary` | `rm_anova_one_way_from_summary(n, mean, sd, res)` | `rm_anova_result` |
+| `kruskal_wallis` | `rm_kruskal_wallis(values, sizes, scratch, order, res)` | `rm_kruskal_wallis_result` |
+| `f_test_variances` | `rm_f_test_variances(x, y, res)` | `rm_f_test_result` |
+| `levene` | `rm_levene(values, sizes, centre, trim, work, res)` | `rm_levene_result` |
+| `brown_forsythe` | `rm_brown_forsythe(values, sizes, work, res)` | `rm_levene_result` |
+| `bartlett` | `rm_bartlett(values, sizes, res)` | `rm_bartlett_result` |
+| `bartlett_from_summary` | `rm_bartlett_from_summary(n, variance, res)` | `rm_bartlett_result` |
+| `describe_sample` | `rm_describe_sample(data, confidence, work, res)` | `rm_sample_summary` |
+| `compare_two_groups` | `rm_compare_two_groups(x, y, confidence, res)` | `rm_group_comparison` |
+| `compare_paired` | `rm_compare_paired(before, after, confidence, res)` | `rm_paired_comparison` |
+
+Group calls take contiguous `values` and a `sizes` array of `integer(c_size_t)`. Group counts and array lengths are inferred. Summary calls take equal-length arrays of counts and summary values. `variances` is 0 for pooled or 1 for Welch; `centre` is 0 for mean, 1 for median or 2 for trimmed mean, with fraction `trim`.
+
+Work arrays hold at least N values for `describe_sample`, `levene` and `brown_forsythe`. `kruskal_wallis` needs 2 N real values in `scratch` and N indexes in `order`. Inputs remain unchanged. `confidence` is a fraction in (0, 1).
+
+The records have the fields of the C header. In `rm_sample_summary`, `has_skewness` and `has_kurtosis` are zero when their corresponding field is NaN. The test `fortran/test/test_stats.f90` replays `tests/data/plain_api.tsv` and `tests/data/t_tests.tsv`, checks all result fields, and checks invalid inputs. The single-precision statistics forms are not part of these bindings.
+
 ## Running percentiles and histograms
 
 The types `rm_histogram` and `rm_sketch` (and the `_f32` twins) are plain records that you own, like the types above. The state keeps the address of your edge and count arrays: they must be contiguous variables that stay unchanged until the last call. One call adds a whole array.
@@ -668,7 +819,7 @@ Use `rm_histogram_push_array_skipping(h, xs, skipped)` to skip values that are n
 
 ## Release notes
 
-The series, histogram, kernel and regression functions are new in this release.
+The series, histogram, kernel and regression functions and the running statistics are new in this release.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

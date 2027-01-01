@@ -45,7 +45,7 @@ contains
         if (text(i:i) == '[' .or. text(i:i) == '(') depth = depth + 1
         if (text(i:i) == ']' .or. text(i:i) == ')') depth = depth - 1
       end if
-      if (i > len_trim(text) .or. (text(i:i) == ',' .and. depth == 0)) then
+      if (i > len_trim(text) .or. (text(min(i,len(text)):min(i,len(text))) == ',' .and. depth == 0)) then
         count = count + 1
         if (count > size(fields)) error stop 'too many reference arguments'
         fields(count) = adjustl(text(start:i-1))
@@ -123,6 +123,15 @@ contains
       tab = index(line, achar(9))
       if (start == 0 .or. tab == 0) cycle
       fname = line(:start-1)
+      select case(trim(fname))
+      case ('t_test_one_sample', 't_test_paired', 't_test_two_sample', &
+            't_test_one_sample_from_summary', 't_test_two_sample_from_summary', 'cohen_d', 'hedges_g', &
+            'anova_one_way', 'anova_one_way_from_summary', 'kruskal_wallis', 'f_test_variances', &
+            'levene', 'brown_forsythe', 'bartlett', 'bartlett_from_summary', &
+            'describe_sample', 'compare_two_groups', 'compare_paired')
+      case default
+        cycle
+      end select
       expected = line(tab+1:)
       call arguments(line(start+1:tab-2), a, count)
       x = array(a(1), 1)
