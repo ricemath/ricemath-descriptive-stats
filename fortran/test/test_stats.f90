@@ -356,3 +356,163 @@ contains
     end do
     close(u)
   end subroutine replay_plain
+
+  ! Given every oracle t-test row, when its wrapper runs, then all nine fields agree.
+  subroutine replay_t_tests(path)
+    character(len=*), intent(in) :: path
+    character(len=16000) :: line
+    character(len=4000) :: f(15)
+    real(c_double), allocatable :: x(:), y(:)
+    real(c_double) :: scalar, got(9), tol
+    type(rm_t_test_result) :: t
+    integer :: u, io, i, j, start, k, rows
+    integer(c_int32_t) :: status, variances
+    open(newunit=u, file=path, status='old', action='read')
+    rows = 0
+    do
+      read(u, '(a)', iostat=io) line
+      if (io /= 0) exit
+      if (len_trim(line) == 0 .or. line(1:1) == '#') cycle
+      start = 1
+      k = 0
+      do i = 1, len_trim(line)+1
+        if (i > len_trim(line) .or. line(i:i) == achar(9)) then
+          k = k + 1
+          if (k > size(f)) error stop 'too many t-test columns'
+          f(k) = line(start:i-1)
+          start = i+1
+        end if
+      end do
+      if (k /= size(f)) error stop 't-test column count'
+      variances = 0
+      if (trim(f(5)) == 'welch') variances = 1
+      x = array('['//trim(f(2))//']', 1)
+      if (trim(f(3)) /= '-') y = array('['//trim(f(3))//']', 1)
+      select case(trim(f(1)))
+      case ('t_test_one_sample')
+        call rm_t_test_one_sample(x, number(f(4)), number(f(6)), t, status)
+      case ('t_test_paired')
+        call rm_t_test_paired(x, y, number(f(6)), t, status)
+      case ('t_test_two_sample')
+        call rm_t_test_two_sample(x, y, variances, number(f(6)), t, status)
+      case ('t_test_one_sample_from_summary')
+        call rm_t_test_one_sample_from_summary(x(1), x(2), int(x(3),c_size_t), &
+                                               number(f(4)), number(f(6)), t, status)
+      case ('t_test_two_sample_from_summary')
+        call rm_t_test_two_sample_from_summary(x(1), x(2), int(x(3),c_size_t), &
+                                               y(1), y(2), int(y(3),c_size_t), variances, number(f(6)), t, status)
+      case ('cohen_d')
+        call rm_cohen_d(x, y, scalar, status)
+      case ('hedges_g')
+        call rm_hedges_g(x, y, scalar, status)
+      case default
+        error stop 'unknown t-test row'
+      end select
+      if (status /= RM_OK) call fail(trim(f(1))//' oracle status')
+      if (trim(f(1)) == 'cohen_d' .or. trim(f(1)) == 'hedges_g') then
+        call near(scalar, number(f(7)), 1.0e-10_c_double, trim(f(1)))
+      else
+        got = [t%statistic, t%df, t%p_two_sided, t%p_less, t%p_greater, &
+               t%estimate, t%standard_error, t%ci_low, t%ci_high]
+        do j = 1, size(got)
+          tol = 1.0e-10_c_double
+          if (j <= 2) tol = 1.0e-12_c_double
+          if (j >= 3 .and. j <= 5) then
+            if (.not. (abs(got(j)-number(f(j+6))) <= tol*abs(number(f(j+6))))) &
+              call fail(trim(f(1))//' oracle probability')
+          else
+            call near(got(j), number(f(j+6)), tol, trim(f(1)))
+          end if
+        end do
+      end if
+      rows = rows + 1
+    end do
+    close(u)
+    if (rows < 100) call fail('too few t-test oracle rows')
+    replayed = replayed + rows
+  end subroutine replay_t_tests
+
+  ! Given malformed arrays, options and confidence, when called, then status and detail report failure.
+  subroutine rejected()
+    real(c_double) :: x(3), y(3), work(6), scratch(12), scalar, bad(3)
+    integer(c_size_t) :: sizes(2), order(6), n(2)
+    integer(c_int32_t) :: status
+    type(rm_error_detail) :: detail
+    type(rm_t_test_result) :: tt
+    type(rm_anova_result) :: av
+    type(rm_kruskal_wallis_result) :: kw
+    type(rm_f_test_result) :: ft
+    type(rm_levene_result) :: lv
+    type(rm_bartlett_result) :: bt
+    type(rm_sample_summary) :: ss
+    type(rm_group_comparison) :: gc
+    type(rm_paired_comparison) :: pc
+    x = [1.0_c_double, 2.0_c_double, 4.0_c_double]
+    y = [2.0_c_double, 5.0_c_double, 3.0_c_double]
+    sizes = [3_c_size_t, 3_c_size_t]
+    n = sizes
+    bad = x
+    bad(2) = ieee_value(0.0_c_double, ieee_quiet_nan)
+    call rm_t_test_one_sample(x(:0), 0.0_c_double, 0.95_c_double, tt, status, detail)
+    call invalid(status, detail, 'x')
+    call rm_t_test_paired(x, y(:2), 0.95_c_double, tt, status, detail)
+    call invalid(status, detail, 'y')
+    call rm_t_test_two_sample(x, y, 9_c_int32_t, 0.95_c_double, tt, status, detail)
+    call invalid(status, detail, 'variances')
+    call rm_t_test_one_sample_from_summary(1.0_c_double, -1.0_c_double, 3_c_size_t, &
+                                         0.0_c_double, 0.95_c_double, tt, status, detail)
+    call invalid(status, detail, 'sd')
+    call rm_t_test_two_sample_from_summary(1.0_c_double, 1.0_c_double, 3_c_size_t, &
+                                         1.0_c_double, 1.0_c_double, 0_c_size_t, &
+                                         0_c_int32_t, 0.95_c_double, tt, status, detail)
+    call invalid(status, detail, 'n2')
+    call rm_cohen_d(x(:1), y, scalar, status, detail)
+    call invalid(status, detail, 'x')
+    call rm_hedges_g(x, y(:1), scalar, status, detail)
+    call invalid(status, detail, 'y')
+    call rm_anova_one_way([x,y], [2_c_size_t, 2_c_size_t], av, status, detail)
+    call invalid(status, detail, 'sizes')
+    call rm_anova_one_way_from_summary(n, x(:1), y(:2), av, status, detail)
+    call invalid(status, detail, 'mean')
+    call rm_anova_one_way_from_summary(n, x(:2), y(:1), av, status, detail)
+    call invalid(status, detail, 'sd')
+    call rm_kruskal_wallis([x,y], sizes, scratch(:1), order, kw, status, detail)
+    call invalid(status, detail, 'scratch')
+    call rm_kruskal_wallis([x,y], sizes, scratch, order(:1), kw, status, detail)
+    call invalid(status, detail, 'order')
+    call rm_f_test_variances(bad, y, ft, status, detail)
+    call invalid(status, detail, 'x')
+    call rm_levene([x,y], sizes, 9_c_int32_t, 0.0_c_double, work, lv, status, detail)
+    call invalid(status, detail, 'centre')
+    call rm_brown_forsythe([x,y], sizes, work(:1), lv, status, detail)
+    call invalid(status, detail, 'work')
+    call rm_bartlett([x,y], [0_c_size_t, 6_c_size_t], bt, status, detail)
+    call invalid(status, detail, '')
+    call rm_bartlett_from_summary(n, x(:1), bt, status, detail)
+    call invalid(status, detail, 'variance')
+    call rm_describe_sample(x, 0.95_c_double, work(:1), ss, status, detail)
+    call invalid(status, detail, 'work')
+    call rm_compare_two_groups(x, y, 1.0_c_double, gc, status, detail)
+    call invalid(status, detail, 'confidence')
+    call rm_compare_paired(x, y(:2), 0.95_c_double, pc, status, detail)
+    call invalid(status, detail, 'after')
+    ! Small samples expose missing optional shape statistics as NaN and zero flags.
+    call rm_describe_sample(x(:2), 0.95_c_double, work, ss, status)
+    if (status /= RM_OK .or. ss%count /= 2) call fail('small sample summary')
+    if (ss%has_skewness /= 0 .or. ss%has_kurtosis /= 0) call fail('small sample flags')
+    if (.not. ieee_is_nan(ss%skewness) .or. .not. ieee_is_nan(ss%kurtosis)) call fail('small sample NaNs')
+    call rm_describe_sample(x, 0.95_c_double, work, ss, status)
+    if (status /= RM_OK .or. ss%has_skewness /= 1 .or. ss%has_kurtosis /= 0) call fail('three sample flags')
+  end subroutine rejected
+
+  subroutine invalid(status, detail, input)
+    integer(c_int32_t), intent(in) :: status
+    type(rm_error_detail), intent(in) :: detail
+    character(len=*), intent(in) :: input
+    if (rm_error_kind(status) /= RM_INVALID_INPUT) call fail('invalid input '//input)
+    if (detail%code /= status) call fail('detail status '//input)
+    if (len(input) > 0) then
+      if (rm_detail_field(detail) /= input) call fail('detail field '//input//' got '//rm_detail_field(detail))
+    end if
+  end subroutine invalid
+end program test_stats
