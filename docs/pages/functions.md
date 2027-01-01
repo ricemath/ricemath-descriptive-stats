@@ -33,6 +33,7 @@ Examples, with their outputs:
 - `moments::mean_ratio(&[1_i64, 2], &mut [0.0; 2])` gives `Ok(1.5)`, exact.
 - `moments::mean_ratio(&[9_007_199_254_740_993_i64, 1], &mut [0.0; 2])` is an error, because `f64` cannot hold `9007199254740993`.
 
+
 ### Who uses it
 
 - Workshop managers compare delivery times from two suppliers.
