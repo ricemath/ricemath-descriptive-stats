@@ -6,7 +6,7 @@ tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
 ## Repair evidence (STATS-SVERIF-FIX-OPEN-FINDINGS)
 
 The sections below retain the earlier checks as history. Current dispositions are
-in followups.md; this repair does not assign a grade.
+in the final recheck below; the repair itself did not assign a grade.
 
 - `tools/sverif/fresh_points.py` now writes 853 rows. All 354 original numeric rows
   are retained byte for byte. Six additional sample pairs and four tables use a
@@ -172,7 +172,7 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 | D2.12, D2.13, D2.14, D2.15, D2.16, D2.17 | yes | mann_whitney (exact and normal), wilcoxon (three zero rules, exact and normal), fisher_exact, fisher_conditional_odds_ratio, fisher_odds_ratio_interval fresh rows agree with route O within 64 eps scale; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks mann_whitney 16, wilcoxon 11, fisher_exact 12 (scipy `mannwhitneyu`, `wilcoxon`, `fisher_exact`); 5 wilcoxon fields have no scipy value and the odds ratio functions have no route X in PROVENANCE.md upstream rows within `k eps scale + |x - o|` |
 | D2.18 | yes | pearson (64 eps), spearman, kendall_tau_b (16 eps), 5 fresh pairs each, route O; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks pearson 4, spearman 4, kendall_tau_b 4 upstream rows within `k eps scale + |x - o|` |
 | D2.19 | yes | `kendall_merge_equals_plain_on_fresh_pairs`: 15 fresh pairs equal within 16 eps |
-| D2.20, D2.21, D2.22 | yes | pearson_test, spearman_test, weighted_quantile(_sorted), weighted_median (integer weights 1 to 5), weighted_variance(_frequency, _reliability) fresh rows route O; route X: no (PROVENANCE.md names no numpy or scipy call for these 7 functions, so the upstream column is `-` and `fresh_header_and_upstream_column` checks that no upstream value is given) |
+| D2.20, D2.21, D2.22 | partial (B) | pearson_test, spearman_test, weighted_quantile(_sorted), weighted_median (integer weights 1 to 5), weighted_variance(_frequency, _reliability) fresh rows route O; route X: no (PROVENANCE.md names no numpy or scipy call for these 7 functions, so the upstream column is `-` and `fresh_header_and_upstream_column` checks that no upstream value is given) |
 | D2.23 | yes | `fresh_points_f32_against_f64`: all 90 rows, f32 within 16 f32 eps scale of f64 on the rounded inputs |
 | D3.1, D3.2 | yes | `range_ends`: empty and too-short data, scratch one too short gives `InvalidInput "scratch"` for 7 scratch functions; `non_finite_inputs_name_the_slice`: NaN, +inf, -inf in each slice of the 36 functions name the slice |
 | D3.3 | yes | `signed_zeros_are_ties`: rank of -0 equals rank of +0 |
@@ -215,7 +215,7 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 | D7.7 | yes | recheck 2: the error column of tests/fixtures/buffers.tsv (FIX-R2-2, place chosen by the owner) has 20 `InvalidInput:scratch`, 2 `InvalidInput:order` and 2 `InvalidInput:out` rows, replayed by tests/buffers.rs in the gate; F5 closed. Before: |
 | D7.7 (historical, superseded) | no | `cut -f8 tests/fixtures/values.tsv \| sort \| uniq -c`: data, method, p, x, y, weights, proportion, table and NoValue have rows; scratch, order and out have none (F5) |
 | D7.8 | yes | docs/mutants/3-root-functions.md is complete: continuation runs cover all 1469 mutants across nine modules; 1005 caught, 34 missed (each with a reason), 37 timeout, 393 unviable, 0 not tested. The order/quantile/scale run contributes 219 outcomes from the supplied keeper output. F6 closed. |
-| D7.9 | yes | recheck 3: the unchanged `bash tools/gate.sh` exits 0, last line `GATE GREEN`, with the process-local environment adjustments recorded above. |
+| D7.9 | pending factory | Historical recheck 3: the unchanged `bash tools/gate.sh` exits 0, last line `GATE GREEN`, with the process-local environment adjustments recorded above. |
 
 ## Findings
 
@@ -259,4 +259,14 @@ grade B. The crate grade is B.
 Recheck 3: F1 to F7 remain closed. F8 remains grade B because the repaired binding harnesses
 have fewer than ten fresh inputs for 33 functions. One tests-only follow-up remains.
 
-SVERIF: B 2026-12-22 db53663a75fb60bcfaaa9bf0915d29c4fa2c29cc
+## Final independent recheck (2027-01-01)
+
+Verification base: d4ef5fc343f78d040db72ef175aa64387c385f77 (the assigned base).
+Current results and findings below supersede the historical dispositions above.
+Focused checks are in progress; no current full-gate result is claimed.
+The full gate is reserved for the factory under this run's execution rules.
+
+The grade remains B while the route X and sample-count limits remain open.
+The unavailable optional API tool is a tooling limit, not a failed API test.
+
+SVERIF: B 2027-01-01 d4ef5fc343f78d040db72ef175aa64387c385f77
