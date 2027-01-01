@@ -11,3 +11,5 @@ The [Excel guide](https://github.com/ricemath/ricemath-descriptive-stats/blob/ma
 The formulas flatten ranges in row order and preserve inputs. Paired differences are after minus before. Undefined skewness and kurtosis become `#N/A` cells.
 
 Running accumulators require persistent mutable objects, which worksheet formulas cannot retain or pass. Their operations are documented individually in [language coverage](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/language-coverage.md). Work-buffer length helpers also have no worksheet counterpart because the WebAssembly wrapper owns those buffers.
+
+Running moments, weighted moments and quantile sketches have the same state limitation. `STATS.THEIL_SEN` allocates its slope work buffer internally through WebAssembly; worksheet callers supply no work buffer. The individual operations and `theil_sen_work_len` are listed in language coverage.

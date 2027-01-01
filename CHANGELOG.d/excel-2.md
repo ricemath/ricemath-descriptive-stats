@@ -1,0 +1,1 @@
+- Account for the remaining 27 Office.js C API gaps with technical reasons for mutable running state and the internally allocated Theil-Sen work buffer.
