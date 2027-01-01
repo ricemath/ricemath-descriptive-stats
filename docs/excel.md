@@ -117,6 +117,9 @@ weibull, linear, median_unbiased and normal_unbiased.
 | `STATS.CHI_SQUARE_GOF` [details](#chi_square_gof) | `observed`: Counts in the classes, whole numbers.; `expected`: Expected counts, in the unit of the counts, above 0. Same number of cells as observed.; `estimated_parameters`: Parameters fitted from the data, unitless whole number, 0 or more. | `chi_square_gof` |
 | `STATS.CHI_SQUARE_GOF_UNIFORM` [details](#chi_square_gof_uniform) | `observed`: Counts in at least two classes, whole numbers. | `chi_square_gof_uniform` |
 | `STATS.CHI_SQUARE_INDEPENDENCE` [details](#chi_square_independence) | `table`: Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0.; `yates`: Continuity correction, unitless: 1 applies it (2 by 2 table only), 0 does not. | `chi_square_independence` |
+| `STATS.COMPARE_PAIRED` [details](#compare_paired) | `before`: Finite sample values in the data unit; at least two values.; `after`: Finite sample values in the data unit; at least two values.; `confidence`: Confidence fraction, finite and strictly between zero and one. | `compare_paired` |
+| `STATS.COMPARE_TWO_GROUPS` [details](#compare_two_groups) | `x`: Finite sample values in the data unit; at least two values.; `y`: Finite sample values in the data unit; at least two values.; `confidence`: Confidence fraction, finite and strictly between zero and one. | `compare_two_groups` |
+| `STATS.DESCRIBE_SAMPLE` [details](#describe_sample) | `data`: Finite sample values in the data unit; at least two values.; `confidence`: Confidence fraction, finite and strictly between zero and one. | `describe_sample` |
 | `STATS.COHEN_D` [details](#cohen_d) | `x`: First sample in the data unit. At least two finite values.; `y`: Second sample in the data unit. At least two finite values. | `cohen_d` |
 | `STATS.CRAMERS_V` [details](#cramers_v) | `table`: Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0. | `cramers_v` |
 | `STATS.EXPECTED_COUNTS` [details](#expected_counts) | `table`: Counts, one range with a row for each group and a column for each class. Whole numbers. | `expected_counts` |
@@ -3763,6 +3766,93 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** Apply the step rule of the method at the level alpha.
 
+### compare_paired
+
+**In plain words:** Compare before and after values of the same items in one record.
+
+**Call:** `=STATS.COMPARE_PAIRED({1.3,2.7,4.1,7.9,3.3,5.6},{1.9,2.2,5.3,6.1,3.7,4.4},0.93)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `before` | numeric range | data unit | Finite sample values in the data unit; at least two values. | At least two finite values |
+| `after` | numeric range | data unit | Finite sample values in the data unit; at least two values. | At least two finite values |
+| `confidence` | number | unitless | Confidence fraction, finite and strictly between zero and one. | 0 < confidence < 1 |
+
+**Result:** One spilled row in this order: `count`, `mean_difference`, `sd_difference`, `t`, `df`, `p_two_sided`, `difference_low`, `difference_high`, `effect_dz`, `dz_low`, `dz_high`. Counts, degrees of freedom, probabilities and effect sizes are unitless. Locations and their bounds use the data unit; variance uses its square. Undefined skewness or kurtosis gives a `#N/A` cell.
+
+**Errors:** `#NUM!` names invalid input or an unavailable result. Samples must be finite, confidence must be strictly between zero and one, and paired ranges must have equal counts.
+
+**Example:**
+
+```excel
+=STATS.COMPARE_PAIRED({1.3,2.7,4.1,7.9,3.3,5.6},{1.9,2.2,5.3,6.1,3.7,4.4},0.93)
+```
+```text
+[[6.00000000000, -0.216666666667, 1.14963762407, -0.461643535748, 5.00000000000, 0.663725648827, -1.29491925703, 0.861585923696, -0.188465184273, -0.934714169962, 0.557783801416]]
+```
+
+**Method:** The same core method as `compare_paired`; see the function reference.
+
+### compare_two_groups
+
+**In plain words:** Compare the means of two groups with the Welch test, with the effect sizes of Cohen and Hedges.
+
+**Call:** `=STATS.COMPARE_TWO_GROUPS({1.3,2.7,4.1,7.9,3.3,5.6},{1.9,2.2,5.3,6.1,3.7,4.4},0.93)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | numeric range | data unit | Finite sample values in the data unit; at least two values. | At least two finite values |
+| `y` | numeric range | data unit | Finite sample values in the data unit; at least two values. | At least two finite values |
+| `confidence` | number | unitless | Confidence fraction, finite and strictly between zero and one. | 0 < confidence < 1 |
+
+**Result:** One spilled row in this order: `count_x`, `count_y`, `mean_x`, `mean_y`, `difference`, `t`, `df`, `p_two_sided`, `difference_low`, `difference_high`, `cohen_d`, `hedges_g`, `g_low`, `g_high`. Counts, degrees of freedom, probabilities and effect sizes are unitless. Locations and their bounds use the data unit; variance uses its square. Undefined skewness or kurtosis gives a `#N/A` cell.
+
+**Errors:** `#NUM!` names invalid input or an unavailable result. Samples must be finite, confidence must be strictly between zero and one, and paired ranges must have equal counts.
+
+**Example:**
+
+```excel
+=STATS.COMPARE_TWO_GROUPS({1.3,2.7,4.1,7.9,3.3,5.6},{1.9,2.2,5.3,6.1,3.7,4.4},0.93)
+```
+```text
+[[6.00000000000, 6.00000000000, 4.15000000000, 3.93333333333, 0.216666666667, 0.185137104259, 9.07196334371, 0.857194471880, -2.18622890834, 2.61956224168, 0.106888956981, 0.0986667295210, -0.948076690609, 1.14541014965]]
+```
+
+**Method:** The same core method as `compare_two_groups`; see the function reference.
+
+### describe_sample
+
+**In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape.
+
+**Call:** `=STATS.DESCRIBE_SAMPLE({1.3,2.7,4.1,7.9,3.3,5.6},0.93)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `data` | numeric range | data unit | Finite sample values in the data unit; at least two values. | At least two finite values |
+| `confidence` | number | unitless | Confidence fraction, finite and strictly between zero and one. | 0 < confidence < 1 |
+
+**Result:** One spilled row in this order: `count`, `mean`, `variance`, `std_dev`, `std_error`, `mean_low`, `mean_high`, `smallest`, `q1`, `median`, `q3`, `largest`, `iqr`, `skewness`, `kurtosis`. Counts, degrees of freedom, probabilities and effect sizes are unitless. Locations and their bounds use the data unit; variance uses its square. Undefined skewness or kurtosis gives a `#N/A` cell.
+
+**Errors:** `#NUM!` names invalid input or an unavailable result. Samples must be finite, confidence must be strictly between zero and one, and paired ranges must have equal counts.
+
+**Example:**
+
+```excel
+=STATS.DESCRIBE_SAMPLE({1.3,2.7,4.1,7.9,3.3,5.6},0.93)
+```
+```text
+[[6.00000000000, 4.15000000000, 5.42300000000, 2.32873356140, 0.950701495388, 1.96586567603, 6.33413432397, 1.30000000000, 2.85000000000, 3.70000000000, 5.22500000000, 7.90000000000, 2.37500000000, 0.688216901820, 0.250214824212]]
+```
+
+**Method:** The same core method as `describe_sample`; see the function reference.
+
+
 ## Errors
 
 | Condition | Cell | Message |
@@ -3804,7 +3894,7 @@ The running statistics (`RunningMoments`, `RunningWeighted`, `RunningCovariance`
 
 ## Missing: running percentiles and histograms
 
-This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+A worksheet formula cannot retain or pass the mutable state required by `RunningHistogram`, `QuantileSketch` or `push_slice_skipping`. Use batch histogram functions on ranges. Go and JavaScript provide the stateful interfaces.
 
 ## Release notes
 
