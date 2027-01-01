@@ -240,7 +240,349 @@ Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor
 - [`weighted_variance_reliability`](#weighted_variance_reliability)
 - [`wilcoxon`](#wilcoxon)
 - [`winsorized_mean`](#winsorized_mean)
+- [`anova_one_way`](#anova_one_way)
+- [`anova_one_way_from_summary`](#anova_one_way_from_summary)
+- [`bartlett`](#bartlett)
+- [`bartlett_from_summary`](#bartlett_from_summary)
+- [`brown_forsythe`](#brown_forsythe)
+- [`chi_square_gof`](#chi_square_gof)
+- [`chi_square_gof_uniform`](#chi_square_gof_uniform)
+- [`chi_square_independence`](#chi_square_independence)
+- [`cramers_v`](#cramers_v)
+- [`describe_sample`](#describe_sample)
+- [`expected_counts`](#expected_counts)
+- [`g_test_gof`](#g_test_gof)
+- [`g_test_independence`](#g_test_independence)
+- [`kruskal_wallis`](#kruskal_wallis)
+- [`levene`](#levene)
+- [`mcnemar`](#mcnemar)
+- [`p_adjust`](#p_adjust)
+- [`phi_coefficient`](#phi_coefficient)
+- [`reject`](#reject)
 - [`version`](#version)
+
+### anova_one_way
+
+**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
+
+**Call:** `ricemath.stats.anova_one_way(values, sizes)`
+
+**Inputs:** `values` holds the groups end to end. `sizes` holds their lengths, whose sum must equal the number of values.
+
+**Result:** A struct with fields `ss_between`, `ss_within`, `ss_total`, `df_between`, `df_within`, `ms_between`, `ms_within`, `f`, `p_value`, `eta_squared`, `omega_squared`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.anova_one_way([1 2 3 4 5 6], [3 3]);`
+
+**Method:** Calls `rm_stats_anova_one_way` through the C gateway, which allocates its work buffers.
+
+### anova_one_way_from_summary
+
+**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
+
+**Call:** `ricemath.stats.anova_one_way_from_summary(n, mean, sd)`
+
+**Inputs:** The count vector `n` and each summary vector must have the same length, one entry per group.
+
+**Result:** A struct with fields `ss_between`, `ss_within`, `ss_total`, `df_between`, `df_within`, `ms_between`, `ms_within`, `f`, `p_value`, `eta_squared`, `omega_squared`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.anova_one_way_from_summary([3 3], [2 5], [1 1]);`
+
+**Method:** Calls `rm_stats_anova_one_way_from_summary` through the C gateway, which allocates its work buffers.
+
+### bartlett
+
+**In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
+
+**Call:** `ricemath.stats.bartlett(values, sizes)`
+
+**Inputs:** `values` holds the groups end to end. `sizes` holds their lengths, whose sum must equal the number of values.
+
+**Result:** A struct with fields `statistic`, `df`, `p`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.bartlett([1 2 3 4 6 8], [3 3]);`
+
+**Method:** Calls `rm_stats_bartlett` through the C gateway, which allocates its work buffers.
+
+### bartlett_from_summary
+
+**In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
+
+**Call:** `ricemath.stats.bartlett_from_summary(n, variance)`
+
+**Inputs:** The count vector `n` and each summary vector must have the same length, one entry per group.
+
+**Result:** A struct with fields `statistic`, `df`, `p`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.bartlett_from_summary([3 3], [1 4]);`
+
+**Method:** Calls `rm_stats_bartlett_from_summary` through the C gateway, which allocates its work buffers.
+
+### brown_forsythe
+
+**In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
+
+**Call:** `ricemath.stats.brown_forsythe(values, sizes)`
+
+**Inputs:** `values` holds the groups end to end. `sizes` holds their lengths, whose sum must equal the number of values.
+
+**Result:** A struct with fields `statistic`, `df1`, `df2`, `p`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.brown_forsythe([1 2 3 4 6 8], [3 3]);`
+
+**Method:** Calls `rm_stats_brown_forsythe` through the C gateway, which allocates its work buffers.
+
+### chi_square_gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+**Call:** `ricemath.stats.chi_square_gof(observed, expected, estimated_parameters)`
+
+**Inputs:** Inputs are real vectors and scalar options; vectors are copied and scalar options broadcast.
+
+**Result:** A struct with fields `statistic`, `df`, `p_value`, `min_expected`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.chi_square_gof(uint64([12 7 9]), [10 9 9], 0);`
+
+**Method:** Calls `rm_stats_chi_square_gof` through the C gateway, which allocates its work buffers.
+
+### chi_square_gof_uniform
+
+**In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+**Call:** `ricemath.stats.chi_square_gof_uniform(observed)`
+
+**Inputs:** Inputs are real vectors and scalar options; vectors are copied and scalar options broadcast.
+
+**Result:** A struct with fields `statistic`, `df`, `p_value`, `min_expected`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.chi_square_gof_uniform(uint64([12 7 9]));`
+
+**Method:** Calls `rm_stats_chi_square_gof_uniform` through the C gateway, which allocates its work buffers.
+
+### chi_square_independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+**Call:** `ricemath.stats.chi_square_independence(counts, rows, cols, yates)`
+
+**Inputs:** `counts` is a vector in row order. Use `uint64` for exact large counts; floating counts must be non-negative integers at most 2^53.
+
+**Result:** A struct with fields `statistic`, `df`, `p_value`, `min_expected`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.chi_square_independence(uint64([10 20 30 40]), 2, 2, 0);`
+
+**Method:** Calls `rm_stats_chi_square_independence` through the C gateway, which allocates its work buffers.
+
+### cramers_v
+
+**In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+**Call:** `ricemath.stats.cramers_v(counts, rows, cols)`
+
+**Inputs:** `counts` is a vector in row order. Use `uint64` for exact large counts; floating counts must be non-negative integers at most 2^53.
+
+**Result:** A scalar association coefficient. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.cramers_v(uint64([10 20 30 40]), 2, 2);`
+
+**Method:** Calls `rm_stats_cramers_v` through the C gateway, which allocates its work buffers.
+
+### describe_sample
+
+**In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape.
+
+**Call:** `ricemath.stats.describe_sample(data, confidence)`
+
+**Inputs:** Inputs are real vectors and scalar options; vectors are copied and scalar options broadcast.
+
+**Result:** A struct with fields `count`, `mean`, `variance`, `std_dev`, `std_error`, `mean_low`, `mean_high`, `smallest`, `q1`, `median`, `q3`, `largest`, `iqr`, `skewness`, `has_skewness`, `kurtosis`, `has_kurtosis`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.describe_sample([1 2 3 4 5 6], 0.95);`
+
+**Method:** Calls `rm_stats_describe_sample` through the C gateway, which allocates its work buffers.
+
+### expected_counts
+
+**In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+**Call:** `ricemath.stats.expected_counts(counts, rows, cols)`
+
+**Inputs:** `counts` is a vector in row order. Use `uint64` for exact large counts; floating counts must be non-negative integers at most 2^53.
+
+**Result:** A column vector in input order. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.expected_counts(uint64([10 20 30 40]), 2, 2);`
+
+**Method:** Calls `rm_stats_expected_counts` through the C gateway, which allocates its work buffers.
+
+### g_test_gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:** `ricemath.stats.g_test_gof(observed, expected, estimated_parameters)`
+
+**Inputs:** Inputs are real vectors and scalar options; vectors are copied and scalar options broadcast.
+
+**Result:** A struct with fields `statistic`, `df`, `p_value`, `min_expected`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.g_test_gof(uint64([12 7 9]), [10 9 9], 0);`
+
+**Method:** Calls `rm_stats_g_test_gof` through the C gateway, which allocates its work buffers.
+
+### g_test_independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:** `ricemath.stats.g_test_independence(counts, rows, cols)`
+
+**Inputs:** `counts` is a vector in row order. Use `uint64` for exact large counts; floating counts must be non-negative integers at most 2^53.
+
+**Result:** A struct with fields `statistic`, `df`, `p_value`, `min_expected`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.g_test_independence(uint64([10 20 30 40]), 2, 2);`
+
+**Method:** Calls `rm_stats_g_test_independence` through the C gateway, which allocates its work buffers.
+
+### kruskal_wallis
+
+**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
+
+**Call:** `ricemath.stats.kruskal_wallis(values, sizes)`
+
+**Inputs:** `values` holds the groups end to end. `sizes` holds their lengths, whose sum must equal the number of values.
+
+**Result:** A struct with fields `h`, `df`, `p_value`, `tie_correction`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.kruskal_wallis([1 2 3 4 5 6], [3 3]);`
+
+**Method:** Calls `rm_stats_kruskal_wallis` through the C gateway, which allocates its work buffers.
+
+### levene
+
+**In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
+
+**Call:** `ricemath.stats.levene(values, sizes, centre, trim)`
+
+**Inputs:** `values` holds the groups end to end. `sizes` holds their lengths, whose sum must equal the number of values.
+
+**Result:** A struct with fields `statistic`, `df1`, `df2`, `p`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.levene([1 2 3 4 6 8], [3 3], 0, 0);`
+
+**Method:** Calls `rm_stats_levene` through the C gateway, which allocates its work buffers.
+
+### mcnemar
+
+**In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+**Call:** `ricemath.stats.mcnemar(counts, exact)`
+
+**Inputs:** `counts` is a vector in row order. Use `uint64` for exact large counts; floating counts must be non-negative integers at most 2^53. The two entries are `[b c]`; `exact` is 0 or 1.
+
+**Result:** A struct with fields `statistic`, `p_value`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.mcnemar(uint64([7 3]), 1);`
+
+**Method:** Calls `rm_stats_mcnemar` through the C gateway, which allocates its work buffers.
+
+### p_adjust
+
+**In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+**Call:** `ricemath.stats.p_adjust(p, method)`
+
+**Inputs:** `p` is a nonempty vector of probabilities in [0, 1]. Method codes 0 to 6 mean Bonferroni, Sidak, Holm, Holm-Sidak, Hochberg, Benjamini-Hochberg, and Benjamini-Yekutieli.
+
+**Result:** A column vector in input order. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.p_adjust([0.01 0.04 0.03], 2);`
+
+**Method:** Calls `rm_stats_p_adjust` through the C gateway, which allocates its work buffers.
+
+### phi_coefficient
+
+**In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+**Call:** `ricemath.stats.phi_coefficient(counts)`
+
+**Inputs:** `counts` is a vector in row order. Use `uint64` for exact large counts; floating counts must be non-negative integers at most 2^53. The four entries are `[a b c d]`.
+
+**Result:** A scalar association coefficient. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.phi_coefficient(uint64([10 20 30 40]));`
+
+**Method:** Calls `rm_stats_phi_coefficient` through the C gateway, which allocates its work buffers.
+
+### reject
+
+**In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+**Call:** `ricemath.stats.reject(p, alpha, method)`
+
+**Inputs:** `p` is a nonempty vector of probabilities in [0, 1]. Method codes 0 to 6 mean Bonferroni, Sidak, Holm, Holm-Sidak, Hochberg, Benjamini-Hochberg, and Benjamini-Yekutieli. `alpha` is strictly between 0 and 1.
+
+**Result:** A struct with the column vector `flags` (0 or 1) and the rejection `count`. Real results use single precision when an input is single.
+
+**Errors:** Invalid counts, shapes or options throw `ricemath:stats:invalid_input`.
+Request `[value, err]` to inspect C errors; gateway shape errors always throw.
+
+**Example:** `r = ricemath.stats.reject([0.01 0.04 0.03], 0.05, 5);`
+
+**Method:** Calls `rm_stats_reject` through the C gateway, which allocates its work buffers.
 
 ### t_test_one_sample
 

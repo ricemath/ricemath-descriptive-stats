@@ -13,7 +13,10 @@ load only one of them in Excel.
 
 ## Functions
 
-All 82 registered functions use double precision. `U` denotes the data unit;
+The additional statistical functions and their output columns are documented in
+[the XLL function list](../excel-xll/README.md).
+
+All registered functions use double precision. `U` denotes the data unit;
 variance has units U². Probabilities, correlations, ranks, proportions, weights
 and option codes are unitless. Ranges are flattened row by row, and paired
 ranges must have matching cell counts. Only numeric cells are accepted as data;
@@ -270,3 +273,32 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
 
 The wine prefix stays under `target/xll/wine`; the DLL overrides disable Mono
 and HTML runtime loading. A successful full gate ends with `GATE GREEN`.
+
+## Additional statistical functions
+
+| Excel name | Arguments | C function |
+| --- | --- | --- |
+| `STATS.ANOVA_ONE_WAY` | `data,sizes`; One-way ANOVA; concatenated groups and their sizes. | `rm_stats_anova_one_way` |
+| `STATS.ANOVA_ONE_WAY_FROM_SUMMARY` | `counts,means,sd`; ANOVA from equal-length counts, means and sample standard deviations. | `rm_stats_anova_one_way_from_summary` |
+| `STATS.BARTLETT` | `data,sizes`; Bartlett test of equal variances. | `rm_stats_bartlett` |
+| `STATS.BARTLETT_FROM_SUMMARY` | `counts,variances`; Bartlett test from equal-length counts and sample variances. | `rm_stats_bartlett_from_summary` |
+| `STATS.BROWN_FORSYTHE` | `data,sizes`; Brown-Forsythe test of equal variances. | `rm_stats_brown_forsythe` |
+| `STATS.LEVENE` | `data,sizes,centre,trim`; Levene test; centre 0 mean, 1 median, 2 trimmed; trim proportion. | `rm_stats_levene` |
+| `STATS.KRUSKAL_WALLIS` | `data,sizes`; Kruskal-Wallis test of concatenated groups. | `rm_stats_kruskal_wallis` |
+| `STATS.F_TEST_VARIANCES` | `x,y`; F test of two sample variances. | `rm_stats_f_test_variances` |
+| `STATS.COHEN_D` | `x,y`; Unitless standardized difference of two sample means. | `rm_stats_cohen_d` |
+| `STATS.HEDGES_G` | `x,y`; Unitless standardized difference of two sample means. | `rm_stats_hedges_g` |
+| `STATS.DESCRIBE_SAMPLE` | `data,confidence`; Sample description; confidence strictly between zero and one. | `rm_stats_describe_sample` |
+| `STATS.COMPARE_TWO_GROUPS` | `x,y,confidence`; Sample comparison; confidence strictly between zero and one. | `rm_stats_compare_two_groups` |
+| `STATS.COMPARE_PAIRED` | `x,y,confidence`; Sample comparison; confidence strictly between zero and one. | `rm_stats_compare_paired` |
+| `STATS.CHI_SQUARE_GOF` | `observed,expected,estimated_parameters`; Goodness of fit; nonnegative integer observed counts, expected counts and fitted parameter count. | `rm_stats_chi_square_gof` |
+| `STATS.G_TEST_GOF` | `observed,expected,estimated_parameters`; Goodness of fit; nonnegative integer observed counts, expected counts and fitted parameter count. | `rm_stats_g_test_gof` |
+| `STATS.CHI_SQUARE_GOF_UNIFORM` | `observed`; Chi-square fit to equal expected counts. | `rm_stats_chi_square_gof_uniform` |
+| `STATS.CHI_SQUARE_INDEPENDENCE` | `table,yates`; Chi-square independence; rectangular count range; yates 0 or 1. | `rm_stats_chi_square_independence` |
+| `STATS.G_TEST_INDEPENDENCE` | `table`; G test of independence of a rectangular count range. | `rm_stats_g_test_independence` |
+| `STATS.CRAMERS_V` | `table`; Unitless association of a rectangular count range. | `rm_stats_cramers_v` |
+| `STATS.EXPECTED_COUNTS` | `table`; Expected counts, flattened row by row. | `rm_stats_expected_counts` |
+| `STATS.PHI_COEFFICIENT` | `table`; Phi coefficient; four counts in row order. | `rm_stats_phi_coefficient` |
+| `STATS.MCNEMAR` | `discordant,exact`; McNemar test; two discordant counts; exact 0 or 1. | `rm_stats_mcnemar` |
+| `STATS.P_ADJUST` | `p,method`; Adjusted p-values; method 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 BH, 6 BY. | `rm_stats_p_adjust` |
+| `STATS.REJECT` | `p,alpha,method`; Rejection flags 0 or 1 in input order followed by the rejection count; alpha in [0,1], adjustment method 0 to 6. | `rm_stats_reject` |

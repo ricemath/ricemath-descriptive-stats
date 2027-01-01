@@ -1,0 +1,1 @@
+- Add native Ada regression, whole-task summaries, group variance and rank tests, Anderson-Darling tests, streaming batch updates and running histogram initialization. Document the overloaded streaming names in the coverage table.

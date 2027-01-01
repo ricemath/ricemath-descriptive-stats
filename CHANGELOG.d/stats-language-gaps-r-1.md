@@ -1,0 +1,1 @@
+- R: 14 new functions (counts tests, `rm_p_adjust`, `rm_reject`, `rm_describe_sample`, `rm_compare_two_groups`, `rm_compare_paired`) with a replay test of `tests/data/plain_api.tsv`; the streaming methods of `rm_running_covariance` and `rm_exponential_moments` are listed in `docs/language-coverage.md` under their R names (LIB-LNG-06, part 1 of 2).

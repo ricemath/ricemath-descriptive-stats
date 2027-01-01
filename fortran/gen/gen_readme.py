@@ -50,6 +50,8 @@ def build(lang: str, example_code: str, example_out: str) -> str:
         n = cp.normalize(name)
         if n in ref:
             canonical[n] = ref[n]
+    bindings = stats_bindings() if lang == "Fortran" else {}
+    canonical.update(stats_reference(bindings, ref))
     sections, missing = [], []
     for n in sorted(canonical):
         title, body = canonical[n]
@@ -62,6 +64,8 @@ def build(lang: str, example_code: str, example_out: str) -> str:
             names = [a.strip("*") for a in args if not a.endswith("_len") and a != "detail"]
             names = ["res" if a == "out" else a for a in names]
             call = f"call rm_{cname}({', '.join([*names, 'status'])})"
+            signature = bindings.get(cname, (", ".join([*names, "status"]), ""))[0]
+            call = f"call rm_{cname}({signature})"
         else:
             call = f'CALL STATIC "rm_stats_{cname}" USING ... RETURNING RC'
         lines = [f"### {title}", "", f"**In plain words:** {plain}", "", f"**Call:** `{call}`"]
@@ -98,7 +102,12 @@ def build(lang: str, example_code: str, example_out: str) -> str:
         "",
         "## Functions",
         "",
-        "Every function has a single-precision twin with the suffix `_f32`.",
+        (
+            "Functions with a single-precision twin use the suffix `_f32`. "
+            "The Statistics bindings section lists double-precision calls."
+            if lang == "Fortran"
+            else "Every function has a single-precision twin with the suffix `_f32`."
+        ),
         "",
         "\n\n".join(sections),
         "",
@@ -114,6 +123,53 @@ def build(lang: str, example_code: str, example_out: str) -> str:
         else "Every function is here.",
         "",
         TEXT[lang]["streaming"],
+        *(
+            [
+                "## Statistics bindings",
+                "",
+                "The following double-precision calls are available through `use ricemath_stats`:",
+                "",
+                "| Function | Fortran call before `status` and optional `detail` | Result record |",
+                "| --- | --- | --- |",
+                *[
+                    (
+                        f"| `{name}` | `rm_{name}({args.removesuffix(', status, detail')})` "
+                        f"| `{result}` |"
+                    )
+                    for name, (args, result) in bindings.items()
+                ],
+                "",
+                (
+                    "Group calls take contiguous `values` and a `sizes` array of "
+                    "`integer(c_size_t)`. "
+                    "Group counts and array lengths are inferred. Summary calls take equal-length "
+                    "arrays of counts and summary values. `variances` is 0 for pooled "
+                    "or 1 for Welch; "
+                    "`centre` is 0 for mean, 1 for median or 2 for trimmed mean, with "
+                    "fraction `trim`."
+                ),
+                "",
+                (
+                    "Work arrays hold at least N values for `describe_sample`, `levene` and "
+                    "`brown_forsythe`. `kruskal_wallis` needs 2 N real values in `scratch` and N "
+                    "indexes in `order`. Inputs remain unchanged. `confidence` is a "
+                    "fraction in (0, 1)."
+                ),
+                "",
+                (
+                    "The records have the fields of the C header. In `rm_sample_summary`, "
+                    "`has_skewness` and `has_kurtosis` are zero when their "
+                    "corresponding field is NaN. "
+                    "The test `fortran/test/test_stats.f90` replays `tests/data/plain_api.tsv` and "
+                    "`tests/data/t_tests.tsv`, checks all result fields, and checks "
+                    "invalid inputs. "
+                    "The single-precision statistics forms are not part of these bindings."
+                ),
+                "",
+            ]
+            if lang == "Fortran"
+            else []
+        ),
         "## Release notes",
         "",
         TEXT[lang]["notes"],
@@ -122,6 +178,32 @@ def build(lang: str, example_code: str, example_out: str) -> str:
         "",
     ]
     return "\n".join(page)
+
+
+def stats_reference(
+    bindings: dict[str, tuple[str, str]], ref: dict[str, tuple[str, str]]
+) -> dict[str, tuple[str, str]]:
+    """Include statistics sections even when the Rust function is in a nested module."""
+    return {cp.normalize(name): ref[cp.normalize(name)] for name in bindings}
+
+
+def stats_bindings() -> dict[str, tuple[str, str]]:
+    """Read the available double-precision statistics calls from the wrapper generator."""
+    source = (ROOT / "fortran/src/ricemath_stats_generated.f90").read_text(encoding="utf-8")
+    rows = {}
+    for name, args, body in re.findall(
+        r"  subroutine rm_(\w+)\(([^\n]+)\)\n(.*?)  end subroutine", source, re.DOTALL
+    ):
+        match = re.search(
+            r"type\((rm_(?:t_test_result|anova_result|kruskal_wallis_result|"
+            r"f_test_result|levene_result|bartlett_result|sample_summary|"
+            r"group_comparison|paired_comparison))\), intent\(out\) :: res",
+            body,
+        )
+        if match or name in ("cohen_d", "hedges_g"):
+            result = match[1] if match else "real(c_double)"
+            rows[name] = (args, result)
+    return rows
 
 
 TEXT = {
@@ -217,6 +299,33 @@ TEXT = {
 
 def main() -> None:
     """Write both pages."""
+    if sys.argv[1:] == ["--fortran"]:
+        page = ROOT / "fortran/README.md"
+        old = page.read_text(encoding="utf-8")
+        code_match = re.search(r"```fortran\n(.*?)```", old, re.DOTALL)
+        output_match = re.search(r"```text\n(.*?)```", old, re.DOTALL)
+        if code_match is None or output_match is None:
+            message = "Fortran README must contain example code and output blocks"
+            raise ValueError(message)
+        code = code_match[1]
+        output = output_match[1]
+        new = build("Fortran", code, output)
+        # Keep existing sections supplied by other language tasks unchanged.
+        pattern = r"^### (\w+)\n.*?(?=^### |^## |\Z)"
+        sections = {m[1]: m[0] for m in re.finditer(pattern, old, re.MULTILINE | re.DOTALL)}
+        current = {m[1]: m[0] for m in re.finditer(pattern, new, re.MULTILINE | re.DOTALL)}
+        sections.update({name: body for name, body in current.items() if name in stats_bindings()})
+        start = new.index("### ")
+        end = new.index("## Not in this language")
+        new = new[:start] + "".join(sections[name] for name in sorted(sections)) + new[end:]
+        # Preserve the separately maintained running-percentile documentation.
+        extra = re.search(
+            r"## Running percentiles and histograms\n.*?(?=## Release notes)", old, re.DOTALL
+        )
+        if extra:
+            new = new.replace("## Release notes", extra[0] + "## Release notes")
+        page.write_text(new, encoding="utf-8")
+        return
     tmp = Path(tempfile.gettempdir())
     f_out = (tmp / "ex.out").read_text(encoding="utf-8")
     c_out = (tmp / "cb" / "ex.out").read_text(encoding="utf-8")

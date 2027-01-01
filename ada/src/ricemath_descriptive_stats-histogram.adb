@@ -532,4 +532,34 @@ is
              (Long_Float'Min
                 (1.0, Long_Float'Max (0.0, Sum / Long_Float (Data'Length)))));
    end Kde_Gaussian_Cdf;
+   procedure Create
+     (State  : in out Running_Histogram;
+      Edges  : Vector;
+      Counts : in out Count_Vector;
+      Fault  : out Error) is
+   begin
+      Fault := (Kind => Ok);
+      if Counts'Length = 0 then
+         Fault := Invalid ("counts", "must hold at least one bin");
+      elsif Edges'Length /= Counts'Length + 1 then
+         Fault := Invalid ("edges", "must have one more value than counts");
+      elsif State.Edge_Count /= Edges'Length then
+         Fault := Invalid ("counts", "must match the state bin count");
+      else
+         for I in Edges'Range loop
+            if not Ops64.Is_Finite (Long_Float (Edges (I)))
+              or else (I > Edges'First and then Edges (I) <= Edges (I - 1))
+            then
+               Fault :=
+                 Invalid ("edges", "must be finite and strictly increasing");
+               return;
+            end if;
+         end loop;
+         State.Edges := Edges;
+         State.Counts := [others => 0];
+         State.Below := 0;
+         State.Above := 0;
+         Counts := [others => 0];
+      end if;
+   end Create;
 end Ricemath_Descriptive_Stats.Histogram;

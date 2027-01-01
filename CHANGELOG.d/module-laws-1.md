@@ -1,0 +1,1 @@
+- Add 2,000-case fixed-seed laws for ANOVA, autocorrelation, categorical tests, censored statistics, Fisher odds-ratio intervals and histograms, with module coverage and documented tolerance checks.
