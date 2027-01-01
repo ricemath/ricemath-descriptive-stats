@@ -63,6 +63,29 @@ and each list only becomes shorter. A language with no gap has no file.
 | excel-xll | running_covariance_merge | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
 | excel-xll | running_covariance_push | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
 | excel-xll | running_covariance_push_array | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| go | exponential_moments_count | the name is ExponentialMoments.Count |
+| go | exponential_moments_init | the name is NewExponentialMoments |
+| go | exponential_moments_mean | the name is ExponentialMoments.Mean |
+| go | exponential_moments_push | the name is ExponentialMoments.Push |
+| go | exponential_moments_push_array | the name is ExponentialMoments.PushSlice |
+| go | exponential_moments_standard_deviation | the name is ExponentialMoments.StandardDeviation |
+| go | exponential_moments_variance | the name is ExponentialMoments.Variance |
+| go | running_covariance_correlation | the name is RunningCovariance.Correlation |
+| go | running_covariance_count | the name is RunningCovariance.Count |
+| go | running_covariance_covariance | the name is RunningCovariance.Covariance |
+| go | running_covariance_init | the name is NewRunningCovariance |
+| go | running_covariance_intercept | the name is RunningCovariance.Intercept |
+| go | running_covariance_merge | the name is RunningCovariance.Merge |
+| go | running_covariance_push | the name is RunningCovariance.Push |
+| go | running_covariance_push_array | the name is RunningCovariance.PushSlice |
+| go | running_covariance_slope | the name is RunningCovariance.Slope |
+| go | running_histogram_init | the name is NewRunningHistogram |
+| go | running_histogram_merge | the name is RunningHistogram.Merge |
+| go | running_histogram_push_array | the name is RunningHistogram.PushSlice |
+| go | running_histogram_push_array_skipping | the name is RunningHistogram.PushSliceSkipping |
+| go | running_histogram_quantile_bins | the name is RunningHistogram.QuantileBins |
+| go | running_moments_count | the name is RunningMoments.Count |
+| go | running_moments_init | the name is NewRunningMoments |
 | perl | exponential_moments_count | the name is Math::RiceMath::Stats::ExponentialMoments->count |
 | perl | exponential_moments_init | the name is Math::RiceMath::Stats::ExponentialMoments->new |
 | perl | exponential_moments_mean | the name is Math::RiceMath::Stats::ExponentialMoments->mean |
