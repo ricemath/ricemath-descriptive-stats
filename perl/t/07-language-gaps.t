@@ -170,42 +170,41 @@ sub replay_histogram {
 }
 
 sub replay_t_tests {
-    my @fields = qw(statistic df p_two_sided p_less p_greater estimate standard_error ci_low ci_high);
+    my @fields
+        = qw(statistic df p_two_sided p_less p_greater estimate standard_error ci_low ci_high);
     my %seen;
     for my $row ( rows( 'data', 't_tests.tsv' ) ) {
         my ( $name, $xs, $ys, $mu0, $kind, $confidence, @want ) = @{$row};
         next if $name !~ /\At_test_/xms || @want != 9 || grep { !/\A[-+\deE.]+\z/xms } @want;
         my $variances = $kind eq 'welch' ? 1 : 0;
         my @summary   = map { [ split /,/xms, $_ ] } ( $xs, $ys );
-        my @args;
-        if ( $name eq 't_test_one_sample' ) { @args = ( list($xs), $mu0, $confidence ); }
-        elsif ( $name eq 't_test_two_sample' ) {
-            @args = ( list($xs), list($ys), $variances, $confidence );
-        }
-        elsif ( $name eq 't_test_paired' ) { @args = ( list($xs), list($ys), $confidence ); }
-        elsif ( $name eq 't_test_one_sample_from_summary' ) {
-            @args = ( @{ $summary[0] }, $mu0, $confidence );
-        }
-        elsif ( $name eq 't_test_two_sample_from_summary' ) {
-            @args = ( @{ $summary[0] }, @{ $summary[1] }, $variances, $confidence );
-        }
-        else { next; }
-        my $got = Math::RiceMath::Stats->can($name)->(@args);
+        my %args      = (
+            t_test_one_sample              => [ list($xs), $mu0,      $confidence ],
+            t_test_two_sample              => [ list($xs), list($ys), $variances, $confidence ],
+            t_test_paired                  => [ list($xs),        list($ys), $confidence ],
+            t_test_one_sample_from_summary => [ @{ $summary[0] }, $mu0,      $confidence ],
+            t_test_two_sample_from_summary =>
+                [ @{ $summary[0] }, @{ $summary[1] }, $variances, $confidence ],
+        );
+        next if !exists $args{$name};
+        my $got = Math::RiceMath::Stats->can($name)->( @{ $args{$name} } );
         near( $got->{ $fields[$_] }, $want[$_], 1e-9, "$name $fields[$_]" ) for 0 .. $#fields;
         $seen{$name} = 1;
     }
     is( [ sort keys %seen ],
-        [qw(t_test_one_sample t_test_one_sample_from_summary t_test_paired t_test_two_sample t_test_two_sample_from_summary)],
+        [   qw(t_test_one_sample t_test_one_sample_from_summary t_test_paired t_test_two_sample t_test_two_sample_from_summary)
+        ],
         'Given t_tests.tsv, all five t tests were replayed'
     );
     return;
 }
 
 sub replay_sketch {
+
     # Given the sketch row of plain_api.tsv (relative error 0.01, smallest value 1e-6).
     my $state = Math::RiceMath::Stats::running_sketch_init( 0.01, 1.0e-6, 4096 );
     my $other = Math::RiceMath::Stats::running_sketch_init( 0.01, 1.0e-6, 4096 );
-    Math::RiceMath::Stats::running_sketch_push_array( $state, [ 0.3, 1.7 ] );
+    Math::RiceMath::Stats::running_sketch_push_array( $state, [  0.3, 1.7 ] );
     Math::RiceMath::Stats::running_sketch_push_array( $other, [ -2.9, 2.2 ] );
     Math::RiceMath::Stats::running_sketch_merge( $state, $other );
     my $got = Math::RiceMath::Stats::running_sketch_quantile( $state, 0.5 );
@@ -219,6 +218,7 @@ sub replay_sketch {
 }
 
 sub replay_quantile_bins {
+
     # Given the running histogram row of plain_api.tsv: values 0.3, 1.7, 2.9, 2.2 on edges 0..3.
     my $state = Math::RiceMath::Stats::running_histogram_init( [ 0, 1, 2, 3 ] );
     Math::RiceMath::Stats::running_histogram_push_array( $state, [ 0.3, 1.7, 2.9, 2.2 ] );
