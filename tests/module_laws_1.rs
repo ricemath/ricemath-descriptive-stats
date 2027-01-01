@@ -329,7 +329,7 @@ fn censored_mean_reflects_and_intervals_contain_the_estimate() {
     }
 }
 
-// Tolerance: the exact support-endpoint cases in docs/methods/fisher.md need no rounding.
+// Tolerance: the exact support-endpoint cases in spec/odds_ratio.yaml need no rounding.
 // Positive integer b,c,d in 1..=30 and zero a put the observation at the lower support endpoint.
 #[test]
 fn fisher_support_endpoint_has_zero_lower_bound() {
@@ -372,7 +372,10 @@ fn fisher_row_swap_reciprocates_interval_bounds() {
                 .unwrap();
         let input = (table, confidence);
         for product in [lo * swapped_hi, hi * swapped_lo] {
-            assert!((product - 1.0).abs() <= 128.0 * f64::EPSILON, "input={input:?}, product={product}");
+            assert!(
+                (product - 1.0).abs() <= 128.0 * f64::EPSILON,
+                "input={input:?}, product={product}"
+            );
         }
     }
 }
@@ -450,6 +453,113 @@ fn histogram_widths_and_kernels_follow_change_of_units() {
             2e-12,
             &input,
         );
+    }
+}
+
+// Tolerance: spec/histogram.yaml route O gives 1e-12; paired densities use 2e-12.
+// Unit weights reduce the weighted definitions in docs/methods/histogram.md to counts.
+#[test]
+fn histogram_unit_weights_agree_with_counts_and_equal_density() {
+    let mut random = Random(163);
+    for _ in 0..CASES {
+        let data = random.sample();
+        let bins = random.integer(1, 10);
+        let edges: Vec<_> = (0..=bins)
+            .map(|i| -8.0 + 16.0 * number(i) / number(bins))
+            .collect();
+        let weights = vec![1.0; data.len()];
+        let (mut counts, mut sums, mut density, mut weighted, mut equal) = (
+            vec![0; bins],
+            vec![0.0; bins],
+            vec![0.0; bins],
+            vec![0.0; bins],
+            vec![0.0; bins],
+        );
+        let total = histogram_weighted(&data, &weights, &edges, &mut sums).unwrap();
+        let input = (&data, bins);
+        close(total, number(data.len()), 0.0, &input);
+        histogram_density(&data, &edges, &mut counts, &mut density).unwrap();
+        histogram_weighted_density(&data, &weights, &edges, &mut weighted).unwrap();
+        histogram_equal_density(&data, -8.0, 8.0, bins, &mut counts, &mut equal).unwrap();
+        for i in 0..bins {
+            close(sums[i], number(counts[i]), 0.0, &input);
+            close(weighted[i], density[i], 2e-12, &input);
+            close(equal[i], density[i], 2e-12, &input);
+        }
+    }
+}
+
+// Tolerance: spec/censored.yaml route O gives 1e-13 (1 + |value|), doubled for two calls.
+// Symmetries follow the score and variance definitions in docs/methods/censored.md.
+#[test]
+fn censored_group_swap_reverses_logrank_and_preserves_kendall() {
+    let mut random = Random(167);
+    for _ in 0..CASES {
+        let mut x = random.sample();
+        x.push(random.number(-8.0, 8.0)); // At least three pairs for generalized Kendall.
+        let mut y = vec![-8.0, 8.0];
+        y.extend((2..x.len()).map(|_| random.number(-8.0, 8.0)));
+        let xd: Vec<_> = (0..x.len())
+            .map(|i| i < 2 || random.word() % 2 == 0)
+            .collect();
+        let yd: Vec<_> = (0..y.len())
+            .map(|i| i < 2 || random.word() % 2 == 0)
+            .collect();
+        let input = (&x, &xd, &y, &yd);
+        for censoring in [Censoring::Left, Censoring::Right] {
+            for weight in [CensoredWeight::Logrank, CensoredWeight::Gehan] {
+                let mut order = vec![0; x.len() + y.len()];
+                let a = logrank_test(
+                    &x,
+                    &xd,
+                    &y,
+                    &yd,
+                    censoring,
+                    weight,
+                    Alternative::TwoSided,
+                    &mut order,
+                )
+                .unwrap();
+                let b = logrank_test(
+                    &y,
+                    &yd,
+                    &x,
+                    &xd,
+                    censoring,
+                    weight,
+                    Alternative::TwoSided,
+                    &mut order,
+                )
+                .unwrap();
+                close(a.score, -b.score, 2e-13, &input);
+                close(a.variance, b.variance, 2e-13, &input);
+                close(a.statistic, -b.statistic, 2e-13, &input);
+                close(a.p_value, b.p_value, 2e-13, &input);
+            }
+            let a = generalized_kendall(
+                &x,
+                &xd,
+                censoring,
+                &y,
+                &yd,
+                censoring,
+                Alternative::TwoSided,
+            )
+            .unwrap();
+            let b = generalized_kendall(
+                &y,
+                &yd,
+                censoring,
+                &x,
+                &xd,
+                censoring,
+                Alternative::TwoSided,
+            )
+            .unwrap();
+            close(a.tau, b.tau, 2e-13, &input);
+            close(a.variance, b.variance, 2e-13, &input);
+            close(a.p_value, b.p_value, 2e-13, &input);
+        }
     }
 }
 

@@ -9,3 +9,4 @@ Coverage guard failed as intended, naming anova. Existing module tests replay fi
 Wrote eight seeded laws across all six modules, including ties, rectangular integer tables, variable lengths, and support endpoints. Running focused tests before adding broader identities.
 Added categorical identities, censored reflection, reciprocal Fisher intervals, and histogram unit changes. No implementation fault found in the first focused run.
 All twelve module laws plus coverage guard are written. Checking strict all-target clippy and the interval tolerance source before final validation.
+Strict all-target clippy passed. Matched Fisher reciprocal tolerance to the existing 128-epsilon contract; added remaining weighted-histogram and censored-test identities.
