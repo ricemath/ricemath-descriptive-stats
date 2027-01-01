@@ -1,0 +1,4 @@
+I will check the repository plan and Go APIs for the 25 requested running-statistics functions.
+I will reuse existing methods where they implement the C-header functions, and record their names in coverage documentation.
+I will add any missing implementation and replay coverage, regenerate the Go gap list, and run focused checks.
+The full gate is reserved for factory validation by the session instructions.
