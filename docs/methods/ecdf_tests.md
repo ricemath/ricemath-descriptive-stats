@@ -97,3 +97,23 @@ Source: NIST/SEMATECH e-Handbook of Statistical Methods, Section 1.3.5.14 (the p
 
 Source for the functions of this file except `ks_one_sample_work_len`: the limit laws and statistics are
 published results; no text was read; they stay in the gap list.
+
+## kolmogorov_sf_u
+
+The plain call supplies the value unchanged. Independent standard deviations follow the first-order rule `s² = sum (derivative × input standard deviation)²`. Central differences in `f64` compare left and right slopes at two widths. Domain boundaries use a one-sided estimate. No finite agreed slope gives `NoValue`; a domain limit within two input standard deviations gives `NearLimit`. Only the tail argument is measured; sample size and contour position are exact settings.
+
+## kuiper_sf_u
+
+The plain call supplies the value unchanged. Independent standard deviations follow the first-order rule `s² = sum (derivative × input standard deviation)²`. Central differences in `f64` compare left and right slopes at two widths. Domain boundaries use a one-sided estimate. No finite agreed slope gives `NoValue`; a domain limit within two input standard deviations gives `NearLimit`. Only the tail argument is measured; sample size and contour position are exact settings.
+
+## anderson_darling_sf_u
+
+The plain call supplies the value unchanged. Independent standard deviations follow the first-order rule `s² = sum (derivative × input standard deviation)²`. Central differences in `f64` compare left and right slopes at two widths. Domain boundaries use a one-sided estimate. No finite agreed slope gives `NoValue`; a domain limit within two input standard deviations gives `NearLimit`. Only the tail argument is measured; sample size and contour position are exact settings.
+
+## anderson_darling_sf_at_u
+
+The plain call supplies the value unchanged. Independent standard deviations follow the first-order rule `s² = sum (derivative × input standard deviation)²`. Central differences in `f64` compare left and right slopes at two widths. Domain boundaries use a one-sided estimate. No finite agreed slope gives `NoValue`; a domain limit within two input standard deviations gives `NearLimit`. Only the tail argument is measured; sample size and contour position are exact settings.
+
+## kolmogorov_exact_sf_u
+
+The plain call supplies the value unchanged. Independent standard deviations follow the first-order rule `s² = sum (derivative × input standard deviation)²`. Central differences in `f64` compare left and right slopes at two widths. Domain boundaries use a one-sided estimate. No finite agreed slope gives `NoValue`; a domain limit within two input standard deviations gives `NearLimit`. Only the tail argument is measured; sample size and contour position are exact settings.

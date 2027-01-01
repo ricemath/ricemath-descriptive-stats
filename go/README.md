@@ -2550,6 +2550,13 @@ Use `errors.Is(err, stats.ErrInvalidInput)` to classify an error. Use `errors.As
 
 The tests compared every Go result with a high-precision reference value, within a tolerance of a few steps of the number type, for both `float32` and `float64`. The Go code follows the steps of the Rust code, so a Go result can differ from the Rust result in the last bits. The shared validation report lists the largest error of all functions: 1.12 times the unit of rounding of the number type, scaled for the case. The Rust, C, Perl and Go pages share this report.
 
+### Forms with uncertainty that are not in this language yet
+
+| Name | Reason |
+|---|---|
+| `trimmed_mean_u` | not in this language yet |
+| `winsorized_mean_u` | not in this language yet |
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).

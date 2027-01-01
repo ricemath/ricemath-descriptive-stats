@@ -3,11 +3,14 @@ name: location
 module: location
 status: implemented
 row: ROBUST-LOCATION
-functions: [trimmed_mean, winsorized_mean, hodges_lehmann]
+functions: [trimmed_mean, winsorized_mean, hodges_lehmann, trimmed_mean_u, winsorized_mean_u]
+no_rows: [trimmed_mean_u, winsorized_mean_u]
 signatures: |
   pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
   pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
   pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error>
+  pub fn trimmed_mean_u<T: Float + num_core::measured::MeasuredFloat>( data: &[num_core::measured::Measured<T>], proportion: T, work: &mut [T], ) -> Result<num_core::measured::Uncertain<T>, Error>
+  pub fn winsorized_mean_u<T: Float + num_core::measured::MeasuredFloat>( data: &[num_core::measured::Measured<T>], proportion: T, work: &mut [T], ) -> Result<num_core::measured::Uncertain<T>, Error>
 summary: "the trimmed mean, the winsorized mean (k = floor(n proportion) values at each end) and the Hodges-Lehmann estimator (the median of the Walsh averages)"
 fixture: values.tsv trimmed_mean
 formula: "k = floor(n proportion) exact; trimmed: mean of x(k+1) .. x(n-k); winsorized: the k extreme values at each end replaced by x(k+1) and x(n-k), mean of n values; Hodges-Lehmann: median of (x_i + x_j) / 2, i <= j"
@@ -33,3 +36,4 @@ validation:
     what: "proportion 0 gives the mean; a shift and a scale move each estimate; a symmetric sample gives its centre; an outlier moved far does not change the trimmed mean (k >= 1) or the Hodges-Lehmann estimate by more than the data gap"
     test: tests/location.rs
 types: [f32, f64]
+uncertainty_validation: "tests/uncertain_rest.rs: analytic derivatives or fixed-seed Monte Carlo, plain result bit identity and input errors"

@@ -419,9 +419,11 @@ fn fisher_exact_test_block_1() -> Result<(), ricemath_descriptive_stats::Error> 
 // Given the uncertainty page, when its plain call runs, then the mean is 2.5.
 #[test]
 fn numbers_with_an_uncertainty_block_1() -> Result<(), ricemath_descriptive_stats::Error> {
-    use ricemath_descriptive_stats::mean;
-    let m = mean(&[1.0_f64, 2.0, 3.0, 4.0])?;
-    assert_eq!(m, 2.5);
+    use num_core::measured::Measured;
+    use ricemath_descriptive_stats::location::trimmed_mean_u;
+    let data = [1.0_f64, 2.0, 4.0, 10.0].map(|x| Measured::new(x, 0.1).unwrap());
+    let result = trimmed_mean_u(&data, 0.25, &mut [0.0; 4])?;
+    assert_eq!(result.value, 3.0);
     Ok(())
 }
 
