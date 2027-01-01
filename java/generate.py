@@ -50,7 +50,8 @@ def java_type(t: str) -> str:
 
 
 SCALARS = {"double": (8, "D", "double"), "float": (4, "F", "float"),
-           "size_t": (8, "L", "long"), "int32_t": (4, "I", "int")}
+           "size_t": (8, "L", "long"), "uint64_t": (8, "L", "long"),
+           "int32_t": (4, "I", "int")}
 
 
 def struct_layout(name: str) -> tuple[list[tuple[str, str, str, int]], int]:

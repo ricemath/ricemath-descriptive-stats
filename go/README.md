@@ -2486,6 +2486,31 @@ The C streaming operations use Go constructors and methods. All accept `float32`
 | `running_histogram_quantile_bins` | `RunningHistogram.QuantileBins` |
 | `running_moments_count` | `RunningMoments.Count` |
 | `running_moments_init` | `NewRunningMoments` |
+| `running_moments_kurtosis` | `RunningMoments.Kurtosis` |
+| `running_moments_max` | `RunningMoments.Max` |
+| `running_moments_mean` | `RunningMoments.Mean` |
+| `running_moments_merge` | `RunningMoments.Merge` |
+| `running_moments_min` | `RunningMoments.Min` |
+| `running_moments_push` | `RunningMoments.Push` |
+| `running_moments_push_array` | `RunningMoments.PushSlice` |
+| `running_moments_skewness` | `RunningMoments.Skewness` |
+| `running_moments_standard_deviation` | `RunningMoments.StandardDeviation` |
+| `running_moments_standard_error` | `RunningMoments.StandardError` |
+| `running_moments_variance` | `RunningMoments.Variance` |
+| `running_moments_variance_population` | `RunningMoments.VariancePopulation` |
+| `running_sketch_init` | `NewQuantileSketch` |
+| `running_sketch_merge` | `QuantileSketch.Merge` |
+| `running_sketch_push_array` | `QuantileSketch.PushSlice` |
+| `running_sketch_push_array_skipping` | `QuantileSketch.PushSliceSkipping` |
+| `running_sketch_quantile` | `QuantileSketch.Quantile` |
+| `running_weighted_count` | `RunningWeighted.Count` |
+| `running_weighted_init` | `NewRunningWeighted` |
+| `running_weighted_mean` | `RunningWeighted.Mean` |
+| `running_weighted_merge` | `RunningWeighted.Merge` |
+| `running_weighted_push` | `RunningWeighted.Push` |
+| `running_weighted_push_array` | `RunningWeighted.PushSlice` |
+| `running_weighted_sum_of_weights` | `RunningWeighted.SumOfWeights` |
+| `running_weighted_variance` | `RunningWeighted.Variance` |
 
 `NewRunningMoments[T]()` and `NewRunningCovariance[T]()` return empty states. Their `Count()` methods return exact `uint64` counts. Covariance methods return sample covariance, Pearson correlation, slope and intercept of y on x. Each takes no argument and returns `(T, error)`; covariance uses the product of the data units, slope uses y units per x unit, intercept uses y units, and correlation has no unit. `Push(x, y)` adds one finite pair, `PushSlice(xs, ys)` adds equal-length slices, and `Merge(other)` joins two states. Too few pairs gives invalid input; zero spread for correlation or slope gives `ErrNoValue`.
 
@@ -2494,6 +2519,13 @@ The C streaming operations use Go constructors and methods. All accept `float32`
 The covariance and exponential `PushSlice` methods stop at the first error and retain earlier valid additions. Unequal covariance slice lengths fail before a change. Empty slices succeed. Counts must stay below the exact count limit of the number type.
 
 `NewRunningHistogram(edges)` returns `(*RunningHistogram[T], error)` for finite, strictly increasing edges. `PushSlice(xs)` counts finite values; invalid input leaves the state unchanged. `PushSliceSkipping(xs)` returns `(int, error)`, skipping nonfinite values and reporting their count. `Merge(other)` needs identical edges and checks count overflow. `QuantileBins(q)` returns `(lo, hi T, err error)` for finite `0 <= q <= 1`; a quantile outside the edges gives `ErrNoValue`. Bounds use the data unit and counts have no unit. Bins include their left edge, and the last bin also includes its right edge.
+
+
+`RunningMoments` methods `Mean()`, `Min()` and `Max()` return `(T, error)` and need at least one value. `Variance()` returns sample variance and needs two values; `VariancePopulation()` divides by the count and needs one. `StandardDeviation()` is the square root of sample variance; `StandardError()` is the square root of sample variance divided by count. `Skewness(bias)` and `Kurtosis(bias)` return dimensionless shape measures, with excess kurtosis; pass `BiasBiased` or `BiasCorrected`. Corrected skewness needs three values and corrected kurtosis needs four; zero spread gives `ErrNoValue`. `Push(x)` adds one finite value; `PushSlice(xs)` checks the entire slice before adding values, and invalid input leaves the state unchanged. `Merge(other)` joins another state.
+
+`NewRunningWeighted[T]()` makes an empty weighted state. `Push(x, w)` adds a finite value and a finite weight strictly above zero. `PushSlice(xs, ws)` needs equal lengths and adds pairs in order; on a failing pair, earlier valid pairs remain. Unequal lengths fail before a change, and empty slices succeed. `Merge(other)` joins two states. `Count()` gives the `uint64` count, `SumOfWeights()` gives `T`, and `Mean()` and `Variance()` return `(T, error)`. Variance divides the weighted squared deviations by the sum of weights. Empty mean and variance give invalid input; weight sums that the type cannot hold give `ErrNoValue`. Mean uses the data unit and variance its square.
+
+`NewQuantileSketch(relativeError, minAbs, bins)` returns `(*QuantileSketch[T], error)` with Go-owned count buffers. It needs finite `0 < relativeError < 1`, positive finite `minAbs`, at least one bin per sign and a finite covered range. `PushSlice(xs)` checks for nonfinite values before adding any; `PushSliceSkipping(xs)` skips nonfinite values and returns their count as `(int, error)`. `Merge(other)` requires matching parameters and bin counts. `Quantile(q)` needs a nonempty state and `q` in `[0, 1]`, and returns `(SketchQuantile[T], error)`. The record has `Value` in the data unit and `BoundHolds`, which states whether the relative error bound holds for that result. Values outside the covered range are counted, and a quantile in that range does not claim the bound.
 
 ## Errors
 

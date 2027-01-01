@@ -511,7 +511,7 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     """Return the test lines of `name_ratio`: it agrees with the plain form and refuses 2^53 + 1."""
     call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
     plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
-    checked = f.result.startswith("Result")
+    checked = re.fullmatch(r"Result<.*, Error>", f.result) is not None
     if formula:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
@@ -678,7 +678,7 @@ def main() -> None:
                     path.unlink()
     elif args == ["--join"]:
         JOINED.write_text(
-            joined([m for m in modules() if (LISTS / f"{m}.tsv").is_file()]),
+            joined(sorted(m for m in modules() if (LISTS / f"{m}.tsv").is_file())),
             encoding="utf-8",
         )
     elif args and set(args) <= {"--check", "--complete"}:

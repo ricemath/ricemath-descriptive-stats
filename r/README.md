@@ -1890,7 +1890,24 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 ## Running statistics
 
-`rm_running_covariance()` has the methods `count`, `covariance`, `correlation` and `intercept`. `rm_exponential_moments(alpha)` has `push`, `push_array`, `count`, `mean`, `variance` and `standard_deviation`.
+The constructors return mutable objects. Every constructor takes `single = FALSE`;
+set it to `TRUE` for single precision. The constructor is the C `init` operation.
+
+| Constructor | Methods |
+| --- | --- |
+| `rm_running_moments()` | `push(x)`, `push_array(x)`, `merge(other)`, `count()`, `mean()`, `variance()`, `variance_population()`, `standard_deviation()`, `standard_error()`, `min()`, `max()`, `skewness(unbiased = TRUE)`, `kurtosis(unbiased = TRUE)` |
+| `rm_running_weighted()` | `push(x, y)`, `push_array(x, y)`, `merge(other)`, `count()`, `sum_of_weights()`, `mean()`, `variance()` |
+| `rm_running_covariance()` | `push(x, y)`, `push_array(x, y)`, `merge(other)`, `count()`, `covariance()`, `correlation()`, `slope()`, `intercept()` |
+| `rm_exponential_moments(alpha)` | `push(x)`, `push_array(x)`, `count()`, `mean()`, `variance()`, `standard_deviation()` |
+
+For weighted objects, `y` supplies the strictly positive weights. `count()` counts
+values; `variance()` divides by the sum of weights. For moments,
+`variance()` is sample variance and `variance_population()` divides by the count.
+The shape methods give skewness and excess kurtosis, with an optional sample correction.
+
+`push`, `push_array` and `merge` return the receiving object invisibly so calls can
+be chained. Merge objects of the same kind and precision; the source object stays
+unchanged. Invalid inputs and undefined results use the error classes described above.
 
 ## Missing: running percentiles and histograms
 

@@ -178,3 +178,8 @@ pub fn pearson_batch<T: Float>(
     kernel::run(rows, out, |(a, b)| correlation::pearson(a, b));
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
