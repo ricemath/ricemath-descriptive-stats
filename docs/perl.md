@@ -2837,6 +2837,8 @@ These functions return Perl hash references for C result records and allocate sc
 
 ### compare_paired
 
+Call `compare_paired` with the arguments below.
+
 `compare_paired($before, $after, $confidence)`
 
 **In plain words:** Compare before and after values of the same items in one record.
@@ -2845,6 +2847,8 @@ Returns a hash reference with counts, differences, test results, intervals and e
 
 ### compare_two_groups
 
+Call `compare_two_groups` with the arguments below.
+
 `compare_two_groups($x, $y, $confidence)`
 
 **In plain words:** Compare the means of two groups with the Welch test, with the effect sizes of Cohen and Hedges.
@@ -2852,6 +2856,8 @@ Returns a hash reference with counts, differences, test results, intervals and e
 Returns a hash reference with counts, means, test results, intervals and effect sizes.
 
 ### describe_sample
+
+Call `describe_sample` with the arguments below.
 
 `describe_sample($data, $confidence)`
 
@@ -2874,6 +2880,8 @@ Returns a hash reference with the C summary fields; absent skewness and kurtosis
 **Method:** The same method as the Rust function `f_test_variances`; see the function reference.
 
 ### fit_work_len
+
+Call `fit_work_len` with the arguments below.
 
 `fit_work_len($n, $p)`
 
@@ -2925,11 +2933,15 @@ Returns the number of workspace values for a fit; overflow returns the C size li
 
 ### running_histogram_init
 
+Call `running_histogram_init` with the arguments below.
+
 `running_histogram_init($edges)`
 
 Returns an opaque state hash that owns the C state and its edge and count buffers. Keep it unchanged until the last call. The input edges are copied.
 
 ### running_histogram_merge
+
+Call `running_histogram_merge` with the arguments below.
 
 `running_histogram_merge($state, $other)`
 
@@ -2937,11 +2949,15 @@ Adds the other histogram to state and returns state. Both histograms must have i
 
 ### running_histogram_push_array
 
+Call `running_histogram_push_array` with the arguments below.
+
 `running_histogram_push_array($state, $data)`
 
 Adds finite values and returns state. A rejected array leaves the histogram unchanged.
 
 ### running_histogram_push_array_skipping
+
+Call `running_histogram_push_array_skipping` with the arguments below.
 
 `running_histogram_push_array_skipping($state, $data)`
 
