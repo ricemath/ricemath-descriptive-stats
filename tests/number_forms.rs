@@ -74,6 +74,49 @@ for name, params, doc in found:
     );
 }
 
+#[test]
+fn php_generator_records_deferred_forms_and_keeps_orphans_visible() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/gen_php.py").is_file()
+        || !tool_present::tool_present("python3", "--version")
+    {
+        return;
+    }
+    let script = r"
+import runpy
+module = runpy.run_path('tools/gen_php.py')
+is_form = module['is_number_form']
+names = {'rm_stats_probe', 'rm_stats_probe_ratio', 'rm_stats_probe_i64',
+         'rm_stats_orphan_ratio', 'rm_stats_probe_batch'}
+assert is_form('rm_stats_probe_ratio', names)
+assert is_form('rm_stats_probe_i64', names)
+assert not is_form('rm_stats_orphan_ratio', names)
+assert not is_form('rm_stats_probe_batch', names)
+outputs = module['outputs']()
+root = module['ROOT']
+reasons = outputs[root / 'php/not-in-this-package.tsv']
+page = outputs[root / 'php/README.md']
+assert 'rm_stats_kaplan_meier_interval_ratio\t' in reasons
+assert 'rm_stats_kaplan_meier_interval_i64\t' in reasons
+for line in reasons.splitlines():
+    if line.startswith('#'):
+        continue
+    name, reason = line.split('\t')
+    assert reason == 'the forms of this language come with its own task'
+    assert '`' + name + '`' in page
+";
+    let run = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+}
+
 fn tool(root: &Path, args: &[&str]) -> (bool, String) {
     let path = root.join("tools/gen_number_forms.py");
     let run = Command::new("python3")
