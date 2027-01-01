@@ -12,6 +12,7 @@ import { test } from 'node:test';
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const tools = [
+  'javac', 'java', 'javadoc', 'dotnet', 'R', 'Rscript',
   'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go', 'gofumpt',
   'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'nm', 'node',
   'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc',
@@ -109,12 +110,14 @@ test('Rust target discovery failure is diagnosed', () => {
 
 test('the gate requires the same tools and Rust targets', () => {
   const source = readFileSync(gate, 'utf8');
-  const start = source.indexOf('\nrequire_tools pyright maturin');
+  const start = source.indexOf('\nrequire_tools ');
   assert.ok(start !== -1);
   const block = source.slice(start + 1, source.indexOf('\n\n', start + 1)).replace(/\\\n/g, ' ');
   const words = block.trim().split(/\s+/);
   for (const name of tools) assert.ok(words.includes(name), name);
   for (const name of targets) assert.ok(words.includes(`target:${name}`), name);
+  const programs = words.slice(1).filter((name) => !name.includes(':'));
+  assert.deepEqual(programs.toSorted(), tools.toSorted());
 });
 
 test('require_tools names every missing tool at one time and exits 1', () => {
