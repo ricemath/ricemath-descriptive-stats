@@ -9,7 +9,7 @@
   "main": "./stats.js",
   "types": "./stats.d.ts",
   "exports": { ".": { "types": "./stats.d.ts", "import": "./stats.js", "default": "./stats.js" }, "./streaming": { "types": "./streaming.d.ts", "import": "./streaming.js", "default": "./streaming.js" } },
-  "files": ["stats.js", "stats.d.ts", "streaming.js", "streaming.d.ts", "stats.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "files": ["number-forms.js", "stats.js", "stats.d.ts", "streaming.js", "streaming.d.ts", "stats.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": { "access": "public" },
   "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-descriptive-stats.git", "directory": "wasm/js" },
   "engines": { "node": ">=22" },
