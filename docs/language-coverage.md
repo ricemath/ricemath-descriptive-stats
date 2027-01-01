@@ -43,6 +43,32 @@ and each list only becomes shorter. A language with no gap has no file.
 | r | running_covariance_covariance | the name is `rm_running_covariance()$covariance` |
 | r | running_covariance_init | the name is `rm_running_covariance()`, the constructor |
 | r | running_covariance_intercept | the name is `rm_running_covariance()$intercept` |
+| r | running_covariance_merge | the name is `rm_running_covariance()$merge` |
+| r | running_covariance_push | the name is `rm_running_covariance()$push` |
+| r | running_covariance_push_array | the name is `rm_running_covariance()$push_array` |
+| r | running_covariance_slope | the name is `rm_running_covariance()$slope` |
+| r | running_moments_count | the name is `rm_running_moments()$count` |
+| r | running_moments_init | the name is `rm_running_moments()`, the constructor |
+| r | running_moments_kurtosis | the name is `rm_running_moments()$kurtosis` |
+| r | running_moments_max | the name is `rm_running_moments()$max` |
+| r | running_moments_mean | the name is `rm_running_moments()$mean` |
+| r | running_moments_merge | the name is `rm_running_moments()$merge` |
+| r | running_moments_min | the name is `rm_running_moments()$min` |
+| r | running_moments_push | the name is `rm_running_moments()$push` |
+| r | running_moments_push_array | the name is `rm_running_moments()$push_array` |
+| r | running_moments_skewness | the name is `rm_running_moments()$skewness` |
+| r | running_moments_standard_deviation | the name is `rm_running_moments()$standard_deviation` |
+| r | running_moments_standard_error | the name is `rm_running_moments()$standard_error` |
+| r | running_moments_variance | the name is `rm_running_moments()$variance` |
+| r | running_moments_variance_population | the name is `rm_running_moments()$variance_population` |
+| r | running_weighted_count | the name is `rm_running_weighted()$count` |
+| r | running_weighted_init | the name is `rm_running_weighted()`, the constructor |
+| r | running_weighted_mean | the name is `rm_running_weighted()$mean` |
+| r | running_weighted_merge | the name is `rm_running_weighted()$merge` |
+| r | running_weighted_push | the name is `rm_running_weighted()$push` |
+| r | running_weighted_push_array | the name is `rm_running_weighted()$push_array` |
+| r | running_weighted_sum_of_weights | the name is `rm_running_weighted()$sum_of_weights` |
+| r | running_weighted_variance | the name is `rm_running_weighted()$variance` |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
