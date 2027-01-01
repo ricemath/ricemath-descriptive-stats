@@ -48,7 +48,7 @@ package body Ricemath_Descriptive_Stats.Regression is
          end if;
       end loop;
       if N < (if Origin then 2 else 3) then
-         R.Fault := Invalid ("weights", "too few positive weights");
+         R.Fault := Invalid ("x", "too few positive weights");
          return R;
       end if;
       if Origin then

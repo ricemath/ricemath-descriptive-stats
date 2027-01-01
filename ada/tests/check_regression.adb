@@ -148,10 +148,17 @@ begin
             E := Summary.Fault;
          elsif Kind = "fit_work_len" then
             Which := 7;
-            pragma
-              Assert
-                (Fit_Work_Len (Natural'Value (F (2)), Natural'Value (F (3)))
-                   = Natural'Value (Item (Item (F (6), ':', 2), ';', 1)));
+            declare
+               A    : constant Vector := List (F (4));
+               Want : constant Long_Float :=
+                 Parse (Item (F (6), ':', 2)).Value;
+            begin
+               pragma
+                 Assert
+                   (Long_Float
+                      (Fit_Work_Len (Natural (A (1)), Natural (A (2))))
+                      = Want);
+            end;
          else
             Active := False;
          end if;
