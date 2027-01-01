@@ -216,7 +216,7 @@ procedure Check_Histogram with SPARK_Mode => Off is
                      pragma Assert (E.Kind = Invalid_Input);
                   end;
                   declare
-                     State, Part : H.Running_Sketch (1024);
+                     State, Part : H.Running_Sketch (2 * 1024 + 5);
                      Sorted : Vector := D;
                      procedure Sort is new Ada.Containers.Generic_Array_Sort
                        (Positive, Real, Vector);

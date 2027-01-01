@@ -108,10 +108,11 @@ is
    function Quantile_Bins
      (State : Running_Histogram; Q : Real) return Interval_Result;
 
-   --  Logarithmic bins, with explicit counts for zero and values outside range.
-   type Running_Sketch (Bins : Positive) is record
+   --  Capacity = 2 * bins + 5, with at least one bin per sign.
+   --  Five counters track zero and values outside the logarithmic range.
+   type Running_Sketch (Capacity : Positive) is record
       Alpha, Min_Abs, Log_Gamma : Real := 0.0;
-      Counts : Count_Vector (1 .. 2 * Bins + 5) := [others => 0];
+      Counts : Count_Vector (1 .. Capacity) := [others => 0];
    end record;
    type Sketch_Result is record
       Fault : Error;

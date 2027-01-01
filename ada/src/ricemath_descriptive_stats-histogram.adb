@@ -667,6 +667,10 @@ is
         others => <>);
    end Quantile_Bins;
 
+   function Bin_Count (State : Running_Sketch) return Natural;
+   function Bin_Count (State : Running_Sketch) return Natural is
+     ((State.Capacity - 5) / 2);
+
    function Bound (State : Running_Sketch; K : Natural) return Real;
    function Bound (State : Running_Sketch; K : Natural) return Real is
      (Real (Long_Float (State.Min_Abs)
@@ -679,7 +683,9 @@ is
       Gamma, Lg, Top : Long_Float;
    begin
       Fault := (Kind => Ok);
-      if not (Relative_Error > 0.0 and Relative_Error < 1.0) then
+      if State.Capacity < 7 or else State.Capacity mod 2 = 0 then
+         Fault := Invalid ("pos", "capacity must be twice the bin count plus five");
+      elsif not (Relative_Error > 0.0 and Relative_Error < 1.0) then
          Fault := Invalid ("relative_error", "must be in (0, 1)");
       elsif not Ops64.Is_Finite (Long_Float (Min_Abs)) or Min_Abs <= 0.0 then
          Fault := Invalid ("min_abs", "must be finite and above zero");
@@ -687,13 +693,13 @@ is
          Gamma := (1.0 + Long_Float (Relative_Error))
            / (1.0 - Long_Float (Relative_Error));
          Lg := Ops64.Ln (Gamma);
-         if Lg <= 0.0 or else Lg * Long_Float (State.Bins - 1)
+         if Lg <= 0.0 or else Lg * Long_Float (Bin_Count (State) - 1)
            > Ops64.Ln (Long_Float (Real'Last)) - Ops64.Ln (Long_Float (Min_Abs))
          then
             Fault := Invalid ("pos", "range is not finite for this type");
             return;
          end if;
-         Top := Long_Float (Min_Abs) * Ops64.Exp (Lg * Long_Float (State.Bins - 1));
+         Top := Long_Float (Min_Abs) * Ops64.Exp (Lg * Long_Float (Bin_Count (State) - 1));
          if not Ops64.Is_Finite (Top) then
             Fault := Invalid ("pos", "range is not finite");
             return;
@@ -712,7 +718,7 @@ is
       Total : Long_Long_Integer := 0;
    begin
       Fault := (Kind => Ok);
-      if State.Bins /= Other.Bins or State.Alpha /= Other.Alpha
+      if Bin_Count (State) /= Bin_Count (Other) or State.Alpha /= Other.Alpha
         or State.Min_Abs /= Other.Min_Abs
       then
          Fault := Invalid ("other", "must have equal error, range and length");
@@ -735,7 +741,7 @@ is
      (State : in out Running_Sketch; Data : Vector;
       Skipped : out Natural; Fault : out Error)
    is
-      Part : Running_Sketch (State.Bins) := State;
+      Part : Running_Sketch (State.Capacity) := State;
       K, Index : Natural;
    begin
       Skipped := 0;
@@ -750,20 +756,20 @@ is
             Skipped := Skipped + 1;
          else
             if X = 0.0 then
-               Index := State.Bins + 3;
+               Index := Bin_Count (State) + 3;
             else
                if abs X < State.Min_Abs then
                   K := 0;
-               elsif abs X > Bound (State, State.Bins - 1) then
-                  K := State.Bins + 1;
+               elsif abs X > Bound (State, Bin_Count (State) - 1) then
+                  K := Bin_Count (State) + 1;
                else
                   K := 1;
-                  while K < State.Bins and then abs X > Bound (State, K - 1) loop
+                  while K < Bin_Count (State) and then abs X > Bound (State, K - 1) loop
                      K := K + 1;
                   end loop;
                end if;
-               Index := (if X < 0.0 then State.Bins + 2 - K
-                         else State.Bins + 4 + K);
+               Index := (if X < 0.0 then Bin_Count (State) + 2 - K
+                         else Bin_Count (State) + 4 + K);
             end if;
             Part.Counts (Index) := Part.Counts (Index) + 1;
          end if;
@@ -803,18 +809,18 @@ is
       for I in State.Counts'Range loop
          Cum := Cum + State.Counts (I);
          if Cum > 0 and then Long_Float (Cum) >= Target then
-            if I = State.Bins + 3 then
+            if I = Bin_Count (State) + 3 then
                R.Value := 0.0;
                R.Bound_Holds := True;
             else
-               K := (if I < State.Bins + 3 then State.Bins + 2 - I
-                     else I - State.Bins - 4);
-               R.Bound_Holds := K > 0 and K <= State.Bins;
+               K := (if I < Bin_Count (State) + 3 then Bin_Count (State) + 2 - I
+                     else I - Bin_Count (State) - 4);
+               R.Bound_Holds := K > 0 and K <= Bin_Count (State);
                R.Value := (if K = 0 then State.Min_Abs
-                 elsif K > State.Bins then Bound (State, State.Bins - 1)
+                 elsif K > Bin_Count (State) then Bound (State, Bin_Count (State) - 1)
                  else 2.0 * Bound (State, K - 1)
                    / (Real (Ops64.Exp (Long_Float (State.Log_Gamma))) + 1.0));
-               if I < State.Bins + 3 then
+               if I < Bin_Count (State) + 3 then
                   R.Value := -R.Value;
                end if;
             end if;
