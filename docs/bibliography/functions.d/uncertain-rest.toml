@@ -1,0 +1,35 @@
+["kolmogorov_sf_u"]
+kind = "definition"
+method = "docs/methods/ecdf_tests.md#kolmogorov_sf_u"
+refs = []
+
+["kuiper_sf_u"]
+kind = "definition"
+method = "docs/methods/ecdf_tests.md#kuiper_sf_u"
+refs = []
+
+["anderson_darling_sf_u"]
+kind = "definition"
+method = "docs/methods/ecdf_tests.md#anderson_darling_sf_u"
+refs = []
+
+["anderson_darling_sf_at_u"]
+kind = "definition"
+method = "docs/methods/ecdf_tests.md#anderson_darling_sf_at_u"
+refs = []
+
+["kolmogorov_exact_sf_u"]
+kind = "definition"
+method = "docs/methods/ecdf_tests.md#kolmogorov_exact_sf_u"
+refs = []
+
+["trimmed_mean_u"]
+kind = "definition"
+method = "docs/methods/location.md#trimmed_mean_u"
+refs = []
+
+["winsorized_mean_u"]
+kind = "definition"
+method = "docs/methods/location.md#winsorized_mean_u"
+refs = []
+

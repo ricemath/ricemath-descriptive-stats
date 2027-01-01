@@ -1125,10 +1125,10 @@ pub fn kolmogorov_sf_u<T: Float + num_core::measured::MeasuredFloat>(
     let ([std_dev], warning) = crate::numeric_slope::std_devs(
         |&[v]| kolmogorov_sf(v).ok().map(|r| [r]),
         &["x"], &[x.value().to_f64()], &[x.std_dev().to_f64()],
-    ).map_err(|_| crate::error::no_value("no single finite slope at this input"))?;
+    ).map_err(|_| no_value("no single finite slope at this input"))?;
     let std_dev = T::from_f64(std_dev);
     if !std_dev.is_finite() {
-        return Err(crate::error::no_value("standard deviation is not finite"));
+        return Err(no_value("standard deviation is not finite"));
     }
     Ok(num_core::measured::Uncertain { value, std_dev, warning })
 }
@@ -1156,10 +1156,10 @@ pub fn kuiper_sf_u<T: Float + num_core::measured::MeasuredFloat>(
     let ([std_dev], warning) = crate::numeric_slope::std_devs(
         |&[v]| kuiper_sf(v).ok().map(|r| [r]),
         &["x"], &[x.value().to_f64()], &[x.std_dev().to_f64()],
-    ).map_err(|_| crate::error::no_value("no single finite slope at this input"))?;
+    ).map_err(|_| no_value("no single finite slope at this input"))?;
     let std_dev = T::from_f64(std_dev);
     if !std_dev.is_finite() {
-        return Err(crate::error::no_value("standard deviation is not finite"));
+        return Err(no_value("standard deviation is not finite"));
     }
     Ok(num_core::measured::Uncertain { value, std_dev, warning })
 }
@@ -1187,10 +1187,10 @@ pub fn anderson_darling_sf_u<T: Float + num_core::measured::MeasuredFloat>(
     let ([std_dev], warning) = crate::numeric_slope::std_devs(
         |&[v]| anderson_darling_sf(v, copies).ok().map(|r| [r]),
         &["x"], &[x.value().to_f64()], &[x.std_dev().to_f64()],
-    ).map_err(|_| crate::error::no_value("no single finite slope at this input"))?;
+    ).map_err(|_| no_value("no single finite slope at this input"))?;
     let std_dev = T::from_f64(std_dev);
     if !std_dev.is_finite() {
-        return Err(crate::error::no_value("standard deviation is not finite"));
+        return Err(no_value("standard deviation is not finite"));
     }
     Ok(num_core::measured::Uncertain { value, std_dev, warning })
 }
@@ -1218,10 +1218,10 @@ pub fn anderson_darling_sf_at_u<T: Float + num_core::measured::MeasuredFloat>(
     let ([std_dev], warning) = crate::numeric_slope::std_devs(
         |&[v]| anderson_darling_sf_at(v, copies, c.to_f64()).ok().map(|r| [r]),
         &["x"], &[x.value().to_f64()], &[x.std_dev().to_f64()],
-    ).map_err(|_| crate::error::no_value("no single finite slope at this input"))?;
+    ).map_err(|_| no_value("no single finite slope at this input"))?;
     let std_dev = T::from_f64(std_dev);
     if !std_dev.is_finite() {
-        return Err(crate::error::no_value("standard deviation is not finite"));
+        return Err(no_value("standard deviation is not finite"));
     }
     Ok(num_core::measured::Uncertain { value, std_dev, warning })
 }
@@ -1252,6 +1252,6 @@ pub fn kolmogorov_exact_sf_u(
     let ([std_dev], warning) = crate::numeric_slope::std_devs(
         |&[v]| kolmogorov_exact_sf(n, v, &mut work.borrow_mut()).ok().map(|r| [r]),
         &["d"], &[d.value()], &[d.std_dev()],
-    ).map_err(|_| crate::error::no_value("no single finite slope at this input"))?;
+    ).map_err(|_| no_value("no single finite slope at this input"))?;
     Ok(num_core::measured::Uncertain { value, std_dev, warning })
 }

@@ -1,13 +1,13 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-kolmogorov_sf	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
-kuiper_sf	yes	native	-	rounded	yes		1.5_f64	uncertain: to do
+kolmogorov_sf	yes	native	yes	rounded	yes		1.0_f64	
+kuiper_sf	yes	native	yes	rounded	yes		1.5_f64	
 ks_one_sample_work_len	-	-	-	-	-			no real number
 ks_one_sample	yes	native	-	-	-			no real parameter
-kolmogorov_exact_sf	yes	native	-	-	-		1, 0.75_f64, &mut [0.0; 3]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+kolmogorov_exact_sf	yes	native	yes	-	-		1, 0.75_f64, &mut [0.0; 3]	ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 ks_two_sample	yes	native	-	-	-		&[1.0_f64, 2.0], &[3.0, 4.0], Method::Exact, &mut [0.0; 9]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 kuiper_one_sample	yes	native	-	-	-			no real parameter
 kuiper_two_sample	yes	native	-	-	-		&[1.0_f64, 2.0], &[3.0, 4.0], &mut [0.0; 4]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-anderson_darling_sf	yes	native	-	rounded	yes		1.0_f64, 1	uncertain: to do
-anderson_darling_sf_at	yes	native	-	rounded	yes		1.0_f64, 1, 0.4	uncertain: to do
+anderson_darling_sf	yes	native	yes	rounded	yes		1.0_f64, 1	
+anderson_darling_sf_at	yes	native	yes	rounded	yes		1.0_f64, 1, 0.4	
 anderson_darling_one_sample	yes	native	-	-	-			no real parameter
 anderson_darling_k_sample	yes	native	-	-	-		&[1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0], &[3, 3], &mut [0.0; 12]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument

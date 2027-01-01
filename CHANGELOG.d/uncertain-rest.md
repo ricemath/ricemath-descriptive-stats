@@ -1,0 +1,1 @@
+- Added independent first-order uncertainty forms for five ECDF tails and the trimmed and winsorized means; documented reasons for the other requested sample and confidence functions.

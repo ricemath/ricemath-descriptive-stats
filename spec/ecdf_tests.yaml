@@ -3,8 +3,9 @@ name: ecdf_tests
 module: ecdf_tests
 status: implemented
 row: STATS-VALIDATION-REPORT-HAS-EVERY-FUNCTION-1
-functions: [kolmogorov_sf, kuiper_sf, ks_one_sample_work_len, ks_one_sample, kolmogorov_exact_sf, ks_two_sample, kuiper_one_sample, kuiper_two_sample, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample]
+functions: [kolmogorov_sf, kuiper_sf, ks_one_sample_work_len, ks_one_sample, kolmogorov_exact_sf, ks_two_sample, kuiper_one_sample, kuiper_two_sample, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample, kolmogorov_sf_u, kuiper_sf_u, anderson_darling_sf_u, anderson_darling_sf_at_u, kolmogorov_exact_sf_u]
 no_rows: [kolmogorov_sf, kuiper_sf, ks_one_sample_work_len, ks_one_sample, ks_two_sample, kuiper_one_sample, kuiper_two_sample, anderson_darling_one_sample, anderson_darling_k_sample]
+no_fixture: [kolmogorov_sf_u, kuiper_sf_u, anderson_darling_sf_u, anderson_darling_sf_at_u, kolmogorov_exact_sf_u]
 signatures: |
   pub fn kolmogorov_sf<T: Float>(x: T) -> Result<T, Error>
   pub fn kuiper_sf<T: Float>(x: T) -> Result<T, Error>
@@ -18,6 +19,11 @@ signatures: |
   pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, Error>
   pub fn anderson_darling_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<TestResult<T>, Error>
   pub fn anderson_darling_k_sample<T: Float>(data: &[T], sizes: &[usize], scratch: &mut [T]) -> Result<AdKSampleResult<T>, Error>
+  pub fn kolmogorov_sf_u(x: Measured<T>) -> Result<Uncertain<T>, Error>
+  pub fn kuiper_sf_u(x: Measured<T>) -> Result<Uncertain<T>, Error>
+  pub fn anderson_darling_sf_u(x: Measured<T>) -> Result<Uncertain<T>, Error>
+  pub fn anderson_darling_sf_at_u(x: Measured<T>) -> Result<Uncertain<T>, Error>
+  pub fn kolmogorov_exact_sf_u(n: usize, d: Measured<f64>, scratch: &mut [f64]) -> Result<Uncertain<T>, Error>
 summary: "Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests of an empirical distribution function"
 fixture: ecdf_tests.tsv kolmogorov_exact_sf
 formula: "D = max |F_n - F| and the Kuiper V = D+ + D-; p from the Kolmogorov and Kuiper tail series and the exact finite-n tail; the Anderson-Darling tail of the statistic from an asymptotic series; the k-sample statistic from the ranks of the pooled data"

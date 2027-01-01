@@ -10,5 +10,5 @@ bin_width_scott	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0, 5.0]	uncerta
 bin_width_freedman_diaconis	yes	native	-	-	-			no real parameter
 bandwidth_scott	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0, 5.0]	uncertain: to do
 bandwidth_silverman	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0, 5.0]	uncertain: to do
-kde_gaussian	yes	native	-	rounded	yes		&[0.0_f64], 1.0, 0.0	uncertain: to do
-kde_gaussian_cdf	yes	native	-	rounded	yes		&[0.0_f64], 1.0, 0.0	uncertain: to do
+kde_gaussian	yes	native	-	rounded	yes		&[0.0_f64], 1.0, 0.0	uncertain: list input, use Monte Carlo of the caller
+kde_gaussian_cdf	yes	native	-	rounded	yes		&[0.0_f64], 1.0, 0.0	uncertain: list input, use Monte Carlo of the caller
