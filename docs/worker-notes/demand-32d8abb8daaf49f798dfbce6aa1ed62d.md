@@ -5,3 +5,4 @@ Run focused Excel, coverage, and page checks; the factory runs the full gate.
 Excel guide excludes mutable running states; record summaries can spill numeric rows. Writing replay and coverage tests first.
 New tests failed on missing summary bindings and coverage rows. Added three spill wrappers and 24 explicit technical exclusions; generating metadata and gap list next.
 Built WebAssembly offline. Added replay of all summary fields from plain_api.tsv plus absent moments and invalid-input cases; checking guide examples and types.
+All summary reference rows and worksheet examples passed. Extra test lint cannot resolve Node type declarations under the existing config; the gate lints src only. Running that exact source lint and all Excel tests.
