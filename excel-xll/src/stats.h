@@ -79,3 +79,24 @@ static int stats_flag_alloc(Inputs *in) {
     return in->fx != NULL;
 }
 #define MAKE_REJ(name) WRAP(name, REJ, RX && alloc_out(&in, in.x.len + 1) && order_alloc(&in, in.x.len) && stats_flag_alloc(&in), read_code(b, &cb), rm_stats_##name(DX, a, cb, in.fx, in.x.len, in.order, in.x.len, &sa, NULL), stats_flags(&in, sa))
+
+/* Summary counts need no cell allocation, so accept exact worksheet integers below 2^53. */
+static int stats_count(double v, size_t *out) {
+    if (!(v >= 0 && v < 9007199254740992) || floor(v) != v) { return 0; }
+    *out = (size_t)v; return 1;
+}
+static XLOPER12 *stats_t(const RmStatsTTestResult *r) {
+    double v[] = {r->statistic, r->df, r->p_two_sided, r->p_less, r->p_greater, r->estimate, r->standard_error, r->ci_low, r->ci_high};
+    return numbers(v, sizeof v / sizeof v[0]);
+}
+#define MAKE_T1(name) WRAP(name, T1, RX, 1, rm_stats_##name(DX, a, b, &in.tt, NULL), stats_t(&in.tt))
+#define MAKE_T2(name) WRAP(name, T2, LXY, CA, rm_stats_##name(DX, DY, ca, b, &in.tt, NULL), stats_t(&in.tt))
+#define MAKE_TP(name) WRAP(name, TP, LXY, 1, rm_stats_##name(DX, DY, a, &in.tt, NULL), stats_t(&in.tt))
+#define MAKE_T1S(name) WRAP(name, T1S, 1, stats_count(n1, &sa), rm_stats_##name(m1, s1, sa, a, b, &in.tt, NULL), stats_t(&in.tt))
+#define MAKE_T2S(name) WRAP(name, T2S, 1, stats_count(n1, &sa) && stats_count(n2, &sb) && CA, rm_stats_##name(m1, s1, sa, m2, s2, sb, ca, b, &in.tt, NULL), stats_t(&in.tt))
+#define MAKE_VER(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(void); \
+    EXPORT XLOPER12 *WINAPI xll_##name(void) { \
+        static _Thread_local XCHAR buffer[256]; \
+        text(&result, buffer, rm_stats_##name()); return &result; \
+    }

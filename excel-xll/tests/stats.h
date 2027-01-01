@@ -148,7 +148,9 @@ static void stats_replay_samples(HMODULE dll) {
     }
     (void)fclose(file); stats_check(rows > 0, "sample replay coverage");
 }
+#include "t_tests.h"
 static unsigned check_stats(HMODULE dll) {
+    t_replay(dll); t_edges(dll);
     stats_replay_samples(dll);
     FILE *file = fopen("tests/fixtures/categorical.tsv", "r");
     if (file == NULL) { stats_check(0, "categorical replay file"); return stats_failures; }
