@@ -59,22 +59,22 @@ mod tests {
 
     #[test]
     fn mean_batch_forms() {
-        assert_eq!(mean_batch_ratio(&[1_i64, 3_i64, 2_i64, 6_i64], 2, &mut out, &mut [0.0; 64]), super::super::mean_batch(&[1.0, 3.0, 2.0, 6.0], 2, &mut out));
-        let big = mean_batch_ratio(&[9_007_199_254_740_993_i64, 3_i64, 2_i64, 6_i64], 2, &mut out, &mut [0.0; 64]);
+        assert_eq!(mean_batch_ratio(&[1_i64, 3_i64, 2_i64, 6_i64], 2, &mut [Ok(0.0); 2], &mut [0.0; 64]), Ok(super::super::mean_batch(&[1.0, 3.0, 2.0, 6.0], 2, &mut [Ok(0.0); 2])));
+        let big = mean_batch_ratio(&[9_007_199_254_740_993_i64, 3_i64, 2_i64, 6_i64], 2, &mut [Ok(0.0); 2], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("data")));
     }
 
     #[test]
     fn weighted_mean_batch_forms() {
-        assert_eq!(weighted_mean_batch_ratio(&[1_i64, 3_i64], &[1_i64, 3_i64], 2, &mut out, &mut [0.0; 64]), super::super::weighted_mean_batch(&[1.0, 3.0], &[1.0, 3.0], 2, &mut out));
-        let big = weighted_mean_batch_ratio(&[9_007_199_254_740_993_i64, 3_i64], &[1_i64, 3_i64], 2, &mut out, &mut [0.0; 64]);
+        assert_eq!(weighted_mean_batch_ratio(&[1_i64, 3_i64], &[1_i64, 3_i64], 2, &mut [Ok(0.0); 1], &mut [0.0; 64]), Ok(super::super::weighted_mean_batch(&[1.0, 3.0], &[1.0, 3.0], 2, &mut [Ok(0.0); 1])));
+        let big = weighted_mean_batch_ratio(&[9_007_199_254_740_993_i64, 3_i64], &[1_i64, 3_i64], 2, &mut [Ok(0.0); 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("data")));
     }
 
     #[test]
     fn pearson_batch_forms() {
-        assert_eq!(pearson_batch_ratio(&[1_i64, 2_i64], &[3_i64, 5_i64], 2, &mut out, &mut [0.0; 64]), super::super::pearson_batch(&[1.0, 2.0], &[3.0, 5.0], 2, &mut out));
-        let big = pearson_batch_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[3_i64, 5_i64], 2, &mut out, &mut [0.0; 64]);
+        assert_eq!(pearson_batch_ratio(&[1_i64, 2_i64], &[3_i64, 5_i64], 2, &mut [Ok(0.0); 1], &mut [0.0; 64]), Ok(super::super::pearson_batch(&[1.0, 2.0], &[3.0, 5.0], 2, &mut [Ok(0.0); 1])));
+        let big = pearson_batch_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[3_i64, 5_i64], 2, &mut [Ok(0.0); 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }

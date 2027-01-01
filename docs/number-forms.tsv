@@ -7,9 +7,9 @@ autocorr	autocovariance_unbiased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mu
 autocorr	autocorrelation_biased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 autocorr	autocorrelation_unbiased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 autocorr	ljung_box	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], 1	uncertain: to do
-batch	mean_batch	yes	native	-	rounded	yes		&[1.0, 3.0, 2.0, 6.0], 2, &mut out	uncertain: to do
-batch	weighted_mean_batch	yes	native	-	rounded	yes		&[1.0, 3.0], &[1.0, 3.0], 2, &mut out	uncertain: to do
-batch	pearson_batch	yes	native	-	rounded	yes		&[1.0, 2.0], &[3.0, 5.0], 2, &mut out	uncertain: to do
+batch	mean_batch	yes	native	-	rounded	yes		&[1.0, 3.0, 2.0, 6.0], 2, &mut [Ok(0.0); 2]	uncertain: to do
+batch	weighted_mean_batch	yes	native	-	rounded	yes		&[1.0, 3.0], &[1.0, 3.0], 2, &mut [Ok(0.0); 1]	uncertain: to do
+batch	pearson_batch	yes	native	-	rounded	yes		&[1.0, 2.0], &[3.0, 5.0], 2, &mut [Ok(0.0); 1]	uncertain: to do
 batch/kernel	batch_kernel	-	-	-	-	-			no real number
 batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
 categorical	chi_square_independence	yes	native	-	-	-			no real parameter
