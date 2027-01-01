@@ -1,0 +1,5 @@
+Task: add fixed-seed statistical module laws where existing tests lack them.
+Inspect the six modules, existing randomized tests, and documented accuracy.
+Write only the law test, changelog part, and required worker notes unless a law exposes a core fault.
+Run focused Rust tests, formatting, and clippy; leave the full gate to the factory.
+Verified checkout-local CodeGraph status; index has no symbols, so use repository files as fallback.
