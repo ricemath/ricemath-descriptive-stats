@@ -104,18 +104,21 @@ def one_param(
     """Return the next index, the arguments, the declarations and the call items of a parameter."""
     t, n = params[i]
     nxt = params[i + 1][1] if i + 1 < len(params) else ""
-    if n == "detail" or (n == "out_len" and has_out_len):
-        return i + 1, [], [], ["local" if n == "detail" else "int(size(ranks), c_size_t)"]
     summary = any(m == "group_count" for _, m in params) and any(m == "n" for _, m in params)
-    if summary and n == "group_count":
-        return i + 1, [], [], ["int(size(n), c_size_t)"]
-    if summary and t.startswith("const"):
-        base = "integer(c_size_t)" if t.endswith("size_t*") else f"real({wp})"
-        return i + 1, [n], [f"{base}, intent(in) :: {n}(:)"], [n]
-    if nxt == n + "_len" or (n == "sizes" and nxt == "group_count"):
+    inferred = {
+        "detail": "local",
+        **({"out_len": "int(size(ranks), c_size_t)"} if has_out_len else {}),
+        **({"group_count": "int(size(n), c_size_t)"} if summary else {}),
+    }
+    if n in inferred:
+        return i + 1, [], [], [inferred[n]]
+    summary_array = summary and t.startswith("const")
+    if summary_array or nxt == n + "_len" or (n == "sizes" and nxt == "group_count"):
         intent = "in" if t.startswith("const") else "inout"
         base = "integer(c_size_t)" if t.endswith("size_t*") else f"real({wp})"
-        return i + 2, [n], [f"{base}, intent({intent}) :: {n}(:)"], [n, f"int(size({n}), c_size_t)"]
+        call = [n] if summary_array else [n, f"int(size({n}), c_size_t)"]
+        step = 1 if summary_array else 2
+        return i + step, [n], [f"{base}, intent({intent}) :: {n}(:)"], call
     if n == "out" and has_out_len:
         return i + 1, ["ranks"], [f"real({wp}), intent(inout) :: ranks(:)"], ["ranks"]
     if n == "out":
@@ -162,6 +165,7 @@ def summary_checks(params: list[tuple[str, str]]) -> list[str]:
                 f"    if (size({n}) /= size(n)) then",
                 "      status = RM_INVALID_INPUT",
                 "      local%code = status",
+                "      local%reason(:19) = transfer('length must match n', local%reason(:19))",
                 f"      local%field(:len('{n}')) = transfer('{n}', local%field(:len('{n}')))",
                 "      if (present(detail)) detail = local",
                 "      return",

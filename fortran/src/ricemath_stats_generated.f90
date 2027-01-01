@@ -3772,6 +3772,7 @@ contains
     if (size(mean) /= size(n)) then
       status = RM_INVALID_INPUT
       local%code = status
+      local%reason(:19) = transfer('length must match n', local%reason(:19))
       local%field(:len('mean')) = transfer('mean', local%field(:len('mean')))
       if (present(detail)) detail = local
       return
@@ -3779,6 +3780,7 @@ contains
     if (size(sd) /= size(n)) then
       status = RM_INVALID_INPUT
       local%code = status
+      local%reason(:19) = transfer('length must match n', local%reason(:19))
       local%field(:len('sd')) = transfer('sd', local%field(:len('sd')))
       if (present(detail)) detail = local
       return
@@ -3858,6 +3860,7 @@ contains
     if (size(variance) /= size(n)) then
       status = RM_INVALID_INPUT
       local%code = status
+      local%reason(:19) = transfer('length must match n', local%reason(:19))
       local%field(:len('variance')) = transfer('variance', local%field(:len('variance')))
       if (present(detail)) detail = local
       return

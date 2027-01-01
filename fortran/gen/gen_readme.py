@@ -51,9 +51,7 @@ def build(lang: str, example_code: str, example_out: str) -> str:
         if n in ref:
             canonical[n] = ref[n]
     bindings = stats_bindings() if lang == "Fortran" else {}
-    for name in bindings:
-        if cp.normalize(name) in ref:
-            canonical[cp.normalize(name)] = ref[cp.normalize(name)]
+    canonical.update(stats_reference(bindings, ref))
     sections, missing = [], []
     for n in sorted(canonical):
         title, body = canonical[n]
@@ -66,8 +64,8 @@ def build(lang: str, example_code: str, example_out: str) -> str:
             names = [a.strip("*") for a in args if not a.endswith("_len") and a != "detail"]
             names = ["res" if a == "out" else a for a in names]
             call = f"call rm_{cname}({', '.join([*names, 'status'])})"
-            if cname in bindings:
-                call = f"call rm_{cname}({bindings[cname][0]})"
+            signature = bindings.get(cname, (", ".join([*names, "status"]), ""))[0]
+            call = f"call rm_{cname}({signature})"
         else:
             call = f'CALL STATIC "rm_stats_{cname}" USING ... RETURNING RC'
         lines = [f"### {title}", "", f"**In plain words:** {plain}", "", f"**Call:** `{call}`"]
@@ -166,6 +164,13 @@ def build(lang: str, example_code: str, example_out: str) -> str:
         "",
     ]
     return "\n".join(page)
+
+
+def stats_reference(
+    bindings: dict[str, tuple[str, str]], ref: dict[str, tuple[str, str]]
+) -> dict[str, tuple[str, str]]:
+    """Include statistics sections even when the Rust function is in a nested module."""
+    return {cp.normalize(name): ref[cp.normalize(name)] for name in bindings}
 
 
 def stats_bindings() -> dict[str, tuple[str, str]]:
