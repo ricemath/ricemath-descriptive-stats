@@ -5,3 +5,4 @@ Run focused Rust tests, formatting, and clippy; leave the full gate to the facto
 Verified checkout-local CodeGraph status; index has no symbols, so use repository files as fallback.
 Created required module-coverage guard first; it must fail until the six module laws exist.
 - 2027-01-01T02:39:53Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-e6e8fa60ddf648ff9454ce9cce8f7d07.md, tests/module_laws_1.rs.
+Coverage guard failed as intended, naming anova. Existing module tests replay fixtures or use fixed examples, not seeded laws.
