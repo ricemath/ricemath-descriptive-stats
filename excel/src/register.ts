@@ -11,6 +11,9 @@ declare const CustomFunctions: {
 
 /** The single association table, using the ids in generated/functions.json. */
 export const associations = {
+  DESCRIBE_SAMPLE: functions.describeSample,
+  COMPARE_TWO_GROUPS: functions.compareTwoGroups,
+  COMPARE_PAIRED: functions.comparePaired,
   PEARSON_TEST: functions.pearsonTest,
   SPEARMAN_TEST: functions.spearmanTest,
   PEARSON: functions.pearson,
