@@ -86,6 +86,16 @@ and each list only becomes shorter. A language with no gap has no file.
 | go | running_histogram_quantile_bins | the name is RunningHistogram.QuantileBins |
 | go | running_moments_count | the name is RunningMoments.Count |
 | go | running_moments_init | the name is NewRunningMoments |
+| java | running_histogram_init | the name is RunningHistogram(double[] edges) |
+| java | running_histogram_merge | the name is RunningHistogram.merge |
+| java | running_histogram_push_array | the name is RunningHistogram.pushArray |
+| java | running_histogram_push_array_skipping | the name is RunningHistogram.pushArraySkipping |
+| java | running_histogram_quantile_bins | the name is RunningHistogram.quantileBins |
+| java | running_sketch_init | the name is QuantileSketch(double relativeError, double minAbs, int length) |
+| java | running_sketch_merge | the name is QuantileSketch.merge |
+| java | running_sketch_push_array | the name is QuantileSketch.pushArray |
+| java | running_sketch_push_array_skipping | the name is QuantileSketch.pushArraySkipping |
+| java | running_sketch_quantile | the name is QuantileSketch.quantile |
 | matlab | exponential_moments_count | the name is ricemath.stats.exponential_moments.count |
 | matlab | exponential_moments_init | the name is ricemath.stats.exponential_moments |
 | matlab | exponential_moments_mean | the name is ricemath.stats.exponential_moments.mean |

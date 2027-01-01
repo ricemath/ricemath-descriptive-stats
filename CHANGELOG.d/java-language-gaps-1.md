@@ -1,0 +1,2 @@
+- Java adds sample summaries and independent/paired comparison records in both precisions, with replay checks for every result field.
+- Document the existing Java constructor and method names for running histograms and quantile sketches in language coverage.
