@@ -25,6 +25,16 @@ pub struct RmRatio {
 }
 
 fn from_ratio(value: RmRatio, position: usize, name: &'static str) -> Result<f64, Fault> {
+    let num = i128::from(value.num);
+    let den = i128::from(value.den);
+    if den != 0 && num % den == 0 {
+        let magnitude = (num / den).unsigned_abs();
+        let bits = 128 - magnitude.leading_zeros();
+        if bits > 53 + magnitude.trailing_zeros() {
+            let code = positioned(RM_STATS_INVALID_INPUT, Some(position));
+            return Err(Fault::new(code, name, "the integer ratio is not exact in f64"));
+        }
+    }
     (value.num, value.den).to_f64().ok_or_else(|| {
         let code = positioned(RM_STATS_INVALID_INPUT, Some(position));
         Fault::new(code, name, "the denominator is 0 or the ratio is not a number")

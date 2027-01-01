@@ -290,6 +290,29 @@ fn two_to_the_53_plus_1_is_an_error() {
     assert_eq!(kind(code), 1, "an integer ratio must not silently round");
     assert_eq!(detail.code, code);
     assert_eq!(code >> 8, 1);
+    for (num, den) in [(BIG * 2, 2), (-BIG, -1)] {
+        let (code, _) = real(|o| {
+            go!(c::rm_stats_kolmogorov_sf_ratio(
+                ratio(num, den),
+                o,
+                null_mut()
+            ))
+        });
+        assert_eq!(kind(code), 1, "a reduced integer ratio must remain exact");
+    }
+    for (num, den) in [(BIG - 1, 1), (i64::MIN, -1), (i64::MAX, 2)] {
+        let (code, _) = real(|o| {
+            go!(c::rm_stats_kolmogorov_sf_ratio(
+                ratio(num, den),
+                o,
+                null_mut()
+            ))
+        });
+        assert_eq!(
+            code, 0,
+            "exact integers and noninteger ratios remain supported"
+        );
+    }
 
     let (code, _) = real(|o| go!(c::rm_stats_kolmogorov_sf_i64(BIG - 1, o, null_mut())));
     assert_eq!(code, 0, "2^53 is exact");

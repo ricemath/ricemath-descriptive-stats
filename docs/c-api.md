@@ -3138,7 +3138,7 @@ caller must not modify or free.
 
 - `double` is the type of data, scalar inputs and results for the unsuffixed functions. `float` is the type for the `_f32` functions.
 - `_f32` functions take and give `float`. Each function has one.
-- `_ratio` functions take the struct `rm_ratio { int64_t num; int64_t den; }` for each real parameter (an exact ratio `num / den`). `_i64` functions take `int64_t` for each real parameter. The library rounds each number one time to `double` and gives the result of the plain function; no function here has an exact result. A denominator of 0, or an integer that `double` cannot hold (above 2^53), gives an error code. The `_i64` form is necessary because C changes an `int64_t` to `double` with no message, also above 2^53. An `int32_t` goes into `_i64` with no loss.
+- `_ratio` functions take the struct `rm_ratio { int64_t num; int64_t den; }` for each real parameter (an exact ratio `num / den`). `_i64` functions take `int64_t` for each real parameter. The library rounds each number one time to `double` and gives the result of the plain function; no function here has an exact result. A denominator of 0, or an integer that `double` cannot hold (including an integer written as a ratio), gives an error code. For example, both `_i64` with 9007199254740993 and `_ratio` with `{9007199254740993, 1}` return `RM_STATS_INVALID_INPUT`. Noninteger ratios round once to `double`. The `_i64` form is necessary because C changes an `int64_t` to `double` with no message, also above 2^53. An `int32_t` goes into `_i64` with no loss.
 - Example, with the output `0 0 0`, `0.270000` three times, then `1 x`:
 
 ```text
