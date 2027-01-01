@@ -1,3 +1,5 @@
 I will inspect the repository plan and the failing docs overview test, then identify which generated or joined page content lost the expected bullets.
 I will make only a scoped documentation correction, run the focused test and applicable lint checks, and record outcomes here.
 The focused test reproduced the failure: the number type examples counted as action bullets. I moved the existing number type block after the list and before the “Who uses it” subsection, preserving its text and all headings.
+That placement still failed because the test counts content through the next ### heading; prose before “Who uses it” remains in the action section. I will place it after the “Who uses it” bullets and before “Main topics”, then rerun the focused test.
+Moving the prose after “Who uses it” fixed the first assertion and exposed the same subsection-boundary issue for that list. I will place the block after “Main topics” and before the worked example so both constrained bullet groups remain intact.

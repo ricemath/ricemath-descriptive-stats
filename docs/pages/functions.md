@@ -21,19 +21,6 @@ Terms such as <abbr title="the middle value of a sorted list">median</abbr> and 
 - Ask whether two measurements rise together with [`pearson`](#pearson) or [`spearman`](#spearman).
 - Test a table of counts with [`fisher_exact`](#fisher_exact).
 
-**Number types.** Each function `name` takes `f64`. Where its list row says `native`, the same name also takes `f32`.
-Where its row says `rounded`, the `name_ratio` form takes integers and exact ratios, and rounds one time to `f64` at the end.
-The ratio result is exact when the true answer is a number that `f64` holds, for example `1.5`.
-A 64-bit integer that `f64` cannot hold is an error, not a silent rounding.
-The file `docs/number-forms.tsv` has the list of all forms.
-
-Examples, with their outputs:
-
-- `moments::mean(&[1.0_f64, 3.0])` gives `Ok(2.0)`.
-- `moments::mean_ratio(&[1_i64, 2], &mut [0.0; 2])` gives `Ok(1.5)`, exact.
-- `moments::mean_ratio(&[9_007_199_254_740_993_i64, 1], &mut [0.0; 2])` is an error, because `f64` cannot hold `9007199254740993`.
-
-
 ### Who uses it
 
 - Workshop managers compare delivery times from two suppliers.
@@ -51,6 +38,18 @@ Examples, with their outputs:
 - Counts and odds: [Fisher's exact test](https://en.wikipedia.org/wiki/Fisher%27s_exact_test) tests a table of counts.
 - Association: [<abbr title="a measure of how two measurements vary together">correlation</abbr>](https://en.wikipedia.org/wiki/Correlation) measures how two things vary together.
 - Uncertainty: [numbers with an uncertainty](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md) says that no function of this library takes one.
+
+**Number types.** Each function `name` takes `f64`. Where its list row says `native`, the same name also takes `f32`.
+Where its row says `rounded`, the `name_ratio` form takes integers and exact ratios, and rounds one time to `f64` at the end.
+The ratio result is exact when the true answer is a number that `f64` holds, for example `1.5`.
+A 64-bit integer that `f64` cannot hold is an error, not a silent rounding.
+The file `docs/number-forms.tsv` has the list of all forms.
+
+Examples, with their outputs:
+
+- `moments::mean(&[1.0_f64, 3.0])` gives `Ok(2.0)`.
+- `moments::mean_ratio(&[1_i64, 2], &mut [0.0; 2])` gives `Ok(1.5)`, exact.
+- `moments::mean_ratio(&[9_007_199_254_740_993_i64, 1], &mut [0.0; 2])` is an error, because `f64` cannot hold `9007199254740993`.
 
 ### Worked example
 
