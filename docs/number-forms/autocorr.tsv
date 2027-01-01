@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-autocovariance_biased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-autocovariance_unbiased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-autocorrelation_biased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-autocorrelation_unbiased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-ljung_box	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], 1	uncertain: to do
+autocovariance_biased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+autocovariance_unbiased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+autocorrelation_biased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+autocorrelation_unbiased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+ljung_box	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], 1	uncertain: list input, use Monte Carlo of the caller

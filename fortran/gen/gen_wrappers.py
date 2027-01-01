@@ -8,9 +8,10 @@ from pathlib import Path
 
 HEADER = Path("capi/include/ricemath_descriptive_stats.h")
 
-# The count tests and p-value adjustments are not bound in this language yet.
+# The count tests and p-value adjustments are not bound in this language yet; the number forms
+# (`rm_ratio` and `int64_t`) of this language come with their own task.
 _NOT_YET = re.compile(
-    r"^.*(?:\brm_stats_(?:chi_square_|g_test_|cramers_v|phi_coefficient|mcnemar|p_adjust|reject|expected_counts)|RmStatsCategorical).*\n",
+    r"^.*(?:\brm_stats_(?:chi_square_|g_test_|cramers_v|phi_coefficient|mcnemar|p_adjust|reject|expected_counts)|RmStatsCategorical|\brm_ratio\b|\bint64_t\b).*\n",
     re.MULTILINE,
 )
 STREAMING = re.compile(r"rm_stats_(running_|exponential_moments_|quantile_sketch_)")

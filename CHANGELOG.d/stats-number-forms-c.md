@@ -1,0 +1,1 @@
+- C number forms reject integer-valued ratios that double cannot represent exactly; noninteger ratios still round once. R coverage defers new number forms only when the plain C declaration and R binding exist.

@@ -290,6 +290,22 @@ Each function has a `Float` form with the same name and `FloatArray` or `Float` 
 | `RunningWeightedF32.pushArray` | `x`, `w` | Add `x_len` values with their weights; the two lengths must be equal. (Double) | `rm_stats_running_weighted_push_array_f32` |
 | `RunningWeightedF32.sumOfWeights` | none | Sum of the weights. (Double) | `rm_stats_running_weighted_sum_of_weights_f32` |
 | `RunningWeightedF32.variance` | none | Weighted variance (weighted sum divided by the sum of weights), in the squared unit. (Double) | `rm_stats_running_weighted_variance_f32` |
+| `rm_stats_anderson_darling_sf_at_i64` | none | Not in this package: the Java package has no call for it. | `rm_stats_anderson_darling_sf_at_i64` |
+| `rm_stats_anderson_darling_sf_at_ratio` | none | Not in this package: the Java package has no call for it. | `rm_stats_anderson_darling_sf_at_ratio` |
+| `rm_stats_anderson_darling_sf_i64` | none | Not in this package: the Java package has no call for it. | `rm_stats_anderson_darling_sf_i64` |
+| `rm_stats_anderson_darling_sf_ratio` | none | Not in this package: the Java package has no call for it. | `rm_stats_anderson_darling_sf_ratio` |
+| `rm_stats_fisher_odds_ratio_interval_i64` | none | Not in this package: the Java package has no call for it. | `rm_stats_fisher_odds_ratio_interval_i64` |
+| `rm_stats_fisher_odds_ratio_interval_ratio` | none | Not in this package: the Java package has no call for it. | `rm_stats_fisher_odds_ratio_interval_ratio` |
+| `rm_stats_kaplan_meier_interval_i64` | none | Not in this package: the Java package has no call for it. | `rm_stats_kaplan_meier_interval_i64` |
+| `rm_stats_kaplan_meier_interval_ratio` | none | Not in this package: the Java package has no call for it. | `rm_stats_kaplan_meier_interval_ratio` |
+| `rm_stats_kolmogorov_sf_i64` | none | Not in this package: the Java package has no call for it. | `rm_stats_kolmogorov_sf_i64` |
+| `rm_stats_kolmogorov_sf_ratio` | none | Not in this package: the Java package has no call for it. | `rm_stats_kolmogorov_sf_ratio` |
+| `rm_stats_kuiper_sf_i64` | none | Not in this package: the Java package has no call for it. | `rm_stats_kuiper_sf_i64` |
+| `rm_stats_kuiper_sf_ratio` | none | Not in this package: the Java package has no call for it. | `rm_stats_kuiper_sf_ratio` |
+| `rm_stats_t_test_one_sample_from_summary_i64` | none | Not in this package: the Java package has no call for it. | `rm_stats_t_test_one_sample_from_summary_i64` |
+| `rm_stats_t_test_one_sample_from_summary_ratio` | none | Not in this package: the Java package has no call for it. | `rm_stats_t_test_one_sample_from_summary_ratio` |
+| `rm_stats_t_test_two_sample_from_summary_i64` | none | Not in this package: the Java package has no call for it. | `rm_stats_t_test_two_sample_from_summary_i64` |
+| `rm_stats_t_test_two_sample_from_summary_ratio` | none | Not in this package: the Java package has no call for it. | `rm_stats_t_test_two_sample_from_summary_ratio` |
 
 Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp
 
