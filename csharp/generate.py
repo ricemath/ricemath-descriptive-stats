@@ -133,8 +133,11 @@ def camel(name: str) -> str:
 def prototypes() -> list[tuple[str, list[tuple[str, str]], str]]:
     """Read the declarations of the header: name, parameters, doc."""
     found = []
+    names = set(re.findall(r"\brm_stats_(\w+)\(", HEADER))
     for m in re.finditer(r"int32_t rm_stats_(\w+)\(([^;]+)\); /\* (.*?) \*/", HEADER):
         name, args, doc = m.groups()
+        if re.sub(r"_(ratio|i64)$", "", name) in names - {name}:
+            continue  # the number forms of this language come with their own task
         if name == "error_kind" or name.startswith(("running_", "exponential_moments_")):
             continue  # the streaming functions are written by csharp/generate_streaming.py
         params = []
