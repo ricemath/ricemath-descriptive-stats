@@ -1357,7 +1357,7 @@ fn report_grade_matches_open_findings() {
     let mut lowest = 'A';
     let mut findings = 0;
     for line in current.lines().take_while(|line| !line.starts_with("## ")) {
-        if !line.starts_with("| F") {
+        if !line.starts_with("| F") || line.starts_with("| Finding |") {
             continue;
         }
         let columns: Vec<_> = line.split('|').map(str::trim).collect();
