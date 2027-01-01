@@ -1340,3 +1340,43 @@ fn fresh_weighted_variance_relations() {
         );
     }
 }
+
+/// Given current open findings, the report ends with their lowest grade and base.
+#[test]
+fn report_grade_matches_open_findings() {
+    let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/sverif");
+    // Verification documents are not included in the published crate archive.
+    if !folder.is_dir() {
+        return;
+    }
+    let report = fs::read_to_string(folder.join("report.md")).expect("verification report");
+    let current = report
+        .split("## Current finding grades\n")
+        .nth(1)
+        .expect("current finding table");
+    let mut lowest = 'A';
+    let mut findings = 0;
+    for line in current.lines().take_while(|line| !line.starts_with("## ")) {
+        if !line.starts_with("| F") {
+            continue;
+        }
+        let columns: Vec<_> = line.split('|').map(str::trim).collect();
+        let grade = columns[3];
+        assert!(matches!(grade, "A" | "B" | "C" | "D" | "F"));
+        assert!(!columns[4].is_empty(), "finding needs evidence: {line}");
+        match columns[2] {
+            "open" => lowest = lowest.max(grade.chars().next().expect("grade")),
+            "closed" => assert_eq!(grade, "A"),
+            other => panic!("unknown finding disposition: {other}"),
+        }
+        findings += 1;
+    }
+    assert!(findings >= 8, "findings must be explicitly accounted for");
+    let last = report.lines().last().expect("final grade line");
+    let fields: Vec<_> = last.split_whitespace().collect();
+    assert_eq!(fields.len(), 4);
+    assert_eq!(fields[0], "SVERIF:");
+    assert_eq!(fields[1], lowest.to_string());
+    assert_eq!(fields[2], "2027-01-01");
+    assert_eq!(fields[3], "d4ef5fc343f78d040db72ef175aa64387c385f77");
+}
