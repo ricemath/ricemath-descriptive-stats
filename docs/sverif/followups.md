@@ -1,7 +1,7 @@
 # Verification finding dispositions after independent recheck
 
 Grade B, 2027-01-01, verification base 4fe38fc82d771f043b69129e000a904763746968.
-Current evidence and commands are in report.md, final independent recheck.
+Current evidence and commands are in report.md, final independent recheck and retained review revalidation.
 No numerical implementation change is requested or made by this verification task.
 
 | Finding or statement | Disposition | Proof or reason |

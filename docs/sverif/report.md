@@ -336,6 +336,28 @@ hodges_lehmann, pearson, spearman and kendall_tau_b, and its comparator is the
 library's f64 result. A successful execution does not prove the independent
 rounded-input oracle claim for every function. D2.23 and D4.20 are partial.
 
+## Retained review revalidation (2027-01-01)
+
+The assigned base is `4fe38fc82d771f043b69129e000a904763746968`.
+README matches that base byte for byte: `git diff --exit-code
+4fe38fc82d771f043b69129e000a904763746968 -- README.md` exits zero.
+An independent byte comparison using `git show` also confirms that every line
+from repair commit `4e0db31bec7dd8b0bc7e9f74ef7f473e39545f28:README.md`
+is retained. The later uncertainty-form paragraph from the assigned base is
+preserved. The retained README regression finding is closed without a README edit.
+
+Focused checks rerun after the merge: 44 SVERIF tests, one follow-up accounting
+test, three buffer tests, one root-export test and one mutation regression pass,
+with zero failures or ignores. All 131 doctests pass. Fixture validation again
+reports nineteen matching files, and fresh-point generation reproduces every
+numeric row exactly; the generated file is restored after comparison.
+System Python imports mpmath, numpy and scipy successfully, with the same versions
+recorded above. The optional public-api command is still unavailable.
+The mw-test adapter again fails on unsupported Cargo `--collect-only`; the named
+Rust targets were run directly with offline, locked Cargo and two jobs.
+These focused results preserve the grade B limits F4, F9 and F10 and do not
+claim a full gate run. The factory must still check the final head.
+
 ## Current finding grades
 
 Closed findings have grade A here; an open verification gap retains B.
