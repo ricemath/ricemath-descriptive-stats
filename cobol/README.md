@@ -1071,6 +1071,190 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 **It fails when:** `data` is empty, not finite or constant. `max_lag` is 0 or not below the length. `RC` is not zero and `RM-DETAIL-FIELD` names the cause.
 
+## Sample summaries and running statistics
+
+Use `RMSTATS-SUMMARIES` for summary result records and `RMSTATS-STREAMING` for caller-owned running states. Counts and lengths use `BINARY-DOUBLE UNSIGNED`; floating values use `COMP-2`. Initialize each state before use. Histogram edges and count buffers must stay alive and unchanged by the caller until its last call. Each status is returned in `RC`; pass `RM-ERROR-DETAIL` last.
+
+### compare_paired
+
+**In plain words:** Compare before and after values of the same items in one record.
+
+
+
+
+
+**Inputs:** `before`, `after` (equal length, 2 or more finite values), `confidence`.
+
+**Result:** count, mean_difference (after minus before), sd_difference, t, df, p_two_sided, interval, effect_dz and an approximate interval of dz.
+
+**It fails when:** `before`, `after` or `confidence` is invalid (names the argument); all differences are equal (`NoValue`).
+
+**Method:** see `docs/methods/whole_task.md`.
+
+**Call:** `CALL STATIC "rm_stats_compare_paired" USING ... RETURNING RC`; arguments in order: `const double *before, size_t before_len, const double *after, size_t after_len, double confidence, RmStatsPairedComparison *out, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### compare_two_groups
+
+**In plain words:** Compare the means of two groups with the Welch test, with the effect sizes of Cohen and Hedges.
+
+
+
+
+
+**Inputs:** `x`, `y` (2 or more finite values each), `confidence`.
+
+**Result:** counts, means, difference, t, df, p_two_sided, interval of the difference, cohen_d, hedges_g and an approximate interval of g.
+
+**It fails when:** `x`, `y` or `confidence` is invalid (names the argument); both groups are constant (`NoValue`).
+
+**Method:** see `docs/methods/whole_task.md`.
+
+**Call:** `CALL STATIC "rm_stats_compare_two_groups" USING ... RETURNING RC`; arguments in order: `const double *x, size_t x_len, const double *y, size_t y_len, double confidence, RmStatsGroupComparison *out, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### describe_sample
+
+**In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape.
+
+
+
+
+
+**Inputs:** `data` (2 or more finite values), `confidence` (a fraction such as 0.95), `work` (a slice as long as `data` or longer, used for the sorted copy).
+
+**Result:** count, mean, variance, std_dev, std_error, mean_low, mean_high, smallest, q1, median, q3, largest, iqr, skewness and kurtosis (both None for too few values or equal values).
+
+**It fails when:** `data`, `confidence` or `work` is invalid (names the argument).
+
+**Method:** see `docs/methods/whole_task.md`.
+
+**Call:** `CALL STATIC "rm_stats_describe_sample" USING ... RETURNING RC`; arguments in order: `const double *data, size_t data_len, double confidence, double *work, size_t work_len, RmStatsSampleSummary *out, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### exponential_moments_count
+
+**In plain words:** Number of values pushed.
+
+**Call:** `CALL STATIC "rm_stats_exponential_moments_count" USING ... RETURNING RC`; arguments in order: `const RmStatsExponential *state, uint64_t *out, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### exponential_moments_init
+
+**In plain words:** Start an exponentially weighted mean and variance with the smoothing factor `alpha`, above 0 and at most 1.
+
+**Call:** `CALL STATIC "rm_stats_exponential_moments_init" USING ... RETURNING RC`; arguments in order: `RmStatsExponential *state, double alpha, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### exponential_moments_mean
+
+**In plain words:** Exponentially weighted mean, in the unit of the data.
+
+**Call:** `CALL STATIC "rm_stats_exponential_moments_mean" USING ... RETURNING RC`; arguments in order: `const RmStatsExponential *state, double *out, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### exponential_moments_push
+
+**In plain words:** Add one finite value.
+
+**Call:** `CALL STATIC "rm_stats_exponential_moments_push" USING ... RETURNING RC`; arguments in order: `RmStatsExponential *state, double x, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### exponential_moments_push_array
+
+**In plain words:** Add `data_len` finite values in order.
+
+**Call:** `CALL STATIC "rm_stats_exponential_moments_push_array" USING ... RETURNING RC`; arguments in order: `RmStatsExponential *state, const double *data, size_t data_len, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### exponential_moments_standard_deviation
+
+**In plain words:** Exponentially weighted standard deviation, in the unit of the data.
+
+**Call:** `CALL STATIC "rm_stats_exponential_moments_standard_deviation" USING ... RETURNING RC`; arguments in order: `const RmStatsExponential *state, double *out, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### exponential_moments_variance
+
+**In plain words:** Exponentially weighted variance, in the squared unit.
+
+**Call:** `CALL STATIC "rm_stats_exponential_moments_variance" USING ... RETURNING RC`; arguments in order: `const RmStatsExponential *state, double *out, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_covariance_correlation
+
+**In plain words:** Pearson correlation of the pairs, unitless.
+
+**Call:** `CALL STATIC "rm_stats_running_covariance_correlation" USING ... RETURNING RC`; arguments in order: `const RmStatsCovariance *state, double *out, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_covariance_count
+
+**In plain words:** Number of pairs pushed.
+
+**Call:** `CALL STATIC "rm_stats_running_covariance_count" USING ... RETURNING RC`; arguments in order: `const RmStatsCovariance *state, uint64_t *out, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_covariance_covariance
+
+**In plain words:** Sample covariance, in the product of the units of x and y.
+
+**Call:** `CALL STATIC "rm_stats_running_covariance_covariance" USING ... RETURNING RC`; arguments in order: `const RmStatsCovariance *state, double *out, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_covariance_init
+
+**In plain words:** Start a running covariance and correlation of pairs. Call it before the first push.
+
+**Call:** `CALL STATIC "rm_stats_running_covariance_init" USING ... RETURNING RC`; arguments in order: `RmStatsCovariance *state, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_covariance_intercept
+
+**In plain words:** Least squares intercept of y on x, in the unit of y.
+
+**Call:** `CALL STATIC "rm_stats_running_covariance_intercept" USING ... RETURNING RC`; arguments in order: `const RmStatsCovariance *state, double *out, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_covariance_merge
+
+**In plain words:** Merge the state `other` into `state`.
+
+**Call:** `CALL STATIC "rm_stats_running_covariance_merge" USING ... RETURNING RC`; arguments in order: `RmStatsCovariance *state, const RmStatsCovariance *other, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_covariance_push
+
+**In plain words:** Add one pair of finite values.
+
+**Call:** `CALL STATIC "rm_stats_running_covariance_push" USING ... RETURNING RC`; arguments in order: `RmStatsCovariance *state, double x, double y, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_covariance_push_array
+
+**In plain words:** Add `x_len` pairs; the two lengths must be equal.
+
+**Call:** `CALL STATIC "rm_stats_running_covariance_push_array" USING ... RETURNING RC`; arguments in order: `RmStatsCovariance *state, const double *x, size_t x_len, const double *y, size_t y_len, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_covariance_slope
+
+**In plain words:** Least squares slope of y on x, in the unit of y per unit of x.
+
+**Call:** `CALL STATIC "rm_stats_running_covariance_slope" USING ... RETURNING RC`; arguments in order: `const RmStatsCovariance *state, double *out, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_histogram_init
+
+**In plain words:** Start a running histogram with bin `edges` (strictly increasing, `edges_len` = `counts_len` + 1). The state keeps both pointers: do not free or change the buffers until the last call. `counts` receives the count of each bin.
+
+**Call:** `CALL STATIC "rm_stats_running_histogram_init" USING ... RETURNING RC`; arguments in order: `RmStatsHistogram *state, const double *edges, size_t edges_len, uint64_t *counts, size_t counts_len, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_histogram_merge
+
+**In plain words:** Merge the histogram `other` into `state`; the edges must be equal.
+
+**Call:** `CALL STATIC "rm_stats_running_histogram_merge" USING ... RETURNING RC`; arguments in order: `RmStatsHistogram *state, const RmStatsHistogram *other, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_histogram_push_array
+
+**In plain words:** Add `data_len` finite values to the histogram. A failing value stops the call before any change.
+
+**Call:** `CALL STATIC "rm_stats_running_histogram_push_array" USING ... RETURNING RC`; arguments in order: `RmStatsHistogram *state, const double *data, size_t data_len, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_histogram_push_array_skipping
+
+**In plain words:** Add the finite values of `data_len` values to the histogram; `skipped` is the number of values that were not finite.
+
+**Call:** `CALL STATIC "rm_stats_running_histogram_push_array_skipping" USING ... RETURNING RC`; arguments in order: `RmStatsHistogram *state, const double *data, size_t data_len, size_t *skipped, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
+### running_histogram_quantile_bins
+
+**In plain words:** Bin that holds the quantile `q` in [0, 1]: its lower and upper edge, in the unit of the data.
+
+**Call:** `CALL STATIC "rm_stats_running_histogram_quantile_bins" USING ... RETURNING RC`; arguments in order: `const RmStatsHistogram *state, double q, RmStatsInterval *out, RmStatsErrorDetail *detail`. Scalars are BY VALUE; pointers, records and arrays are BY REFERENCE.
+
 ## Not in this language
 
 Not in this language: abs, anova_one_way, anova_one_way_from_summary, bartlett, bartlett_from_summary, brown_forsythe, cohen_d, erfc, exp, f_test_variances, floor, from_f64, from_number, hedges_g, is_finite, is_nan, kruskal_wallis, levene, ln, ln_gamma, max, min, mul_add, number, sqrt, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, to_f64, total_cmp
