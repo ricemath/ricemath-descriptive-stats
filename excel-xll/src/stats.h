@@ -46,15 +46,15 @@ static int stats_counts(Inputs *in) {
     }
     return 1;
 }
-#define SG (LXY && size_array(&in.y, &in.sizes))
+#define SG LXY
 #define SC (in.x.cols == 0 ? 0 : in.x.len / in.x.cols), in.x.cols
-#define MAKE_AN(name) WRAP(name, AN, SG, 1, rm_stats_##name(DX, in.sizes, in.y.len, &in.an, NULL), stats_an(&in.an))
-#define MAKE_ANS(name) WRAP(name, ANS, LXY && read_cells(s, &in.c1, 1) && size_array(&in.x, &in.sizes), in.x.len == in.y.len && in.x.len == in.c1.len, rm_stats_##name(in.sizes, in.y.data, in.c1.data, in.x.len, &in.an, NULL), stats_an(&in.an))
-#define MAKE_BT(name) WRAP(name, BT, SG, 1, rm_stats_##name(DX, in.sizes, in.y.len, &in.bt, NULL), stats_bt(&in.bt))
-#define MAKE_BTS(name) WRAP(name, BTS, LXY && size_array(&in.x, &in.sizes), in.x.len == in.y.len, rm_stats_##name(in.sizes, in.y.data, in.x.len, &in.bt, NULL), stats_bt(&in.bt))
-#define MAKE_BF(name) WRAP(name, BF, SG && scratch_alloc(&in, 2 * in.x.len), 1, rm_stats_##name(DX, in.sizes, in.y.len, DS, &in.lv, NULL), stats_lv(&in.lv))
-#define MAKE_LV(name) WRAP(name, LV, SG && scratch_alloc(&in, 2 * in.x.len), CA, rm_stats_##name(DX, in.sizes, in.y.len, ca, b, DS, &in.lv, NULL), stats_lv(&in.lv))
-#define MAKE_KW(name) WRAP(name, KW, SG && scratch_alloc(&in, 2 * in.x.len) && order_alloc(&in, in.x.len), 1, rm_stats_##name(DX, in.sizes, in.y.len, DS, in.order, in.x.len, &in.kw, NULL), stats_kw(&in.kw))
+#define MAKE_AN(name) WRAP(name, AN, SG, size_array(&in.y, &in.sizes), rm_stats_##name(DX, in.sizes, in.y.len, &in.an, NULL), stats_an(&in.an))
+#define MAKE_ANS(name) WRAP(name, ANS, LXY && read_cells(s, &in.c1, 1), size_array(&in.x, &in.sizes) && in.x.len == in.y.len && in.x.len == in.c1.len, rm_stats_##name(in.sizes, in.y.data, in.c1.data, in.x.len, &in.an, NULL), stats_an(&in.an))
+#define MAKE_BT(name) WRAP(name, BT, SG, size_array(&in.y, &in.sizes), rm_stats_##name(DX, in.sizes, in.y.len, &in.bt, NULL), stats_bt(&in.bt))
+#define MAKE_BTS(name) WRAP(name, BTS, LXY, size_array(&in.x, &in.sizes) && in.x.len == in.y.len, rm_stats_##name(in.sizes, in.y.data, in.x.len, &in.bt, NULL), stats_bt(&in.bt))
+#define MAKE_BF(name) WRAP(name, BF, SG && scratch_alloc(&in, 2 * in.x.len), size_array(&in.y, &in.sizes), rm_stats_##name(DX, in.sizes, in.y.len, DS, &in.lv, NULL), stats_lv(&in.lv))
+#define MAKE_LV(name) WRAP(name, LV, SG && scratch_alloc(&in, 2 * in.x.len), CA && size_array(&in.y, &in.sizes), rm_stats_##name(DX, in.sizes, in.y.len, ca, b, DS, &in.lv, NULL), stats_lv(&in.lv))
+#define MAKE_KW(name) WRAP(name, KW, SG && scratch_alloc(&in, 2 * in.x.len) && order_alloc(&in, in.x.len), size_array(&in.y, &in.sizes), rm_stats_##name(DX, in.sizes, in.y.len, DS, in.order, in.x.len, &in.kw, NULL), stats_kw(&in.kw))
 #define MAKE_FT(name) WRAP(name, FT, LXY, 1, rm_stats_##name(DX, DY, &in.ft, NULL), stats_ft(&in.ft))
 #define MAKE_DESC(name) WRAP(name, DESC, RX && scratch_alloc(&in, in.x.len), 1, rm_stats_##name(DX, a, DS, &in.desc, NULL), stats_desc(&in.desc))
 #define MAKE_CMP(name) WRAP(name, CMP, LXY, 1, rm_stats_##name(DX, DY, a, &in.cmp, NULL), stats_cmp(&in.cmp))

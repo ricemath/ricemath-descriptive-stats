@@ -27,20 +27,24 @@ static int stats_equal(const XLOPER12 *out, const double *v, size_t n) {
     }
     return 1;
 }
+static int stats_error(const XLOPER12 *out, int32_t code) {
+    int32_t kind = rm_stats_error_kind(code);
+    return out != NULL && out->xltype == xltypeErr && out->val.err == (kind == 1 || kind == 2 ? xlerrNum : xlerrValue);
+}
 #define STATS_CALL(name, shape, arguments, expression, ...) { \
     typedef XLOPER12 *(WINAPI *StatsFn)(shape##_PARAMS); \
     StatsFn fn; LOAD_PROC(fn, dll, "xll_" #name); \
     stats_check(fn != NULL, #name " export"); \
     if (fn != NULL) { \
         int32_t code = (expression); \
-        stats_check(code == 0, #name " reference"); \
         double wanted_fields[] = {__VA_ARGS__}; \
-        stats_check(stats_equal(fn arguments, wanted_fields, sizeof wanted_fields / sizeof wanted_fields[0]), #name); \
+        const XLOPER12 *actual = fn arguments; \
+        stats_check(code == 0 ? stats_equal(actual, wanted_fields, sizeof wanted_fields / sizeof wanted_fields[0]) : stats_error(actual, code), #name); \
     } \
 }
 typedef struct { double x[4096]; double y[4096]; size_t nx; size_t ny; } StatsSamples;
 static void stats_pairs(HMODULE dll, const StatsSamples *input) {
-    XLOPER12 cx[4096], cy[4096];
+    XLOPER12 cx[4096]; XLOPER12 cy[4096];
     const double *x = input->x; const double *y = input->y; size_t nx = input->nx; size_t ny = input->ny;
     XLOPER12 rx = stats_range(cx, x, nx, nx); XLOPER12 ry = stats_range(cy, y, ny, ny);
     double scalar = 0; RmStatsFTestResult ft = {0}; RmStatsGroupComparison cmp = {0};
@@ -59,7 +63,7 @@ static void stats_pairs(HMODULE dll, const StatsSamples *input) {
     if (fn != NULL) { const XLOPER12 *out = fn(&rx, &ry); stats_check(out->xltype == xltypeErr && out->val.err == xlerrValue, "text cell"); }
 }
 static void stats_groups(HMODULE dll, const StatsSamples *input) {
-    double values[8192], sizes[2], means[2], sd[2], variance[2], work[16384]; size_t order[8192];
+    double values[8192]; double sizes[2]; double means[2]; double sd[2]; double variance[2]; double work[16384]; size_t order[8192];
     size_t n[2] = {input->nx, input->ny}; size_t total = n[0] + n[1];
     memcpy(values, input->x, n[0] * sizeof(double)); memcpy(values + n[0], input->y, n[1] * sizeof(double));
     for (size_t i = 0; i < 2; ++i) {
@@ -67,7 +71,7 @@ static void stats_groups(HMODULE dll, const StatsSamples *input) {
         stats_check(rm_stats_mean(data, n[i], &means[i], NULL) == 0, "summary mean");
         stats_check(rm_stats_variance(data, n[i], 1, &variance[i], NULL) == 0, "summary variance"); sd[i] = sqrt(variance[i]);
     }
-    XLOPER12 cv[8192], cn[2], cm[2], cs[2];
+    XLOPER12 cv[8192]; XLOPER12 cn[2]; XLOPER12 cm[2]; XLOPER12 cs[2];
     XLOPER12 rv = stats_range(cv, values, total, total); XLOPER12 rn = stats_range(cn, sizes, 2, 2);
     XLOPER12 rm = stats_range(cm, means, 2, 2); XLOPER12 rs = stats_range(cs, sd, 2, 2);
     RmStatsAnovaResult an = {0}; RmStatsKruskalWallisResult kw = {0}; RmStatsBartlettResult bt = {0}; RmStatsLeveneResult lv = {0};
@@ -88,7 +92,7 @@ static void stats_categories(HMODULE dll, const double values[4]) {
     uint64_t counts[4]; double expected[4];
     for (size_t i = 0; i < 4; ++i) { counts[i] = (uint64_t)values[i]; }
     stats_check(rm_stats_expected_counts(counts, 2, 2, expected, 4, NULL) == 0, "expected reference");
-    XLOPER12 cells[4], ecells[4]; XLOPER12 table = stats_range(cells, values, 4, 2);
+    XLOPER12 cells[4]; XLOPER12 ecells[4]; XLOPER12 table = stats_range(cells, values, 4, 2);
     XLOPER12 re = stats_range(ecells, expected, 4, 4);
     RmStatsCategorical cat = {0}; RmStatsTestResult test = {0}; double scalar = 0; double out[4] = {0};
     STATS_CALL(chi_square_independence, CI, (&table, 0), rm_stats_chi_square_independence(counts, 2, 2, 0, &cat, NULL), cat.statistic, cat.df, cat.p_value, cat.min_expected);
@@ -108,7 +112,7 @@ static void stats_categories(HMODULE dll, const double values[4]) {
 }
 static void stats_adjust(HMODULE dll, const double *p) {
     XLOPER12 cells[4]; XLOPER12 rp = stats_range(cells, p, 4, 4);
-    double out[4]; uint8_t flags[4]; size_t work[4], count;
+    double out[4]; uint8_t flags[4]; size_t work[4]; size_t count;
     for (int32_t method = 0; method < 7; ++method) {
         STATS_CALL(p_adjust, PA, (&rp, (double)method), rm_stats_p_adjust(p, 4, method, out, 4, work, 4, NULL), out[0], out[1], out[2], out[3]);
         STATS_CALL(reject, REJ, (&rp, 0.05, (double)method), rm_stats_reject(p, 4, 0.05, method, flags, 4, work, 4, &count, NULL), flags[0], flags[1], flags[2], flags[3]);
