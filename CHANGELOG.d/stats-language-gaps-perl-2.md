@@ -1,1 +1,2 @@
 - Perl: the quantile sketch, the histogram quantile bin, the five t tests and `theil_sen_work_len` are in the Perl package; the running moments and weighted names are listed as class methods in docs/language-coverage.md.
+- Restore the shared plain-language descriptions in the Perl guide for all five t-test functions.
