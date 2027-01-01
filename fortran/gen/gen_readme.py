@@ -133,22 +133,30 @@ def build(lang: str, example_code: str, example_out: str) -> str:
                     for name, (args, result) in bindings.items()
                 ],
                 "",
-                "Group calls take contiguous `values` and a `sizes` array of `integer(c_size_t)`. "
-                "Group counts and array lengths are inferred. Summary calls take equal-length "
-                "arrays of counts and summary values. `variances` is 0 for pooled or 1 for Welch; "
-                "`centre` is 0 for mean, 1 for median or 2 for trimmed mean, with fraction `trim`.",
+                (
+                    "Group calls take contiguous `values` and a `sizes` array of `integer(c_size_t)`. "
+                    "Group counts and array lengths are inferred. Summary calls take equal-length "
+                    "arrays of counts and summary values. `variances` is 0 for pooled or 1 for Welch; "
+                    "`centre` is 0 for mean, 1 for median or 2 for trimmed mean, with fraction `trim`."
+                ),
                 "",
-                "Work arrays hold at least N values for `describe_sample`, `levene` and "
-                "`brown_forsythe`. `kruskal_wallis` needs 2 N real values in `scratch` and N "
-                "indexes in `order`. Inputs remain unchanged. `confidence` is a fraction in (0, 1).",
+                (
+                    "Work arrays hold at least N values for `describe_sample`, `levene` and "
+                    "`brown_forsythe`. `kruskal_wallis` needs 2 N real values in `scratch` and N "
+                    "indexes in `order`. Inputs remain unchanged. `confidence` is a fraction in (0, 1)."
+                ),
                 "",
-                "The records have the fields of the C header. In `rm_sample_summary`, "
-                "`has_skewness` and `has_kurtosis` are zero when their corresponding field is NaN. "
-                "The test `fortran/test/test_stats.f90` replays `tests/data/plain_api.tsv` and "
-                "`tests/data/t_tests.tsv`, checks all result fields, and checks invalid inputs. "
-                "The single-precision statistics forms are not part of these bindings.",
+                (
+                    "The records have the fields of the C header. In `rm_sample_summary`, "
+                    "`has_skewness` and `has_kurtosis` are zero when their corresponding field is NaN. "
+                    "The test `fortran/test/test_stats.f90` replays `tests/data/plain_api.tsv` and "
+                    "`tests/data/t_tests.tsv`, checks all result fields, and checks invalid inputs. "
+                    "The single-precision statistics forms are not part of these bindings."
+                ),
                 "",
-            ] if lang == "Fortran" else []
+            ]
+            if lang == "Fortran"
+            else []
         ),
         "## Release notes",
         "",
@@ -167,9 +175,12 @@ def stats_bindings() -> dict[str, tuple[str, str]]:
     for name, args, body in re.findall(
         r"  subroutine rm_(\w+)\(([^\n]+)\)\n(.*?)  end subroutine", source, re.DOTALL
     ):
-        match = re.search(r"type\((rm_(?:t_test_result|anova_result|kruskal_wallis_result|"
-                          r"f_test_result|levene_result|bartlett_result|sample_summary|"
-                          r"group_comparison|paired_comparison))\), intent\(out\) :: res", body)
+        match = re.search(
+            r"type\((rm_(?:t_test_result|anova_result|kruskal_wallis_result|"
+            r"f_test_result|levene_result|bartlett_result|sample_summary|"
+            r"group_comparison|paired_comparison))\), intent\(out\) :: res",
+            body,
+        )
         if match or name in ("cohen_d", "hedges_g"):
             result = match[1] if match else "real(c_double)"
             rows[name] = (args, result)
@@ -284,7 +295,9 @@ def main() -> None:
         end = new.index("## Not in this language")
         new = new[:start] + "".join(sections[name] for name in sorted(sections)) + new[end:]
         # Preserve the separately maintained running-percentile documentation.
-        extra = re.search(r"## Running percentiles and histograms\n.*?(?=## Release notes)", old, re.DOTALL)
+        extra = re.search(
+            r"## Running percentiles and histograms\n.*?(?=## Release notes)", old, re.DOTALL
+        )
         if extra:
             new = new.replace("## Release notes", extra[0] + "## Release notes")
         page.write_text(new, encoding="utf-8")

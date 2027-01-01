@@ -207,12 +207,16 @@ def main() -> None:
         (m[1], split(m[2]))
         for m in PROTO.finditer(text)
         # The streaming accumulators and quantile sketches come from gen_streaming.py.
-        if m[1] != "rm_stats_error_kind" and not STREAMING.match(m[1])
+        if m[1] != "rm_stats_error_kind"
+        and not STREAMING.match(m[1])
         # Single-precision statistics are a separate language-gap task.
-        and not (m[1].endswith("_f32") and (
-            any(t.removesuffix("F32*") in STATS_TYPES for t, _ in split(m[2]))
-            or m[1] in ("rm_stats_cohen_d_f32", "rm_stats_hedges_g_f32")
-        ))
+        and not (
+            m[1].endswith("_f32")
+            and (
+                any(t.removesuffix("F32*") in STATS_TYPES for t, _ in split(m[2]))
+                or m[1] in ("rm_stats_cohen_d_f32", "rm_stats_hedges_g_f32")
+            )
+        )
     ]
     out = [
         (
@@ -226,7 +230,11 @@ def main() -> None:
         "  implicit none",
         "  private",
     ]
-    kinds = {"double": "real(c_double)", "uint64_t": "integer(c_int64_t)", "int32_t": "integer(c_int32_t)"}
+    kinds = {
+        "double": "real(c_double)",
+        "uint64_t": "integer(c_int64_t)",
+        "int32_t": "integer(c_int32_t)",
+    }
     for cname, name in STATS_TYPES.items():
         body = re.search(r"typedef struct " + cname + r" \{(.*?)\}", text)[1]
         out += [f"  type, bind(c), public :: {name}"]

@@ -88,9 +88,9 @@ contains
     character(len=*), intent(in) :: text, key
     integer :: i, j
     character(len=:), allocatable :: value
-    i = index(text, key//': ')
+    i = index(text, ' '//key//': ')
     if (i == 0) error stop 'reference field absent'
-    value = text(i+len(key)+2:)
+    value = text(i+len(key)+3:)
     j = scan(value, ',}')
     if (j > 0) value = value(:j-1)
     if (index(value, 'Some(') == 1) value = value(6:len_trim(value)-1)
