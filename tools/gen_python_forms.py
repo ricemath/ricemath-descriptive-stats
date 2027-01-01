@@ -70,7 +70,7 @@ def render() -> str:
     none = {}
     for row in rows:
         name, f32, ratio, integer = row[1], row[3], row[5], row[6]
-        if ratio == "-" and integer == "-":
+        if ratio == integer == "-":
             if f32 == "-":
                 none[name] = "the list of number forms has no form for this function"
             continue

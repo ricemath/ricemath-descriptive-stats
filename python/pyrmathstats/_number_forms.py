@@ -9,6 +9,7 @@ written by tools/gen_python_forms.py from docs/number-forms.tsv.
 
 import ctypes as ct
 import functools
+import itertools
 from collections.abc import Callable, MutableMapping
 from fractions import Fraction
 from typing import Any
@@ -130,7 +131,7 @@ def _call_c(
             types.append(ct.c_int32)
             values.append(_code(slot, value))
         else:
-            cells = [c for row in value for c in row]
+            cells = list(itertools.chain.from_iterable(value))
             if len(cells) != 4 or any(not isinstance(c, int) or not 0 <= c < 2**64 for c in cells):
                 message = "table must contain four uint64 counts in two rows"
                 raise ValueError(message)

@@ -25,7 +25,7 @@ def test_each_form_of_the_list_is_here_or_the_page_says_why_not() -> None:
     assert "## Number types" in README
     for row in rows():
         name, ratio, integer = row[1], row[5], row[6]
-        if ratio == "-" and integer == "-":
+        if ratio == integer == "-":
             continue
         if name in _forms.FORMS:
             assert name in vars(stats), name
