@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-mean_batch	yes	native	-	rounded	yes		&[1.0, 3.0, 2.0, 6.0], 2, &mut out	?
-weighted_mean_batch	yes	native	-	rounded	yes		&[1.0, 3.0], &[1.0, 3.0], 2, &mut out	?
-pearson_batch	yes	native	-	rounded	yes		&[1.0, 2.0], &[3.0, 5.0], 2, &mut out	?
+mean_batch	yes	native	-	rounded	yes		&[1.0, 3.0, 2.0, 6.0], 2, &mut out	uncertain: to do
+weighted_mean_batch	yes	native	-	rounded	yes		&[1.0, 3.0], &[1.0, 3.0], 2, &mut out	uncertain: to do
+pearson_batch	yes	native	-	rounded	yes		&[1.0, 2.0], &[3.0, 5.0], 2, &mut out	uncertain: to do
