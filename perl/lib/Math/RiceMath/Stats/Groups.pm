@@ -133,39 +133,33 @@ sub whole {
 
 my @t_test_fields = qw(statistic df p_two_sided p_less p_greater estimate standard_error ci_low ci_high);
 
+my %t_test_types = (
+    one_sample => [ 'double[]', 'size_t', 'double', 'double' ],
+    two_sample => [ 'double[]', 'size_t', 'double[]', 'size_t', 'sint32', 'double' ],
+    paired => [ 'double[]', 'size_t', 'double[]', 'size_t', 'double' ],
+    one_sample_from_summary => [ 'double', 'double', 'size_t', 'double', 'double' ],
+    two_sample_from_summary => [ 'double', 'double', 'size_t', 'double', 'double', 'size_t', 'sint32', 'double' ],
+);
+
 # The argument list of each t test form: the C types, then the caller's values.
 sub t_test {
     my ( $name, @args ) = @_;
     my $form = $name =~ s/\At_test_//xmsr;
-    my ( @types, @inputs );
+    my @types = @{ $t_test_types{$form} };
+    my @inputs;
     if ( $form eq 'one_sample' ) {
-        my ( $x, $mu0, $confidence ) = @args;
-        @types  = ( 'double[]', 'size_t', 'double', 'double' );
-        @inputs = ( Math::RiceMath::Stats::Analysis::slice($x), $mu0, $confidence );
+        my $x = shift @args;
+        @inputs = ( Math::RiceMath::Stats::Analysis::slice($x), @args );
     }
-    elsif ( $form eq 'two_sample' ) {
-        my ( $x, $y, $variances, $confidence ) = @args;
-        @types = ( 'double[]', 'size_t', 'double[]', 'size_t', 'sint32', 'double' );
+    elsif ( $form eq 'two_sample' || $form eq 'paired' ) {
+        my $x = shift @args;
+        my $y = shift @args;
         @inputs = (
             Math::RiceMath::Stats::Analysis::slice($x),
-            Math::RiceMath::Stats::Analysis::slice($y),
-            $variances, $confidence
+            Math::RiceMath::Stats::Analysis::slice($y), @args
         );
-    }
-    elsif ( $form eq 'paired' ) {
-        my ( $x, $y, $confidence ) = @args;
-        @types  = ( 'double[]', 'size_t', 'double[]', 'size_t', 'double' );
-        @inputs = (
-            Math::RiceMath::Stats::Analysis::slice($x),
-            Math::RiceMath::Stats::Analysis::slice($y), $confidence
-        );
-    }
-    elsif ( $form eq 'one_sample_from_summary' ) {
-        @types  = ( 'double', 'double', 'size_t', 'double', 'double' );
-        @inputs = @args;
     }
     else {
-        @types  = ( 'double', 'double', 'size_t', 'double', 'double', 'size_t', 'sint32', 'double' );
         @inputs = @args;
     }
     my $out = [ (0) x scalar @t_test_fields ];
