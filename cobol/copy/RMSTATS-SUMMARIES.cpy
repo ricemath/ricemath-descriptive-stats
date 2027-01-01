@@ -1,4 +1,5 @@
 *> Sample and comparison records matching the C ABI.
+*> FILLER fields preserve C alignment after the f64 presence flags.
        01 RM-SAMPLE-SUMMARY.
           05 RM-SS-COUNT                       BINARY-DOUBLE UNSIGNED.
           05 RM-SS-MEAN                        COMP-2.

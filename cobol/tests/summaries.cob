@@ -60,6 +60,8 @@
        01 FAILURES BINARY-LONG VALUE 0.
        01 REPLAYED BINARY-LONG VALUE 0.
        01 FN PIC X(30).
+       01 SAVED-RESULT PIC X(256).
+       01 CURRENT-RESULT PIC X(256).
        PROCEDURE DIVISION.
        MAIN-PARA.
            ACCEPT WS-PATH FROM ARGUMENT-VALUE
@@ -175,10 +177,16 @@
                END-IF
            END-IF
 *> Given invalid confidence, each CALL must reject input and leave its result unchanged.
+           PERFORM SAVE-CURRENT
+           MOVE CURRENT-RESULT TO SAVED-RESULT
            MOVE 0 TO CONFIDENCE
            PERFORM CALL-FUNCTION
            IF FUNCTION MOD(RC, 256) NOT = RM-STATS-INVALID-INPUT
                ADD 1 TO FAILURES DISPLAY "FAIL: invalid confidence " FN
+           END-IF
+           PERFORM SAVE-CURRENT
+           IF CURRENT-RESULT NOT = SAVED-RESULT
+               ADD 1 TO FAILURES DISPLAY "FAIL: result changed on error"
            END-IF
            MOVE 0.5 TO CONFIDENCE
            IF FN = "describe_sample"
@@ -192,6 +200,16 @@
                PERFORM CALL-FUNCTION
            END-IF
            IF RC = 0 ADD 1 TO FAILURES END-IF.
+
+       SAVE-CURRENT.
+           EVALUATE FN
+           WHEN "describe_sample"
+               MOVE RM-SAMPLE-SUMMARY TO CURRENT-RESULT
+           WHEN "compare_two_groups"
+               MOVE RM-GROUP-COMPARISON TO CURRENT-RESULT
+           WHEN "compare_paired"
+               MOVE RM-PAIRED-COMPARISON TO CURRENT-RESULT
+           END-EVALUATE.
 
        CALL-FUNCTION.
            EVALUATE FN
