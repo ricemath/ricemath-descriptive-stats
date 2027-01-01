@@ -48,7 +48,9 @@ package body Ricemath_Descriptive_Stats.Regression is
          end if;
       end loop;
       if N < (if Origin then 2 else 3) then
-         R.Fault := Invalid ("x", "too few positive weights");
+         R.Fault :=
+           Invalid
+             ((if N = 0 then "weights" else "x"), "too few positive weights");
          return R;
       end if;
       if Origin then
@@ -186,7 +188,7 @@ package body Ricemath_Descriptive_Stats.Regression is
          return;
       elsif P = 0 or else P >= N then
          Summary.Fault :=
-           Invalid ("columns", "must be positive and less than n");
+           Invalid ((if P = 0 then "design" else "y"), "invalid column count");
          return;
       elsif Design'Length / P /= N or else Design'Length mod P /= 0 then
          Summary.Fault :=

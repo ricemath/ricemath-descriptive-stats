@@ -183,8 +183,72 @@ procedure Check_Ecdf with SPARK_Mode => Off is
       R := E64.Kuiper_Two_Sample (A, Zero, Work);
       pragma Assert (Image (R.Fault.Name) = "y");
    end Two_Sample;
+   procedure Anderson_Properties is
+      U                       : E64.Vector := [0.8, 0.1, 0.4];
+      R                       : E64.Outcome;
+      K                       : E64.Ad_K_Result;
+      Work                    : E64.Vector (1 .. 8);
+      Data                    : E64.Vector (1 .. 4);
+      Sum, Sq, Mean, Variance : Long_Float := 0.0;
+      Seen                    : Natural := 0;
+   begin
+      R := E64.Anderson_Darling_One_Sample (U);
+      pragma Assert (R.Fault.Kind = Ok and then U = [0.1, 0.4, 0.8]);
+      pragma
+        Assert
+          (abs (R.Value.Statistic
+                - (-3.0
+                   - (Elem.Log (U (1))
+                      + Elem.Log (1.0 - U (3))
+                      + 3.0 * (Elem.Log (U (2)) + Elem.Log (1.0 - U (2)))
+                      + 5.0 * (Elem.Log (U (3)) + Elem.Log (1.0 - U (1))))
+                     / 3.0))
+             < 1.0E-12);
+      pragma
+        Assert
+          (R.Value.P_Value
+             = E64.Anderson_Darling_Sf (R.Value.Statistic, 1).Value);
+      for A in 1 .. 3 loop
+         for B in A + 1 .. 4 loop
+            Data (1) := Long_Float (A);
+            Data (2) := Long_Float (B);
+            Seen := 2;
+            for I in 1 .. 4 loop
+               if I /= A and I /= B then
+                  Seen := Seen + 1;
+                  Data (Seen) := Long_Float (I);
+               end if;
+            end loop;
+            K := E64.Anderson_Darling_K_Sample (Data, [2, 2], Work);
+            pragma Assert (K.Fault.Kind = Ok and then K.P_Value in 0.0 .. 1.0);
+            Sum := Sum + K.Statistic;
+            Sq := Sq + K.Statistic * K.Statistic;
+            Mean := K.Mean;
+            Variance := K.Variance;
+         end loop;
+      end loop;
+      pragma Assert (abs (Sum / 6.0 - Mean) < 1.0E-12);
+      pragma Assert (abs (Sq / 6.0 - (Sum / 6.0)**2 - Variance) < 1.0E-12);
+      U := [0.0, 0.4, 0.8];
+      R := E64.Anderson_Darling_One_Sample (U);
+      pragma Assert (R.Fault.Kind = Invalid_Input and then U (1) = 0.0);
+      pragma Assert (E64.Anderson_Darling_Sf (0.0, 1).Value = 1.0);
+      pragma Assert (E64.Anderson_Darling_Sf (701.0, 1).Value = 0.0);
+      pragma
+        Assert (E64.Anderson_Darling_Sf (1.0, 0).Fault.Kind = Invalid_Input);
+      pragma
+        Assert
+          (E64.Anderson_Darling_Sf_At (1.0, 1, 0.0).Fault.Kind
+             = Invalid_Input);
+      K := E64.Anderson_Darling_K_Sample ([1.0, 1.0, 1.0, 1.0], [2, 2], Work);
+      pragma Assert (K.Fault.Kind = No_Value);
+      K := E64.Anderson_Darling_K_Sample (Data, [2, 2], Work (1 .. 7));
+      pragma Assert (K.Fault.Kind = Invalid_Input);
+   end Anderson_Properties;
+
 begin
    Replay;
+   Anderson_Properties;
    Forms;
    Tests;
    Two_Sample;
