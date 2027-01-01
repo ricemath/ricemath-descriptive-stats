@@ -1,12 +1,12 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
-anova	anova_one_way	yes	native	-	-	-			ratio: the groups are a list of lists; uncertain: to do
-anova	anova_one_way_from_summary	yes	native	-	rounded	yes		&[3, 3], &[2.0_f64, 5.0], &[1.0, 1.0]	uncertain: to do
-anova	kruskal_wallis	yes	native	-	-	-			ratio: the groups are a list of lists; uncertain: to do
-autocorr	autocovariance_biased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-autocorr	autocovariance_unbiased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-autocorr	autocorrelation_biased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-autocorr	autocorrelation_unbiased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-autocorr	ljung_box	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], 1	uncertain: to do
+anova	anova_one_way	yes	native	-	-	-			ratio: the groups are a list of lists; uncertain: list input, use Monte Carlo of the caller
+anova	anova_one_way_from_summary	yes	native	-	rounded	yes		&[3, 3], &[2.0_f64, 5.0], &[1.0, 1.0]	uncertain: list input, use Monte Carlo of the caller
+anova	kruskal_wallis	yes	native	-	-	-			ratio: the groups are a list of lists; uncertain: list input, use Monte Carlo of the caller
+autocorr	autocovariance_biased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+autocorr	autocovariance_unbiased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+autocorr	autocorrelation_biased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+autocorr	autocorrelation_unbiased	yes	native	-	-	-		&[1.0, 2.0, 4.0, 3.0], 1, &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+autocorr	ljung_box	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], 1	uncertain: list input, use Monte Carlo of the caller
 batch	mean_batch	yes	native	-	rounded	yes		&[1.0, 3.0, 2.0, 6.0], 2, &mut [Ok(0.0); 2]	uncertain: to do
 batch	weighted_mean_batch	yes	native	-	rounded	yes		&[1.0, 3.0], &[1.0, 3.0], 2, &mut [Ok(0.0); 1]	uncertain: to do
 batch	pearson_batch	yes	native	-	rounded	yes		&[1.0, 2.0], &[3.0, 5.0], 2, &mut [Ok(0.0); 1]	uncertain: to do
@@ -14,26 +14,26 @@ batch/kernel	batch_kernel	-	-	-	-	-			no real number
 batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
 categorical	chi_square_independence	yes	native	-	-	-			no real parameter
 categorical	expected_counts	-	native	-	-	-			no real number
-categorical	chi_square_gof	yes	native	-	rounded	yes		&[10, 20, 30], &[15.0, 15.0, 30.0], 0	uncertain: to do
+categorical	chi_square_gof	yes	native	-	rounded	yes		&[10, 20, 30], &[15.0, 15.0, 30.0], 0	uncertain: list input, use Monte Carlo of the caller
 categorical	chi_square_gof_uniform	yes	native	-	-	-			no real parameter
-categorical	g_test_gof	yes	native	-	rounded	yes		&[10, 20, 30], &[15.0, 15.0, 30.0], 0	uncertain: to do
+categorical	g_test_gof	yes	native	-	rounded	yes		&[10, 20, 30], &[15.0, 15.0, 30.0], 0	uncertain: list input, use Monte Carlo of the caller
 categorical	g_test_independence	yes	native	-	-	-			no real parameter
 categorical	cramers_v	yes	native	-	-	-			no real parameter
 categorical	phi_coefficient	yes	native	-	-	-			no real parameter
 categorical	mcnemar	yes	native	-	-	-			no real parameter
-censored	kaplan_meier	yes	native	-	-	-		&[1.0, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3], &mut [0.0; 3], &mut [0.0; 3], &mut [0.0; 3]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+censored	kaplan_meier	yes	native	-	-	-		&[1.0, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3], &mut [0.0; 3], &mut [0.0; 3], &mut [0.0; 3]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 censored	kaplan_meier_at	yes	native	-	rounded	yes		2.5_f64, &[1.0, 2.0, 3.0], &[0.2, 0.4, 0.7], 0.0	uncertain: list input, use Monte Carlo of the caller
 censored	kaplan_meier_quantile	yes	native	-	rounded	yes		0.5_f64, &[1.0, 2.0, 3.0], &[0.2, 0.4, 0.7], 0.0	uncertain: list input, use Monte Carlo of the caller
-censored	kaplan_meier_mean	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3]	uncertain: to do
+censored	kaplan_meier_mean	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3]	uncertain: list input, use Monte Carlo of the caller
 censored	kaplan_meier_interval	yes	native	-	rounded	yes		0.4_f64, 0.02, Censoring::Right, 0.95	uncertain: CDF probability, estimator variance and confidence probability, not measured values
-censored	logrank_test	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0], &[true; 3], &[1.5, 2.5, 3.5], &[true; 3], Censoring::Right, CensoredWeight::Logrank, Alternative::TwoSided, &mut [0; 6]	uncertain: to do
-censored	generalized_kendall	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], &[true; 4], Censoring::Right, &[1.0, 3.0, 2.0, 4.0], &[true; 4], Censoring::Right, Alternative::TwoSided	uncertain: to do
+censored	logrank_test	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0], &[true; 3], &[1.5, 2.5, 3.5], &[true; 3], Censoring::Right, CensoredWeight::Logrank, Alternative::TwoSided, &mut [0; 6]	uncertain: list input, use Monte Carlo of the caller
+censored	generalized_kendall	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], &[true; 4], Censoring::Right, &[1.0, 3.0, 2.0, 4.0], &[true; 4], Censoring::Right, Alternative::TwoSided	uncertain: list input, use Monte Carlo of the caller
 correlation	pearson_test	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[1.0, 2.0, 3.0], Alternative::Greater	uncertain: to do
 correlation	spearman_test	yes	native	-	-	-		&[1.0, 3.0, 2.0, 4.0], &[2.0, 6.0, 4.0, 9.0], Alternative::TwoSided, &mut [0.0; 12]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-correlation	pearson	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[3.0, 5.0]	uncertain: to do
+correlation	pearson	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[3.0, 5.0]	uncertain: list input, use Monte Carlo of the caller
 correlation	spearman	yes	native	-	-	-		&[1.0_f64, 3.0, 2.0], &[2.0, 6.0, 4.0], &mut [0.0; 9]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
-correlation	kendall_tau_b	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[4.0, 3.0]	uncertain: to do
-correlation	kendall_tau_b_merge	yes	native	-	-	-		&[1.0, 3.0, 2.0, 4.0], &[2.0, 6.0, 4.0, 9.0], &mut [0.0; 12]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+correlation	kendall_tau_b	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[4.0, 3.0]	uncertain: list input, use Monte Carlo of the caller
+correlation	kendall_tau_b_merge	yes	native	-	-	-		&[1.0, 3.0, 2.0, 4.0], &[2.0, 6.0, 4.0, 9.0], &mut [0.0; 12]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 ecdf_tests	kolmogorov_sf	yes	native	yes	rounded	yes		1.0_f64	uncertain: measured tail argument; other settings are exact
 ecdf_tests	kuiper_sf	yes	native	yes	rounded	yes		1.5_f64	uncertain: measured tail argument; other settings are exact
 ecdf_tests	ks_one_sample_work_len	-	-	-	-	-			no real number
