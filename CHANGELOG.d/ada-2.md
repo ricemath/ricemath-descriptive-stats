@@ -1,0 +1,1 @@
+- Complete Ada streaming and Theil–Sen coverage with native histogram and quantile-sketch operations, weighted array input, documented overloaded names and fixture replay checks.

@@ -24,6 +24,37 @@ and each list only becomes shorter. A language with no gap has no file.
 | ada | running_covariance_push_array | the name is Streaming.Push_Slice for Running_Covariance |
 | ada | running_covariance_slope | the name is Streaming.Slope for Running_Covariance |
 | ada | running_histogram_init | the name is Histogram.Create for Running_Histogram |
+| ada | running_histogram_merge | the name is Histogram.Merge for Running_Histogram |
+| ada | running_histogram_push_array | the name is Histogram.Push_Slice for Running_Histogram |
+| ada | running_histogram_push_array_skipping | the name is Histogram.Push_Slice_Skipping for Running_Histogram |
+| ada | running_histogram_quantile_bins | the name is Histogram.Quantile_Bins for Running_Histogram |
+| ada | running_moments_count | the name is Streaming.Size for Running_Moments |
+| ada | running_moments_init | the name is Streaming.Reset for Running_Moments |
+| ada | running_moments_kurtosis | the name is Streaming.Kurtosis for Running_Moments |
+| ada | running_moments_max | the name is Streaming.Maximum for Running_Moments |
+| ada | running_moments_mean | the name is Streaming.Mean for Running_Moments |
+| ada | running_moments_merge | the name is Streaming.Merge for Running_Moments |
+| ada | running_moments_min | the name is Streaming.Minimum for Running_Moments |
+| ada | running_moments_push | the name is Streaming.Push for Running_Moments |
+| ada | running_moments_push_array | the name is Streaming.Push_Slice for Running_Moments |
+| ada | running_moments_skewness | the name is Streaming.Skewness for Running_Moments |
+| ada | running_moments_standard_deviation | the name is Streaming.Standard_Deviation for Running_Moments |
+| ada | running_moments_standard_error | the name is Streaming.Standard_Error for Running_Moments |
+| ada | running_moments_variance | the name is Streaming.Variance for Running_Moments |
+| ada | running_moments_variance_population | the name is Streaming.Variance_Population for Running_Moments |
+| ada | running_sketch_init | the name is Histogram.Create for Running_Sketch |
+| ada | running_sketch_merge | the name is Histogram.Merge for Running_Sketch |
+| ada | running_sketch_push_array | the name is Histogram.Push_Slice for Running_Sketch |
+| ada | running_sketch_push_array_skipping | the name is Histogram.Push_Slice_Skipping for Running_Sketch |
+| ada | running_sketch_quantile | the name is Histogram.Quantile for Running_Sketch |
+| ada | running_weighted_count | the name is Streaming.Size for Running_Weighted |
+| ada | running_weighted_init | the name is Streaming.Reset for Running_Weighted |
+| ada | running_weighted_mean | the name is Streaming.Mean for Running_Weighted |
+| ada | running_weighted_merge | the name is Streaming.Merge for Running_Weighted |
+| ada | running_weighted_push | the name is Streaming.Push for Running_Weighted |
+| ada | running_weighted_push_array | the name is Streaming.Push_Slice for Running_Weighted |
+| ada | running_weighted_sum_of_weights | the name is Streaming.Sum_Of_Weights for Running_Weighted |
+| ada | running_weighted_variance | the name is Streaming.Variance for Running_Weighted |
 | excel | exponential_moments_count | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
 | excel | exponential_moments_init | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
 | excel | exponential_moments_mean | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |

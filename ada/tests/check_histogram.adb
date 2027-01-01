@@ -198,9 +198,11 @@ procedure Check_Histogram with SPARK_Mode => Off is
                         pragma Assert (State.Counts = Before);
                      end;
                      Interval := H.Quantile_Bins (State, 0.0);
-                     pragma Assert (Interval.Fault.Kind = No_Value);
+                     pragma Assert (Interval.Fault.Kind =
+                       (if State.Below > 0 then No_Value else Ok));
                      Interval := H.Quantile_Bins (State, 1.0);
-                     pragma Assert (Interval.Fault.Kind = No_Value);
+                     pragma Assert (Interval.Fault.Kind =
+                       (if State.Above > 0 then No_Value else Ok));
                      H.Create (State, List (Edges), Initial, E);
                      H.Push_Slice (State, [State.Edges (1), State.Edges (State.Edge_Count)], E);
                      Interval := H.Quantile_Bins (State, 0.0);
