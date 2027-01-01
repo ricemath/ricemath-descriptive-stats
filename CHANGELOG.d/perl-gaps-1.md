@@ -1,0 +1,1 @@
+- Add Perl group tests, sample summaries, fit workspace sizing and running histogram updates; register existing covariance and exponential streaming method names.

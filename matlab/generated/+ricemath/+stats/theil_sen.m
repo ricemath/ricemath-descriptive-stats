@@ -7,7 +7,7 @@ function varargout = theil_sen(x, y, level)
 %   level: real value, unitless; an array broadcasts and keeps its shape.
 %
 % Outputs:
-%   result: column vector of values, one per bin or lag; a single input gives a single result.
+%   result: struct with the fields slope, intercept, slope_lower, slope_upper; a single input gives a single result.
 %   [result, err]: return C error detail instead of throwing; err is [] on success.
 % Errors:
 %   ricemath:stats:<kind name> with the field and reason.

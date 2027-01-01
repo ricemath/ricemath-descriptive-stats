@@ -1,0 +1,1 @@
+- Add fixed-seed laws for robust scale, t tests, variance tests and Wilcoxon, and register the existing location law in the module coverage check.

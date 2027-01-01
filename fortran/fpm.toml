@@ -46,3 +46,8 @@ main = "test_samples.f90"
 name = "test_ratio"
 source-dir = "test"
 main = "test_ratio.f90"
+
+[[test]]
+name = "test_stats"
+source-dir = "test"
+main = "test_stats.f90"

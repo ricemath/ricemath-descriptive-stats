@@ -2747,6 +2747,224 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-descriptive-stats/issues).
 
+## Group tests and sample records
+
+These functions return Perl hash references for C result records and allocate scratch space internally.
+
+### anova_one_way
+
+`anova_one_way($values, $sizes)`
+
+**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
+
+**Inputs:** `values`; `sizes`; `group_count`. Units are those of your data; `confidence` is a fraction. The groups are one flat array `values` of all groups end to end and an array `sizes` with the length of each group; `group_count` is the number of groups.
+
+**Result:** A hash reference with the named C result fields.
+
+**It fails when:** A group count below 2, an empty group, a value that is not finite, or N not above k gives an input error named `groups`. All values equal gives a no-value error. A library error throws a Math::RiceMath::Stats::Error object.
+
+**Method:** The same method as the Rust function `anova_one_way`; see the function reference.
+
+### anova_one_way_from_summary
+
+`anova_one_way_from_summary($counts, $means, $standard_deviations)`
+
+**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
+
+**Inputs:** `n`; `mean`; `sd`; `group_count`. Units are those of your data; `confidence` is a fraction.
+
+**Result:** A hash reference with the named C result fields.
+
+**It fails when:** `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative. All values equal gives a no-value error. A library error throws a Math::RiceMath::Stats::Error object.
+
+**Method:** The same method as the Rust function `anova_one_way_from_summary`; see the function reference.
+
+### bartlett
+
+`bartlett($values, $sizes)`
+
+**In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
+
+**Inputs:** `values`; `sizes`; `group_count`. Units are those of your data; `confidence` is a fraction. The groups are one flat array `values` of all groups end to end and an array `sizes` with the length of each group; `group_count` is the number of groups.
+
+**Result:** A hash reference with the named C result fields.
+
+**It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance. A library error throws a Math::RiceMath::Stats::Error object.
+
+**Method:** The same method as the Rust function `bartlett`; see the function reference.
+
+### bartlett_from_summary
+
+`bartlett_from_summary($counts, $variances)`
+
+**In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
+
+**Inputs:** `n`; `variance`; `group_count`. Units are those of your data; `confidence` is a fraction.
+
+**Result:** A hash reference with the named C result fields.
+
+**It fails when:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0. A library error throws a Math::RiceMath::Stats::Error object.
+
+**Method:** The same method as the Rust function `bartlett_from_summary`; see the function reference.
+
+### brown_forsythe
+
+`brown_forsythe($values, $sizes)`
+
+**In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
+
+**Inputs:** `values`; `sizes`; `group_count`; `work`. Units are those of your data; `confidence` is a fraction. `scratch`, `order` and `work` are buffers that you own; see the Rust page for their sizes. The groups are one flat array `values` of all groups end to end and an array `sizes` with the length of each group; `group_count` is the number of groups.
+
+**Result:** A hash reference with the named C result fields.
+
+**It fails when:** the inputs of `levene` are invalid. A library error throws a Math::RiceMath::Stats::Error object.
+
+**Method:** The same method as the Rust function `brown_forsythe`; see the function reference.
+
+### cohen_d
+
+`cohen_d($x, $y)`
+
+**In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
+
+**Inputs:** `x`; `y`. Units are those of your data; `confidence` is a fraction.
+
+**Result:** Returns a scalar effect size.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). A library error throws a Math::RiceMath::Stats::Error object.
+
+**Method:** The same method as the Rust function `cohen_d`; see the function reference.
+
+### compare_paired
+
+Call `compare_paired` with the arguments below.
+
+`compare_paired($before, $after, $confidence)`
+
+**In plain words:** Compare before and after values of the same items in one record.
+
+Returns a hash reference with counts, differences, test results, intervals and effect size.
+
+### compare_two_groups
+
+Call `compare_two_groups` with the arguments below.
+
+`compare_two_groups($x, $y, $confidence)`
+
+**In plain words:** Compare the means of two groups with the Welch test, with the effect sizes of Cohen and Hedges.
+
+Returns a hash reference with counts, means, test results, intervals and effect sizes.
+
+### describe_sample
+
+Call `describe_sample` with the arguments below.
+
+`describe_sample($data, $confidence)`
+
+**In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape.
+
+Returns a hash reference with the C summary fields; absent skewness and kurtosis are undef.
+
+### f_test_variances
+
+`f_test_variances($x, $y)`
+
+**In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
+
+**Inputs:** `x`; `y`. Units are those of your data; `confidence` is a fraction.
+
+**Result:** A hash reference with the named C result fields.
+
+**It fails when:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0. A library error throws a Math::RiceMath::Stats::Error object.
+
+**Method:** The same method as the Rust function `f_test_variances`; see the function reference.
+
+### fit_work_len
+
+Call `fit_work_len` with the arguments below.
+
+`fit_work_len($n, $p)`
+
+**In plain words:** Tell how much work memory a QR fit needs. Use this to size the work slice.
+
+Returns the number of workspace values for a fit; overflow returns the C size limit.
+
+### hedges_g
+
+`hedges_g($x, $y)`
+
+**In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
+
+**Inputs:** `x`; `y`. Units are those of your data; `confidence` is a fraction.
+
+**Result:** Returns a scalar effect size.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). A library error throws a Math::RiceMath::Stats::Error object.
+
+**Method:** The same method as the Rust function `hedges_g`; see the function reference.
+
+### kruskal_wallis
+
+`kruskal_wallis($values, $sizes)`
+
+**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
+
+**Inputs:** `values`; `sizes`; `group_count`; `scratch`; `order`. Units are those of your data; `confidence` is a fraction. `scratch`, `order` and `work` are buffers that you own; see the Rust page for their sizes. The groups are one flat array `values` of all groups end to end and an array `sizes` with the length of each group; `group_count` is the number of groups.
+
+**Result:** A hash reference with the named C result fields.
+
+**It fails when:** A group count below 2, an empty group, or a value that is not finite gives an input error named `groups`; a short `scratch` or `order` gives an input error with that name. All values equal gives a no-value error. A library error throws a Math::RiceMath::Stats::Error object.
+
+**Method:** The same method as the Rust function `kruskal_wallis`; see the function reference.
+
+### levene
+
+`levene($values, $sizes, $centre, $trim)`
+
+**In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
+
+**Inputs:** `values`; `sizes`; `group_count`; `centre`; `trim`; `work`. Units are those of your data; `confidence` is a fraction. `centre`: 0 mean, 1 median, 2 trimmed by the fraction `trim`. `scratch`, `order` and `work` are buffers that you own; see the Rust page for their sizes. The groups are one flat array `values` of all groups end to end and an array `sizes` with the length of each group; `group_count` is the number of groups.
+
+**Result:** A hash reference with the named C result fields.
+
+**It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal. A library error throws a Math::RiceMath::Stats::Error object.
+
+**Method:** The same method as the Rust function `levene`; see the function reference.
+
+### running_histogram_init
+
+Call `running_histogram_init` with the arguments below.
+
+`running_histogram_init($edges)`
+
+Returns an opaque state hash that owns the C state and its edge and count buffers. Keep it unchanged until the last call. The input edges are copied.
+
+### running_histogram_merge
+
+Call `running_histogram_merge` with the arguments below.
+
+`running_histogram_merge($state, $other)`
+
+Adds the other histogram to state and returns state. Both histograms must have identical edges.
+
+### running_histogram_push_array
+
+Call `running_histogram_push_array` with the arguments below.
+
+`running_histogram_push_array($state, $data)`
+
+Adds finite values and returns state. A rejected array leaves the histogram unchanged.
+
+### running_histogram_push_array_skipping
+
+Call `running_histogram_push_array_skipping` with the arguments below.
+
+`running_histogram_push_array_skipping($state, $data)`
+
+Adds finite values and returns the number of nonfinite values skipped.
+
+The covariance and exponential streaming C functions use the existing class methods listed in the Perl README. Constructors call the C init functions.
+
 ## Technical notes
 
 FFI::Platypus 2.x calls the existing C ABI without a compiled Perl extension.
