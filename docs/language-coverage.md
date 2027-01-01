@@ -46,6 +46,39 @@ and each list only becomes shorter. A language with no gap has no file.
 | excel-xll | running_covariance_merge | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
 | excel-xll | running_covariance_push | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
 | excel-xll | running_covariance_push_array | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_covariance_slope | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_histogram_init | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_histogram_merge | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_histogram_push_array | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_histogram_push_array_skipping | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_histogram_quantile_bins | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_count | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_init | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_kurtosis | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_max | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_mean | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_merge | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_min | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_push | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_push_array | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_skewness | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_standard_deviation | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_standard_error | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_variance | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_variance_population | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_sketch_init | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_sketch_merge | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_sketch_push_array | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_sketch_push_array_skipping | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_sketch_quantile | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_count | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_init | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_mean | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_merge | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_push | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_push_array | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_sum_of_weights | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_variance | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
 | r | exponential_moments_count | the name is `rm_exponential_moments(alpha)$count` |
 | r | exponential_moments_init | the name is `rm_exponential_moments(alpha)`, the constructor |
 | r | exponential_moments_mean | the name is `rm_exponential_moments(alpha)$mean` |
