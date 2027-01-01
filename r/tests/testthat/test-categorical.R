@@ -31,7 +31,8 @@ tail_numbers <- function(text) {
 }
 # The cells of a table in a call text, for example `&[12, 7, 9, 15], 2, 2`.
 table_of <- function(text) {
-  cells <- lists(text)[[1L]]
+  found <- lists(text)
+  cells <- found[[length(found)]]
   dims <- tail_numbers(text)
   matrix(cells, dims[1L], dims[2L], byrow = TRUE)
 }
