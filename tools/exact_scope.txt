@@ -6,3 +6,6 @@ src/ratio.rs
 excel-xll/src/stats.h
 src/numeric_slope.rs
 src/location.rs
+tools/gen_wasm_forms.py
+tools/wasm_forms_runtime.js
+wasm/js/number-forms.js

@@ -61,7 +61,7 @@ await test("Given tsc, when built, then the repository layout and runtime assets
   const out = join(dir, "dist");
   const result = run(dir, "build", out);
   assert.equal(result.status, 0, String(result.stderr));
-  for (const file of ["excel/src/register.js", "excel/src/engine.js", "excel/src/functions.js", "wasm/js/stats.js", "excel/src/functions.html", "excel/generated/functions.json", "excel/manifest.xml"]) {
+  for (const file of ["excel/src/register.js", "excel/src/engine.js", "excel/src/functions.js", "wasm/js/stats.js", "wasm/js/number-forms.js", "excel/src/functions.html", "excel/generated/functions.json", "excel/manifest.xml"]) {
     assert.ok(existsSync(join(out, file)), file);
   }
   assert.match(String(result.stdout), /SKIPPED:.*wasm/);
