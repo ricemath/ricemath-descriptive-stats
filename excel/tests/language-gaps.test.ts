@@ -26,6 +26,13 @@ await test("Given stateful C operations, when coverage is read, then each has a 
       assert.ok(coverage.includes(`| excel | ${name} |`), name);
     }
   }
+  for (const name of ["fit_work_len", "ks_one_sample_work_len"]) {
+    assert.ok(coverage.includes(`| excel | ${name} |`), name);
+  }
+  const gaps = await readFile(new URL("../../tools/language_gaps/excel.txt", import.meta.url), "utf8");
+  const targets = [...Object.entries(groups).flatMap(([prefix, operations]): string[] => operations.map((operation): string => `${prefix}_${operation}`)), "fit_work_len", "ks_one_sample_work_len", "describe_sample", "compare_two_groups", "compare_paired"];
+  assert.equal(targets.length, 27);
+  for (const name of targets) assert.ok(!gaps.split("\n").includes(name), name);
 });
 
 async function boot(): Promise<void> {
@@ -58,7 +65,7 @@ await test("Given the reference records, when worksheet summaries run, then each
     fields.forEach((field, index): void => {
       const want = Number(field[2]);
       const got = result[0]?.[index] ?? NaN;
-      assert.ok(Math.abs(got - want) <= 1e-12 * Math.max(1, Math.abs(want)), `${match[1]} ${String(field[1])}: ${String(got)} vs ${String(want)}`);
+      assert.ok(Math.abs(got - want) <= 1e-12 * Math.max(1, Math.abs(want)), `${String(match[1])} ${String(field[1])}: ${String(got)} vs ${String(want)}`);
     });
     assert.deepEqual([first, second], original);
     checked++;

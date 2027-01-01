@@ -3780,7 +3780,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 | `after` | numeric range | data unit | Finite sample values in the data unit; at least two values. | At least two finite values |
 | `confidence` | number | unitless | Confidence fraction, finite and strictly between zero and one. | 0 < confidence < 1 |
 
-**Result:** One spilled row in this order: `count`, `mean_difference`, `sd_difference`, `t`, `df`, `p_two_sided`, `difference_low`, `difference_high`, `effect_dz`, `dz_low`, `dz_high`. Counts, degrees of freedom, probabilities and effect sizes are unitless. Locations and their bounds use the data unit; variance uses its square. Undefined skewness or kurtosis gives a `#N/A` cell.
+**Result:** One spilled row in this order: `count`, `mean_difference`, `sd_difference`, `t`, `df`, `p_two_sided`, `difference_low`, `difference_high`, `effect_dz`, `dz_low`, `dz_high`. Counts, test statistics, degrees of freedom, probabilities and effect sizes are unitless. Means, differences, standard deviations and difference bounds use the data unit; effect-size bounds are unitless.
+
+Paired differences are after minus before.
 
 **Errors:** `#NUM!` names invalid input or an unavailable result. Samples must be finite, confidence must be strictly between zero and one, and paired ranges must have equal counts.
 
@@ -3809,7 +3811,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 | `y` | numeric range | data unit | Finite sample values in the data unit; at least two values. | At least two finite values |
 | `confidence` | number | unitless | Confidence fraction, finite and strictly between zero and one. | 0 < confidence < 1 |
 
-**Result:** One spilled row in this order: `count_x`, `count_y`, `mean_x`, `mean_y`, `difference`, `t`, `df`, `p_two_sided`, `difference_low`, `difference_high`, `cohen_d`, `hedges_g`, `g_low`, `g_high`. Counts, degrees of freedom, probabilities and effect sizes are unitless. Locations and their bounds use the data unit; variance uses its square. Undefined skewness or kurtosis gives a `#N/A` cell.
+**Result:** One spilled row in this order: `count_x`, `count_y`, `mean_x`, `mean_y`, `difference`, `t`, `df`, `p_two_sided`, `difference_low`, `difference_high`, `cohen_d`, `hedges_g`, `g_low`, `g_high`. Counts, test statistics, degrees of freedom, probabilities and effect sizes are unitless. Means, differences, standard deviations and difference bounds use the data unit; effect-size bounds are unitless.
+
+Independent differences are x minus y.
 
 **Errors:** `#NUM!` names invalid input or an unavailable result. Samples must be finite, confidence must be strictly between zero and one, and paired ranges must have equal counts.
 

@@ -1598,7 +1598,25 @@ export function bartlettFromSummary(n: number[][], variance: number[][]): number
 export function describeSample(data: number[][], confidence: number): number[][] {
   return call((): number[][] => {
     const r = engine().f64.describeSample(cells(data), confidence);
-    return [[r.count, r.mean, r.variance, r.std_dev, r.std_error, r.mean_low, r.mean_high, r.smallest, r.q1, r.median, r.q3, r.largest, r.iqr, optionalCell(r.skewness), optionalCell(r.kurtosis)]];
+    return [
+      [
+        r.count,
+        r.mean,
+        r.variance,
+        r.std_dev,
+        r.std_error,
+        r.mean_low,
+        r.mean_high,
+        r.smallest,
+        r.q1,
+        r.median,
+        r.q3,
+        r.largest,
+        r.iqr,
+        optionalCell(r.skewness),
+        optionalCell(r.kurtosis),
+      ],
+    ];
   });
 }
 
@@ -1607,12 +1625,29 @@ export function describeSample(data: number[][], confidence: number): number[][]
  * @param x Finite sample values in the data unit; at least two values.
  * @param y Finite sample values in the data unit; at least two values.
  * @param confidence Confidence fraction, finite and strictly between zero and one.
- * @returns One row: count_x, count_y, mean_x, mean_y, difference, t, df, p_two_sided, difference_low, difference_high, cohen_d, hedges_g, g_low, g_high. Undefined moments give #N/A cells.
+ * @returns One row: count_x, count_y, mean_x, mean_y, difference, t, df, p_two_sided, difference_low, difference_high, cohen_d, hedges_g, g_low, g_high.
  */
 export function compareTwoGroups(x: number[][], y: number[][], confidence: number): number[][] {
   return call((): number[][] => {
     const r = engine().f64.compareTwoGroups(cells(x), cells(y), confidence);
-    return [[r.count_x, r.count_y, r.mean_x, r.mean_y, r.difference, r.t, r.df, r.p_two_sided, r.difference_low, r.difference_high, r.cohen_d, r.hedges_g, r.g_low, r.g_high]];
+    return [
+      [
+        r.count_x,
+        r.count_y,
+        r.mean_x,
+        r.mean_y,
+        r.difference,
+        r.t,
+        r.df,
+        r.p_two_sided,
+        r.difference_low,
+        r.difference_high,
+        r.cohen_d,
+        r.hedges_g,
+        r.g_low,
+        r.g_high,
+      ],
+    ];
   });
 }
 
@@ -1621,12 +1656,30 @@ export function compareTwoGroups(x: number[][], y: number[][], confidence: numbe
  * @param before Finite sample values in the data unit; at least two values.
  * @param after Finite sample values in the data unit; at least two values.
  * @param confidence Confidence fraction, finite and strictly between zero and one.
- * @returns One row: count, mean_difference, sd_difference, t, df, p_two_sided, difference_low, difference_high, effect_dz, dz_low, dz_high. Undefined moments give #N/A cells.
+ * @returns One row: count, mean_difference, sd_difference, t, df, p_two_sided, difference_low, difference_high, effect_dz, dz_low, dz_high.
  */
-export function comparePaired(before: number[][], after: number[][], confidence: number): number[][] {
+export function comparePaired(
+  before: number[][],
+  after: number[][],
+  confidence: number,
+): number[][] {
   return call((): number[][] => {
     const r = engine().f64.comparePaired(cells(before), cells(after), confidence);
-    return [[r.count, r.mean_difference, r.sd_difference, r.t, r.df, r.p_two_sided, r.difference_low, r.difference_high, r.effect_dz, r.dz_low, r.dz_high]];
+    return [
+      [
+        r.count,
+        r.mean_difference,
+        r.sd_difference,
+        r.t,
+        r.df,
+        r.p_two_sided,
+        r.difference_low,
+        r.difference_high,
+        r.effect_dz,
+        r.dz_low,
+        r.dz_high,
+      ],
+    ];
   });
 }
 
