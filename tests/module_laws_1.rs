@@ -355,8 +355,9 @@ fn fisher_support_endpoint_has_zero_lower_bound() {
     }
 }
 
-// Tolerance: spec/odds_ratio.yaml route O bounds interval ends by 512 eps.
-// For row-swap reciprocals, allow both endpoint errors: 1024 eps relative.
+// Tolerance: spec/odds_ratio.yaml route O uses k=64 conditioned bounds.
+// tests/odds_ratio.rs::properties uses 128 eps for reciprocal products;
+// apply that same bound here to the randomized row-swap identity.
 #[test]
 fn fisher_row_swap_reciprocates_interval_bounds() {
     let mut random = Random(151);
@@ -370,8 +371,9 @@ fn fisher_row_swap_reciprocates_interval_bounds() {
             fisher_odds_ratio_interval([[c, d], [a, b]], confidence, Alternative::TwoSided)
                 .unwrap();
         let input = (table, confidence);
-        close(lo * swapped_hi, 1.0, 1024.0 * f64::EPSILON, &input);
-        close(hi * swapped_lo, 1.0, 1024.0 * f64::EPSILON, &input);
+        for product in [lo * swapped_hi, hi * swapped_lo] {
+            assert!((product - 1.0).abs() <= 128.0 * f64::EPSILON, "input={input:?}, product={product}");
+        }
     }
 }
 
