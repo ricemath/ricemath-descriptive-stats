@@ -1,8 +1,8 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-kaplan_meier	yes	native	-	-	-		&[1.0, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3], &mut [0.0; 3], &mut [0.0; 3], &mut [0.0; 3]	uncertain: to do; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
+kaplan_meier	yes	native	-	-	-		&[1.0, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3], &mut [0.0; 3], &mut [0.0; 3], &mut [0.0; 3]	uncertain: list input, use Monte Carlo of the caller; ratio: off, the generated test has an unused variable for the `&mut [f64]` argument
 kaplan_meier_at	yes	native	-	rounded	yes		2.5_f64, &[1.0, 2.0, 3.0], &[0.2, 0.4, 0.7], 0.0	uncertain: list input, use Monte Carlo of the caller
 kaplan_meier_quantile	yes	native	-	rounded	yes		0.5_f64, &[1.0, 2.0, 3.0], &[0.2, 0.4, 0.7], 0.0	uncertain: list input, use Monte Carlo of the caller
-kaplan_meier_mean	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3]	uncertain: to do
+kaplan_meier_mean	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3]	uncertain: list input, use Monte Carlo of the caller
 kaplan_meier_interval	yes	native	-	rounded	yes		0.4_f64, 0.02, Censoring::Right, 0.95	uncertain: CDF probability, estimator variance and confidence probability, not measured values
-logrank_test	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0], &[true; 3], &[1.5, 2.5, 3.5], &[true; 3], Censoring::Right, CensoredWeight::Logrank, Alternative::TwoSided, &mut [0; 6]	uncertain: to do
-generalized_kendall	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], &[true; 4], Censoring::Right, &[1.0, 3.0, 2.0, 4.0], &[true; 4], Censoring::Right, Alternative::TwoSided	uncertain: to do
+logrank_test	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0], &[true; 3], &[1.5, 2.5, 3.5], &[true; 3], Censoring::Right, CensoredWeight::Logrank, Alternative::TwoSided, &mut [0; 6]	uncertain: list input, use Monte Carlo of the caller
+generalized_kendall	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0], &[true; 4], Censoring::Right, &[1.0, 3.0, 2.0, 4.0], &[true; 4], Censoring::Right, Alternative::TwoSided	uncertain: list input, use Monte Carlo of the caller
