@@ -268,3 +268,113 @@ fn location_mean<T: Float>(values: impl Iterator<Item = T> + Clone, n: T) -> T {
     }
     (mean + correction.value() / n) * scale
 }
+
+/// Propagates independent measurement errors through [`trimmed_mean`].
+/// `proportion` is exact. Uses the first `data.len()` entries of caller `work`.
+/// Precision: analytic first-order derivatives in `f64`, rounded once to `T`.
+/// The value is the plain result bit for bit. At a tie with unequal derivatives,
+/// an uncertain observation has no single slope and returns an error.
+///
+/// # Errors
+/// Plain input errors, short work, nonfinite uncertainty, or an unresolved slope at a tie.
+///
+/// # Example
+/// ```
+/// use num_core::measured::Measured;
+/// let data = [1.0_f64, 2.0, 4.0, 10.0].map(|x| Measured::new(x, 0.1).unwrap());
+/// let r = ricemath_descriptive_stats::location::trimmed_mean_u(&data, 0.25, &mut [0.0; 4]).unwrap();
+/// assert_eq!(r.value, 3.0);
+/// ```
+///
+/// Method: `docs/methods/location.md#trimmed_mean_u`.
+pub fn trimmed_mean_u<T: Float + num_core::measured::MeasuredFloat>(
+    data: &[num_core::measured::Measured<T>],
+    proportion: T,
+    work: &mut [T],
+) -> Result<num_core::measured::Uncertain<T>, Error> {
+    measured_mean(data, proportion, work, false)
+}
+
+/// Propagates independent measurement errors through [`winsorized_mean`].
+/// `proportion` is exact. Uses the first `data.len()` entries of caller `work`.
+/// Precision: analytic first-order derivatives in `f64`, rounded once to `T`.
+/// The value is the plain result bit for bit. At a tie with unequal derivatives,
+/// an uncertain observation has no single slope and returns an error.
+///
+/// # Errors
+/// Plain input errors, short work, nonfinite uncertainty, or an unresolved slope at a tie.
+///
+/// # Example
+/// ```
+/// use num_core::measured::Measured;
+/// let data = [1.0_f64, 2.0, 4.0, 10.0].map(|x| Measured::new(x, 0.1).unwrap());
+/// let r = ricemath_descriptive_stats::location::winsorized_mean_u(&data, 0.25, &mut [0.0; 4]).unwrap();
+/// assert_eq!(r.value, 3.0);
+/// ```
+///
+/// Method: `docs/methods/location.md#winsorized_mean_u`.
+pub fn winsorized_mean_u<T: Float + num_core::measured::MeasuredFloat>(
+    data: &[num_core::measured::Measured<T>],
+    proportion: T,
+    work: &mut [T],
+) -> Result<num_core::measured::Uncertain<T>, Error> {
+    measured_mean(data, proportion, work, true)
+}
+
+fn measured_mean<T: Float + num_core::measured::MeasuredFloat>(
+    data: &[num_core::measured::Measured<T>],
+    proportion: T,
+    work: &mut [T],
+    winsor: bool,
+) -> Result<num_core::measured::Uncertain<T>, Error> {
+    check_len("work", work.len(), data.len())?;
+    let sorted = work.get_mut(..data.len()).unwrap_or_default();
+    for (out, input) in sorted.iter_mut().zip(data) {
+        *out = input.value();
+    }
+    let result = if winsor {
+        winsorized_mean(sorted, proportion)?
+    } else {
+        trimmed_mean(sorted, proportion)?
+    };
+    let n = check_data("data", sorted, 1)?;
+    let (k, _, _) = floor_product(n, proportion);
+    let cut = cut_index(k);
+    let end = data.len() - cut - 1;
+    let weight = |i: usize| {
+        if i < cut || i > end {
+            0.0
+        } else if !winsor {
+            1.0 / (n - T::TWO * k).to_f64()
+        } else if cut == end {
+            1.0
+        } else if i == cut || i == end {
+            (k + T::ONE).to_f64() / n.to_f64()
+        } else {
+            1.0 / n.to_f64()
+        }
+    };
+    let mut std_dev = 0.0;
+    for input in data {
+        if input.std_dev() == T::ZERO {
+            continue;
+        }
+        let first = sorted.partition_point(|v| *v < input.value());
+        let last = sorted.partition_point(|v| *v <= input.value()) - 1;
+        let derivative = weight(first);
+        // A tied block can cross both boundaries, even when its endpoint weights agree.
+        if (first..=last).any(|i| weight(i) != derivative) {
+            return Err(no_value("no single finite slope at a selection tie"));
+        }
+        std_dev = libm::hypot(std_dev, derivative * input.std_dev().to_f64());
+    }
+    let std_dev = T::from_f64(std_dev);
+    if !std_dev.is_finite() {
+        return Err(no_value("standard deviation is not finite"));
+    }
+    Ok(num_core::measured::Uncertain {
+        value: result,
+        std_dev,
+        warning: None,
+    })
+}

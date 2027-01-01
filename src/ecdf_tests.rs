@@ -1225,3 +1225,33 @@ pub fn anderson_darling_sf_at_u<T: Float + num_core::measured::MeasuredFloat>(
     }
     Ok(num_core::measured::Uncertain { value, std_dev, warning })
 }
+
+/// Propagates uncertainty in the finite-sample Kolmogorov tail limit.
+/// `n` is exact; `scratch` has the same requirement as [`kolmogorov_exact_sf`].
+/// Precision: first-order central differences in `f64`; the value is the plain result bit for bit.
+///
+/// # Errors
+/// Plain input errors or no single finite slope at the input.
+///
+/// # Example
+/// ```
+/// use num_core::measured::Measured;
+/// let r = ricemath_descriptive_stats::ecdf_tests::kolmogorov_exact_sf_u(
+///     1, Measured::new(0.75, 0.01).unwrap(), &mut [0.0; 3]).unwrap();
+/// assert!((r.std_dev - 0.02).abs() < 1e-8);
+/// ```
+///
+/// Method: `docs/methods/ecdf_tests.md#kolmogorov_exact_sf_u`.
+pub fn kolmogorov_exact_sf_u(
+    n: usize,
+    d: num_core::measured::Measured<f64>,
+    scratch: &mut [f64],
+) -> Result<num_core::measured::Uncertain<f64>, Error> {
+    let value = kolmogorov_exact_sf(n, d.value(), scratch)?;
+    let work = core::cell::RefCell::new(scratch);
+    let ([std_dev], warning) = crate::numeric_slope::std_devs(
+        |&[v]| kolmogorov_exact_sf(n, v, &mut work.borrow_mut()).ok().map(|r| [r]),
+        &["d"], &[d.value()], &[d.std_dev()],
+    ).map_err(|_| crate::error::no_value("no single finite slope at this input"))?;
+    Ok(num_core::measured::Uncertain { value, std_dev, warning })
+}
