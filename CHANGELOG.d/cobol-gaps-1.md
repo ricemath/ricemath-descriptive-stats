@@ -1,0 +1,1 @@
+- Add COBOL CALL documentation for sample summaries, comparisons, exponential moments, covariance and running histograms, with replay coverage.
