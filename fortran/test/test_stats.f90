@@ -520,6 +520,7 @@ contains
     character(len=*), intent(in) :: input
     if (rm_error_kind(status) /= RM_INVALID_INPUT) call fail('invalid input '//input)
     if (detail%code /= status) call fail('detail status '//input)
+    if (len(rm_detail_reason(detail)) == 0) call fail('detail reason '//input)
     if (len(input) > 0) then
       if (rm_detail_field(detail) /= input) call fail('detail field '//input//' got '//rm_detail_field(detail))
     end if

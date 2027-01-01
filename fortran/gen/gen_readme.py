@@ -102,7 +102,12 @@ def build(lang: str, example_code: str, example_out: str) -> str:
         "",
         "## Functions",
         "",
-        "Every function has a single-precision twin with the suffix `_f32`.",
+        (
+            "Functions with a single-precision twin use the suffix `_f32`. "
+            "The Statistics bindings section lists double-precision calls."
+            if lang == "Fortran"
+            else "Every function has a single-precision twin with the suffix `_f32`."
+        ),
         "",
         "\n\n".join(sections),
         "",
@@ -132,23 +137,29 @@ def build(lang: str, example_code: str, example_out: str) -> str:
                 ],
                 "",
                 (
-                    "Group calls take contiguous `values` and a `sizes` array of `integer(c_size_t)`. "
+                    "Group calls take contiguous `values` and a `sizes` array of "
+                    "`integer(c_size_t)`. "
                     "Group counts and array lengths are inferred. Summary calls take equal-length "
-                    "arrays of counts and summary values. `variances` is 0 for pooled or 1 for Welch; "
-                    "`centre` is 0 for mean, 1 for median or 2 for trimmed mean, with fraction `trim`."
+                    "arrays of counts and summary values. `variances` is 0 for pooled "
+                    "or 1 for Welch; "
+                    "`centre` is 0 for mean, 1 for median or 2 for trimmed mean, with "
+                    "fraction `trim`."
                 ),
                 "",
                 (
                     "Work arrays hold at least N values for `describe_sample`, `levene` and "
                     "`brown_forsythe`. `kruskal_wallis` needs 2 N real values in `scratch` and N "
-                    "indexes in `order`. Inputs remain unchanged. `confidence` is a fraction in (0, 1)."
+                    "indexes in `order`. Inputs remain unchanged. `confidence` is a "
+                    "fraction in (0, 1)."
                 ),
                 "",
                 (
                     "The records have the fields of the C header. In `rm_sample_summary`, "
-                    "`has_skewness` and `has_kurtosis` are zero when their corresponding field is NaN. "
+                    "`has_skewness` and `has_kurtosis` are zero when their "
+                    "corresponding field is NaN. "
                     "The test `fortran/test/test_stats.f90` replays `tests/data/plain_api.tsv` and "
-                    "`tests/data/t_tests.tsv`, checks all result fields, and checks invalid inputs. "
+                    "`tests/data/t_tests.tsv`, checks all result fields, and checks "
+                    "invalid inputs. "
                     "The single-precision statistics forms are not part of these bindings."
                 ),
                 "",

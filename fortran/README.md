@@ -60,7 +60,7 @@ Every subroutine ends with `status` and an optional `detail`. `rm_error_kind(sta
 
 ## Functions
 
-Every function has a single-precision twin with the suffix `_f32`.
+Functions with a single-precision twin use the suffix `_f32`. The Statistics bindings section lists double-precision calls.
 
 ### anova_one_way
 
