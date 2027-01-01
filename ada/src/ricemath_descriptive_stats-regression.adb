@@ -9,11 +9,12 @@ package body Ricemath_Descriptive_Stats.Regression is
    subtype Wide is Long_Float;
 
    function Fit_Core (X, Y, W : Vector; Origin : Boolean) return Linear_Result;
-   function Fit_Core (X, Y, W : Vector; Origin : Boolean) return Linear_Result is
-      R : Linear_Result;
+   function Fit_Core (X, Y, W : Vector; Origin : Boolean) return Linear_Result
+   is
+      R                           : Linear_Result;
       Sw, Mx, My, Xx, Xy, Yy, Rss : Wide := 0.0;
-      Wi, Dx, Dy, B, A, V, Se, T : Wide;
-      N : Natural := 0;
+      Wi, Dx, Dy, B, A, V, Se, T  : Wide;
+      N                           : Natural := 0;
    begin
       R.Fault := Support.Check_Data (X, (if Origin then 2 else 3));
       if R.Fault.Kind /= Ok then
@@ -71,8 +72,8 @@ package body Ricemath_Descriptive_Stats.Regression is
       B := Xy / Xx;
       A := My - B * Mx;
       for I in 0 .. X'Length - 1 loop
-         Dy := (Wide (Y (Y'First + I)) - My)
-           - B * (Wide (X (X'First + I)) - Mx);
+         Dy :=
+           (Wide (Y (Y'First + I)) - My) - B * (Wide (X (X'First + I)) - Mx);
          Rss := Rss + Wide (W (W'First + I)) * Dy * Dy;
       end loop;
       R.Df := Real (N - (if Origin then 1 else 2));
@@ -89,8 +90,10 @@ package body Ricemath_Descriptive_Stats.Regression is
       R.R_Squared := Real (1.0 - Rss / Yy);
       R.Residual_Sd := Real (Math.Sqrt (V));
       R.T_Slope := (if Se > 0.0 then Real (T) else Ops.Infinity);
-      R.P_Slope := (if Se > 0.0 then Real (H.Student_Two_Sided (T, Wide (R.Df)))
-                    else 0.0);
+      R.P_Slope :=
+        (if Se > 0.0
+         then Real (H.Student_Two_Sided (T, Wide (R.Df)))
+         else 0.0);
       return R;
    end Fit_Core;
 
@@ -100,7 +103,8 @@ package body Ricemath_Descriptive_Stats.Regression is
       return Fit_Core (X, Y, W, False);
    end Linear_Fit;
 
-   function Linear_Fit_Weighted (X, Y, Weights : Vector) return Linear_Result is
+   function Linear_Fit_Weighted (X, Y, Weights : Vector) return Linear_Result
+   is
    begin
       return Fit_Core (X, Y, Weights, False);
    end Linear_Fit_Weighted;
@@ -111,9 +115,12 @@ package body Ricemath_Descriptive_Stats.Regression is
       return Fit_Core (X, Y, W, True);
    end Linear_Fit_Origin;
 
-   function Linear_Band (X, Y : Vector; At_X, Level : Real) return Band_Result is
-      Fit : constant Linear_Result := Linear_Fit (X, Y);
-      R : Band_Result := (Fault => Fit.Fault, others => <>);
+   function Linear_Band (X, Y : Vector; At_X, Level : Real) return Band_Result
+   is
+      Fit                          : constant Linear_Result :=
+        Linear_Fit (X, Y);
+      R                            : Band_Result :=
+        (Fault => Fit.Fault, others => <>);
       M, S, Leverage, Q, Est, C, P : Wide := 0.0;
    begin
       if R.Fault.Kind /= Ok then
@@ -130,13 +137,19 @@ package body Ricemath_Descriptive_Stats.Regression is
          S := S + (Wide (V) - M)**2;
       end loop;
       Leverage := 1.0 / Wide (X'Length) + (Wide (At_X) - M)**2 / S;
-      Q := H.Student_Quantile (Wide (Fit.Df), Wide (Level)) * Wide (Fit.Residual_Sd);
+      Q :=
+        H.Student_Quantile (Wide (Fit.Df), Wide (Level))
+        * Wide (Fit.Residual_Sd);
       Est := Wide (Fit.Intercept) + Wide (Fit.Slope) * Wide (At_X);
       C := Q * Math.Sqrt (Leverage);
       P := Q * Math.Sqrt (1.0 + Leverage);
-      return (Fault => (Kind => Ok), Estimate => Real (Est),
-              Conf_Lower => Real (Est - C), Conf_Upper => Real (Est + C),
-              Pred_Lower => Real (Est - P), Pred_Upper => Real (Est + P));
+      return
+        (Fault      => (Kind => Ok),
+         Estimate   => Real (Est),
+         Conf_Lower => Real (Est - C),
+         Conf_Upper => Real (Est + C),
+         Pred_Lower => Real (Est - P),
+         Pred_Upper => Real (Est + P));
    end Linear_Band;
 
    function Fit_Work_Len (N, P : Natural) return Natural is
@@ -148,16 +161,19 @@ package body Ricemath_Descriptive_Stats.Regression is
    end Fit_Work_Len;
 
    procedure Multi_Fit
-     (Design, Y : Vector; Columns : Natural;
+     (Design, Y                           : Vector;
+      Columns                             : Natural;
       Coefficients, Standard_Errors, Work : in out Vector;
-      Summary : out Fit_Summary)
+      Summary                             : out Fit_Summary)
    is
-      N : constant Natural := Y'Length;
-      P : constant Natural := Columns;
+      N                                   : constant Natural := Y'Length;
+      P                                   : constant Natural := Columns;
       --  Column-scaled QR with a second orthogonalisation pass.
-      Q : array (1 .. N, 1 .. P) of Wide;
-      R : array (1 .. P, 1 .. P) of Wide := [others => [others => 0.0]];
-      B, C, Z, Scale : array (1 .. P) of Wide := [others => 0.0];
+      Q                                   : array (1 .. N, 1 .. P) of Wide;
+      R                                   : array (1 .. P, 1 .. P) of Wide :=
+        [others => [others => 0.0]];
+      B, C, Z, Scale                      : array (1 .. P) of Wide :=
+        [others => 0.0];
       Norm, Dot, Residual, Rss, Sst, Mean : Wide := 0.0;
    begin
       Summary := (others => <>);
@@ -165,10 +181,12 @@ package body Ricemath_Descriptive_Stats.Regression is
       if Summary.Fault.Kind /= Ok then
          return;
       elsif P = 0 or else P >= N then
-         Summary.Fault := Invalid ("columns", "must be positive and less than n");
+         Summary.Fault :=
+           Invalid ("columns", "must be positive and less than n");
          return;
       elsif Design'Length / P /= N or else Design'Length mod P /= 0 then
-         Summary.Fault := Invalid ("design", "must have n times columns values");
+         Summary.Fault :=
+           Invalid ("design", "must have n times columns values");
          return;
       elsif Coefficients'Length < P or else Standard_Errors'Length < P then
          Summary.Fault := Invalid ("coefficients", "output is too short");
@@ -183,14 +201,18 @@ package body Ricemath_Descriptive_Stats.Regression is
       end if;
       for J in 1 .. P loop
          for I in 1 .. N loop
-            Scale (J) := Wide'Max (Scale (J), abs Wide (Design (Design'First + (I-1)*P + J-1)));
+            Scale (J) :=
+              Wide'Max
+                (Scale (J),
+                 abs Wide (Design (Design'First + (I - 1) * P + J - 1)));
          end loop;
          if Scale (J) = 0.0 then
             Summary.Fault := No_Value_Error ("rank deficient design");
             return;
          end if;
          for I in 1 .. N loop
-            Q (I, J) := Wide (Design (Design'First + (I-1)*P + J-1)) / Scale (J);
+            Q (I, J) :=
+              Wide (Design (Design'First + (I - 1) * P + J - 1)) / Scale (J);
          end loop;
          for Pass in 1 .. 2 loop
             for K in 1 .. J - 1 loop
@@ -216,59 +238,66 @@ package body Ricemath_Descriptive_Stats.Regression is
          R (J, J) := Norm;
          for I in 1 .. N loop
             Q (I, J) := Q (I, J) / Norm;
-            B (J) := B (J) + Q (I, J) * Wide (Y (Y'First + I-1));
+            B (J) := B (J) + Q (I, J) * Wide (Y (Y'First + I - 1));
          end loop;
       end loop;
       for J in reverse 1 .. P loop
          Dot := B (J);
-         for K in J+1 .. P loop
+         for K in J + 1 .. P loop
             Dot := Dot - R (J, K) * C (K);
          end loop;
          C (J) := Dot / R (J, J);
       end loop;
       Mean := Wide (Support.Center (Y));
       for I in 1 .. N loop
-         Residual := Wide (Y (Y'First + I-1));
+         Residual := Wide (Y (Y'First + I - 1));
          for J in 1 .. P loop
-            Residual := Residual - Wide (Design (Design'First + (I-1)*P + J-1)) * C (J) / Scale (J);
+            Residual :=
+              Residual
+              - Wide (Design (Design'First + (I - 1) * P + J - 1))
+                * C (J)
+                / Scale (J);
          end loop;
+         Work (Work'First + I - 1) := Real (Residual);
          Rss := Rss + Residual**2;
-         Sst := Sst + (Wide (Y (Y'First + I-1)) - Mean)**2;
+         Sst := Sst + (Wide (Y (Y'First + I - 1)) - Mean)**2;
       end loop;
       if Sst <= 0.0 then
          Summary.Fault := No_Value_Error ("zero variance in y");
          return;
       end if;
-      Summary.Df := Real (N-P);
-      Summary.Residual_Sd := Real (Math.Sqrt (Rss / Wide (N-P)));
+      Summary.Df := Real (N - P);
+      Summary.Residual_Sd := Real (Math.Sqrt (Rss / Wide (N - P)));
       Summary.R_Squared := Real (1.0 - Rss / Sst);
       for J in 1 .. P loop
-         Coefficients (Coefficients'First + J-1) := Real (C (J) / Scale (J));
+         Coefficients (Coefficients'First + J - 1) := Real (C (J) / Scale (J));
          Z := [others => 0.0];
          --  R transpose z = e_j: squared norm is covariance diagonal.
          for K in 1 .. P loop
             Dot := (if K = J then 1.0 else 0.0);
-            for L in 1 .. K-1 loop
+            for L in 1 .. K - 1 loop
                Dot := Dot - R (L, K) * Z (L);
             end loop;
             Z (K) := Dot / R (K, K);
          end loop;
          Norm := 0.0;
          for V of Z loop
-            Norm := Norm + V*V;
+            Norm := Norm + V * V;
          end loop;
-         Standard_Errors (Standard_Errors'First + J-1) :=
-           Real (Math.Sqrt (Rss / Wide (N-P) * Norm) / Scale (J));
+         Standard_Errors (Standard_Errors'First + J - 1) :=
+           Real (Math.Sqrt (Rss / Wide (N - P) * Norm) / Scale (J));
       end loop;
    end Multi_Fit;
 
    procedure Poly_Fit
-     (X, Y : Vector; Degree : Natural; Center : Real;
+     (X, Y                                : Vector;
+      Degree                              : Natural;
+      Center                              : Real;
       Coefficients, Standard_Errors, Work : in out Vector;
-      Summary : out Fit_Summary)
+      Summary                             : out Fit_Summary)
    is
       Design : Vector (1 .. X'Length * (Degree + 1));
-      V : Real;
+      V      : Real;
    begin
       Summary := (others => <>);
       Summary.Fault := Support.Check_Data (X, 1);
@@ -281,13 +310,14 @@ package body Ricemath_Descriptive_Stats.Regression is
          Summary.Fault := Invalid ("center", "must be finite");
          return;
       end if;
-      for I in 0 .. X'Length-1 loop
+      for I in 0 .. X'Length - 1 loop
          V := 1.0;
          for J in 0 .. Degree loop
-            Design (1 + I*(Degree+1) + J) := V;
+            Design (1 + I * (Degree + 1) + J) := V;
             V := V * (X (X'First + I) - Center);
          end loop;
       end loop;
-      Multi_Fit (Design, Y, Degree+1, Coefficients, Standard_Errors, Work, Summary);
+      Multi_Fit
+        (Design, Y, Degree + 1, Coefficients, Standard_Errors, Work, Summary);
    end Poly_Fit;
 end Ricemath_Descriptive_Stats.Regression;

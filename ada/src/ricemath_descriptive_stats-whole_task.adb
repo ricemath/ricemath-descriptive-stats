@@ -13,12 +13,12 @@ package body Ricemath_Descriptive_Stats.Whole_Task is
      (Data : Vector; Confidence : Real; Work : in out Vector)
       return Sample_Summary
    is
-      R : Sample_Summary;
-      State : S.Running_Moments;
-      Tr : Tests.T_Result;
-      Shape : M.Result;
+      R      : Sample_Summary;
+      State  : S.Running_Moments;
+      Tr     : Tests.T_Result;
+      Shape  : M.Result;
       Sorted : Q.Vector (Data'Range) := Q.Vector (Data);
-      E : Error;
+      E      : Error;
    begin
       R.Fault := Q.Support.Check_Data (Sorted, 2);
       if R.Fault.Kind /= Ok then
@@ -69,17 +69,17 @@ package body Ricemath_Descriptive_Stats.Whole_Task is
       return R;
    end Describe_Sample;
 
-   function Compare_Two_Groups (X, Y : Vector; Confidence : Real)
-      return Group_Comparison
+   function Compare_Two_Groups
+     (X, Y : Vector; Confidence : Real) return Group_Comparison
    is
-      Tr : constant Tests.T_Result :=
+      Tr              : constant Tests.T_Result :=
         Tests.T_Test_Two_Sample (X, Y, Tests.Welch, Confidence);
-      R : Group_Comparison := (Fault => Tr.Fault, others => <>);
-      N1 : constant Long_Float := Long_Float (X'Length);
-      N2 : constant Long_Float := Long_Float (Y'Length);
+      R               : Group_Comparison := (Fault => Tr.Fault, others => <>);
+      N1              : constant Long_Float := Long_Float (X'Length);
+      N2              : constant Long_Float := Long_Float (Y'Length);
       Total, Hw, G, Z : Long_Float;
-      A, B : S.Running_Moments;
-      E : Error;
+      A, B            : S.Running_Moments;
+      E               : Error;
    begin
       if R.Fault.Kind /= Ok then
          return R;
@@ -94,7 +94,7 @@ package body Ricemath_Descriptive_Stats.Whole_Task is
       G := Long_Float (R.Hedges_G);
       --  A very large Student df gives the normal quantile by the same beta law.
       Z := Tests.Student_Quantile (1.0E12, Long_Float (Confidence));
-      Hw := Z * Math.Sqrt (Total / (N1*N2) + G*G / (2.0*Total));
+      Hw := Z * Math.Sqrt (Total / (N1 * N2) + G * G / (2.0 * Total));
       R.Count_X := X'Length;
       R.Count_Y := Y'Length;
       R.Difference := Tr.Estimate;
@@ -108,11 +108,13 @@ package body Ricemath_Descriptive_Stats.Whole_Task is
       return R;
    end Compare_Two_Groups;
 
-   function Compare_Paired (Before, After : Vector; Confidence : Real)
-      return Paired_Comparison
+   function Compare_Paired
+     (Before, After : Vector; Confidence : Real) return Paired_Comparison
    is
-      Tr : constant Tests.T_Result := Tests.T_Test_Paired (After, Before, Confidence);
-      R : Paired_Comparison := (Fault => Tr.Fault, others => <>);
+      Tr               : constant Tests.T_Result :=
+        Tests.T_Test_Paired (After, Before, Confidence);
+      R                : Paired_Comparison :=
+        (Fault => Tr.Fault, others => <>);
       N, Sd, Dz, Hw, Z : Long_Float;
    begin
       if R.Fault.Kind /= Ok then
@@ -122,7 +124,7 @@ package body Ricemath_Descriptive_Stats.Whole_Task is
       Sd := Long_Float (Tr.Standard_Error) * Math.Sqrt (N);
       Dz := Long_Float (Tr.Estimate) / Sd;
       Z := Tests.Student_Quantile (1.0E12, Long_Float (Confidence));
-      Hw := Z * Math.Sqrt (1.0/N + Dz*Dz / (2.0*N));
+      Hw := Z * Math.Sqrt (1.0 / N + Dz * Dz / (2.0 * N));
       R.Count := Before'Length;
       R.Mean_Difference := Tr.Estimate;
       R.Sd_Difference := Real (Sd);

@@ -883,21 +883,25 @@ is
       return Bartlett_Core (N, Variance);
    end Bartlett_From_Summary;
    function Levene
-     (Values : Vector; Group_Sizes : Sizes; How : Centre;
-      Cut : Real; Work : in out Vector) return Levene_Result
+     (Values      : Vector;
+      Group_Sizes : Sizes;
+      How         : Centre;
+      Cut         : Real;
+      Work        : in out Vector) return Levene_Result
    is
-      procedure Sort is new Ada.Containers.Generic_Array_Sort
-        (Positive, Real, Vector);
-      E : Error := Check_Groups (Values, Group_Sizes);
+      procedure Sort is new
+        Ada.Containers.Generic_Array_Sort (Positive, Real, Vector);
+      E     : Error := Check_Groups (Values, Group_Sizes);
       First : Positive := Values'First;
-      C : Real;
-      Trim : Natural;
-      A : Anova_Result;
+      C     : Real;
+      Trim  : Natural;
+      A     : Anova_Result;
    begin
       if E.Kind = Ok and then Work'Length < Values'Length then
          E := Invalid ("work", "is too short");
       end if;
-      if E.Kind = Ok and then How = Trimmed
+      if E.Kind = Ok
+        and then How = Trimmed
         and then not (Cut >= 0.0 and Cut < 0.5)
       then
          E := Invalid ("centre", "trim fraction must be in zero to one half");
@@ -917,8 +921,10 @@ is
                   C := C / 2.0 + Z (First + N / 2 - 1) / 2.0;
                end if;
             else
-               Trim := (if How = Trimmed then
-                 Natural (Real'Floor (Real (N) * Cut)) else 0);
+               Trim :=
+                 (if How = Trimmed
+                  then Natural (Real'Floor (Real (N) * Cut))
+                  else 0);
                for I in First + Trim .. First + N - Trim - 1 loop
                   C := C + Z (I) / Real (N - 2 * Trim);
                end loop;
@@ -929,10 +935,15 @@ is
             First := First + N;
          end loop;
       end;
-      A := Anova_One_Way
-        (Work (Work'First .. Work'First + Values'Length - 1), Group_Sizes);
-      return (Fault => A.Fault, Statistic => A.F, Df1 => A.DF_Between,
-              Df2 => A.DF_Within, P => A.P_Value);
+      A :=
+        Anova_One_Way
+          (Work (Work'First .. Work'First + Values'Length - 1), Group_Sizes);
+      return
+        (Fault     => A.Fault,
+         Statistic => A.F,
+         Df1       => A.DF_Between,
+         Df2       => A.DF_Within,
+         P         => A.P_Value);
    end Levene;
 
    function Brown_Forsythe
@@ -946,11 +957,12 @@ is
      (Values : Vector; Group_Sizes : Sizes; Work : in out Vector)
       return Kruskal_Result
    is
-      E : Error := Check_Groups (Values, Group_Sizes);
-      N : constant F64 := F64 (Values'Length);
-      Less, Equal : Natural;
+      E                                 : Error :=
+        Check_Groups (Values, Group_Sizes);
+      N                                 : constant F64 := F64 (Values'Length);
+      Less, Equal                       : Natural;
       Ties, Sum_Ranks, Stat, Correction : F64 := 0.0;
-      First : Positive := Values'First;
+      First                             : Positive := Values'First;
    begin
       if E.Kind = Ok and then Work'Length < Values'Length then
          E := Invalid ("work", "is too short");
@@ -979,16 +991,22 @@ is
       for Count of Group_Sizes loop
          Sum_Ranks := 0.0;
          for I in First .. First + Count - 1 loop
-            Sum_Ranks := Sum_Ranks + F64 (Work (Work'First + I - Values'First));
+            Sum_Ranks :=
+              Sum_Ranks + F64 (Work (Work'First + I - Values'First));
          end loop;
          Stat := Stat + Sum_Ranks * Sum_Ranks / F64 (Count);
          First := First + Count;
       end loop;
-      Stat := F64' Max (0.0, (12.0 * Stat / (N * (N + 1.0))
-        - 3.0 * (N + 1.0)) / Correction);
-      return (Fault => (Kind => Ok), H => Real (Stat),
-              Df => Real (Group_Sizes'Length - 1),
-              P_Value => Real (Chi_Square_Sf (Stat, F64 (Group_Sizes'Length - 1))),
-              Tie_Correction => Real (Correction));
+      Stat :=
+        F64'Max
+          (0.0,
+           (12.0 * Stat / (N * (N + 1.0)) - 3.0 * (N + 1.0)) / Correction);
+      return
+        (Fault          => (Kind => Ok),
+         H              => Real (Stat),
+         Df             => Real (Group_Sizes'Length - 1),
+         P_Value        =>
+           Real (Chi_Square_Sf (Stat, F64 (Group_Sizes'Length - 1))),
+         Tie_Correction => Real (Correction));
    end Kruskal_Wallis;
 end Ricemath_Descriptive_Stats.Hypothesis;

@@ -112,16 +112,19 @@ is
      (N : Sizes; Variance : Vector) return Bartlett_Result;
    type Centre is (Group_Mean, Group_Median, Trimmed);
    type Levene_Result is record
-      Fault : Error;
+      Fault                  : Error;
       Statistic, Df1, Df2, P : Real := 0.0;
    end record;
    type Kruskal_Result is record
-      Fault : Error;
+      Fault                          : Error;
       H, Df, P_Value, Tie_Correction : Real := 0.0;
    end record;
    function Levene
-     (Values : Vector; Group_Sizes : Sizes; How : Centre;
-      Cut : Real; Work : in out Vector) return Levene_Result;
+     (Values      : Vector;
+      Group_Sizes : Sizes;
+      How         : Centre;
+      Cut         : Real;
+      Work        : in out Vector) return Levene_Result;
    function Brown_Forsythe
      (Values : Vector; Group_Sizes : Sizes; Work : in out Vector)
       return Levene_Result;

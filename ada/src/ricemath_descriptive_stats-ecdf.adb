@@ -592,4 +592,297 @@ is
       return
         (Fault => (Kind => Ok), Value => (Statistic => V, P_Value => R.Value));
    end Kuiper_Two_Sample;
+   --  Invert the transform in docs/methods/ecdf_tests.md on a vertical contour.
+   procedure Ad_Integral
+     (X, C : Long_Float; Copies : Natural; Value, Bound : out Long_Float);
+   procedure Ad_Integral
+     (X, C : Long_Float; Copies : Natural; Value, Bound : out Long_Float)
+   is
+      P    : constant Long_Float := Ada.Numerics.Pi;
+      H    : constant Long_Float :=
+        Long_Float'Min (P * Long_Float'Min (C, 1.0 - C) / 20.0, 0.1);
+      Half : constant Long_Float := Long_Float (Copies) / 2.0;
+      Y,
+      Radius,
+      U,
+      V,
+      A,
+      B,
+      Ln_Cos,
+      Ln_S,
+      Ln_P,
+      Phase,
+      Previous,
+      Env,
+      First_Env,
+      Sum,
+      Rough,
+      Raw,
+      T    : Long_Float := 0.0;
+   begin
+      for K in 0 .. 3_999_999 loop
+         Y := Long_Float (K) * H;
+         Radius := Elem.Sqrt ((1.0 + 8.0 * C)**2 + (8.0 * Y)**2);
+         U := Elem.Sqrt ((Radius + 1.0 + 8.0 * C) / 2.0);
+         V := 4.0 * Y / U;
+         A := P / 2.0 * U;
+         B := P / 2.0 * V;
+         if B < 1.0 then
+            Ln_Cos := 0.5 * Elem.Log (Elem.Cos (A)**2 + Elem.Sinh (B)**2);
+         else
+            T := Elem.Exp (-2.0 * B);
+            Ln_Cos :=
+              B
+              - Elem.Log (2.0)
+              + 0.5 * Elem.Log (1.0 + 2.0 * T * Elem.Cos (2.0 * A) + T * T);
+         end if;
+         Ln_S := 0.5 * Elem.Log (C * C + Y * Y);
+         Ln_P := Ln_Cos - Elem.Log (2.0 * P) - Ln_S;
+         --  tanh avoids overflow in the argument of the complex cosine.
+         Raw :=
+           Elem.Arctan (Elem.Sin (A) * Elem.Tanh (B), -Elem.Cos (A))
+           - Elem.Arctan (Y, C);
+         Phase := Raw;
+         while Phase - Previous > P loop
+            Phase := Phase - 2.0 * P;
+         end loop;
+         while Phase - Previous < -P loop
+            Phase := Phase + 2.0 * P;
+         end loop;
+         if K = 0 then
+            Phase := 0.0;
+         end if;
+         Previous := Phase;
+         Env := Elem.Exp (-C * X - Half * Ln_P - Ln_S);
+         Sum :=
+           Sum
+           + (if K = 0 then 0.5 else 1.0)
+             * Env
+             * Elem.Cos (-Y * X - Half * Phase - Elem.Arctan (Y, C));
+         Rough :=
+           Rough
+           + Env
+             * (1.0 + abs (Half * Phase) + abs (Y * X) + abs (Half * Ln_P));
+         if K = 0 then
+            First_Env := Env;
+         elsif Env < First_Env / 1.0E18 and then Y > 1.0 then
+            exit;
+         end if;
+      end loop;
+      Value := Sum * H / P;
+      Bound := Long_Float'Model_Epsilon * Rough * H / P;
+   end Ad_Integral;
+
+   function Anderson_Darling_Sf
+     (X : Real; Copies : Natural) return Support.Result
+   is
+      C, V, Bound : Long_Float;
+   begin
+      if not Ops.Is_Finite (X) then
+         return Failure (Invalid ("x", "must be finite"));
+      elsif Copies = 0 or Copies > 1000 then
+         return Failure (Invalid ("copies", "must be from 1 to 1000"));
+      elsif X <= 0.0 then
+         return (Fault => (Kind => Ok), Value => 1.0);
+      elsif X > 700.0 then
+         return (Fault => (Kind => Ok), Value => 0.0);
+      end if;
+      C := 1.0 - 1.0 / (2.0 + Elem.Sqrt (Long_Float (X)));
+      if Copies >= 10 then
+         C := Long_Float'Min (C, 0.3);
+      end if;
+      loop
+         Ad_Integral (Long_Float (X), C, Copies, V, Bound);
+         exit when
+           C <= 0.01
+           or else (Bound <= Long_Float'Max (1.0E-9 * abs V, 1.0E-12)
+                    and then V >= -1.0E-9
+                    and then V <= 1.0 + 1.0E-9);
+         C := C / 2.0;
+      end loop;
+      return (Fault => (Kind => Ok), Value => Clamp01 (Real (V)));
+   end Anderson_Darling_Sf;
+
+   function Anderson_Darling_Sf_At
+     (X : Real; Copies : Natural; C : Real) return Support.Result
+   is
+      V, Bound : Long_Float;
+   begin
+      if not Ops.Is_Finite (X) or else X <= 0.0 or else X > 700.0 then
+         return Failure (Invalid ("x", "must be above zero and at most 700"));
+      elsif Copies = 0 or Copies > 1000 then
+         return Failure (Invalid ("copies", "must be from 1 to 1000"));
+      elsif not (C >= 0.001 and C < 1.0)
+        or else (Copies >= 10 and then C > 0.5)
+      then
+         return Failure (Invalid ("c", "invalid contour abscissa"));
+      end if;
+      Ad_Integral (Long_Float (X), Long_Float (C), Copies, V, Bound);
+      if Bound > 1.0E-9 or else V < -1.0E-9 or else V > 1.0 + 1.0E-9 then
+         return
+           Failure (Invalid ("c", "integral has excessive rounding error"));
+      end if;
+      return (Fault => (Kind => Ok), Value => Clamp01 (Real (V)));
+   end Anderson_Darling_Sf_At;
+
+   function Anderson_Darling_One_Sample
+     (Cdf_Values : in out Vector) return Outcome
+   is
+      procedure Sort is new
+        Ada.Containers.Generic_Array_Sort (Positive, Real, Vector);
+      E          : constant Error := Support.Check_Data (Cdf_Values, 1);
+      Sum, N, A2 : Long_Float;
+   begin
+      if E.Kind /= Ok then
+         return
+           (Fault  => Invalid ("cdf_values", "needs finite nonempty values"),
+            others => <>);
+      end if;
+      for V of Cdf_Values loop
+         if V <= 0.0 or else V >= 1.0 then
+            return
+              (Fault  =>
+                 Invalid ("cdf_values", "must be strictly inside zero to one"),
+               others => <>);
+         end if;
+      end loop;
+      Sort (Cdf_Values);
+      N := Long_Float (Cdf_Values'Length);
+      Sum := 0.0;
+      for I in 0 .. Cdf_Values'Length - 1 loop
+         Sum :=
+           Sum
+           + Long_Float (2 * I + 1)
+             * (Elem.Log (Long_Float (Cdf_Values (Cdf_Values'First + I)))
+                + Elem.Log
+                    (1.0 - Long_Float (Cdf_Values (Cdf_Values'Last - I))));
+      end loop;
+      A2 := -N - Sum / N;
+      return
+        (Fault => (Kind => Ok),
+         Value =>
+           (Statistic => Real (A2),
+            P_Value   => Anderson_Darling_Sf (Real (A2), 1).Value));
+   end Anderson_Darling_One_Sample;
+
+   function Anderson_Darling_K_Sample
+     (Data : Vector; Group_Sizes : Sizes; Scratch : in out Vector)
+      return Ad_K_Result
+   is
+      procedure Sort is new
+        Ada.Containers.Generic_Array_Sort (Positive, Real, Vector);
+      E                                                   : Error :=
+        Support.Check_Data (Data, 4);
+      N                                                   : constant Natural :=
+        Data'Length;
+      Total                                               : Natural := 0;
+      First                                               : Positive :=
+        Data'First;
+      Less, Equal, M                                      : Natural;
+      Stat, Inner, Hh, Q, G, Run, A, B, C, D, Variance, Z : Long_Float := 0.0;
+      Nt                                                  :
+        constant Long_Float := Long_Float (N);
+      Kf                                                  :
+        constant Long_Float := Long_Float (Group_Sizes'Length);
+   begin
+      if E.Kind /= Ok then
+         return (Fault => E, others => <>);
+      elsif Group_Sizes'Length < 2 then
+         return
+           (Fault => Invalid ("sizes", "needs two samples"), others => <>);
+      end if;
+      for Count of Group_Sizes loop
+         if Count = 0 or else Count > N - Total then
+            return
+              (Fault  => Invalid ("sizes", "invalid sample lengths"),
+               others => <>);
+         end if;
+         Total := Total + Count;
+         Hh := Hh + 1.0 / Long_Float (Count);
+      end loop;
+      if Total /= N then
+         return
+           (Fault  => Invalid ("sizes", "must add up to data length"),
+            others => <>);
+      elsif Scratch'Length < 2 * N then
+         return (Fault => Invalid ("scratch", "is too short"), others => <>);
+      end if;
+      Scratch (Scratch'First .. Scratch'First + N - 1) := Data;
+      Sort (Scratch (Scratch'First .. Scratch'First + N - 1));
+      if Scratch (Scratch'First) = Scratch (Scratch'First + N - 1) then
+         return
+           (Fault  => No_Value_Error ("all pooled values are equal"),
+            others => <>);
+      end if;
+      for Count of Group_Sizes loop
+         Inner := 0.0;
+         Less := 0;
+         while Less < N loop
+            Equal := 0;
+            M := 0;
+            Z := Long_Float (Scratch (Scratch'First + Less));
+            while Less + Equal < N
+              and then Long_Float (Scratch (Scratch'First + Less + Equal)) = Z
+            loop
+               Equal := Equal + 1;
+            end loop;
+            Less := Less + Equal;
+            exit when Less = N;
+            for I in First .. First + Count - 1 loop
+               if Long_Float (Data (I)) <= Z then
+                  M := M + 1;
+               end if;
+            end loop;
+            Inner :=
+              Inner
+              + Long_Float (Equal)
+                * (Nt * Long_Float (M) - Long_Float (Count * Less))**2
+                / (Long_Float (Less) * Long_Float (N - Less));
+         end loop;
+         Stat := Stat + Inner / Long_Float (Count);
+         First := First + Count;
+      end loop;
+      Stat := Stat / Nt;
+      for I in 1 .. N - 1 loop
+         Q := Q + 1.0 / Long_Float (I);
+      end loop;
+      for I in reverse 1 .. N - 2 loop
+         Run := Run + 1.0 / Long_Float (I + 1);
+         G := G + Run / Long_Float (N - I);
+      end loop;
+      A := (4.0 * G - 6.0) * (Kf - 1.0) + (10.0 - 6.0 * G) * Hh;
+      B :=
+        (2.0 * G - 4.0)
+        * Kf
+        * Kf
+        + 8.0 * Q * Kf
+        + (2.0 * G - 14.0 * Q - 4.0) * Hh
+        - 8.0 * Q
+        + 4.0 * G
+        - 6.0;
+      C :=
+        (6.0 * Q + 2.0 * G - 2.0)
+        * Kf
+        * Kf
+        + (4.0 * Q - 4.0 * G + 6.0) * Kf
+        + (2.0 * Q - 6.0) * Hh
+        + 4.0 * Q;
+      D := (2.0 * Q + 6.0) * Kf * Kf - 4.0 * Q * Kf;
+      Variance :=
+        (A * Nt**3 + B * Nt**2 + C * Nt + D)
+        / ((Nt - 1.0) * (Nt - 2.0) * (Nt - 3.0));
+      Z :=
+        Kf
+        - 1.0
+        + (Stat - (Kf - 1.0))
+          * Elem.Sqrt
+              (2.0 * (Kf - 1.0) * (Ada.Numerics.Pi**2 / 3.0 - 3.0) / Variance);
+      return
+        (Fault     => (Kind => Ok),
+         Statistic => Real (Stat),
+         Mean      => Real (Kf - 1.0),
+         Variance  => Real (Variance),
+         P_Value   =>
+           Anderson_Darling_Sf (Real (Z), Group_Sizes'Length - 1).Value);
+   end Anderson_Darling_K_Sample;
 end Ricemath_Descriptive_Stats.Ecdf;
