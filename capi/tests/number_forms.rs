@@ -1,10 +1,10 @@
 //! Given the `_ratio` and `_i64` forms of the C functions, when they get whole numbers, ratios,
 //! 2^53 + 1 or a denominator of 0, then they match the plain function, or give an error code.
 #![cfg(test)]
-use core::ptr::{null, null_mut};
+use core::ptr::null_mut;
 use ricemath_descriptive_stats_capi as c;
 
-/// One call of a C function; every pointer in the tests is valid, distinct, or null on purpose.
+/// One call of a C function; the outputs and tables of these tests are valid or null on purpose.
 macro_rules! go {
     ($call:expr) => {
         // SAFETY: the outputs and tables of these tests are valid and distinct, or null on purpose.
@@ -13,6 +13,9 @@ macro_rules! go {
 }
 
 const BIG: i64 = (1 << 53) + 1;
+const TABLE: [u64; 4] = [10, 3, 4, 12];
+type Tt = c::RmStatsTTestResult<f64>;
+type Iv = c::RmStatsInterval<f64>;
 
 fn ratio(num: i64, den: i64) -> c::RmRatio {
     c::RmRatio { num, den }
@@ -22,154 +25,126 @@ fn kind(code: i32) -> i32 {
     c::rm_stats_error_kind(code)
 }
 
-#[test]
-fn one_real_forms_match_the_plain_function() {
-    let mut plain = 0.0_f64;
-    let mut form = 0.0_f64;
-    {
-        assert_eq!(
-            go!(c::rm_stats_kolmogorov_sf(1.0, &raw mut plain, null_mut())),
-            0
-        );
-        assert_eq!(
-            go!(c::rm_stats_kolmogorov_sf_ratio(
-                ratio(2, 2),
-                &raw mut form,
-                null_mut()
-            )),
-            0
-        );
-        assert_eq!(form.to_bits(), plain.to_bits());
-        assert_eq!(
-            go!(c::rm_stats_kolmogorov_sf_i64(1, &raw mut form, null_mut())),
-            0
-        );
-        assert_eq!(form.to_bits(), plain.to_bits());
-        assert_eq!(
-            go!(c::rm_stats_kuiper_sf(1.5, &raw mut plain, null_mut())),
-            0
-        );
-        assert_eq!(
-            go!(c::rm_stats_kuiper_sf_ratio(
-                ratio(3, 2),
-                &raw mut form,
-                null_mut()
-            )),
-            0
-        );
-        assert_eq!(form.to_bits(), plain.to_bits());
-        assert_eq!(
-            go!(c::rm_stats_kuiper_sf_i64(2, &raw mut form, null_mut())),
-            0
-        );
-        assert_eq!(
-            go!(c::rm_stats_anderson_darling_sf(
-                2.0,
-                1,
-                &raw mut plain,
-                null_mut()
-            )),
-            0
-        );
-        assert_eq!(
-            go!(c::rm_stats_anderson_darling_sf_ratio(
-                ratio(4, 2),
-                1,
-                &raw mut form,
-                null_mut()
-            )),
-            0
-        );
-        assert_eq!(form.to_bits(), plain.to_bits());
-        assert_eq!(
-            go!(c::rm_stats_anderson_darling_sf_i64(
-                2,
-                1,
-                &raw mut form,
-                null_mut()
-            )),
-            0
-        );
-        assert_eq!(form.to_bits(), plain.to_bits());
-        assert_eq!(
-            go!(c::rm_stats_anderson_darling_sf_at(
-                2.0,
-                1,
-                0.5,
-                &raw mut plain,
-                null_mut()
-            )),
-            0
-        );
-        assert_eq!(
-            go!(c::rm_stats_anderson_darling_sf_at_ratio(
-                ratio(2, 1),
-                1,
-                ratio(1, 2),
-                &raw mut form,
-                null_mut()
-            )),
-            0
-        );
-        assert_eq!(form.to_bits(), plain.to_bits());
-        assert!(
-            go!(c::rm_stats_anderson_darling_sf_at_i64(
-                2,
-                1,
-                1,
-                &raw mut form,
-                null_mut()
-            )) >= 0
-        );
-    }
+fn real(call: impl FnOnce(*mut f64) -> i32) -> (i32, f64) {
+    let mut out = 0.0;
+    (call(&raw mut out), out)
+}
+
+fn ttest(call: impl FnOnce(*mut Tt) -> i32) -> (i32, Tt) {
+    let mut out = Tt::default();
+    (call(&raw mut out), out)
+}
+
+fn interval(call: impl FnOnce(*mut Iv) -> i32) -> (i32, Iv) {
+    let mut out = Iv::default();
+    (call(&raw mut out), out)
 }
 
 #[test]
-fn t_test_forms_match_the_plain_function() {
-    let mut plain = c::RmStatsTTestResult::<f64>::default();
-    let mut form = c::RmStatsTTestResult::<f64>::default();
-}
-
-#[test]
-fn interval_forms_match_the_plain_function() {
-    let table = [10_u64, 3, 4, 12];
-    let mut plain_interval = c::RmStatsInterval::<f64>::default();
-    let mut form_interval = c::RmStatsInterval::<f64>::default();
-    {
-        assert_eq!(
-            go!(c::rm_stats_t_test_one_sample_from_summary(
-                5.0,
-                2.0,
-                9,
-                4.0,
-                0.5,
-                &raw mut plain,
-                null_mut()
-            )),
-            0
-        );
-        let code = go!(c::rm_stats_t_test_one_sample_from_summary_ratio(
-            ratio(10, 2),
+fn the_limit_law_forms_match_the_plain_function() {
+    let kol = real(|o| go!(c::rm_stats_kolmogorov_sf(1.0, o, null_mut())));
+    assert_eq!(
+        real(|o| go!(c::rm_stats_kolmogorov_sf_ratio(ratio(2, 2), o, null_mut()))),
+        kol
+    );
+    assert_eq!(
+        real(|o| go!(c::rm_stats_kolmogorov_sf_i64(1, o, null_mut()))),
+        kol
+    );
+    let kui = real(|o| go!(c::rm_stats_kuiper_sf(2.0, o, null_mut())));
+    assert_eq!(
+        real(|o| go!(c::rm_stats_kuiper_sf_ratio(ratio(6, 3), o, null_mut()))),
+        kui
+    );
+    assert_eq!(
+        real(|o| go!(c::rm_stats_kuiper_sf_i64(2, o, null_mut()))),
+        kui
+    );
+    let ad = real(|o| go!(c::rm_stats_anderson_darling_sf(2.0, 1, o, null_mut())));
+    assert_eq!(
+        real(|o| go!(c::rm_stats_anderson_darling_sf_ratio(
             ratio(4, 2),
-            9,
-            ratio(8, 2),
+            1,
+            o,
+            null_mut()
+        ))),
+        ad
+    );
+    assert_eq!(
+        real(|o| go!(c::rm_stats_anderson_darling_sf_i64(2, 1, o, null_mut()))),
+        ad
+    );
+    let at = real(|o| {
+        go!(c::rm_stats_anderson_darling_sf_at(
+            2.0,
+            1,
+            0.5,
+            o,
+            null_mut()
+        ))
+    });
+    let form = real(|o| {
+        go!(c::rm_stats_anderson_darling_sf_at_ratio(
+            ratio(2, 1),
+            1,
             ratio(1, 2),
-            &raw mut form,
-            null_mut(),
-        ));
-        assert_eq!(code, 0);
-        assert_eq!(form, plain);
-        let code = go!(c::rm_stats_t_test_one_sample_from_summary_i64(
+            o,
+            null_mut()
+        ))
+    });
+    assert_eq!(form, at);
+    let whole = real(|o| {
+        go!(c::rm_stats_anderson_darling_sf_at_i64(
+            2,
+            1,
+            1,
+            o,
+            null_mut()
+        ))
+    });
+    assert_eq!(kind(whole.0), 0);
+}
+
+#[test]
+fn the_t_test_forms_match_the_plain_function() {
+    let one = ttest(|o| {
+        go!(c::rm_stats_t_test_one_sample_from_summary(
+            5.0,
+            2.0,
+            9,
+            4.0,
+            0.5,
+            o,
+            null_mut()
+        ))
+    });
+    let form = ttest(|o| {
+        let (m, s, u, p) = (ratio(10, 2), ratio(4, 2), ratio(8, 2), ratio(1, 2));
+        go!(c::rm_stats_t_test_one_sample_from_summary_ratio(
+            m,
+            s,
+            9,
+            u,
+            p,
+            o,
+            null_mut()
+        ))
+    });
+    assert_eq!(form, one);
+    let whole = ttest(|o| {
+        go!(c::rm_stats_t_test_one_sample_from_summary_i64(
             5,
             2,
             9,
             4,
-            0,
-            &raw mut form,
-            null_mut(),
-        ));
-        assert!(code == 0 || kind(code) == 1);
-        let code = go!(c::rm_stats_t_test_two_sample_from_summary(
+            1,
+            o,
+            null_mut()
+        ))
+    });
+    assert_eq!(kind(whole.0), 0);
+    let two = ttest(|o| {
+        go!(c::rm_stats_t_test_two_sample_from_summary(
             5.0,
             2.0,
             9,
@@ -178,121 +153,151 @@ fn interval_forms_match_the_plain_function() {
             8,
             1,
             0.5,
-            &raw mut plain,
-            null_mut(),
-        ));
-        assert_eq!(code, 0);
-        let code = go!(c::rm_stats_t_test_two_sample_from_summary_ratio(
+            o,
+            null_mut()
+        ))
+    });
+    let form = ttest(|o| {
+        let (a, b, c2, d, p) = (
             ratio(5, 1),
             ratio(2, 1),
-            9,
             ratio(4, 1),
             ratio(3, 1),
+            ratio(1, 2),
+        );
+        go!(c::rm_stats_t_test_two_sample_from_summary_ratio(
+            a,
+            b,
+            9,
+            c2,
+            d,
             8,
             1,
-            ratio(1, 2),
-            &raw mut form,
-            null_mut(),
-        ));
-        assert_eq!(code, 0);
-        assert_eq!(form, plain);
-        assert_eq!(
-            go!(c::rm_stats_fisher_odds_ratio_interval(
-                table.as_ptr(),
-                0.5,
-                0,
-                &raw mut plain_interval,
-                null_mut()
-            )),
-            0
-        );
-        let code = go!(c::rm_stats_fisher_odds_ratio_interval_ratio(
-            table.as_ptr(),
+            p,
+            o,
+            null_mut()
+        ))
+    });
+    assert_eq!(form, two);
+    let whole = ttest(|o| {
+        go!(c::rm_stats_t_test_two_sample_from_summary_i64(
+            5,
+            2,
+            9,
+            4,
+            3,
+            8,
+            1,
+            1,
+            o,
+            null_mut()
+        ))
+    });
+    assert_eq!(kind(whole.0), 0);
+}
+
+#[test]
+fn the_interval_forms_match_the_plain_function() {
+    let fisher = interval(|o| {
+        go!(c::rm_stats_fisher_odds_ratio_interval(
+            TABLE.as_ptr(),
+            0.5,
+            0,
+            o,
+            null_mut()
+        ))
+    });
+    let form = interval(|o| {
+        go!(c::rm_stats_fisher_odds_ratio_interval_ratio(
+            TABLE.as_ptr(),
             ratio(1, 2),
             0,
-            &raw mut form_interval,
-            null_mut(),
-        ));
-        assert_eq!(code, 0);
-        assert_eq!(form_interval, plain_interval);
-        let code = go!(c::rm_stats_fisher_odds_ratio_interval_i64(
-            table.as_ptr(),
+            o,
+            null_mut()
+        ))
+    });
+    assert_eq!(form, fisher);
+    let whole = interval(|o| {
+        go!(c::rm_stats_fisher_odds_ratio_interval_i64(
+            TABLE.as_ptr(),
             1,
             0,
-            &raw mut form_interval,
-            null_mut(),
-        ));
-        assert!(code == 0 || kind(code) == 1);
-        let code = go!(c::rm_stats_kaplan_meier_interval(
+            o,
+            null_mut()
+        ))
+    });
+    assert!(whole.0 == 0 || kind(whole.0) == 1);
+    let km = interval(|o| {
+        go!(c::rm_stats_kaplan_meier_interval(
             0.5,
             0.01,
             0,
             0.5,
-            &raw mut plain_interval,
-            null_mut(),
-        ));
-        assert_eq!(code, 0);
-        let code = go!(c::rm_stats_kaplan_meier_interval_ratio(
-            ratio(1, 2),
-            ratio(1, 100),
-            0,
-            ratio(1, 2),
-            &raw mut form_interval,
-            null_mut(),
-        ));
-        assert_eq!(code, 0);
-        assert_eq!(form_interval, plain_interval);
-        let code = go!(c::rm_stats_kaplan_meier_interval_i64(
-            1,
-            0,
-            0,
-            1,
-            &raw mut form_interval,
+            o,
             null_mut()
-        ));
-        assert!(code == 0 || kind(code) == 1);
-    }
+        ))
+    });
+    let form = interval(|o| {
+        let (cdf, var, level) = (ratio(1, 2), ratio(1, 100), ratio(1, 2));
+        go!(c::rm_stats_kaplan_meier_interval_ratio(
+            cdf,
+            var,
+            0,
+            level,
+            o,
+            null_mut()
+        ))
+    });
+    assert_eq!(form, km);
+    let whole = interval(|o| {
+        go!(c::rm_stats_kaplan_meier_interval_i64(
+            1,
+            0,
+            0,
+            1,
+            o,
+            null_mut()
+        ))
+    });
+    assert!(whole.0 == 0 || kind(whole.0) == 1);
 }
 
 #[test]
 fn two_to_the_53_plus_1_is_an_error() {
-    let mut out = 0.0_f64;
     let mut detail = c::RmStatsErrorDetail::default();
-    let code = go!(c::rm_stats_kolmogorov_sf_i64(
-        BIG,
-        &raw mut out,
-        &raw mut detail
-    ));
+    let (code, _) = real(|o| go!(c::rm_stats_kolmogorov_sf_i64(BIG, o, &raw mut detail)));
     assert_eq!(kind(code), 1);
     assert_eq!(code >> 8, 1, "the first parameter");
     assert_eq!(detail.code, code);
-    let code = go!(c::rm_stats_kolmogorov_sf_i64(
-        BIG - 1,
-        &raw mut out,
-        null_mut()
-    ));
+    let (code, _) = real(|o| go!(c::rm_stats_kolmogorov_sf_i64(BIG - 1, o, null_mut())));
     assert_eq!(code, 0, "2^53 is exact");
+    let (code, _) = ttest(|o| {
+        go!(c::rm_stats_t_test_one_sample_from_summary_i64(
+            BIG,
+            2,
+            9,
+            4,
+            1,
+            o,
+            null_mut()
+        ))
+    });
+    assert_eq!(kind(code), 1);
 }
 
 #[test]
 fn a_denominator_of_0_is_an_error() {
-    let mut out = 0.0_f64;
-    let code = go!(c::rm_stats_kuiper_sf_ratio(
-        ratio(1, 0),
-        &raw mut out,
-        null_mut()
-    ));
+    let (code, _) = real(|o| go!(c::rm_stats_kuiper_sf_ratio(ratio(1, 0), o, null_mut())));
     assert_eq!(kind(code), 1);
-    // SAFETY: the output is valid.
-    let code = unsafe {
+    let (code, _) = real(|o| {
         go!(c::rm_stats_anderson_darling_sf_at_ratio(
             ratio(1, 1),
             1,
             ratio(1, 0),
-            &raw mut out,
-            null_mut(),
+            o,
+            null_mut()
         ))
-    };
+    });
     assert_eq!(kind(code), 1);
     assert_eq!(code >> 8, 3, "the third parameter");
 }
@@ -305,19 +310,15 @@ fn a_null_output_and_a_value_above_the_f32_range() {
         null_mut()
     ));
     assert_eq!(kind(code), 3);
-    let table: *const u64 = null();
-    // SAFETY: a null table is checked by the function.
-    let code = unsafe {
-        go!(c::rm_stats_fisher_odds_ratio_interval_i64(
-            table,
-            1,
-            0,
-            null_mut(),
-            null_mut()
-        ))
-    };
+    let code = go!(c::rm_stats_fisher_odds_ratio_interval_i64(
+        core::ptr::null(),
+        1,
+        0,
+        null_mut(),
+        null_mut()
+    ));
     assert_eq!(kind(code), 3);
-    // A value above the range of `f32` goes to the `f32` form as infinity or an error, never a panic.
+    // A value above the range of `f32` gives a code or a number, never a panic.
     let mut out = 0.0_f32;
     let code = go!(c::rm_stats_kolmogorov_sf_f32(
         f32::MAX,
@@ -325,16 +326,14 @@ fn a_null_output_and_a_value_above_the_f32_range() {
         null_mut()
     ));
     assert!(code == 0 || kind(code) == 1);
-    // A ratio above the range of `f32` but inside `f64` is fine for the `f64` form.
-    let mut wide = 0.0_f64;
-    // SAFETY: the output is valid.
-    let code = unsafe {
+    // A ratio of the largest integer is rounded one time for the `f64` form.
+    let (code, _) = real(|o| {
         go!(c::rm_stats_kolmogorov_sf_ratio(
             ratio(i64::MAX, 1),
-            &raw mut wide,
+            o,
             null_mut()
         ))
-    };
+    });
     assert_eq!(code, 0);
 }
 
@@ -352,16 +351,16 @@ fn each_form_of_the_list_exists_or_has_a_reason() {
         if !header.contains(&format!("{name}(")) {
             continue;
         }
+        let reason = report.lines().any(|l| {
+            let parts: Vec<&str> = l.split('\t').collect();
+            parts[0] == name && parts.get(3).is_some_and(|r| !r.is_empty())
+        });
         for (column, suffix) in [(3, "_f32"), (5, "_ratio"), (6, "_i64")] {
-            if cells[column] == "-" {
-                continue;
-            }
             let has = header.contains(&format!("{name}{suffix}("));
-            let reason = report.lines().any(|l| {
-                l.starts_with(&format!("{name}\t-\t-\t"))
-                    && l.split('\t').nth(3).is_some_and(|r| !r.is_empty())
-            });
-            assert!(has || reason, "{name}{suffix} has no form and no reason");
+            assert!(
+                cells[column] == "-" || has || reason,
+                "{name}{suffix} has no form and no reason"
+            );
         }
     }
 }
