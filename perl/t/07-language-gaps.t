@@ -80,8 +80,8 @@ sub replay_groups {
             my $got = Math::RiceMath::Stats->can($name)->( @{$args} );
             near( $got->{statistic}, $stat, 1e-11, "$name statistic" );
             near( $got->{ $kind eq 'bartlett' ? 'df' : 'df1' }, $df1, 0, "$name df" );
-            near( $got->{ $kind eq 'f' ? 'p_less' : 'p' }, $p, 1e-9, "$name p" );
-            near( $got->{p_two_sided}, $p2, 1e-9, "$name two-sided" ) if $kind eq 'f';
+            near( $got->{ $kind eq 'ftest' ? 'p_less' : 'p' }, $p, 1e-9, "$name p" );
+            near( $got->{p_two_sided}, $p2, 1e-9, "$name two-sided" ) if $kind eq 'ftest';
         }
     }
     return;
@@ -97,7 +97,7 @@ sub replay_plain {
         my @args = @arrays;
         if ( $name eq 'fit_work_len' ) { @args = $source =~ /(\d+)/xmsg; }
         elsif ( $name =~ /\A(?:describe|compare)/xms ) {
-            my ($confidence) = $source =~ /\], ([\d.]+)/xms;
+            my ($confidence) = $source =~ /\],\s+([\d.]+)/xms;
             push @args, $confidence;
         }
         my $got = Math::RiceMath::Stats->can($name)->(@args);

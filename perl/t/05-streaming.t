@@ -72,11 +72,37 @@ for my $row ( rows('cov') ) {
         list( $row->[3] ) );
     near( $c->slope,      $row->[8] / $row->[6],         1e-12, 1, 'slope' );
     near( $c->covariance, $row->[8] / ( $c->count - 1 ), 1e-12, 1, 'covariance' );
+    my ( $xs, $ys ) = ( list( $row->[2] ), list( $row->[3] ) );
+    my $one = Math::RiceMath::Stats::RunningCovariance->new;
+    $one->push( $xs->[$_], $ys->[$_] ) for 0 .. $#{$xs};
+    my $half = int( @{$xs} / 2 );
+    my $left = Math::RiceMath::Stats::RunningCovariance->new->push_array(
+        [ @{$xs}[ 0 .. $half - 1 ] ], [ @{$ys}[ 0 .. $half - 1 ] ] );
+    my $right = Math::RiceMath::Stats::RunningCovariance->new->push_array(
+        [ @{$xs}[ $half .. $#{$xs} ] ], [ @{$ys}[ $half .. $#{$ys} ] ] );
+    $left->merge($right);
+    for my $state ( $one, $left ) {
+        is( $state->count, scalar @{$xs}, 'covariance count' );
+        near( $state->correlation, $row->[8] / sqrt( $row->[6] * $row->[7] ),
+            1e-12, 1, 'covariance correlation' );
+        near( $state->intercept, $row->[5] - $row->[8] / $row->[6] * $row->[4],
+            1e-12, 1, 'covariance intercept' );
+    }
+
 }
 for my $row ( rows('ewm') ) {
     my $e = Math::RiceMath::Stats::ExponentialMoments->new( $row->[2] + 0 )
         ->push_array( list( $row->[3] ) );
     near( $e->mean, $row->[4], 1e-13, 1, 'ewm mean' );
+    my $one = Math::RiceMath::Stats::ExponentialMoments->new( $row->[2] + 0 );
+    $one->push($_) for @{ list( $row->[3] ) };
+    for my $state ( $e, $one ) {
+        is( $state->count, scalar @{ list( $row->[3] ) }, 'ewm count' );
+        near( $state->mean, $row->[4], 1e-13, 1, 'ewm individual push mean' );
+        near( $state->variance, $row->[5], 1e-12, 1, 'ewm variance' );
+        near( $state->standard_deviation, sqrt( $row->[5] ), 1e-12, 1, 'ewm standard deviation' );
+    }
+
 }
 my $single = Math::RiceMath::Stats::RunningMomentsF32->new->push_array( [ 1, 2, 3, 4 ] );
 near( $single->mean, 2.5, 1e-6, 0, 'f32 mean' );
