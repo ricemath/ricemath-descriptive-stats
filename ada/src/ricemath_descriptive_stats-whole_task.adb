@@ -1,8 +1,8 @@
-with Ada.Numerics;
 with Ada.Numerics.Long_Elementary_Functions;
 with Ricemath_Descriptive_Stats.Quantile;
 with Ricemath_Descriptive_Stats.Streaming;
 with Ricemath_Descriptive_Stats.Moments;
+with Ricemath_Descriptive_Stats.Wilcoxon;
 
 package body Ricemath_Descriptive_Stats.Whole_Task is
    package Math renames Ada.Numerics.Long_Elementary_Functions;
@@ -12,25 +12,14 @@ package body Ricemath_Descriptive_Stats.Whole_Task is
 
    function Normal_Quantile (Level : Real) return Long_Float;
    function Normal_Quantile (Level : Real) return Long_Float is
-      Low                       : Long_Float := 0.0;
-      High                      : Long_Float := 9.0;
-      X, Term, Sum, Probability : Long_Float;
+      package Normal is new Ricemath_Descriptive_Stats.Wilcoxon (Long_Float);
+      Low  : Long_Float := 0.0;
+      High : Long_Float := 40.0;
+      X    : Long_Float;
    begin
       for Iteration in 1 .. 64 loop
          X := (Low + High) / 2.0;
-         Term := X;
-         Sum := X;
-         for K in 1 .. 500 loop
-            Term := Term * X * X / Long_Float (2 * K + 1);
-            Sum := Sum + Term;
-            exit when Term <= Long_Float'Model_Epsilon * Sum;
-         end loop;
-         Probability :=
-           2.0
-           * Math.Exp (-X * X / 2.0)
-           * Sum
-           / Math.Sqrt (2.0 * Ada.Numerics.Pi);
-         if Probability < Long_Float (Level) then
+         if 1.0 - 2.0 * Normal.Normal_Sf (X) < Long_Float (Level) then
             Low := X;
          else
             High := X;

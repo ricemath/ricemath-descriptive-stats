@@ -8,6 +8,37 @@ package body Ricemath_Descriptive_Stats.Regression is
    package Ops is new Ricemath_Descriptive_Stats.Float_Ops (Real);
    subtype Wide is Long_Float;
 
+   function Check_Fit (X, Y, W : Vector; Origin : Boolean) return Error;
+   function Check_Fit (X, Y, W : Vector; Origin : Boolean) return Error is
+      E : Error := Support.Check_Data (X, (if Origin then 2 else 3));
+      N : Natural := 0;
+   begin
+      if E.Kind /= Ok then
+         return Invalid ("x", "needs enough finite values");
+      elsif Y'Length /= X'Length then
+         return Invalid ("y", "must have the length of x");
+      elsif W'Length /= X'Length then
+         return Invalid ("weights", "must have the length of x");
+      end if;
+      E := Support.Check_Data (Y, 0);
+      if E.Kind /= Ok then
+         return Invalid ("y", "every value must be finite");
+      end if;
+      for V of W loop
+         if not Ops.Is_Finite (V) or else V < 0.0 then
+            return Invalid ("weights", "must be finite and nonnegative");
+         elsif V > 0.0 then
+            N := N + 1;
+         end if;
+      end loop;
+      if N < (if Origin then 2 else 3) then
+         return
+           Invalid
+             ((if N = 0 then "weights" else "x"), "too few positive weights");
+      end if;
+      return (Kind => Ok);
+   end Check_Fit;
+
    function Fit_Core (X, Y, W : Vector; Origin : Boolean) return Linear_Result;
    function Fit_Core (X, Y, W : Vector; Origin : Boolean) return Linear_Result
    is
@@ -16,30 +47,12 @@ package body Ricemath_Descriptive_Stats.Regression is
       Wi, Dx, Dy, B, A, V, Se, T  : Wide;
       N                           : Natural := 0;
    begin
-      R.Fault := Support.Check_Data (X, (if Origin then 2 else 3));
+      R.Fault := Check_Fit (X, Y, W, Origin);
       if R.Fault.Kind /= Ok then
-         R.Fault := Invalid ("x", "needs enough finite values");
-         return R;
-      end if;
-      if W'Length /= X'Length then
-         R.Fault := Invalid ("weights", "must have the length of x");
-         return R;
-      end if;
-      if Y'Length /= X'Length then
-         R.Fault := Invalid ("y", "lengths must match x");
-         return R;
-      end if;
-      R.Fault := Support.Check_Data (Y, 0);
-      if R.Fault.Kind /= Ok then
-         R.Fault := Invalid ("y", "every value must be finite");
          return R;
       end if;
       for I in 0 .. X'Length - 1 loop
          Wi := Wide (W (W'First + I));
-         if not Ops.Is_Finite (W (W'First + I)) or else Wi < 0.0 then
-            R.Fault := Invalid ("weights", "must be finite and nonnegative");
-            return R;
-         end if;
          if Wi > 0.0 then
             N := N + 1;
             Sw := Sw + Wi;
@@ -47,12 +60,6 @@ package body Ricemath_Descriptive_Stats.Regression is
             My := My + Wi * Wide (Y (Y'First + I));
          end if;
       end loop;
-      if N < (if Origin then 2 else 3) then
-         R.Fault :=
-           Invalid
-             ((if N = 0 then "weights" else "x"), "too few positive weights");
-         return R;
-      end if;
       if Origin then
          Mx := 0.0;
          My := 0.0;
@@ -166,6 +173,43 @@ package body Ricemath_Descriptive_Stats.Regression is
       return N * P + N + 3 * P;
    end Fit_Work_Len;
 
+   function Check_Design
+     (Design, Y                           : Vector;
+      P                                   : Natural;
+      Coefficients, Standard_Errors, Work : Vector) return Error;
+   function Check_Design
+     (Design, Y                           : Vector;
+      P                                   : Natural;
+      Coefficients, Standard_Errors, Work : Vector) return Error
+   is
+      N       : constant Natural := Y'Length;
+      Summary : Fit_Summary;
+   begin
+      Summary.Fault := Support.Check_Data (Y, 1);
+      if Summary.Fault.Kind /= Ok then
+         return Summary.Fault;
+      elsif P = 0 or else P >= N then
+         Summary.Fault :=
+           Invalid ((if P = 0 then "design" else "y"), "invalid column count");
+         return Summary.Fault;
+      elsif Design'Length / P /= N or else Design'Length mod P /= 0 then
+         Summary.Fault :=
+           Invalid ("design", "must have n times columns values");
+         return Summary.Fault;
+      elsif Coefficients'Length < P or else Standard_Errors'Length < P then
+         Summary.Fault := Invalid ("coefficients", "output is too short");
+         return Summary.Fault;
+      elsif Work'Length < Fit_Work_Len (N, P) then
+         Summary.Fault := Invalid ("work", "is too short");
+         return Summary.Fault;
+      end if;
+      Summary.Fault := Support.Check_Data (Design, 1);
+      if Summary.Fault.Kind /= Ok then
+         return Summary.Fault;
+      end if;
+      return (Kind => Ok);
+   end Check_Design;
+
    procedure Multi_Fit
      (Design, Y                           : Vector;
       Columns                             : Natural;
@@ -176,25 +220,8 @@ package body Ricemath_Descriptive_Stats.Regression is
       P : constant Natural := Columns;
    begin
       Summary := (others => <>);
-      Summary.Fault := Support.Check_Data (Y, 1);
-      if Summary.Fault.Kind /= Ok then
-         return;
-      elsif P = 0 or else P >= N then
-         Summary.Fault :=
-           Invalid ((if P = 0 then "design" else "y"), "invalid column count");
-         return;
-      elsif Design'Length / P /= N or else Design'Length mod P /= 0 then
-         Summary.Fault :=
-           Invalid ("design", "must have n times columns values");
-         return;
-      elsif Coefficients'Length < P or else Standard_Errors'Length < P then
-         Summary.Fault := Invalid ("coefficients", "output is too short");
-         return;
-      elsif Work'Length < Fit_Work_Len (N, P) then
-         Summary.Fault := Invalid ("work", "is too short");
-         return;
-      end if;
-      Summary.Fault := Support.Check_Data (Design, 1);
+      Summary.Fault :=
+        Check_Design (Design, Y, P, Coefficients, Standard_Errors, Work);
       if Summary.Fault.Kind /= Ok then
          return;
       end if;
@@ -206,6 +233,21 @@ package body Ricemath_Descriptive_Stats.Regression is
          B, C, Z, Scale                      : array (1 .. P) of Wide :=
            [others => 0.0];
          Norm, Dot, Residual, Rss, Sst, Mean : Wide := 0.0;
+         procedure Orthogonalise (J : Positive) is
+         begin
+            for Pass in 1 .. 2 loop
+               for K in 1 .. J - 1 loop
+                  Dot := 0.0;
+                  for I in 1 .. N loop
+                     Dot := Dot + Q (I, K) * Q (I, J);
+                  end loop;
+                  R (K, J) := R (K, J) + Dot;
+                  for I in 1 .. N loop
+                     Q (I, J) := Q (I, J) - Dot * Q (I, K);
+                  end loop;
+               end loop;
+            end loop;
+         end Orthogonalise;
       begin
          for J in 1 .. P loop
             for I in 1 .. N loop
@@ -223,18 +265,7 @@ package body Ricemath_Descriptive_Stats.Regression is
                  Wide (Design (Design'First + (I - 1) * P + J - 1))
                  / Scale (J);
             end loop;
-            for Pass in 1 .. 2 loop
-               for K in 1 .. J - 1 loop
-                  Dot := 0.0;
-                  for I in 1 .. N loop
-                     Dot := Dot + Q (I, K) * Q (I, J);
-                  end loop;
-                  R (K, J) := R (K, J) + Dot;
-                  for I in 1 .. N loop
-                     Q (I, J) := Q (I, J) - Dot * Q (I, K);
-                  end loop;
-               end loop;
-            end loop;
+            Orthogonalise (J);
             Norm := 0.0;
             for I in 1 .. N loop
                Norm := Norm + Q (I, J)**2;
