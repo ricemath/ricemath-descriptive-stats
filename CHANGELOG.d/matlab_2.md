@@ -1,0 +1,1 @@
+- Document the MATLAB streaming constructors and methods for C API coverage and the internally managed Theil–Sen workspace; extend streaming fixture replay checks.

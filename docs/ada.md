@@ -1794,9 +1794,40 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 **Method:** Same statistical definition as the shared function page.
 
+### Theil_Sen
+
+**In plain words:** Fit a line that outliers hardly move, with a range for the slope. Use this when some points may be wrong.
+
+**Ada call:** `Regression.Theil_Sen (X, Y, Level, Work)` returns `Theil_Sen_Result`.
+
+**Inputs:** Matching finite vectors with at least two pairs, a level in (0, 1),
+and caller-owned workspace sized by `Theil_Sen_Work_Len`.
+
+**Result:** Slope, median residual intercept, and lower and upper slope limits.
+
+**It fails when:** Samples, level or workspace are invalid, all x values are equal,
+or a pairwise slope is not finite. Errors are returned in `Fault`.
+
+**Method:** Median of pairwise slopes; normal approximation for the slope interval.
+
+### Theil_Sen_Work_Len
+
+**In plain words:** Tell how much work memory the Theil-Sen line needs. Use this to size the work slice.
+
+**Ada call:** `Regression.Theil_Sen_Work_Len (N)` returns a workspace length.
+
+**Inputs:** Number of paired observations.
+
+**Result:** At least N entries and enough entries for all pairwise slopes.
+Overflow saturates to `Natural'Last`.
+
+**It fails when:** It does not return an error.
+
+**Method:** Checked pair count and maximum with N.
+
 ## Not in this language
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, theil_sen, theil_sen, theil_sen
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability
 
 `kruskal_wallis`, `levene` and `brown_forsythe` have no Ada code yet. They need the rank and median routines of the Order and Quantile packages with a caller-owned work array, and the Ada port of these three is the task that follows this one.
 
@@ -1861,9 +1892,20 @@ r=0.7918 p=0.0605
 error: invalid input data: has too few values
 ```
 
-## Missing: running percentiles and histograms
+## Running percentiles and histograms
 
-This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+The generic `Histogram` package owns fixed-capacity arrays in `Running_Histogram`
+and `Running_Sketch`. `Create` initializes their configuration and clears counts.
+`Push_Slice` validates a whole batch before adding it. `Push_Slice_Skipping` adds
+finite values and reports the number skipped. `Merge` joins states with equal
+configurations. `Quantile_Bins` returns the edges around a histogram quantile;
+`Quantile` returns a sketch estimate with `Bound_Holds` for its relative bound.
+A sketch capacity is twice its number of bins per sign plus five counters.
+Values outside its covered range return `Bound_Holds = False`.
+
+`Streaming.Push_Slice` also accepts `Running_Weighted` with matching value and
+weight vectors. It keeps earlier successful pairs if a later pair fails.
+The operation table in [the Ada API](../ada/README.md) lists the C equivalents.
 
 ## Release notes
 

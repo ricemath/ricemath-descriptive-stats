@@ -92,4 +92,52 @@ is
       Edges  : Vector;
       Counts : in out Count_Vector;
       Fault  : out Error);
+   type Interval_Result is record
+      Fault        : Error;
+      Lower, Upper : Real := 0.0;
+   end record;
+   --  Strict input validates all values first.
+   --  Skipping reports nonfinite values.
+   procedure Push_Slice
+     (State : in out Running_Histogram; Data : Vector; Fault : out Error);
+   procedure Push_Slice_Skipping
+     (State   : in out Running_Histogram;
+      Data    : Vector;
+      Skipped : out Natural;
+      Fault   : out Error);
+   procedure Merge
+     (State : in out Running_Histogram;
+      Other : Running_Histogram;
+      Fault : out Error);
+   function Quantile_Bins
+     (State : Running_Histogram; Q : Real) return Interval_Result;
+
+   --  Capacity = 2 * bins + 5, with at least one bin per sign.
+   --  Five counters track zero and values outside the logarithmic range.
+   type Running_Sketch (Capacity : Positive) is record
+      Alpha, Min_Abs, Log_Gamma : Real := 0.0;
+      Counts                    : Count_Vector (1 .. Capacity) :=
+        [others => 0];
+   end record;
+   type Sketch_Result is record
+      Fault       : Error;
+      Value       : Real := 0.0;
+      Bound_Holds : Boolean := False;
+   end record;
+   procedure Create
+     (State                   : in out Running_Sketch;
+      Relative_Error, Min_Abs : Real;
+      Fault                   : out Error);
+   procedure Push_Slice
+     (State : in out Running_Sketch; Data : Vector; Fault : out Error);
+   procedure Push_Slice_Skipping
+     (State   : in out Running_Sketch;
+      Data    : Vector;
+      Skipped : out Natural;
+      Fault   : out Error);
+   procedure Merge
+     (State : in out Running_Sketch;
+      Other : Running_Sketch;
+      Fault : out Error);
+   function Quantile (State : Running_Sketch; Q : Real) return Sketch_Result;
 end Ricemath_Descriptive_Stats.Histogram;
