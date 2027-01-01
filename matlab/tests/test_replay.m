@@ -50,6 +50,12 @@ function test_replay()
     end
     fprintf('MATLAB replay: %d rows, %d errors, %d differences\n', rows, errors, differences);
     assert(strcmp(lines{end}, sprintf('END %d', rows + listed_rows)), 'END count differs');
+    check_catalog(names);
+    assert(all(seen(:)), 'a bound function or precision has no fixture row');
+    assert(differences == 0, '%d fixture differences', differences);
+end
+
+function check_catalog(names)
     bound = ricemath_descriptive_stats_mex('functions');
     % These bound functions are replayed from tests/data by the other languages; here they are
     % only listed, so that a change of the gateway catalog is noticed.
@@ -69,11 +75,14 @@ function test_replay()
               'kaplan_meier_at', 'kaplan_meier_quantile', 'kaplan_meier_mean', ...
               'kaplan_meier_interval', 'logrank_test', 'generalized_kendall', ...
               'ratio_of_means', 'ratio_of_means_from_summary', 'ratio_of_means_paired', ...
-              'compare_two_groups', 'compare_paired'};
-    % The whole comparison records are also checked by test_whole_task.
+              'compare_two_groups', 'compare_paired', ...
+              'anova_one_way', 'anova_one_way_from_summary', 'kruskal_wallis', ...
+              'bartlett', 'bartlett_from_summary', 'levene', 'brown_forsythe', ...
+              'chi_square_gof', 'chi_square_gof_uniform', 'chi_square_independence', ...
+              'g_test_gof', 'g_test_independence', 'expected_counts', 'cramers_v', ...
+              'phi_coefficient', 'mcnemar', 'p_adjust', 'reject', 'describe_sample'};
+    % The comparison records and new batch statistics have dedicated replay tests.
     assert(isequal(sort(bound), sort([names listed])), 'bound function catalog differs');
-    assert(all(seen(:)), 'a bound function or precision has no fixture row');
-    assert(differences == 0, '%d fixture differences', differences);
 end
 
 function values = unpack(text)
