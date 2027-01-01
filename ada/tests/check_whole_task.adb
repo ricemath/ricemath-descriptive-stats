@@ -36,7 +36,8 @@ procedure Check_Whole_Task with SPARK_Mode => Off is
       return Buffer (1 .. Used);
    end Numbers;
    procedure Near (Got : Long_Float; Record_Text, Name : String) is
-      First : Positive := Index (Record_Text, Name & ": ") + Name'Length + 2;
+      First : Positive :=
+        Index (Record_Text, " " & Name & ": ") + Name'Length + 3;
       Last  : Natural := First;
    begin
       if Record_Text (First .. First + 4) = "Some(" then
