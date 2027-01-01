@@ -123,7 +123,7 @@ fn all_twenty_six_names_have_a_form_or_a_reason() {
     ] {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
         let list =
-            std::fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
+            fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
         for name in names.split_whitespace() {
             let row = list
                 .lines()
