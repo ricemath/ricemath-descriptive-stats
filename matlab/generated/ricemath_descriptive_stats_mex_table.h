@@ -291,7 +291,7 @@ static int32_t rmx_chi_square_gof(int single, const uint64_t *table,
         const size_t expected_len = mxGetNumberOfElements(mxGetCell(v, 1));
         float *expected = rmx_load_f(mxGetCell(v, 1), expected_len);
         RmStatsCategoricalF32 r = {0};
-        code = rm_stats_chi_square_gof_f32(observed, observed_len, expected, expected_len, (size_t)s[0], &r, d);
+        code = rm_stats_chi_square_gof_f32(observed, observed_len, expected, expected_len, rmx_count(s[0]), &r, d);
         if (code == 0) {
             o[0] = (double)r.statistic;
             o[1] = (double)r.df;
@@ -306,7 +306,7 @@ static int32_t rmx_chi_square_gof(int single, const uint64_t *table,
         const size_t expected_len = mxGetNumberOfElements(mxGetCell(v, 1));
         double *expected = rmx_load_d(mxGetCell(v, 1), expected_len);
         RmStatsCategorical r = {0};
-        code = rm_stats_chi_square_gof(observed, observed_len, expected, expected_len, (size_t)s[0], &r, d);
+        code = rm_stats_chi_square_gof(observed, observed_len, expected, expected_len, rmx_count(s[0]), &r, d);
         if (code == 0) {
             o[0] = r.statistic;
             o[1] = r.df;
@@ -361,9 +361,9 @@ static int32_t rmx_chi_square_independence(int single, const uint64_t *table,
     if (single != 0) {
         const size_t counts_len = mxGetNumberOfElements(mxGetCell(v, 0));
         uint64_t *counts = rmx_load_u(mxGetCell(v, 0), counts_len);
-        (void)rmx_same(counts_len, rmx_product((size_t)s[0], (size_t)s[1]));
+        (void)rmx_same(counts_len, rmx_product(rmx_count(s[0]), rmx_count(s[1])));
         RmStatsCategoricalF32 r = {0};
-        code = rm_stats_chi_square_independence_f32(counts, (size_t)s[0], (size_t)s[1], (int32_t)s[2], &r, d);
+        code = rm_stats_chi_square_independence_f32(counts, rmx_count(s[0]), rmx_count(s[1]), (int32_t)s[2], &r, d);
         if (code == 0) {
             o[0] = (double)r.statistic;
             o[1] = (double)r.df;
@@ -374,9 +374,9 @@ static int32_t rmx_chi_square_independence(int single, const uint64_t *table,
     } else {
         const size_t counts_len = mxGetNumberOfElements(mxGetCell(v, 0));
         uint64_t *counts = rmx_load_u(mxGetCell(v, 0), counts_len);
-        (void)rmx_same(counts_len, rmx_product((size_t)s[0], (size_t)s[1]));
+        (void)rmx_same(counts_len, rmx_product(rmx_count(s[0]), rmx_count(s[1])));
         RmStatsCategorical r = {0};
-        code = rm_stats_chi_square_independence(counts, (size_t)s[0], (size_t)s[1], (int32_t)s[2], &r, d);
+        code = rm_stats_chi_square_independence(counts, rmx_count(s[0]), rmx_count(s[1]), (int32_t)s[2], &r, d);
         if (code == 0) {
             o[0] = r.statistic;
             o[1] = r.df;
@@ -396,9 +396,9 @@ static int32_t rmx_expected_counts(int single, const uint64_t *table,
     if (single != 0) {
         const size_t counts_len = mxGetNumberOfElements(mxGetCell(v, 0));
         uint64_t *counts = rmx_load_u(mxGetCell(v, 0), counts_len);
-        (void)rmx_same(counts_len, rmx_product((size_t)s[0], (size_t)s[1]));
+        (void)rmx_same(counts_len, rmx_product(rmx_count(s[0]), rmx_count(s[1])));
         float *r = rmx_alloc(counts_len, sizeof *r);
-        code = rm_stats_expected_counts_f32(counts, (size_t)s[0], (size_t)s[1], r, counts_len, d);
+        code = rm_stats_expected_counts_f32(counts, rmx_count(s[0]), rmx_count(s[1]), r, counts_len, d);
         if (code == 0) {
             for (size_t i = 0; i < counts_len; i++) {
                 o[i] = (double)r[i];
@@ -409,9 +409,9 @@ static int32_t rmx_expected_counts(int single, const uint64_t *table,
     } else {
         const size_t counts_len = mxGetNumberOfElements(mxGetCell(v, 0));
         uint64_t *counts = rmx_load_u(mxGetCell(v, 0), counts_len);
-        (void)rmx_same(counts_len, rmx_product((size_t)s[0], (size_t)s[1]));
+        (void)rmx_same(counts_len, rmx_product(rmx_count(s[0]), rmx_count(s[1])));
         double *r = rmx_alloc(counts_len, sizeof *r);
-        code = rm_stats_expected_counts(counts, (size_t)s[0], (size_t)s[1], r, counts_len, d);
+        code = rm_stats_expected_counts(counts, rmx_count(s[0]), rmx_count(s[1]), r, counts_len, d);
         if (code == 0) {
             for (size_t i = 0; i < counts_len; i++) {
                 o[i] = r[i];
@@ -434,7 +434,7 @@ static int32_t rmx_g_test_gof(int single, const uint64_t *table,
         const size_t expected_len = mxGetNumberOfElements(mxGetCell(v, 1));
         float *expected = rmx_load_f(mxGetCell(v, 1), expected_len);
         RmStatsCategoricalF32 r = {0};
-        code = rm_stats_g_test_gof_f32(observed, observed_len, expected, expected_len, (size_t)s[0], &r, d);
+        code = rm_stats_g_test_gof_f32(observed, observed_len, expected, expected_len, rmx_count(s[0]), &r, d);
         if (code == 0) {
             o[0] = (double)r.statistic;
             o[1] = (double)r.df;
@@ -449,7 +449,7 @@ static int32_t rmx_g_test_gof(int single, const uint64_t *table,
         const size_t expected_len = mxGetNumberOfElements(mxGetCell(v, 1));
         double *expected = rmx_load_d(mxGetCell(v, 1), expected_len);
         RmStatsCategorical r = {0};
-        code = rm_stats_g_test_gof(observed, observed_len, expected, expected_len, (size_t)s[0], &r, d);
+        code = rm_stats_g_test_gof(observed, observed_len, expected, expected_len, rmx_count(s[0]), &r, d);
         if (code == 0) {
             o[0] = r.statistic;
             o[1] = r.df;
@@ -470,9 +470,9 @@ static int32_t rmx_g_test_independence(int single, const uint64_t *table,
     if (single != 0) {
         const size_t counts_len = mxGetNumberOfElements(mxGetCell(v, 0));
         uint64_t *counts = rmx_load_u(mxGetCell(v, 0), counts_len);
-        (void)rmx_same(counts_len, rmx_product((size_t)s[0], (size_t)s[1]));
+        (void)rmx_same(counts_len, rmx_product(rmx_count(s[0]), rmx_count(s[1])));
         RmStatsCategoricalF32 r = {0};
-        code = rm_stats_g_test_independence_f32(counts, (size_t)s[0], (size_t)s[1], &r, d);
+        code = rm_stats_g_test_independence_f32(counts, rmx_count(s[0]), rmx_count(s[1]), &r, d);
         if (code == 0) {
             o[0] = (double)r.statistic;
             o[1] = (double)r.df;
@@ -483,9 +483,9 @@ static int32_t rmx_g_test_independence(int single, const uint64_t *table,
     } else {
         const size_t counts_len = mxGetNumberOfElements(mxGetCell(v, 0));
         uint64_t *counts = rmx_load_u(mxGetCell(v, 0), counts_len);
-        (void)rmx_same(counts_len, rmx_product((size_t)s[0], (size_t)s[1]));
+        (void)rmx_same(counts_len, rmx_product(rmx_count(s[0]), rmx_count(s[1])));
         RmStatsCategorical r = {0};
-        code = rm_stats_g_test_independence(counts, (size_t)s[0], (size_t)s[1], &r, d);
+        code = rm_stats_g_test_independence(counts, rmx_count(s[0]), rmx_count(s[1]), &r, d);
         if (code == 0) {
             o[0] = r.statistic;
             o[1] = r.df;
@@ -505,9 +505,9 @@ static int32_t rmx_cramers_v(int single, const uint64_t *table,
     if (single != 0) {
         const size_t counts_len = mxGetNumberOfElements(mxGetCell(v, 0));
         uint64_t *counts = rmx_load_u(mxGetCell(v, 0), counts_len);
-        (void)rmx_same(counts_len, rmx_product((size_t)s[0], (size_t)s[1]));
+        (void)rmx_same(counts_len, rmx_product(rmx_count(s[0]), rmx_count(s[1])));
         float r = {0};
-        code = rm_stats_cramers_v_f32(counts, (size_t)s[0], (size_t)s[1], &r, d);
+        code = rm_stats_cramers_v_f32(counts, rmx_count(s[0]), rmx_count(s[1]), &r, d);
         if (code == 0) {
             o[0] = (double)r;
         }
@@ -515,9 +515,9 @@ static int32_t rmx_cramers_v(int single, const uint64_t *table,
     } else {
         const size_t counts_len = mxGetNumberOfElements(mxGetCell(v, 0));
         uint64_t *counts = rmx_load_u(mxGetCell(v, 0), counts_len);
-        (void)rmx_same(counts_len, rmx_product((size_t)s[0], (size_t)s[1]));
+        (void)rmx_same(counts_len, rmx_product(rmx_count(s[0]), rmx_count(s[1])));
         double r = {0};
-        code = rm_stats_cramers_v(counts, (size_t)s[0], (size_t)s[1], &r, d);
+        code = rm_stats_cramers_v(counts, rmx_count(s[0]), rmx_count(s[1]), &r, d);
         if (code == 0) {
             o[0] = r;
         }

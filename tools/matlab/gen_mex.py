@@ -431,7 +431,7 @@ def read_header() -> tuple[dict[str, Entry], dict[str, list[str]]]:
 
 
 def batch_fields(result: str, fields: list[str]) -> list[str]:
-    """Result assignments with explicit casts for integer members."""
+    """Return result assignments with explicit casts for integer members."""
     tail = []
     for i, field in enumerate(fields):
         cast = (
@@ -452,7 +452,7 @@ def batch_entries() -> dict[str, Entry]:
         scalars: list[tuple[str, str]],
         result: str,
         call: str,
-        **options: Any,
+        **options: list[str] | dict[str, str],
     ) -> None:
         fields = structs.get(result, [])
         tail = batch_fields(result, fields)
@@ -523,12 +523,12 @@ def batch_entries() -> dict[str, Entry]:
         vectors = ["observed"] if uniform else ["observed", "expected"]
         scalars = [] if uniform else [("estimated_parameters", "size_t")]
         call = "observed, observed_len" + (
-            "" if uniform else ", expected, expected_len, (size_t)s[0]"
+            "" if uniform else ", expected, expected_len, rmx_count(s[0])"
         )
         add(name, vectors, scalars, "RmStatsCategorical", call, integers={"observed": "uint64_t"})
     for name in ("chi_square_independence", "g_test_independence", "cramers_v", "expected_counts"):
         scalars = [("rows", "size_t"), ("cols", "size_t")]
-        call = "counts, (size_t)s[0], (size_t)s[1]"
+        call = "counts, rmx_count(s[0]), rmx_count(s[1])"
         if name == "chi_square_independence":
             scalars += [("yates", "int32_t")]
             call += ", (int32_t)s[2]"
@@ -538,7 +538,7 @@ def batch_entries() -> dict[str, Entry]:
             scalars,
             "{real}" if name in ("cramers_v", "expected_counts") else "RmStatsCategorical",
             call,
-            decl=["(void)rmx_same(counts_len, rmx_product((size_t)s[0], (size_t)s[1]));"],
+            decl=["(void)rmx_same(counts_len, rmx_product(rmx_count(s[0]), rmx_count(s[1])));"],
             integers={"counts": "uint64_t"},
         )
     add(
@@ -572,7 +572,7 @@ def batch_entries() -> dict[str, Entry]:
     sp.update(
         len="rmx_product(rmx_count(s[0]), rmx_count(s[1]))",
         decl=[sp["decl"][0], "{real} *r = rmx_alloc(counts_len, sizeof *r);"],
-        call="counts, (size_t)s[0], (size_t)s[1], r, counts_len",
+        call="counts, rmx_count(s[0]), rmx_count(s[1]), r, counts_len",
         out=["o[i] = {cast}r[i];"],
         tail=[],
         loop="counts_len",
