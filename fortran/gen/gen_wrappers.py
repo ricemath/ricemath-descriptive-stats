@@ -240,7 +240,10 @@ def main() -> None:
         "int32_t": "integer(c_int32_t)",
     }
     for cname, name in STATS_TYPES.items():
-        body = re.search(r"typedef struct " + cname + r" \{(.*?)\}", text)[1]
+        record = re.search(r"typedef struct " + cname + r" \{(.*?)\}", text)
+        if record is None:
+            raise ValueError(f"C header is missing statistics record {cname}")
+        body = record[1]
         out += [f"  type, bind(c), public :: {name}"]
         for field in body.split(";"):
             if field.strip():

@@ -302,8 +302,12 @@ def main() -> None:
     if sys.argv[1:] == ["--fortran"]:
         page = ROOT / "fortran/README.md"
         old = page.read_text(encoding="utf-8")
-        code = re.search(r"```fortran\n(.*?)```", old, re.DOTALL)[1]
-        output = re.search(r"```text\n(.*?)```", old, re.DOTALL)[1]
+        code_match = re.search(r"```fortran\n(.*?)```", old, re.DOTALL)
+        output_match = re.search(r"```text\n(.*?)```", old, re.DOTALL)
+        if code_match is None or output_match is None:
+            raise ValueError("Fortran README must contain example code and output blocks")
+        code = code_match[1]
+        output = output_match[1]
         new = build("Fortran", code, output)
         # Keep existing sections supplied by other language tasks unchanged.
         pattern = r"^### (\w+)\n.*?(?=^### |^## |\Z)"
