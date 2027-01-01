@@ -1,0 +1,2 @@
+- Recheck the independent statistics verification, separate current evidence from historical results, and retain grade B for the remaining verification limits.
+- Revalidate the retained README review against the assigned base, preserve the later documentation, and refresh the grade assertion and focused evidence after the merge.
