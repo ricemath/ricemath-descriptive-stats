@@ -36,7 +36,6 @@ an unavailable skewness or kurtosis is NaN with its presence flag 0.
 | `STATS.MCNEMAR` | `discordant,exact` | McNemar test; two discordant counts; exact 0 or 1. |
 | `STATS.P_ADJUST` | `p,method` | Adjusted p-values; method 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 BH, 6 BY. |
 | `STATS.REJECT` | `p,alpha,method` | Rejection flags 0 or 1 in input order followed by the rejection count; alpha in [0,1], adjustment method 0 to 6. |
-
 | `STATS.T_TEST_ONE_SAMPLE` | `data,mu0,confidence` | One-sample t test against mu0. |
 | `STATS.T_TEST_ONE_SAMPLE_FROM_SUMMARY` | `mean,sd,n,mu0,confidence` | One-sample t test from mean, sample standard deviation and count. |
 | `STATS.T_TEST_PAIRED` | `x,y,confidence` | Paired t test of x minus y. |
