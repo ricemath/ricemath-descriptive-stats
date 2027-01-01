@@ -146,13 +146,44 @@ function categorical_rows()
         end
         seen(at) = true;
     end
+    counts = uint64(numbers(rows{2}{2}));
+    counts = counts(3:6);
+    uniform = ricemath.stats.chi_square_gof_uniform(counts);
+    reference = ricemath.stats.chi_square_gof(counts, ...
+                    repmat(sum(double(counts)) / numel(counts), size(counts)), 0);
+    assert(uniform, reference);
+    seen(7) = true;
     assert(all(seen));
 end
 
 function adjustment_rows()
-    % Filled below from the existing generated adjustment cases.
-    assert(exist('ricemath.stats.p_adjust', 'file') == 2);
-    assert(exist('ricemath.stats.reject', 'file') == 2);
+    rows = rows_of('fixtures', 'p_adjust_cases.tsv');
+    methods = {'bonferroni', 'sidak', 'holm', 'holm_sidak', 'hochberg', 'bh', 'by'};
+    lists = {};
+    checked = 0;
+    for k = 1:numel(rows)
+        r = rows{k};
+        if strcmp(r{1}, 'P')
+            lists{str2double(r{2}) + 1} = sscanf(r{3}, '%f').';
+        elseif strcmp(r{1}, 'R')
+            % One list per method and alpha keeps each replay below one minute.
+            if str2double(r{2}) >= 3
+                continue
+            end
+            p = lists{str2double(r{2}) + 1};
+            method = find(strcmp(r{3}, methods)) - 1;
+            alpha = str2double(r{4});
+            want = (r{5} == '1').';
+            adjusted = ricemath.stats.p_adjust(p, method);
+            result = ricemath.stats.reject(p, alpha, method);
+            assert(adjusted <= alpha, want);
+            assert(logical(result.flags), want);
+            assert(result.count, sum(want));
+            checked = checked + 1;
+        end
+    end
+    assert(checked >= 100);
+
 end
 
 function summary_row()
