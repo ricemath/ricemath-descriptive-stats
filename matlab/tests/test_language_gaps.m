@@ -177,6 +177,17 @@ function adjustment_rows()
             checked = checked + 1;
         end
     end
+    plain = rows_of('data', 'plain_api.tsv');
+    for k = 1:numel(plain)
+        r = plain{k};
+        if ~isempty(strfind(r{1}, '|o| p_adjust('))
+            input = regexp(r{1}, 'p_adjust\(&\[([^]]+)\]', 'tokens', 'once');
+            output = regexp(r{2}, '\[([^]]+)\]', 'tokens', 'once');
+            close_value(ricemath.stats.p_adjust(numbers(input{1}), 2), ...
+                        numbers(output{1}), 1e-12);
+            checked = checked + 1;
+        end
+    end
     assert(checked >= 100);
 
 end
@@ -236,6 +247,9 @@ end
 %! fail('ricemath.stats.anova_one_way([1 2 3 4], [2 -2])', 'non-negative integers');
 %! fail('ricemath.stats.chi_square_gof_uniform([1 2.5 3])', 'non-negative integers');
 %! fail('ricemath.stats.chi_square_gof_uniform([1 NaN 3])', 'non-negative integers');
+%! fail('ricemath.stats.g_test_independence(uint64([1 2 3 4]), -2, -2)', ...
+%!      'non-negative integer');
+%! fail('ricemath.stats.chi_square_gof([1 2], [1 2], -1)', 'non-negative integer');
 
 %!test
 %! % Given invalid samples or options, when a wrapper runs, then C error details are available.
