@@ -182,6 +182,7 @@ def _wrap(name: str, plain: Callable, namespace: MutableMapping[str, object]) ->
         ]
         return plain(*_rebuild(args, flat, kinds))
 
+    public.__annotations__ = dict(getattr(plain, "__annotations__", {}))
     return public
 
 
