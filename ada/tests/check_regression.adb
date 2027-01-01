@@ -245,6 +245,15 @@ begin
       pragma Assert (N > 0);
    end loop;
    pragma Assert (Fit_Work_Len (Natural'Last, Natural'Last) = Natural'Last);
+   pragma Assert (Theil_Sen_Work_Len (Natural'Last) = Natural'Last);
+   declare
+      Work   : Vector (7 .. 7) := [others => 0.0];
+      Robust : constant Theil_Sen_Result :=
+        Theil_Sen ([1.0, 2.0], [3.0, 4.0], 0.9, Work);
+   begin
+      pragma Assert (Robust.Fault.Kind = Invalid_Input);
+      pragma Assert (Image (Robust.Fault.Name) = "work");
+   end;
    declare
       Coeff, Se : Vector (5 .. 6) := [others => 7.0];
       Work      : Vector (1 .. 1) := [others => 9.0];

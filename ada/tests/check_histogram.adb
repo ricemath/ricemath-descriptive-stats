@@ -229,6 +229,16 @@ procedure Check_Histogram with SPARK_Mode => Off is
                                 = State.Edges (State.Edge_Count));
                      Interval := H.Quantile_Bins (State, Ops.NaN);
                      pragma Assert (Interval.Fault.Kind = Invalid_Input);
+                     declare
+                        Full   : H.Running_Histogram (State.Edge_Count) :=
+                          State;
+                        Before : constant H.Count_Vector := State.Counts;
+                     begin
+                        Full.Counts (Full.Counts'First) := Natural'Last;
+                        H.Merge (State, Full, E);
+                        pragma Assert (E.Kind = Invalid_Input);
+                        pragma Assert (State.Counts = Before);
+                     end;
                      Part.Edges (Part.Edge_Count) :=
                        Part.Edges (Part.Edge_Count) + 1.0;
                      H.Merge (State, Part, E);
@@ -286,6 +296,15 @@ procedure Check_Histogram with SPARK_Mode => Off is
                         pragma
                           Assert
                             (E.Kind = Invalid_Input and State.Counts = Before);
+                     end;
+                     declare
+                        Full   : H.Running_Sketch (State.Capacity) := State;
+                        Before : constant H.Count_Vector := State.Counts;
+                     begin
+                        Full.Counts (1) := Natural'Last;
+                        H.Merge (State, Full, E);
+                        pragma Assert (E.Kind = Invalid_Input);
+                        pragma Assert (State.Counts = Before);
                      end;
                      H.Create (Part, 1.0 / 32.0, 1.0 / 1024.0, E);
                      H.Merge (State, Part, E);

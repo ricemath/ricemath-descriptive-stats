@@ -268,6 +268,11 @@ procedure Check_Streaming with SPARK_Mode => Off is
          pragma Assert (Image (E.Name) = "y");
          S.Push (W, 1.0, 0.0, E);
          pragma Assert (E.Kind = Invalid_Input and then Image (E.Name) = "w");
+         S.Reset (W);
+         S.Push_Slice (W, [1.0, 2.0], [1.0], E);
+         pragma Assert (E.Kind = Invalid_Input and then S.Size (W) = 0);
+         S.Push_Slice (W, [1.0, 2.0], [1.0, 0.0], E);
+         pragma Assert (E.Kind = Invalid_Input and then S.Size (W) = 1);
          S.Create (X, 0.0, E);
          pragma
            Assert (E.Kind = Invalid_Input and then Image (E.Name) = "alpha");
