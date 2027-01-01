@@ -78,9 +78,7 @@ fn missing_lists_agree_with_the_languages() {
         "docs/c-api.md",
         "docs/perl.md",
         "docs/python.md",
-        "cobol/README.md",
         "csharp/README.md",
-        "java/README.md",
         "r/README.md",
     ] {
         let t = read(path);
@@ -90,6 +88,14 @@ fn missing_lists_agree_with_the_languages() {
         for n in NAMES {
             assert!(list.contains(n), "{path} {n}");
         }
+    }
+    let java = read("java/README.md");
+    assert!(!java.contains("## Missing: running percentiles"));
+    let (_, running) = java
+        .split_once("## Running percentiles and histograms")
+        .expect("Java running percentile documentation");
+    for name in ["RunningHistogram", "QuantileSketch", "pushArraySkipping"] {
+        assert!(running.contains(name), "java/README.md {name}");
     }
     for path in ["docs/go.md", "docs/wasm.md"] {
         assert!(

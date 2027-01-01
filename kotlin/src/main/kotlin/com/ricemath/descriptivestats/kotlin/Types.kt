@@ -63,6 +63,12 @@ typealias FitSummary = JStats.FitSummary
 /** The result record `FitSummaryF32`; read its fields by name. */
 typealias FitSummaryF32 = JStats.FitSummaryF32
 
+/** The result record `GroupComparison`; read its fields by name. */
+typealias GroupComparison = JStats.GroupComparison
+
+/** The result record `GroupComparisonF32`; read its fields by name. */
+typealias GroupComparisonF32 = JStats.GroupComparisonF32
+
 /** The result record `Interval`; read its fields by name. */
 typealias Interval = JStats.Interval
 
@@ -111,11 +117,23 @@ typealias OriginFit = JStats.OriginFit
 /** The result record `OriginFitF32`; read its fields by name. */
 typealias OriginFitF32 = JStats.OriginFitF32
 
+/** The result record `PairedComparison`; read its fields by name. */
+typealias PairedComparison = JStats.PairedComparison
+
+/** The result record `PairedComparisonF32`; read its fields by name. */
+typealias PairedComparisonF32 = JStats.PairedComparisonF32
+
 /** The result record `Ratio`; read its fields by name. */
 typealias Ratio = JStats.Ratio
 
 /** The result record `RatioF32`; read its fields by name. */
 typealias RatioF32 = JStats.RatioF32
+
+/** The result record `SampleSummary`; read its fields by name. */
+typealias SampleSummary = JStats.SampleSummary
+
+/** The result record `SampleSummaryF32`; read its fields by name. */
+typealias SampleSummaryF32 = JStats.SampleSummaryF32
 
 /** The result record `SketchQuantile`; read its fields by name. */
 typealias SketchQuantile = JStats.SketchQuantile

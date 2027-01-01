@@ -109,7 +109,10 @@ Each function has a `Float` form with the same name and `FloatArray` or `Float` 
 | `chiSquareGofUniform` | `observed` | Chi-square goodness of fit of counts to equal expected counts. (Double and Float; Float form `chiSquareGofUniformF32`) | `rm_stats_chi_square_gof_uniform`, `rm_stats_chi_square_gof_uniform_f32` |
 | `chiSquareIndependence` | `table`, `rows`, `cols`, `yates` | Chi-square test of independence of a row-major table, with an optional Yates correction (0 or 1). (Double and Float; Float form `chiSquareIndependenceF32`) | `rm_stats_chi_square_independence`, `rm_stats_chi_square_independence_f32` |
 | `cohenD` | `x`, `y` | Cohen d effect size of two samples, unitless. (Double and Float) | `rm_stats_cohen_d`, `rm_stats_cohen_d_f32` |
+| `comparePaired` | `before`, `after`, `confidence` | Compare paired values (before, after) in one record; confidence is a fraction. (Double and Float) | `rm_stats_compare_paired`, `rm_stats_compare_paired_f32` |
+| `compareTwoGroups` | `x`, `y`, `confidence` | Compare two independent groups in one record (Welch); confidence is a fraction. (Double and Float) | `rm_stats_compare_two_groups`, `rm_stats_compare_two_groups_f32` |
 | `cramersV` | `table`, `rows`, `cols` | Cramer's V of a row-major table, unitless. (Double and Float; Float form `cramersVF32`) | `rm_stats_cramers_v`, `rm_stats_cramers_v_f32` |
+| `describeSample` | `data`, `confidence`, `work` | Describe one sample in one record; work has the length of data or more; confidence is a fraction. (Double and Float) | `rm_stats_describe_sample`, `rm_stats_describe_sample_f32` |
 | `errorKind` | `code` | Classify an encoded C error. (Double) | `rm_stats_error_kind` |
 | `errorKindName` | `code` | Name an encoded C error. (Double) | `rm_stats_error_kind_name` |
 | `expectedCounts` | `table`, `rows`, `cols`, `out` | Expected counts of a row-major table; out holds rows times cols values. (Double and Float) | `rm_stats_expected_counts`, `rm_stats_expected_counts_f32` |
@@ -287,12 +290,6 @@ Each function has a `Float` form with the same name and `FloatArray` or `Float` 
 | `RunningWeightedF32.pushArray` | `x`, `w` | Add `x_len` values with their weights; the two lengths must be equal. (Double) | `rm_stats_running_weighted_push_array_f32` |
 | `RunningWeightedF32.sumOfWeights` | none | Sum of the weights. (Double) | `rm_stats_running_weighted_sum_of_weights_f32` |
 | `RunningWeightedF32.variance` | none | Weighted variance (weighted sum divided by the sum of weights), in the squared unit. (Double) | `rm_stats_running_weighted_variance_f32` |
-| `rm_stats_compare_paired` | none | Not in this package: the Java package has no call for it. | `rm_stats_compare_paired` |
-| `rm_stats_compare_paired_f32` | none | Not in this package: the Java package has no call for it. | `rm_stats_compare_paired_f32` |
-| `rm_stats_compare_two_groups` | none | Not in this package: the Java package has no call for it. | `rm_stats_compare_two_groups` |
-| `rm_stats_compare_two_groups_f32` | none | Not in this package: the Java package has no call for it. | `rm_stats_compare_two_groups_f32` |
-| `rm_stats_describe_sample` | none | Not in this package: the Java package has no call for it. | `rm_stats_describe_sample` |
-| `rm_stats_describe_sample_f32` | none | Not in this package: the Java package has no call for it. | `rm_stats_describe_sample_f32` |
 
 Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp
 

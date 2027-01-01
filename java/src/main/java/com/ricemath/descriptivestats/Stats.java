@@ -371,6 +371,108 @@ public final class Stats {
      */
     public record CensoredKendallF32(float tau, float score, float variance, float statistic, float pValue) { }
     /** Immutable native result.
+     * @param count count component
+     * @param mean mean component
+     * @param variance variance component
+     * @param stdDev stdDev component
+     * @param stdError stdError component
+     * @param meanLow meanLow component
+     * @param meanHigh meanHigh component
+     * @param smallest smallest component
+     * @param q1 q1 component
+     * @param median median component
+     * @param q3 q3 component
+     * @param largest largest component
+     * @param iqr iqr component
+     * @param skewness skewness component
+     * @param hasSkewness hasSkewness component
+     * @param kurtosis kurtosis component
+     * @param hasKurtosis hasKurtosis component
+     */
+    public record SampleSummary(long count, double mean, double variance, double stdDev, double stdError, double meanLow, double meanHigh, double smallest, double q1, double median, double q3, double largest, double iqr, double skewness, int hasSkewness, double kurtosis, int hasKurtosis) { }
+    /** Immutable native result.
+     * @param count count component
+     * @param mean mean component
+     * @param variance variance component
+     * @param stdDev stdDev component
+     * @param stdError stdError component
+     * @param meanLow meanLow component
+     * @param meanHigh meanHigh component
+     * @param smallest smallest component
+     * @param q1 q1 component
+     * @param median median component
+     * @param q3 q3 component
+     * @param largest largest component
+     * @param iqr iqr component
+     * @param skewness skewness component
+     * @param hasSkewness hasSkewness component
+     * @param kurtosis kurtosis component
+     * @param hasKurtosis hasKurtosis component
+     */
+    public record SampleSummaryF32(long count, float mean, float variance, float stdDev, float stdError, float meanLow, float meanHigh, float smallest, float q1, float median, float q3, float largest, float iqr, float skewness, int hasSkewness, float kurtosis, int hasKurtosis) { }
+    /** Immutable native result.
+     * @param countX countX component
+     * @param countY countY component
+     * @param meanX meanX component
+     * @param meanY meanY component
+     * @param difference difference component
+     * @param t t component
+     * @param df df component
+     * @param pTwoSided pTwoSided component
+     * @param differenceLow differenceLow component
+     * @param differenceHigh differenceHigh component
+     * @param cohenD cohenD component
+     * @param hedgesG hedgesG component
+     * @param gLow gLow component
+     * @param gHigh gHigh component
+     */
+    public record GroupComparison(long countX, long countY, double meanX, double meanY, double difference, double t, double df, double pTwoSided, double differenceLow, double differenceHigh, double cohenD, double hedgesG, double gLow, double gHigh) { }
+    /** Immutable native result.
+     * @param countX countX component
+     * @param countY countY component
+     * @param meanX meanX component
+     * @param meanY meanY component
+     * @param difference difference component
+     * @param t t component
+     * @param df df component
+     * @param pTwoSided pTwoSided component
+     * @param differenceLow differenceLow component
+     * @param differenceHigh differenceHigh component
+     * @param cohenD cohenD component
+     * @param hedgesG hedgesG component
+     * @param gLow gLow component
+     * @param gHigh gHigh component
+     */
+    public record GroupComparisonF32(long countX, long countY, float meanX, float meanY, float difference, float t, float df, float pTwoSided, float differenceLow, float differenceHigh, float cohenD, float hedgesG, float gLow, float gHigh) { }
+    /** Immutable native result.
+     * @param count count component
+     * @param meanDifference meanDifference component
+     * @param sdDifference sdDifference component
+     * @param t t component
+     * @param df df component
+     * @param pTwoSided pTwoSided component
+     * @param differenceLow differenceLow component
+     * @param differenceHigh differenceHigh component
+     * @param effectDz effectDz component
+     * @param dzLow dzLow component
+     * @param dzHigh dzHigh component
+     */
+    public record PairedComparison(long count, double meanDifference, double sdDifference, double t, double df, double pTwoSided, double differenceLow, double differenceHigh, double effectDz, double dzLow, double dzHigh) { }
+    /** Immutable native result.
+     * @param count count component
+     * @param meanDifference meanDifference component
+     * @param sdDifference sdDifference component
+     * @param t t component
+     * @param df df component
+     * @param pTwoSided pTwoSided component
+     * @param differenceLow differenceLow component
+     * @param differenceHigh differenceHigh component
+     * @param effectDz effectDz component
+     * @param dzLow dzLow component
+     * @param dzHigh dzHigh component
+     */
+    public record PairedComparisonF32(long count, float meanDifference, float sdDifference, float t, float df, float pTwoSided, float differenceLow, float differenceHigh, float effectDz, float dzLow, float dzHigh) { }
+    /** Immutable native result.
      * @param statistic statistic component
      * @param pValue pValue component
      */
@@ -4012,6 +4114,108 @@ public final class Stats {
                 new MemoryLayout[] {P, SIZE, P, SIZE, F, P, P},
                 xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), confidence, outBuffer, c.detail));
             return new RatioF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(I, 28));
+        }
+    }
+    /** Describe one sample in one record; work has the length of data or more; confidence is a fraction.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param confidence option code or value, as described in the user page
+     * @param work caller array; mutable native buffers are copied back on success
+     * @return Describe one sample in one record; work has the length of data or more; confidence is a fraction.
+     */
+    public static SampleSummary describeSample(double[] data, double confidence, double[] work) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment workBuffer = c.buffer(work, true);
+            MemorySegment outBuffer = c.arena.allocate(136, 8);
+            c.finish((int) Native.invoke("rm_stats_describe_sample", I,
+                new MemoryLayout[] {P, SIZE, D, P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), confidence, workBuffer, Native.size(work.length), outBuffer, c.detail));
+            return new SampleSummary(outBuffer.get(L, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(D, 56), outBuffer.get(D, 64), outBuffer.get(D, 72), outBuffer.get(D, 80), outBuffer.get(D, 88), outBuffer.get(D, 96), outBuffer.get(D, 104), outBuffer.get(I, 112), outBuffer.get(D, 120), outBuffer.get(I, 128));
+        }
+    }
+    /** Describe one sample in one record; work has the length of data or more; confidence is a fraction.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param confidence option code or value, as described in the user page
+     * @param work caller array; mutable native buffers are copied back on success
+     * @return Describe one sample in one record; work has the length of data or more; confidence is a fraction.
+     */
+    public static SampleSummaryF32 describeSample(float[] data, float confidence, float[] work) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment workBuffer = c.buffer(work, true);
+            MemorySegment outBuffer = c.arena.allocate(72, 8);
+            c.finish((int) Native.invoke("rm_stats_describe_sample_f32", I,
+                new MemoryLayout[] {P, SIZE, F, P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), confidence, workBuffer, Native.size(work.length), outBuffer, c.detail));
+            return new SampleSummaryF32(outBuffer.get(L, 0), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(F, 28), outBuffer.get(F, 32), outBuffer.get(F, 36), outBuffer.get(F, 40), outBuffer.get(F, 44), outBuffer.get(F, 48), outBuffer.get(F, 52), outBuffer.get(F, 56), outBuffer.get(I, 60), outBuffer.get(F, 64), outBuffer.get(I, 68));
+        }
+    }
+    /** Compare two independent groups in one record (Welch); confidence is a fraction.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param confidence option code or value, as described in the user page
+     * @return Compare two independent groups in one record (Welch); confidence is a fraction.
+     */
+    public static GroupComparison compareTwoGroups(double[] x, double[] y, double confidence) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(112, 8);
+            c.finish((int) Native.invoke("rm_stats_compare_two_groups", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, D, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), confidence, outBuffer, c.detail));
+            return new GroupComparison(outBuffer.get(L, 0), outBuffer.get(L, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(D, 56), outBuffer.get(D, 64), outBuffer.get(D, 72), outBuffer.get(D, 80), outBuffer.get(D, 88), outBuffer.get(D, 96), outBuffer.get(D, 104));
+        }
+    }
+    /** Compare two independent groups in one record (Welch); confidence is a fraction.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param confidence option code or value, as described in the user page
+     * @return Compare two independent groups in one record (Welch); confidence is a fraction.
+     */
+    public static GroupComparisonF32 compareTwoGroups(float[] x, float[] y, float confidence) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(64, 8);
+            c.finish((int) Native.invoke("rm_stats_compare_two_groups_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, F, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), confidence, outBuffer, c.detail));
+            return new GroupComparisonF32(outBuffer.get(L, 0), outBuffer.get(L, 8), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(F, 28), outBuffer.get(F, 32), outBuffer.get(F, 36), outBuffer.get(F, 40), outBuffer.get(F, 44), outBuffer.get(F, 48), outBuffer.get(F, 52), outBuffer.get(F, 56), outBuffer.get(F, 60));
+        }
+    }
+    /** Compare paired values (before, after) in one record; confidence is a fraction.
+     * @param before caller array; mutable native buffers are copied back on success
+     * @param after caller array; mutable native buffers are copied back on success
+     * @param confidence option code or value, as described in the user page
+     * @return Compare paired values (before, after) in one record; confidence is a fraction.
+     */
+    public static PairedComparison comparePaired(double[] before, double[] after, double confidence) {
+        try (Call c = new Call()) {
+            MemorySegment beforeBuffer = c.buffer(before, false);
+            MemorySegment afterBuffer = c.buffer(after, false);
+            MemorySegment outBuffer = c.arena.allocate(88, 8);
+            c.finish((int) Native.invoke("rm_stats_compare_paired", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, D, P, P},
+                beforeBuffer, Native.size(before.length), afterBuffer, Native.size(after.length), confidence, outBuffer, c.detail));
+            return new PairedComparison(outBuffer.get(L, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(D, 56), outBuffer.get(D, 64), outBuffer.get(D, 72), outBuffer.get(D, 80));
+        }
+    }
+    /** Compare paired values (before, after) in one record; confidence is a fraction.
+     * @param before caller array; mutable native buffers are copied back on success
+     * @param after caller array; mutable native buffers are copied back on success
+     * @param confidence option code or value, as described in the user page
+     * @return Compare paired values (before, after) in one record; confidence is a fraction.
+     */
+    public static PairedComparisonF32 comparePaired(float[] before, float[] after, float confidence) {
+        try (Call c = new Call()) {
+            MemorySegment beforeBuffer = c.buffer(before, false);
+            MemorySegment afterBuffer = c.buffer(after, false);
+            MemorySegment outBuffer = c.arena.allocate(48, 8);
+            c.finish((int) Native.invoke("rm_stats_compare_paired_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, F, P, P},
+                beforeBuffer, Native.size(before.length), afterBuffer, Native.size(after.length), confidence, outBuffer, c.detail));
+            return new PairedComparisonF32(outBuffer.get(L, 0), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(F, 28), outBuffer.get(F, 32), outBuffer.get(F, 36), outBuffer.get(F, 40), outBuffer.get(F, 44));
         }
     }
     /** Length in values of the work buffer of a polynomial or multiple fit.

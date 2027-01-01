@@ -1,0 +1,1 @@
+- Record the Go method names for 25 streaming operations and add RunningWeighted.PushSlice with replay and error tests.

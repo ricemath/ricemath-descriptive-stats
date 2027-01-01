@@ -68,7 +68,7 @@ static int read_code(double value, int32_t *code) {
 typedef struct { Cells x; Cells y; Cells s; Cells o; size_t *order; int32_t alt;
     RmStatsLineFit lf; RmStatsOriginFit of; RmStatsBand band; RmStatsTheilSen ts; RmStatsFitSummary fs;
     Cells c1; Cells c2; uint8_t *fx; uint8_t *fy; size_t *sizes; RmStatsAdK adk; RmStatsKaplanMeier km; RmStatsKaplanMeierMean kmm;
-    RmStatsLogrank lr; RmStatsCensoredKendall gk; RmStatsRatio ratio; uint64_t *counts; RmStatsAnovaResult an; RmStatsKruskalWallisResult kw; RmStatsFTestResult ft; RmStatsLeveneResult lv; RmStatsBartlettResult bt; RmStatsCategorical cat; RmStatsSampleSummary desc; RmStatsGroupComparison cmp; RmStatsPairedComparison paired; } Inputs;
+    RmStatsLogrank lr; RmStatsCensoredKendall gk; RmStatsRatio ratio; uint64_t *counts; RmStatsAnovaResult an; RmStatsKruskalWallisResult kw; RmStatsFTestResult ft; RmStatsLeveneResult lv; RmStatsBartlettResult bt; RmStatsCategorical cat; RmStatsSampleSummary desc; RmStatsGroupComparison cmp; RmStatsPairedComparison paired; RmStatsTTestResult tt; } Inputs;
 static void release(Inputs *in) { free(in->x.data); free(in->y.data); free(in->s.data); free(in->o.data); free(in->order);
     free(in->counts); free(in->c1.data); free(in->c2.data); free(in->fx); free(in->fy); free(in->sizes); }
 static int load(Inputs *in, XLOPER12 *x, XLOPER12 *y, XLOPER12 *scratch, int has_scratch) {
@@ -364,6 +364,7 @@ static XLOPER12 *ratio_answer(const RmStatsRatio *r) {
 #define MAKE_RM(name) WRAP(name, RM, LXY, read_code(a, &ca), rm_stats_##name(DX, DY, ca, b, &in.ratio, NULL), ratio_answer(&in.ratio))
 #define MAKE_RS(name) WRAP(name, RS, 1, read_size(n1, &sa) && read_size(n2, &sb) && read_code(a, &ca), rm_stats_##name(m1, s1, sa, m2, s2, sb, ca, b, &in.ratio, NULL), ratio_answer(&in.ratio))
 #define MAKE_RP(name) WRAP(name, RP, LXY, 1, rm_stats_##name(DX, DY, a, &in.ratio, NULL), ratio_answer(&in.ratio))
+static void text(XLOPER12 *out, XCHAR *buffer, const char *ascii);
 #include "stats.h"
 #define UDF(name, id, shape, help) MAKE_##shape(name)
 #include "udf_list.h"

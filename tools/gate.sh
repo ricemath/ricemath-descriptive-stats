@@ -5,36 +5,48 @@
 set -euo pipefail
 # Tool folders this gate adds, once, before any build.
 export PATH="$HOME/.local/go/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+# gnatcheck can be installed outside the default PATH. Resolve it before preflight.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
 # Missing programs make the tests that start them fail, not skip (see tests/tool_present/mod.rs).
 export RICEMATH_REPO_TESTS=1
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
-require_target() {
-  local installed name found=0
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  while IFS= read -r name; do
-    if [ "$name" = "$1" ]; then
-      found=1
-      break
-    fi
-  done <<< "$installed"
-  [ "$found" -eq 1 ] || fail "required Rust target $1 is not installed (rustup target add $1)"
+# Takes the list of the tools, prints one "MISSING TOOL: name" line for each one that is not on the PATH
+# (and each missing Rust target, Perl module and Python module), then exits 1. It names all of them at once.
+require_tools() {
+  local name missing=0 installed target
+  for name in "$@"; do
+    case "$name" in
+      target:*)
+        target=${name#target:}
+        installed=$(rustup target list --installed 2>/dev/null) || { printf 'MISSING TOOL: rustup target list\n' >&2; missing=1; continue; }
+        case $'\n'"$installed"$'\n' in
+          *$'\n'"$target"$'\n'*) ;;
+          *) printf 'MISSING TOOL: Rust target %s\n' "$target" >&2; missing=1 ;;
+        esac ;;
+      perl:*)
+        perl "-M${name#perl:}" -e1 >/dev/null 2>&1 || { printf 'MISSING TOOL: Perl module %s\n' "${name#perl:}" >&2; missing=1; } ;;
+      python:*)
+        python3 -c "import ${name#python:}" >/dev/null 2>&1 || { printf 'MISSING TOOL: Python module %s\n' "${name#python:}" >&2; missing=1; } ;;
+      cargo-component:*)
+        cargo "${name#cargo-component:}" --version >/dev/null 2>&1 || { printf 'MISSING TOOL: Rust component %s\n' "${name#cargo-component:}" >&2; missing=1; } ;;
+      *)
+        command -v "$name" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$name" >&2; missing=1; } ;;
+    esac
+  done
+  if [ "$missing" -ne 0 ]; then exit 1; fi
 }
+# A test may source this file with GATE_FUNCTIONS_ONLY=1 to call require_tools alone.
+if [ "${GATE_FUNCTIONS_ONLY:-}" = 1 ]; then return 0 2>/dev/null || exit 0; fi
 
-for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
-  require_tool "$tool"
-done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown; do
-  require_target "$target"
-done
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-cargo fmt --version >/dev/null || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null || fail "required Rust component clippy is not installed"
+require_tools javac java javadoc dotnet R Rscript pyright maturin pkg-config c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc \
+  gprbuild gnatformat gnatcheck gnatprove qemu-aarch64 aarch64-linux-gnu-gcc x86_64-w64-mingw32-gcc wine \
+  target:thumbv7em-none-eabihf target:wasm32-unknown-unknown \
+  perl:FFI::Platypus perl:Test2::V0 python:pytest cargo-component:fmt cargo-component:clippy
 
 cd "$(dirname "$0")/.."
 # A review names the base commit of the change: the steps of the languages that the change does not
@@ -414,7 +426,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files in this repository: step has nothing to check"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -426,7 +438,7 @@ else
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
+if [ -z "$JS_FILES" ]; then echo "no JavaScript files in this repository: step has nothing to check"; fi
 for f in $JS_FILES; do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python: package name prefix is pyrmath"
@@ -453,15 +465,11 @@ cargo test --offline --locked $J --features simd --test batch
 
 step "cargo clippy and batch tests with the feature simd on ARM64 (NEON kernels)"
 A64=aarch64-unknown-linux-gnu
-if [ -d "$(rustc --print sysroot)/lib/rustlib/$A64/lib" ] \
-  && command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
-  cargo clippy --offline --locked $J --all-targets --features simd --target "$A64" -- -D warnings
-  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
-    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
-    cargo test --offline --locked $J --features simd --test batch --target "$A64"
-else
-  echo "SKIPPED: qemu-aarch64"
-fi
+require_tools qemu-aarch64 aarch64-linux-gnu-gcc target:"$A64"
+cargo clippy --offline --locked $J --all-targets --features simd --target "$A64" -- -D warnings
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+  cargo test --offline --locked $J --features simd --test batch --target "$A64"
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -517,19 +525,11 @@ step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit te
 node --test ada/tests/gate.mjs
 export RICEMATH_ADA_BUILD="$PWD/target/ada"
 # gprls does not search the folder where the distribution installs aunit.gpr.
-# gnatcheck lives in a folder that is not on the default PATH; use it when it exists. if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
-if command -v gprbuild >/dev/null 2>&1; then
-  gprbuild -q -j2 -P ada/ricemath_descriptive_stats.gpr
-else
-  echo "SKIPPED: gprbuild"
-fi
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check -P ada/ricemath_descriptive_stats.gpr
-else
-  echo "SKIPPED: gnatformat"
-fi
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+require_tools gprbuild gnatformat gnatcheck gnatprove
+gprbuild -q -j2 -P ada/ricemath_descriptive_stats.gpr
+gnatformat --check -P ada/ricemath_descriptive_stats.gpr
+if true; then
   # gnatcheck exits 1 and prints nothing when a rule is broken; its findings are in
   # gnatcheck.out in the object folder. Delete an old report first, so no old finding is shown.
   gnatcheck_out="$RICEMATH_ADA_BUILD/obj/gnatcheck.out"
@@ -550,14 +550,8 @@ if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; 
     fail "gnatcheck found rule violations (see the findings above)"
   fi
   rm -f "$gnatcheck_log"
-else
-  echo "SKIPPED: gnatcheck"
 fi
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
-  gnatprove -P ada/ricemath_descriptive_stats.gpr --level=2 -j2 --report=fail
-else
-  echo "SKIPPED: gnatprove"
-fi
+gnatprove -P ada/ricemath_descriptive_stats.gpr --level=2 -j2 --report=fail
 if ! command -v gprbuild >/dev/null 2>&1; then
   echo "gate: ERROR: the AUnit step needs gprbuild, and gprbuild is missing" >&2
   exit 1
@@ -601,7 +595,7 @@ mkdir -p target/capi/pkg/include target/capi/pkg/lib
 cp capi/include/ricemath_descriptive_stats.h target/capi/pkg/include/
 cp target/release/lib${CAPI_LIB}.so target/capi/pkg/lib/
 python3 -I tools/c_pkg_config.py target/capi/pkg "$CAPI_LIB"
-command -v pkg-config > /dev/null
+require_tools pkg-config
 PKG_CONFIG_PATH="$PWD/target/capi/pkg/lib/pkgconfig" cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c $(PKG_CONFIG_PATH="$PWD/target/capi/pkg/lib/pkgconfig" pkg-config --cflags --libs "$CAPI_LIB") -Wl,-rpath,"$PWD/target/capi/pkg/lib" -o target/capi/example-pkgconfig
 target/capi/example-pkgconfig > target/capi/example-pkgconfig.txt
 test -s target/capi/example-pkgconfig.txt
@@ -637,9 +631,9 @@ diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
 
 step "Java: required JDK, strict compilation, replay and documentation"
-require_tool javac
-require_tool java
-require_tool javadoc
+require_tools javac
+require_tools java
+require_tools javadoc
 mkdir -p target/java/classes target/java/doc
 javac --release 22 -Xlint:all -Werror -parameters -d target/java/classes $(find java/src -name '*.java' | sort)
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.BindingTest
@@ -668,7 +662,7 @@ grep -q 'environment: maven-central' .github/workflows/maven.yml
 
 step "C#: required .NET SDK, strict build, format, replay tests (csharp/)"
 # Named steps never skip a missing tool.
-require_tool dotnet
+require_tools dotnet
 dotnet restore csharp/src/RiceMath.DescriptiveStats.csproj --configfile csharp/nuget.config
 dotnet restore csharp/tests/RiceMath.DescriptiveStats.Tests.csproj --configfile csharp/nuget.config
 dotnet build csharp/tests/RiceMath.DescriptiveStats.Tests.csproj --no-restore -warnaserror
@@ -688,8 +682,8 @@ grep -q 'name: nuget-package' .github/workflows/nuget.yml
 
 step "R: package r/ builds, installs and passes testthat"
 # Named steps never skip a missing tool.
-require_tool R
-require_tool Rscript
+require_tools R
+require_tools Rscript
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 bash r/run-tests.sh
 
@@ -724,7 +718,7 @@ node wasm/js/example.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm > targ
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 
 step "Excel add-in: Node tests of excel/ with the wasm build (a missing tool is an error)"
-command -v node >/dev/null 2>&1 || fail "node is not installed; the tests of excel/ cannot run"
+require_tools node
 test -f target/wasm/ricemath_descriptive_stats_wasm.wasm || fail "the wasm build is missing; the tests of excel/ need it"
 RICEMATH_STATS_RESULTS="$PWD/target/wasm/fixture_results.tsv" RICEMATH_STATS_WASM="$PWD/target/wasm/ricemath_descriptive_stats_wasm.wasm" node --test excel/tests/*.test.ts
 
@@ -742,14 +736,14 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_PYO3_LIB="$PYO3_LIB" RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: every public name of pyrmathstats has a complete type (pyright --verifytypes)"
-command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (the type-completeness step cannot run)"
+require_tools pyright
 PYTHONPATH=python pyright --verifytypes pyrmathstats --ignoreexternal || fail "pyrmathstats: public names without a complete type"
 step "Python: first-steps notebook is current and its stored outputs agree"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" python3 tools/gen_notebook.py --check
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" python3 tools/check_notebook.py
 step "Python: wheel build with maturin (pyo3 abi3), install and replay"
 # Named steps never skip a missing tool (gate-prerequisites.mjs), so maturin is required.
-command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+require_tools maturin
 {
   WHEEL_ROOT=$PWD
   rm -rf target/wheels target/wheel-venv python/pyrmathstats/_lib
@@ -947,27 +941,12 @@ xll_start=$SECONDS
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
-# Prints the reason an XLL step cannot run (nothing when it can): a missing compiler, Rust target or tool.
-xll_missing() {
-  local tool installed
-  for tool in "$XLL_CC" "$@"; do
-    command -v "$tool" >/dev/null 2>&1 || { printf '%s is not installed' "$tool"; return 0; }
-  done
-  installed=$(rustup target list --installed 2>/dev/null || true)
-  case $'\n'"$installed"$'\n' in
-    *$'\n'"$XLL_TARGET"$'\n'*) ;;
-    *) printf 'Rust target %s is not installed' "$XLL_TARGET" ;;
-  esac
-}
-
 step "XLL: capi static library (windows-gnu)"
-xll_why=$(xll_missing)
-if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
-else cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-descriptive-stats-capi; fi
+require_tools "$XLL_CC" "target:$XLL_TARGET"
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-descriptive-stats-capi
 
 step "XLL: cross build with -Werror"
-if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
-else
+if true; then
   mkdir -p target/xll
   NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-descriptive-stats-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
   NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
@@ -979,18 +958,16 @@ else
 fi
 
 step "XLL: clang-tidy and cppcheck"
-xll_why=$(xll_missing clang-tidy cppcheck)
-if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
-else
+require_tools clang-tidy cppcheck
+if true; then
   XLL_INCLUDE=$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include
   clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c excel-xll/tests/limits.c excel-xll/tests/ratio.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
   cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c excel-xll/tests/limits.c excel-xll/tests/ratio.c
 fi
 
 step "XLL: UDF harness under wine"
-xll_why=$(xll_missing wine)
-if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
-else
+require_tools wine
+if true; then
   cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/xll/fixture_results.tsv
   WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_descriptive_stats.xll target/xll/fixture_results.tsv tests/fixtures
 fi

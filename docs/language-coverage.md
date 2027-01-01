@@ -48,6 +48,33 @@ and each list only becomes shorter. A language with no gap has no file.
 | excel | running_histogram_push_array_skipping | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
 | excel | running_histogram_quantile_bins | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
 | excel | running_moments_count | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md, Running statistics). |
+| excel | running_moments_init | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_moments_kurtosis | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_moments_max | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_moments_mean | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_moments_merge | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_moments_min | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_moments_push | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_moments_push_array | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_moments_skewness | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_moments_standard_deviation | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_moments_standard_error | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_moments_variance | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_moments_variance_population | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_sketch_init | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_sketch_merge | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_sketch_push_array | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_sketch_push_array_skipping | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_sketch_quantile | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_weighted_count | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_weighted_init | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_weighted_mean | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_weighted_merge | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_weighted_push | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_weighted_push_array | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_weighted_sum_of_weights | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | running_weighted_variance | This operation requires a persistent mutable accumulator; Office.js worksheet functions return results from cell inputs and cannot retain or pass that accumulator. Use batch functions on ranges (docs/excel.md). |
+| excel | theil_sen_work_len | The WebAssembly wrapper allocates the Theil-Sen slope work buffer internally; Office.js THEIL_SEN accepts no caller-owned work buffer, so its C buffer capacity has no worksheet counterpart. |
 | excel-xll | exponential_moments_count | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
 | excel-xll | exponential_moments_init | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
 | excel-xll | exponential_moments_mean | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
@@ -63,6 +90,39 @@ and each list only becomes shorter. A language with no gap has no file.
 | excel-xll | running_covariance_merge | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
 | excel-xll | running_covariance_push | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
 | excel-xll | running_covariance_push_array | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_covariance_slope | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_histogram_init | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_histogram_merge | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_histogram_push_array | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_histogram_push_array_skipping | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_histogram_quantile_bins | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_count | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_init | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_kurtosis | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_max | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_mean | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_merge | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_min | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_push | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_push_array | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_skewness | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_standard_deviation | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_standard_error | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_variance | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_moments_variance_population | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_sketch_init | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_sketch_merge | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_sketch_push_array | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_sketch_push_array_skipping | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_sketch_quantile | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_count | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_init | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_mean | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_merge | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_push | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_push_array | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_sum_of_weights | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
+| excel-xll | running_weighted_variance | Requires caller-owned mutable C state; worksheet UDF arguments are copied numeric cells and cannot retain or mutate that state across recalculations. |
 | go | exponential_moments_count | the name is ExponentialMoments.Count |
 | go | exponential_moments_init | the name is NewExponentialMoments |
 | go | exponential_moments_mean | the name is ExponentialMoments.Mean |
@@ -86,6 +146,52 @@ and each list only becomes shorter. A language with no gap has no file.
 | go | running_histogram_quantile_bins | the name is RunningHistogram.QuantileBins |
 | go | running_moments_count | the name is RunningMoments.Count |
 | go | running_moments_init | the name is NewRunningMoments |
+| go | running_moments_kurtosis | the name is RunningMoments.Kurtosis |
+| go | running_moments_max | the name is RunningMoments.Max |
+| go | running_moments_mean | the name is RunningMoments.Mean |
+| go | running_moments_merge | the name is RunningMoments.Merge |
+| go | running_moments_min | the name is RunningMoments.Min |
+| go | running_moments_push | the name is RunningMoments.Push |
+| go | running_moments_push_array | the name is RunningMoments.PushSlice |
+| go | running_moments_skewness | the name is RunningMoments.Skewness |
+| go | running_moments_standard_deviation | the name is RunningMoments.StandardDeviation |
+| go | running_moments_standard_error | the name is RunningMoments.StandardError |
+| go | running_moments_variance | the name is RunningMoments.Variance |
+| go | running_moments_variance_population | the name is RunningMoments.VariancePopulation |
+| go | running_sketch_init | the name is NewQuantileSketch |
+| go | running_sketch_merge | the name is QuantileSketch.Merge |
+| go | running_sketch_push_array | the name is QuantileSketch.PushSlice |
+| go | running_sketch_push_array_skipping | the name is QuantileSketch.PushSliceSkipping |
+| go | running_sketch_quantile | the name is QuantileSketch.Quantile |
+| go | running_weighted_count | the name is RunningWeighted.Count |
+| go | running_weighted_init | the name is NewRunningWeighted |
+| go | running_weighted_mean | the name is RunningWeighted.Mean |
+| go | running_weighted_merge | the name is RunningWeighted.Merge |
+| go | running_weighted_push | the name is RunningWeighted.Push |
+| go | running_weighted_push_array | the name is RunningWeighted.PushSlice |
+| go | running_weighted_sum_of_weights | the name is RunningWeighted.SumOfWeights |
+| go | running_weighted_variance | the name is RunningWeighted.Variance |
+| java | running_histogram_init | the name is RunningHistogram(double[] edges) |
+| java | running_histogram_merge | the name is RunningHistogram.merge |
+| java | running_histogram_push_array | the name is RunningHistogram.pushArray |
+| java | running_histogram_push_array_skipping | the name is RunningHistogram.pushArraySkipping |
+| java | running_histogram_quantile_bins | the name is RunningHistogram.quantileBins |
+| java | running_sketch_init | the name is QuantileSketch(double relativeError, double minAbs, int length) |
+| java | running_sketch_merge | the name is QuantileSketch.merge |
+| java | running_sketch_push_array | the name is QuantileSketch.pushArray |
+| java | running_sketch_push_array_skipping | the name is QuantileSketch.pushArraySkipping |
+| java | running_sketch_quantile | the name is QuantileSketch.quantile |
+| matlab | exponential_moments_count | the name is ricemath.stats.exponential_moments.count |
+| matlab | exponential_moments_init | the name is ricemath.stats.exponential_moments |
+| matlab | exponential_moments_mean | the name is ricemath.stats.exponential_moments.mean |
+| matlab | exponential_moments_push | the name is ricemath.stats.exponential_moments.push |
+| matlab | exponential_moments_push_array | the name is ricemath.stats.exponential_moments.push_array |
+| matlab | exponential_moments_standard_deviation | the name is ricemath.stats.exponential_moments.standard_deviation |
+| matlab | exponential_moments_variance | the name is ricemath.stats.exponential_moments.variance |
+| matlab | fit_work_len | the gateway sizes its work buffers itself with mxCalloc, so a caller has no length to ask for |
+| matlab | ks_one_sample_work_len | the gateway sizes its work buffers itself with mxCalloc, so a caller has no length to ask for |
+| matlab | running_covariance_correlation | the name is ricemath.stats.running_covariance.correlation |
+| matlab | running_covariance_count | the name is ricemath.stats.running_covariance.count |
 | perl | exponential_moments_count | the name is Math::RiceMath::Stats::ExponentialMoments->count |
 | perl | exponential_moments_init | the name is Math::RiceMath::Stats::ExponentialMoments->new |
 | perl | exponential_moments_mean | the name is Math::RiceMath::Stats::ExponentialMoments->mean |
@@ -114,6 +220,32 @@ and each list only becomes shorter. A language with no gap has no file.
 | r | running_covariance_covariance | the name is `rm_running_covariance()$covariance` |
 | r | running_covariance_init | the name is `rm_running_covariance()`, the constructor |
 | r | running_covariance_intercept | the name is `rm_running_covariance()$intercept` |
+| r | running_covariance_merge | the name is `rm_running_covariance()$merge` |
+| r | running_covariance_push | the name is `rm_running_covariance()$push` |
+| r | running_covariance_push_array | the name is `rm_running_covariance()$push_array` |
+| r | running_covariance_slope | the name is `rm_running_covariance()$slope` |
+| r | running_moments_count | the name is `rm_running_moments()$count` |
+| r | running_moments_init | the name is `rm_running_moments()`, the constructor |
+| r | running_moments_kurtosis | the name is `rm_running_moments()$kurtosis` |
+| r | running_moments_max | the name is `rm_running_moments()$max` |
+| r | running_moments_mean | the name is `rm_running_moments()$mean` |
+| r | running_moments_merge | the name is `rm_running_moments()$merge` |
+| r | running_moments_min | the name is `rm_running_moments()$min` |
+| r | running_moments_push | the name is `rm_running_moments()$push` |
+| r | running_moments_push_array | the name is `rm_running_moments()$push_array` |
+| r | running_moments_skewness | the name is `rm_running_moments()$skewness` |
+| r | running_moments_standard_deviation | the name is `rm_running_moments()$standard_deviation` |
+| r | running_moments_standard_error | the name is `rm_running_moments()$standard_error` |
+| r | running_moments_variance | the name is `rm_running_moments()$variance` |
+| r | running_moments_variance_population | the name is `rm_running_moments()$variance_population` |
+| r | running_weighted_count | the name is `rm_running_weighted()$count` |
+| r | running_weighted_init | the name is `rm_running_weighted()`, the constructor |
+| r | running_weighted_mean | the name is `rm_running_weighted()$mean` |
+| r | running_weighted_merge | the name is `rm_running_weighted()$merge` |
+| r | running_weighted_push | the name is `rm_running_weighted()$push` |
+| r | running_weighted_push_array | the name is `rm_running_weighted()$push_array` |
+| r | running_weighted_sum_of_weights | the name is `rm_running_weighted()$sum_of_weights` |
+| r | running_weighted_variance | the name is `rm_running_weighted()$variance` |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
