@@ -7,6 +7,16 @@ and each list only becomes shorter. A language with no gap has no file.
 
 | language | function | reason |
 | --- | --- | --- |
+| java | running_histogram_init | the name is RunningHistogram(double[] edges) |
+| java | running_histogram_merge | the name is RunningHistogram.merge |
+| java | running_histogram_push_array | the name is RunningHistogram.pushArray |
+| java | running_histogram_push_array_skipping | the name is RunningHistogram.pushArraySkipping |
+| java | running_histogram_quantile_bins | the name is RunningHistogram.quantileBins |
+| java | running_sketch_init | the name is QuantileSketch(double relativeError, double minAbs, int length) |
+| java | running_sketch_merge | the name is QuantileSketch.merge |
+| java | running_sketch_push_array | the name is QuantileSketch.pushArray |
+| java | running_sketch_push_array_skipping | the name is QuantileSketch.pushArraySkipping |
+| java | running_sketch_quantile | the name is QuantileSketch.quantile |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
