@@ -145,6 +145,72 @@
 #define LFO_ARGS LF_ARGS
 #define XLV_TYPE XL_TYPE
 #define XLV_ARGS XL_ARGS
+#define AN_PARAMS XLOPER12 *x, XLOPER12 *y
+#define AN_TYPE LF_TYPE
+#define AN_ARGS "data,sizes"
+#define ANS_PARAMS XLOPER12 *x, XLOPER12 *y, XLOPER12 *s
+#define ANS_TYPE LFW_TYPE
+#define ANS_ARGS "counts,means,sd"
+#define BT_PARAMS XLOPER12 *x, XLOPER12 *y
+#define BT_TYPE LF_TYPE
+#define BT_ARGS "data,sizes"
+#define BTS_PARAMS XLOPER12 *x, XLOPER12 *y
+#define BTS_TYPE LF_TYPE
+#define BTS_ARGS "counts,variances"
+#define BF_PARAMS XLOPER12 *x, XLOPER12 *y
+#define BF_TYPE LF_TYPE
+#define BF_ARGS "data,sizes"
+#define LV_PARAMS XLOPER12 *x, XLOPER12 *y, double a, double b
+#define LV_TYPE LB_TYPE
+#define LV_ARGS "data,sizes,centre,trim"
+#define KW_PARAMS XLOPER12 *x, XLOPER12 *y
+#define KW_TYPE LF_TYPE
+#define KW_ARGS "data,sizes"
+#define FT_PARAMS XLOPER12 *x, XLOPER12 *y
+#define FT_TYPE LF_TYPE
+#define FT_ARGS "x,y"
+#define DESC_PARAMS XLOPER12 *x, double a
+#define DESC_TYPE XB_TYPE
+#define DESC_ARGS "data,confidence"
+#define CMP_PARAMS XLOPER12 *x, XLOPER12 *y, double a
+#define CMP_TYPE TS_TYPE
+#define CMP_ARGS "x,y,confidence"
+#define PAI_PARAMS XLOPER12 *x, XLOPER12 *y, double a
+#define PAI_TYPE TS_TYPE
+#define PAI_ARGS "x,y,confidence"
+#define CG_PARAMS XLOPER12 *x, XLOPER12 *y, double a
+#define CG_TYPE TS_TYPE
+#define CG_ARGS "observed,expected,estimated_parameters"
+#define GG_PARAMS XLOPER12 *x, XLOPER12 *y, double a
+#define GG_TYPE TS_TYPE
+#define GG_ARGS "observed,expected,estimated_parameters"
+#define CU_PARAMS XLOPER12 *x
+#define CU_TYPE X_TYPE
+#define CU_ARGS "observed"
+#define CI_PARAMS XLOPER12 *x, double a
+#define CI_TYPE XB_TYPE
+#define CI_ARGS "table,yates"
+#define GI_PARAMS XLOPER12 *x
+#define GI_TYPE X_TYPE
+#define GI_ARGS "table"
+#define CVS_PARAMS XLOPER12 *x
+#define CVS_TYPE X_TYPE
+#define CVS_ARGS "table"
+#define EC_PARAMS XLOPER12 *x
+#define EC_TYPE X_TYPE
+#define EC_ARGS "table"
+#define PHI_PARAMS XLOPER12 *x
+#define PHI_TYPE X_TYPE
+#define PHI_ARGS "table"
+#define MC_PARAMS XLOPER12 *x, double a
+#define MC_TYPE XB_TYPE
+#define MC_ARGS "discordant,exact"
+#define PA_PARAMS XLOPER12 *x, double a
+#define PA_TYPE XB_TYPE
+#define PA_ARGS "p,method"
+#define REJ_PARAMS XLOPER12 *x, double a, double b
+#define REJ_TYPE XBA_TYPE
+#define REJ_ARGS "p,alpha,method"
 #endif
 /* C name, Excel id, argument shape, function help and output units. */
 UDF(pearson_test, PEARSON_TEST, XYA, "Pearson correlation and its Student-t p-value for x and y. One row: statistic (unitless, -1 to 1), p_value (unitless). alternative: 0 two-sided, 1 less, 2 greater.")
@@ -229,3 +295,28 @@ UDF(generalized_kendall, GENERALIZED_KENDALL, GK, "Generalized Kendall test with
 UDF(ratio_of_means, RATIO_OF_MEANS, RM, "Limits of the ratio of two sample means (Fieller). One row: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is #N/A. variances: 0 pooled, 1 Welch.")
 UDF(ratio_of_means_from_summary, RATIO_OF_MEANS_FROM_SUMMARY, RS, "Limits of the ratio of two sample means from means, standard deviations and counts. One row: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is #N/A.")
 UDF(ratio_of_means_paired, RATIO_OF_MEANS_PAIRED, RP, "Limits of the ratio of the means of paired samples. One row: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is #N/A.")
+
+UDF(anova_one_way, ANOVA_ONE_WAY, AN, "One-way ANOVA; concatenated groups and their sizes.")
+UDF(anova_one_way_from_summary, ANOVA_ONE_WAY_FROM_SUMMARY, ANS, "ANOVA from equal-length counts, means and sample standard deviations.")
+UDF(bartlett, BARTLETT, BT, "Bartlett test of equal variances.")
+UDF(bartlett_from_summary, BARTLETT_FROM_SUMMARY, BTS, "Bartlett test from equal-length counts and sample variances.")
+UDF(brown_forsythe, BROWN_FORSYTHE, BF, "Brown-Forsythe test of equal variances.")
+UDF(levene, LEVENE, LV, "Levene test; centre 0 mean, 1 median, 2 trimmed; trim proportion.")
+UDF(kruskal_wallis, KRUSKAL_WALLIS, KW, "Kruskal-Wallis test of concatenated groups.")
+UDF(f_test_variances, F_TEST_VARIANCES, FT, "F test of two sample variances.")
+UDF(cohen_d, COHEN_D, XY, "Unitless standardized difference of two sample means.")
+UDF(hedges_g, HEDGES_G, XY, "Unitless standardized difference of two sample means.")
+UDF(describe_sample, DESCRIBE_SAMPLE, DESC, "Sample description; confidence strictly between zero and one.")
+UDF(compare_two_groups, COMPARE_TWO_GROUPS, CMP, "Sample comparison; confidence strictly between zero and one.")
+UDF(compare_paired, COMPARE_PAIRED, PAI, "Sample comparison; confidence strictly between zero and one.")
+UDF(chi_square_gof, CHI_SQUARE_GOF, CG, "Goodness of fit; nonnegative integer observed counts, expected counts and fitted parameter count.")
+UDF(g_test_gof, G_TEST_GOF, GG, "Goodness of fit; nonnegative integer observed counts, expected counts and fitted parameter count.")
+UDF(chi_square_gof_uniform, CHI_SQUARE_GOF_UNIFORM, CU, "Chi-square fit to equal expected counts.")
+UDF(chi_square_independence, CHI_SQUARE_INDEPENDENCE, CI, "Chi-square independence; rectangular count range; yates 0 or 1.")
+UDF(g_test_independence, G_TEST_INDEPENDENCE, GI, "G test of independence of a rectangular count range.")
+UDF(cramers_v, CRAMERS_V, CVS, "Unitless association of a rectangular count range.")
+UDF(expected_counts, EXPECTED_COUNTS, EC, "Expected counts, flattened row by row.")
+UDF(phi_coefficient, PHI_COEFFICIENT, PHI, "Phi coefficient; four counts in row order.")
+UDF(mcnemar, MCNEMAR, MC, "McNemar test; two discordant counts; exact 0 or 1.")
+UDF(p_adjust, P_ADJUST, PA, "Adjusted p-values; method 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 BH, 6 BY.")
+UDF(reject, REJECT, REJ, "Rejection flags 0 or 1 in input order followed by the rejection count; alpha in [0,1], adjustment method 0 to 6.")

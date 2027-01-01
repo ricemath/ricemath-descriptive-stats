@@ -128,10 +128,12 @@ static SEXP rm_kind_name_call(SEXP code) {
 
 SEXP rm_stream(SEXP name, SEXP state, SEXP other, SEXP a, SEXP b);
 SEXP rm_quant(SEXP op, SEXP handle, SEXP other, SEXP a, SEXP b, SEXP single);
+SEXP rm_cat(SEXP name, SEXP a, SEXP b, SEXP s, SEXP single);
 
 static const R_CallMethodDef methods[] = {
     {"rm_stream", (DL_FUNC)&rm_stream, 5},
     {"rm_quant", (DL_FUNC)&rm_quant, 6},
+    {"rm_cat", (DL_FUNC)&rm_cat, 5},
     {"rm_call", (DL_FUNC)&rm_call, 11},
     {"rm_version_call", (DL_FUNC)&rm_version_call, 0},
     {"rm_kind_call", (DL_FUNC)&rm_kind_call, 1},
