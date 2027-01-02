@@ -5,6 +5,8 @@ python3 -I tools/gen_capi_forms.py --check
 # The exact input numbers (src/number.rs): their unit tests and their doc examples.
 cargo test --offline --locked --lib number
 cargo test --offline --locked --doc ExactNumber
+# The Python forms (python/pyrmathstats/_forms.py): the table is written from the same list.
+python3 -I tools/gen_python_forms.py --check
 
 # Generated JavaScript forms and metadata-driven coverage.
 python3 -I tools/gen_wasm_forms.py --check

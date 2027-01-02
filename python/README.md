@@ -3939,6 +3939,17 @@ Python can also raise its own `TypeError`, `ValueError` or `OverflowError` befor
 - The `_f32` functions round the inputs to 32-bit floats and give back Python floats.
 - The functions copy your lists. They never change them.
 
+One function name has up to four forms. The name looks at the types of its real-number arguments:
+
+- All `float`: the plain form. The bits are the same as before. `kolmogorov_sf(1.5)` gives `0.022217962616525127`.
+- An `int` or a `fractions.Fraction`, and no `float`: the exact form. The library turns each number into a ratio of two 64-bit integers and rounds once. `kolmogorov_sf(Fraction(3, 2))` gives `0.022217962616525127`. `kolmogorov_sf(3)` gives `3.045995948942526e-08`.
+- A `float` beside an `int`: the plain form. Each `int` must be exact in a `float`. The call `kolmogorov_sf(2**53 + 1)` raises an error, because no `float` holds that number.
+- `numpy.float32` in every real argument: the `f32` form. `kolmogorov_sf(numpy.float32(1.5))` gives `0.02221796289086342`. The package does not import numpy.
+
+A `bool` is not a number here: the call raises `TypeError`. A `Fraction` with a denominator of 0 cannot be made. A number above the range of `f32` is an error in the `f32` form.
+
+The exact forms exist for the functions that take single numbers: the limit-law tail functions, `kaplan_meier_interval`, `fisher_odds_ratio_interval` and the two `t_test_*_from_summary` functions. Each of the other functions has a list, a structure or an array as input. The binding would have to allocate it, so those functions have no exact form. No function returns an exact `Fraction`.
+
 ## Accuracy
 
 We compared each function with reference values. The reference values are exact fractions or numbers that have 60 digits, and a second calculation checks them. The comparison covers 25 functions, each with `f64` and with `f32` numbers. The report gives each error in units of `eps * scale`, where `eps` is the smallest step of the number type. The largest error is 1.12 for `f64` and 0.844 for `f32`. Read the [validation report](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/validation-report.json) for all numbers.
